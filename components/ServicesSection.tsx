@@ -6,6 +6,7 @@ import { Globe, LayoutGrid, Zap, Link2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useLang } from "@/components/LangProvider";
 import ServiceCard from "@/components/ServiceCard";
+import { revealSpring } from "@/components/Reveal";
 
 const icons: LucideIcon[] = [Globe, LayoutGrid, Zap, Link2];
 
@@ -33,9 +34,9 @@ export default function ServicesSection() {
       <div className="relative max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 25 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
+          transition={revealSpring}
           className="max-w-2xl mb-14 md:mb-16"
         >
           <span className="text-[11px] md:text-xs font-bold uppercase tracking-[0.22em] text-[#AD74C3]">
@@ -43,7 +44,7 @@ export default function ServicesSection() {
           </span>
           <h2 className="mt-4 text-3xl md:text-5xl font-bold tracking-tight leading-[1.08]">
             <span className="text-[#1B0A24]">{s.heading1} </span>
-            <span className="bg-gradient-to-r from-[#AD74C3] to-[#7A3A8E] bg-clip-text text-transparent">
+            <span className="text-shimmer bg-[linear-gradient(90deg,#AD74C3,#7A3A8E,#AD74C3)] bg-clip-text text-transparent">
               {s.heading2}
             </span>
           </h2>

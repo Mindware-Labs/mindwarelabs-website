@@ -1,4 +1,5 @@
 import { LangProvider } from "@/components/LangProvider";
+import MotionProvider from "@/components/MotionProvider";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import MetricsSection from "@/components/MetricsSection";
@@ -12,6 +13,7 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <LangProvider>
+      <MotionProvider>
       <main>
         <Navbar />
         <HeroSection />
@@ -23,6 +25,7 @@ export default function Home() {
         <CTASection />
         <Footer />
       </main>
+      </MotionProvider>
     </LangProvider>
   );
 }

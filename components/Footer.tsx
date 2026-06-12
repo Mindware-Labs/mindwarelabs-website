@@ -7,7 +7,12 @@ export default function Footer() {
   const { t } = useLang();
 
   return (
-    <footer className="bg-[#1E0A2E] px-6 py-6">
+    <footer className="relative bg-[#1E0A2E] px-6 py-6">
+      {/* Hairline superior */}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#AD74C3]/30 to-transparent"
+      />
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
 
         <a href="#" className="shrink-0">

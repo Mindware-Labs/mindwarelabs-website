@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { useLang } from "@/components/LangProvider";
+import { revealSpring } from "@/components/Reveal";
 
 type Logo = (props: { className?: string }) => React.ReactElement;
 
@@ -115,6 +116,37 @@ const SupabaseLogo: Logo = ({ className }) => (
   </svg>
 );
 
+const DotNetLogo: Logo = ({ className }) => (
+  <svg viewBox="0 0 32 24" className={className} aria-hidden>
+    <rect width="32" height="24" rx="4" fill="#512BD4" />
+    <text
+      x="16"
+      y="16"
+      textAnchor="middle"
+      fontFamily="system-ui, sans-serif"
+      fontSize="8.5"
+      fontWeight="800"
+      fill="#fff"
+      letterSpacing="-0.3"
+    >
+      .NET
+    </text>
+  </svg>
+);
+
+const AngularLogo: Logo = ({ className }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden>
+    {/* Escudo */}
+    <path d="M12 1 2.5 4.4l1.45 12.55L12 23l8.05-6.05L21.5 4.4 12 1Z" fill="#DD0031" />
+    <path d="M12 1v22l8.05-6.05L21.5 4.4 12 1Z" fill="#C3002F" />
+    {/* Letra A */}
+    <path
+      d="M12 5.2 6.6 17.3h2.25l1.09-2.72h4.12l1.09 2.72h2.25L12 5.2Zm1.42 7.51h-2.84L12 9.29l1.42 3.42Z"
+      fill="#fff"
+    />
+  </svg>
+);
+
 type Tech = { name: string; Logo: Logo; size: string };
 
 const techs: Tech[] = [
@@ -123,6 +155,8 @@ const techs: Tech[] = [
   { name: "Node.js", Logo: NodeLogo, size: "w-5 h-5" },
   { name: "TypeScript", Logo: TsLogo, size: "w-5 h-5" },
   { name: "PostgreSQL", Logo: PostgresLogo, size: "w-5 h-5" },
+  { name: ".NET", Logo: DotNetLogo, size: "w-7 h-5" },
+  { name: "Angular", Logo: AngularLogo, size: "w-5 h-5" },
   { name: "AWS", Logo: AwsLogo, size: "w-7 h-5" },
   { name: "Supabase", Logo: SupabaseLogo, size: "w-5 h-5" },
 ];
@@ -140,22 +174,34 @@ export default function TechStackRow() {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.5 }}
-        className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
+        transition={revealSpring}
+        className="max-w-5xl mx-auto"
       >
-        <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#AD74C3]">
+        <p className="text-center text-[11px] font-bold uppercase tracking-[0.22em] text-[#AD74C3] mb-6">
           {t.trust.builtWith}
-        </span>
+        </p>
 
-        {techs.map(({ name, Logo, size }) => (
-          <div
-            key={name}
-            className="flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity duration-200"
-          >
-            <Logo className={size} />
-            <span className="text-sm font-medium text-gray-600">{name}</span>
+        {/* Marquee infinito: pista duplicada, pausa en hover, bordes desvanecidos */}
+        <div
+          className="group relative overflow-hidden"
+          style={{
+            maskImage:
+              "linear-gradient(to right, transparent, black 14%, black 86%, transparent)",
+          }}
+        >
+          <div className="flex w-max items-center animate-marquee group-hover:[animation-play-state:paused]">
+            {[...techs, ...techs].map(({ name, Logo, size }, i) => (
+              <div
+                key={`${name}-${i}`}
+                className="mx-6 flex shrink-0 items-center gap-2 opacity-70 hover:opacity-100 transition-opacity duration-200"
+                aria-hidden={i >= techs.length}
+              >
+                <Logo className={size} />
+                <span className="text-sm font-medium text-gray-600 whitespace-nowrap">{name}</span>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </motion.div>
     </section>
   );

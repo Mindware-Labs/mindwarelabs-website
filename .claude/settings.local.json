@@ -5,7 +5,9 @@
       "Bash(npx plugins *)",
       "Bash(npm install *)",
       "PowerShell(New-Item -ItemType Directory -Force -Path public\\\\models)",
-      "PowerShell(Move-Item -Path public\\\\images\\\\brain.glb -Destination public\\\\models\\\\brain.glb -Force)"
+      "PowerShell(Move-Item -Path public\\\\images\\\\brain.glb -Destination public\\\\models\\\\brain.glb -Force)",
+      "Bash(npx eslint *)",
+      "Bash(npx tsc *)"
     ]
   }
 }

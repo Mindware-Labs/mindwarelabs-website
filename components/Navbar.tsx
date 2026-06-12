@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useMotionValueEvent,
+} from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import { useLang } from "@/components/LangProvider";
@@ -10,8 +16,19 @@ const navHrefs = ["#services", "#process", "#projects"];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang, t } = useLang();
+
+  /* Barra de progreso de lectura suavizada con spring */
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
+
+  /* Se oculta al bajar y reaparece al subir — la página respira sin perder la nav */
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setHidden(y > prev && y > 240 && !mobileOpen);
+  });
 
   useEffect(() => {
     let threshold = 0;
@@ -30,11 +47,19 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+    <motion.nav
+      animate={{ y: hidden ? "-110%" : "0%" }}
+      transition={{ type: "spring", stiffness: 260, damping: 30 }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
         scrolled ? "bg-white/97 backdrop-blur-md shadow-sm border-b border-gray-100/80" : "bg-transparent"
       }`}
     >
+      {/* Progreso de scroll */}
+      <motion.span
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-[#AD74C3] to-[#7A3A8E]"
+      />
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
         {/* Logo */}
         <a href="#" className="flex items-center">
@@ -58,11 +83,16 @@ export default function Navbar() {
             <a
               key={navHrefs[i]}
               href={navHrefs[i]}
-              className={`text-sm font-medium transition-colors hover:text-[#AD74C3] ${
+              className={`group relative text-sm font-medium transition-colors hover:text-[#AD74C3] ${
                 scrolled ? "text-gray-600" : "text-white/85"
               }`}
             >
               {label}
+              {/* Subrayado que se expande desde el centro */}
+              <span
+                aria-hidden
+                className="absolute -bottom-1 left-0 right-0 h-px bg-[#AD74C3] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-center"
+              />
             </a>
           ))}
 
@@ -96,7 +126,7 @@ export default function Navbar() {
 
           <a
             href="#contact"
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#522566] text-white hover:bg-[#7A3A8E] transition-colors"
+            className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#522566] text-white hover:bg-[#7A3A8E] hover:shadow-lg hover:shadow-[#522566]/25 hover:-translate-y-px transition-all duration-200"
           >
             {t.nav.cta}
           </a>
@@ -162,6 +192,6 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </motion.nav>
   );
 }

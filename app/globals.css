@@ -129,7 +129,48 @@
     @apply font-sans;
     scroll-behavior: smooth;
   }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .animate-marquee,
+    .text-shimmer {
+      animation: none;
+    }
+  }
+  ::selection {
+    background: #ad74c3;
+    color: #fff;
+  }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading), system-ui, sans-serif;
   }
+}
+
+/* Marquee infinito — la pista se duplica y desplaza un 50% para loop perfecto */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+/* Brillo que recorre los textos con degradado (requiere un gradiente cuyo
+   primer y último color coincidan para que el loop sea continuo) */
+@keyframes shimmer {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+.text-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 6s linear infinite;
 }
