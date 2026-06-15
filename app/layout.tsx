@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora, Inter } from "next/font/google";
 import "./globals.css";
+import { ChatbotWidget } from "@/components/ChatbotWidget";
 
 const sora = Sora({
   variable: "--font-heading",
@@ -121,6 +122,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <ChatbotWidget />
         {children}
       </body>
     </html>
