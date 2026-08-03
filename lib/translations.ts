@@ -139,6 +139,18 @@ export const en = {
     links: ["Services", "Process", "Projects"],
     hrefs: ["#services", "#process", "#projects"],
   },
+  comingSoon: {
+    badge: "Site under construction",
+    line1: "We're building",
+    line2: "something exceptional.",
+    sub: "Our new site is in development. We'll be back shortly with everything we design and build at Mindware Labs.",
+    contactLabel: "In the meantime, let's talk",
+    emailCta: "Write to us",
+    copy: "Copy",
+    copied: "Copied",
+    tagline: "Custom Software Studio · Latin America",
+    status: "Launching soon",
+  },
 };
 
 export const es: typeof en = {
@@ -281,5 +293,17 @@ export const es: typeof en = {
   footer: {
     links: ["Servicios", "Proceso", "Proyectos"],
     hrefs: ["#services", "#process", "#projects"],
+  },
+  comingSoon: {
+    badge: "Sitio en construcción",
+    line1: "Estamos construyendo",
+    line2: "algo excepcional.",
+    sub: "Nuestro nuevo sitio está en desarrollo. Volvemos muy pronto con todo lo que diseñamos y construimos en Mindware Labs.",
+    contactLabel: "Mientras tanto, hablemos",
+    emailCta: "Escríbenos",
+    copy: "Copiar",
+    copied: "Copiado",
+    tagline: "Estudio de Software a Medida · Latinoamérica",
+    status: "Muy pronto",
   },
 };

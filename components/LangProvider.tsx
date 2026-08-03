@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { en, es } from "@/lib/translations";
+import { LANG_COOKIE, LANG_COOKIE_MAX_AGE, type Lang } from "@/lib/detect-lang";
 
-type Lang = "en" | "es";
 type Translations = typeof en;
 
 interface LangContextValue {
@@ -14,9 +14,32 @@ interface LangContextValue {
 
 const LangContext = createContext<LangContextValue | null>(null);
 
-export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
+export function LangProvider({
+  children,
+  initialLang = "en",
+}: {
+  children: React.ReactNode;
+  /* Idioma resuelto en el servidor: cookie de preferencia si existe, si no el
+     del navegador (Accept-Language). */
+  initialLang?: Lang;
+}) {
+  const [lang, setLangState] = useState<Lang>(initialLang);
   const t = lang === "en" ? en : es;
+
+  /* Cambiar de idioma persiste la elección un año, para que el servidor la
+     respete en las siguientes visitas en lugar de volver al del navegador. */
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    const secure = window.location.protocol === "https:" ? "; secure" : "";
+    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=${LANG_COOKIE_MAX_AGE}; samesite=lax${secure}`;
+  }, []);
+
+  /* El layout ya pinta el <html lang> correcto en el HTML inicial; esto lo
+     mantiene en sync cuando el usuario cambia de idioma a mano. */
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   return (
     <LangContext.Provider value={{ lang, setLang, t }}>
       {children}

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Sora, Inter } from "next/font/google";
+import { cookies, headers } from "next/headers";
 import "./globals.css";
-import { ChatbotWidget } from "@/components/ChatbotWidget";
+import { LangProvider } from "@/components/LangProvider";
+import { LANG_COOKIE, resolveLang } from "@/lib/detect-lang";
 
 const sora = Sora({
   variable: "--font-heading",
@@ -107,14 +109,23 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  /* El idioma sale de la cookie de preferencia y, si no hay, del navegador.
+     Resolverlo en el servidor evita el parpadeo de ver inglés y que salte a
+     español tras hidratar. */
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  const lang = resolveLang(
+    cookieStore.get(LANG_COOKIE)?.value,
+    headerStore.get("accept-language"),
+  );
+
   return (
     <html
-      lang="en"
+      lang={lang}
       className={`${sora.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
@@ -122,8 +133,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ChatbotWidget />
-        {children}
+        <LangProvider initialLang={lang}>{children}</LangProvider>
       </body>
     </html>
   );
