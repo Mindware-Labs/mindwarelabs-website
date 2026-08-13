@@ -1,18 +1,64 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useRef } from "react";
 import { useLang } from "@/components/LangProvider";
 import { revealSpring } from "@/components/Reveal";
 
-const BrainCanvas = dynamic(() => import("@/components/BrainCanvas"), {
-  ssr: false,
-  loading: () => null,
-});
+const DarkMatterBackground = dynamic(
+  () => import("@/components/DarkMatterBackground"),
+  { ssr: false, loading: () => null },
+);
 
-/* Titular que se revela palabra por palabra: cada palabra sube desde
-   detrás de una máscara overflow-hidden con física spring. */
+/* Botón magnético: se desplaza hacia el cursor cuando entra en su radio.
+   Solo con puntero fino — en táctil no hay hover que seguir y el offset se
+   quedaría pegado tras el tap. */
+function Magnetic({
+  children,
+  strength = 0.28,
+}: {
+  children: React.ReactNode;
+  strength?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 18, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 220, damping: 18, mass: 0.4 });
+
+  return (
+    <motion.span
+      ref={ref}
+      style={{ x: sx, y: sy }}
+      className="inline-block [@media(hover:none)]:!translate-x-0 [@media(hover:none)]:!translate-y-0"
+      onPointerMove={(e) => {
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+          return;
+        const r = ref.current?.getBoundingClientRect();
+        if (!r) return;
+        x.set((e.clientX - (r.left + r.width / 2)) * strength);
+        y.set((e.clientY - (r.top + r.height / 2)) * strength);
+      }}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
+/* Titular revelado palabra por palabra: cada una sube desde detrás de una
+   máscara overflow-hidden, con física spring en lugar de easing fijo. */
 function StaggeredHeadline({
   lines,
 }: {
@@ -20,20 +66,24 @@ function StaggeredHeadline({
 }) {
   return (
     <motion.h1
+      /* Cada palabra va en su propio inline-block y la separación es margen,
+         no un espacio de texto: sin aria-label los lectores de pantalla (y el
+         copiar/pegar) leerían "SoftwareBuiltAround". */
+      aria-label={lines.map((l) => l.text).join(" ")}
       initial="hidden"
       animate="visible"
       variants={{
         hidden: {},
-        visible: { transition: { staggerChildren: 0.055, delayChildren: 0.15 } },
+        visible: { transition: { staggerChildren: 0.05, delayChildren: 0.2 } },
       }}
-      className="text-[2.5rem] md:text-[3.25rem] font-bold text-white leading-[1.1] tracking-tight mb-6"
+      className="text-[clamp(2.5rem,6.6vw,5.75rem)] font-bold text-white leading-[0.98] tracking-[-0.035em] text-balance"
     >
       {lines.map((line, li) => (
         <span key={li} className="block">
           {line.text.split(" ").map((word, wi) => (
             <span
               key={wi}
-              className="inline-block overflow-hidden align-bottom mr-[0.28em] last:mr-0"
+              className="inline-block overflow-hidden align-bottom mr-[0.24em] last:mr-0"
             >
               <motion.span
                 variants={{
@@ -60,165 +110,126 @@ export default function HeroSection() {
   const { t } = useLang();
   const h = t.hero;
 
-  /* Parallax de salida: al hacer scroll el texto y el cerebro se separan
-     a velocidades distintas y el conjunto se desvanece. */
+  /* Salida por parallax: al scrollear el contenido se despega del fondo y se
+     desvanece antes de que la sección siguiente lo alcance. */
   const { scrollY } = useScroll();
-  const textY = useTransform(scrollY, [0, 600], [0, 70]);
-  const brainY = useTransform(scrollY, [0, 600], [0, 120]);
-  const heroOpacity = useTransform(scrollY, [0, 550], [1, 0.25]);
+  const contentY = useTransform(scrollY, [0, 700], [0, 130]);
+  const contentOpacity = useTransform(scrollY, [0, 480], [1, 0]);
+  const bgScale = useTransform(scrollY, [0, 700], [1, 1.08]);
 
   return (
-    <section className="relative flex items-center overflow-hidden bg-linear-to-br from-[#3D1A4E] via-[#522566] to-[#7A3A8E] min-h-[90vh]">
-      {/* Blur orbs — respiran lentamente para dar vida al fondo */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          animate={{ scale: [1, 1.12, 1], opacity: [0.8, 1, 0.8] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-32 -right-32 w-120 h-120 bg-[#AD74C3]/15 rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={{ scale: [1, 1.08, 1] }}
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute bottom-0 -left-16 w-80 h-80 bg-[#3D1A4E]/50 rounded-full blur-3xl"
-        />
-      </div>
+    <section className="relative isolate min-h-[100svh] flex items-center overflow-hidden bg-[#040209]">
+      {/* Campo de materia oscura — WebGL, un solo draw call */}
+      <motion.div
+        aria-hidden
+        style={{ scale: bgScale }}
+        className="absolute inset-0 z-0"
+      >
+        <DarkMatterBackground />
+      </motion.div>
 
-      {/* Dot grid con desvanecido hacia los bordes */}
+      {/* Rejilla técnica muy tenue, desvanecida hacia los bordes */}
       <div
-        className="absolute inset-0 opacity-[0.07] pointer-events-none"
+        aria-hidden
+        className="absolute inset-0 z-10 opacity-[0.055] pointer-events-none"
         style={{
-          backgroundImage: `radial-gradient(circle, rgba(255,255,255,0.7) 1px, transparent 1px)`,
-          backgroundSize: "36px 36px",
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
+          backgroundSize: "88px 88px",
           maskImage:
-            "radial-gradient(ellipse 90% 80% at 50% 40%, black 40%, transparent 100%)",
+            "radial-gradient(ellipse 75% 65% at 50% 45%, black 20%, transparent 100%)",
         }}
       />
 
+      {/* Fundido inferior hacia el lila de la sección siguiente. El degradado
+          arranca del mismo lila en alpha 0 (y no de `transparent`) para que no
+          se cuele un tinte gris al interpolar. */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-36 z-10 pointer-events-none bg-gradient-to-b from-[#F8EDFB]/0 to-[#F8EDFB]"
+      />
+
       <motion.div
-        style={{ opacity: heroOpacity }}
-        className="relative max-w-7xl mx-auto px-6 pt-28 pb-20 md:pt-32 md:pb-24 w-full"
+        style={{ y: contentY, opacity: contentOpacity }}
+        className="relative z-20 w-full max-w-5xl mx-auto px-6 pt-32 pb-44 text-center"
       >
-        <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-          {/* Left: Text */}
-          <motion.div style={{ y: textY }}>
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={revealSpring}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={revealSpring}
+        >
+          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.04] backdrop-blur-md px-4 py-1.5 mb-8">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#AD74C3] opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#AD74C3]" />
+            </span>
+            <span className="text-[#D9B8E6] text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.2em]">
+              {h.eyebrow}
+            </span>
+          </span>
+        </motion.div>
+
+        <StaggeredHeadline
+          lines={[
+            { text: h.line1, accent: false },
+            { text: h.line2, accent: false },
+            { text: h.line3, accent: true },
+            { text: h.line4, accent: true },
+          ]}
+        />
+
+        <motion.p
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...revealSpring, delay: 0.45 }}
+          className="mt-8 mx-auto max-w-xl text-base md:text-[17px] text-white/55 leading-relaxed text-pretty"
+        >
+          {h.sub}
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...revealSpring, delay: 0.55 }}
+          className="mt-10 flex flex-col sm:flex-row gap-3 justify-center items-center"
+        >
+          <Magnetic>
+            <a
+              href="#contact"
+              className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-white text-[#1B0B2E] font-semibold text-[15px] shadow-[0_8px_40px_-8px_rgba(173,116,195,0.6)] hover:shadow-[0_12px_50px_-6px_rgba(173,116,195,0.85)] transition-shadow duration-300"
             >
-              <span className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/8 backdrop-blur-sm px-4 py-1.5 mb-6">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#AD74C3] opacity-75" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#AD74C3]" />
-                </span>
-                <span className="text-[#D9B8E6] text-[11px] md:text-xs font-semibold uppercase tracking-[0.18em]">
-                  {h.eyebrow}
-                </span>
-              </span>
-            </motion.div>
+              {/* Barrido de brillo al pasar el cursor */}
+              <span
+                aria-hidden
+                className="absolute inset-0 -translate-x-[150%] group-hover:translate-x-[150%] transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-[#AD74C3]/25 to-transparent skew-x-12"
+              />
+              <span className="relative">{h.ctaPrimary}</span>
+              <ArrowRight className="relative w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+            </a>
+          </Magnetic>
 
-            <StaggeredHeadline
-              lines={[
-                { text: h.line1, accent: false },
-                { text: h.line2, accent: false },
-                { text: h.line3, accent: true },
-                { text: h.line4, accent: true },
-              ]}
-            />
-
-            <motion.p
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...revealSpring, delay: 0.4 }}
-              className="text-base text-white/65 max-w-md mb-9 leading-relaxed"
+          <Magnetic strength={0.18}>
+            <a
+              href="#services"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-white/18 bg-white/[0.03] backdrop-blur-md text-white/85 font-medium text-[15px] hover:bg-white/[0.08] hover:border-white/35 hover:text-white transition-colors duration-300"
             >
-              {h.sub}
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...revealSpring, delay: 0.5 }}
-              className="flex flex-col sm:flex-row gap-3"
-            >
-              <motion.a
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 400, damping: 24 }}
-                href="#contact"
-                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-white text-[#522566] font-semibold text-base shadow-lg shadow-black/15 hover:shadow-xl hover:shadow-black/20 transition-shadow duration-300"
-              >
-                {/* Barrido de brillo en hover */}
-                <span
-                  aria-hidden
-                  className="absolute inset-0 -translate-x-[150%] group-hover:translate-x-[150%] transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-[#AD74C3]/20 to-transparent skew-x-12"
-                />
-                <span className="relative">{h.ctaPrimary}</span>
-                <ArrowRight className="relative w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
-              </motion.a>
-              <motion.a
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 400, damping: 24 }}
-                href="#services"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg border border-white/25 text-white font-medium text-base hover:bg-white/8 hover:border-white/40 transition-colors duration-300"
-              >
-                {h.ctaSecondary}
-              </motion.a>
-            </motion.div>
-          </motion.div>
-
-          {/* Right: 3D brain visualization with HUD overlay */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9, delay: 0.25, ease: "easeOut" }}
-            style={{ y: brainY }}
-            className="hidden md:flex relative items-center justify-center"
-          >
-            <div className="relative w-full aspect-square max-w-[560px]">
-              {/* Soft halo behind the brain — extends slightly past the canvas to envelop the full silhouette */}
-              <motion.div
-                animate={{ opacity: [0.7, 1, 0.7] }}
-                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -inset-4 rounded-full bg-[#AD74C3]/30 blur-3xl"
-                aria-hidden
-              />
-
-              {/* Anillos concéntricos en rotación lenta — instrumento de ingeniería */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-4 rounded-full border border-dashed border-white/[0.08]"
-                aria-hidden
-              />
-              <motion.div
-                animate={{ rotate: -360 }}
-                transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-16 rounded-full border border-white/[0.05]"
-                aria-hidden
-              />
-
-              {/* 3D Canvas */}
-              <div className="absolute inset-0 z-10">
-                <BrainCanvas />
-              </div>
-
-            </div>
-          </motion.div>
-        </div>
+              {h.ctaSecondary}
+            </a>
+          </Magnetic>
+        </motion.div>
       </motion.div>
 
-      {/* Indicador de scroll — silueta de mouse con punto descendente */}
+      {/* Indicador de scroll. Se ancla por encima del fundido: sobre el lila
+          claro el borde blanco desaparecería. */}
       <motion.a
         href="#services"
         aria-label="Scroll"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.6 }}
-        className="hidden md:flex absolute bottom-16 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2 group"
+        transition={{ delay: 1.5, duration: 0.6 }}
+        className="hidden md:flex absolute bottom-40 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-2 group"
       >
-        <span className="flex items-start justify-center w-6 h-10 rounded-full border border-white/25 group-hover:border-white/50 transition-colors duration-300 p-1.5">
+        <span className="flex items-start justify-center w-6 h-10 rounded-full border border-white/20 group-hover:border-white/45 transition-colors duration-300 p-1.5">
           <motion.span
             animate={{ y: [0, 14, 0], opacity: [1, 0.2, 1] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
@@ -226,13 +237,6 @@ export default function HeroSection() {
           />
         </span>
       </motion.a>
-
-      {/* Wave */}
-      <div className="absolute bottom-0 left-0 right-0">
-        <svg viewBox="0 0 1440 56" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full block">
-          <path d="M0 56L1440 56L1440 28C1200 56 960 0 720 14C480 28 240 56 0 28L0 56Z" fill="#F8EDFB" />
-        </svg>
-      </div>
     </section>
   );
 }
