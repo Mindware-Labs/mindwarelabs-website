@@ -1,52 +1,257 @@
 "use client";
 
-import { memo, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { useGLTF, Center } from "@react-three/drei";
-import { Box3, Vector3 } from "three";
-import type { Group, Mesh } from "three";
+import { memo, use, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  ShaderMaterial,
+} from "three";
+import type { MotionValue } from "framer-motion";
+import type { Group } from "three";
 
-const MODEL_URL = "/models/brain.glb";
+/* ─────────────────────────────────────────────────────────────────────────
+   El cerebro es una nube de puntos, no una malla.
 
-// Target diameter (world units) after auto-fit. Camera at z=5 / fov 35 shows ~3.15 units; 2.6 leaves margin for asymmetric models.
-const TARGET_SIZE = 2.6;
+   El GLB original (16.3 MB, 400.000 triángulos) era un sistema de partículas
+   de Blender horneado a geometría: miles de icoesferas diminutas con forma de
+   cerebro. Como lo que se ve son las partículas y no una superficie, se puede
+   renderizar directamente como THREE.Points a partir de sus centros.
 
-function BrainModelInner() {
+   public/models/brain-points.bin son esos centros: 8.625 posiciones en
+   Float32 (101 KB, 158× menos). Se extrajeron del GLB por componentes conexas
+   del índice, fusionando las que las costuras de UV habían partido en dos.
+   ───────────────────────────────────────────────────────────────────────── */
+
+const POINTS_URL = "/models/brain-points.bin";
+
+/* Encuadre visible a z=0 con la cámara en z=5 y fov 38: 2·5·tan(19°). Si se
+   toca la cámara en BrainCanvas hay que recalcular esto. */
+const FOV = 38;
+const FRAME = 2 * 5 * Math.tan((FOV / 2) * (Math.PI / 180));
+
+/* Fracción del encuadre que ocupa la nube en su posición más ancha. Tiene que
+   coincidir con FILL en BrainSection: de ahí sale dónde arrancan las ramas. */
+const FILL = 0.96;
+
+/* Mezcla entre el centro de la caja envolvente y el centroide de la nube.
+
+   Ninguno centra bien por sí solo. La caja ignora que la mitad derecha del
+   cerebro es mucho menos densa, así que la masa visible queda corrida a la
+   izquierda. El centroide equilibra la masa pero descuadra la extensión. A
+   mitad de camino ambas mejoran: extensión 27.5→25.6px y masa 18.6→9.4px
+   sobre una caja de 563px. */
+const PIVOT_BLEND = 0.5;
+
+/* Diámetro de cada punto en unidades de mundo YA ajustadas. Como fit.scale
+   normaliza la nube a un tamaño fijo, esto no depende del modelo. Sale de
+   querer ~3.2px con un canvas de 563: 3.2·5·tan(19°)/563. */
+const POINT_SIZE = 0.0196;
+
+/* La carga se cachea a nivel de módulo para que el <Suspense> de arriba la
+   resuelva una sola vez aunque el componente se remonte. */
+let pointsPromise: Promise<Float32Array> | null = null;
+function loadPoints() {
+  pointsPromise ??= fetch(POINTS_URL)
+    .then((r) => r.arrayBuffer())
+    .then((b) => new Float32Array(b));
+  return pointsPromise;
+}
+
+const vertexShader = /* glsl */ `
+  uniform float uSize;
+  uniform float uScale;   // altura del canvas en píxeles / (2·tan(fov/2))
+  uniform vec2  uYRange;  // mínimo y máximo de Y, para normalizar el pulso
+
+  varying float vViewZ;
+  varying float vNy;
+
+  void main() {
+    vNy = (position.y - uYRange.x) / max(uYRange.y - uYRange.x, 0.0001);
+
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vViewZ = -mv.z;
+
+    /* Atenuación por perspectiva hecha a mano: un punto de diámetro uSize a
+       distancia d ocupa uSize·uScale/d píxeles. */
+    gl_PointSize = uSize * uScale / max(vViewZ, 0.001);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  precision highp float;
+
+  uniform float uTime;
+  uniform vec2  uDepth;   // distancia a cámara del punto más cercano y del más lejano
+  uniform float uOpacity;
+
+  varying float vViewZ;
+  varying float vNy;
+
+  void main() {
+    /* gl_PointCoord va de 0 a 1 dentro del cuadrado del punto. El smoothstep
+       lo recorta a un disco con el borde difuminado: sin él se verían cuadros
+       y con alpha dura, aliasing. */
+    float d = length(gl_PointCoord - 0.5);
+    float alpha = smoothstep(0.5, 0.14, d);
+    if (alpha <= 0.001) discard;
+
+    /* Profundidad normalizada: 1 el punto más cercano, 0 el más lejano. Es lo
+       único que da volumen — sin luces ni normales, la única pista 3D es que
+       la cara de delante brille más que la de detrás. */
+    float t = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
+
+    vec3 cFar  = vec3(0.322, 0.145, 0.404);  // #522566
+    vec3 cNear = vec3(0.851, 0.722, 0.902);  // #D9B8E6
+    vec3 col = mix(cFar, cNear, pow(t, 1.4));
+
+    /* Pulso que recorre la nube de abajo arriba cada 4.5 s: el mismo gesto que
+       el barrido del hero. */
+    float pulsePos = fract(uTime / 4.5) * 1.5 - 0.25;
+    float a = (vNy - pulsePos) / 0.055;
+    float pulse = exp(-a * a);
+    col = mix(col, vec3(1.0, 0.94, 1.0), pulse * 0.6);
+
+    /* Los puntos de detrás aportan menos: con mezcla aditiva, si todos pesaran
+       igual el centro de la nube se iría a blanco. */
+    float weight = 0.28 + 0.72 * t + pulse * 0.5;
+
+    gl_FragColor = vec4(col, alpha * weight * uOpacity);
+  }
+`;
+
+function BrainModelInner({
+  /* Rotación en radianes que viene del progreso de scroll de la sección. Se
+     lee con .get() dentro de useFrame para no provocar renders de React. */
+  scrollRotation,
+  reducedMotion,
+}: {
+  scrollRotation: MotionValue<number>;
+  reducedMotion: boolean;
+}) {
   const groupRef = useRef<Group>(null);
-  const { scene } = useGLTF(MODEL_URL);
+  const idle = useRef(0);
+  const positions = use(loadPoints());
+  const { size, viewport } = useThree();
 
-  const fitScale = useMemo(() => {
-    scene.traverse((obj) => {
-      const m = obj as Mesh;
-      if (m.isMesh) m.frustumCulled = false;
-    });
+  /* Ajuste y centrado.
 
-    const bbox = new Box3().setFromObject(scene);
-    const size = new Vector3();
-    bbox.getSize(size);
-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    return TARGET_SIZE / maxDim;
-  }, [scene]);
+     La nube gira sobre Y, así que lo que decide cuánto ocupa en pantalla no es
+     la caja envolvente sino el RADIO DE BARRIDO: la distancia máxima de un
+     punto al eje de giro. */
+  const fit = useMemo(() => {
+    const n = positions.length / 3;
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    let minZ = Infinity, maxZ = -Infinity;
+    let sumX = 0, sumY = 0, sumZ = 0;
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+      sumX += x; sumY += y; sumZ += z;
+    }
+    const mix = (boxC: number, massC: number) =>
+      boxC + PIVOT_BLEND * (massC - boxC);
+    const cx = mix((minX + maxX) / 2, sumX / n);
+    const cy = mix((minY + maxY) / 2, sumY / n);
+    const cz = mix((minZ + maxZ) / 2, sumZ / n);
 
-  useFrame((state) => {
+    let sweep = 0;
+    for (let i = 0; i < positions.length; i += 3) {
+      const d = Math.hypot(positions[i] - cx, positions[i + 2] - cz);
+      if (d > sweep) sweep = d;
+    }
+    const halfHeight = Math.max(maxY - cy, cy - minY);
+    const scale = (FRAME * FILL) / 2 / (Math.max(sweep, halfHeight) || 1);
+
+    return {
+      scale,
+      center: [cx, cy, cz] as const,
+      /* Sin desplazar ni escalar: el shader normaliza sobre `position`, que es
+         el atributo crudo, no la posición transformada. */
+      yRange: [minY, maxY] as const,
+      /* Distancia a cámara del punto más cercano y del más lejano, ya en
+         unidades escaladas: con eso el degradado de profundidad usa el rango
+         real de la nube en vez de constantes a ojo. */
+      depth: [5 - sweep * scale, 5 + sweep * scale] as const,
+    };
+  }, [positions]);
+
+  const geometry = useMemo(() => {
+    const g = new BufferGeometry();
+    g.setAttribute("position", new BufferAttribute(positions, 3));
+    return g;
+  }, [positions]);
+
+  const materialRef = useRef<ShaderMaterial>(null);
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uSize: { value: POINT_SIZE },
+      uScale: { value: 600 },
+      uYRange: { value: [0, 1] },
+      uDepth: { value: [4, 6] },
+      uOpacity: { value: 0.85 },
+    }),
+    [],
+  );
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const material = materialRef.current;
+
+    if (material) {
+      if (!reducedMotion) material.uniforms.uTime.value += dt;
+      /* El tamaño en píxeles depende de la resolución del canvas, así que se
+         recalcula: si no, al redimensionar los puntos cambiarían de grosor
+         aparente. */
+      material.uniforms.uScale.value =
+        (size.height * viewport.dpr) /
+        (2 * Math.tan((FOV / 2) * (Math.PI / 180)));
+      material.uniforms.uYRange.value = [fit.yRange[0], fit.yRange[1]];
+      material.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
+    }
+
     const g = groupRef.current;
     if (!g) return;
-    const t = state.clock.elapsedTime;
-    g.rotation.y = t * 0.08;
-    g.position.y = Math.sin(t * 0.6) * 0.06;
+
+    /* Deriva constante + rotación de scroll. La deriva mantiene el objeto vivo
+       con la página quieta; el scroll manda cuando el usuario baja. */
+    if (!reducedMotion) idle.current += dt * 0.055;
+    g.rotation.y = idle.current + scrollRotation.get();
   });
 
   return (
-    <group ref={groupRef}>
-      <group scale={fitScale}>
-        <Center>
-          <primitive object={scene} />
-        </Center>
-      </group>
+    /* El giro va en el grupo padre y el desplazamiento del pivote en el hijo.
+       Al revés (three aplica T·R·S sobre el mismo objeto) la nube giraría
+       alrededor del origen de su geometría y orbitaría en lugar de rotar. */
+    <group ref={groupRef} scale={fit.scale}>
+      <points
+        geometry={geometry}
+        frustumCulled={false}
+        position={[-fit.center[0], -fit.center[1], -fit.center[2]]}
+      >
+        <shaderMaterial
+          ref={materialRef}
+          uniforms={uniforms}
+          vertexShader={vertexShader}
+          fragmentShader={fragmentShader}
+          transparent
+          depthWrite={false}
+          /* Aditiva: donde se acumulan partículas la nube se enciende sola, y
+             eso es lo que la hace leer como volumen y no como confeti. */
+          blending={AdditiveBlending}
+        />
+      </points>
     </group>
   );
 }
 
 export const BrainModel = memo(BrainModelInner);
-
-useGLTF.preload(MODEL_URL);

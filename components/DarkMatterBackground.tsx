@@ -5,13 +5,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Fondo "materia oscura": un único plano a pantalla completa con un shader
-   de fBm con domain warping (técnica de Iñigo Quílez). El warping es lo que
-   convierte un ruido plano en filamentos que parecen fluir — de ahí la
-   lectura de nebulosa en lugar de "textura de nubes".
+   Fondo "materia oscura": velos.
 
-   Un solo draw call: no hay geometría ni luces que actualizar por frame,
-   solo tres uniforms.
+   Antes esto era fBm con doble domain warping — filamentos por todas partes,
+   inquietos y compitiendo con el titular. La lectura ahora es la contraria:
+   un vacío ciruela profundo (el mismo degradado de la vista ComingSoon) con
+   dos o tres cortinas de luz muy anchas y muy suaves que derivan despacio.
+   La elegancia sale de la contención: formas grandes, periodos largos y casi
+   nada de frecuencia alta.
+
+   El cursor ya no deforma el campo: solo lo desplaza en paralaje unos pocos
+   por ciento, como mirar las cortinas desde un ángulo ligeramente distinto.
    ───────────────────────────────────────────────────────────────────────── */
 
 /* El plano se emite directamente en clip space, así que el shader es
@@ -35,8 +39,9 @@ const fragmentShader = /* glsl */ `
 
   varying vec2 vUv;
 
-  /* Simplex noise 2D (Ashima / Stefan Gustavson) — más barato y sin los
-     artefactos en rejilla del value noise clásico. */
+  /* Simplex noise 2D (Ashima / Stefan Gustavson) — sin los artefactos en
+     rejilla del value noise clásico, que a estas frecuencias tan bajas se
+     verían como cuadrícula. */
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
@@ -67,11 +72,11 @@ const fragmentShader = /* glsl */ `
     return 130.0 * dot(m, g);
   }
 
+  /* Dos octavas y no más: la tercera ya introduce detalle del tamaño de la
+     tipografía y produce aliasing bajo el h1. */
   float fbm(vec2 p) {
     float value = 0.0;
     float amp = 0.5;
-    /* El offset irracional en cada octava evita que los máximos de las
-       distintas frecuencias se apilen y generen bandas visibles. */
     for (int i = 0; i < OCTAVES; i++) {
       value += amp * snoise(p);
       p = p * 2.03 + vec2(7.31, 3.17);
@@ -80,74 +85,116 @@ const fragmentShader = /* glsl */ `
     return value;
   }
 
+  /* Una cortina: distancia a una recta inclinada, curvada por ruido de muy
+     baja frecuencia y con caída gaussiana. La gaussiana (y no un smoothstep)
+     es lo que evita que se vea el borde de la cortina. */
+  float veil(vec2 p, float angle, float offset, float width, float bend, float t) {
+    float c = cos(angle);
+    float s = sin(angle);
+    vec2 q = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
+    float curve = snoise(vec2(q.x * 0.55, t)) * bend;
+    float d = q.y - offset - curve;
+    return exp(-(d * d) / (width * width));
+  }
+
   void main() {
     float aspect = uRes.x / max(uRes.y, 1.0);
     vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
-    float t = uTime * 0.042;
 
-    /* El cursor curva el espacio antes de evaluar el ruido: la nebulosa se
-       aparta de él en lugar de limitarse a iluminarse. La caída cuadrática
-       mantiene el efecto local. */
+    /* Paralaje global del cursor: un desplazamiento uniforme del 7% del
+       campo, sin caída local. Sin punto de anclaje no hay sensación de que
+       el cursor agarre nada — solo de que la escena tiene profundidad. */
+    vec2 pp = p - (uMouse - 0.5) * uPointer * 0.07;
+
+    float t = uTime * 0.050;
+
+    /* Base: el mismo degradado en diagonal que la vista ComingSoon
+       (#3D1A4E → #2A0E3F → #1E0A2E). El parámetro va de 0 en la esquina
+       superior izquierda a 1 en la inferior derecha; vUv.y va invertida
+       respecto al "to-br" de CSS. */
+    float g = clamp((vUv.x + (1.0 - vUv.y)) * 0.5, 0.0, 1.0);
+    vec3 cTop = vec3(0.239, 0.102, 0.306);
+    vec3 cMid = vec3(0.165, 0.055, 0.247);
+    vec3 cBot = vec3(0.118, 0.039, 0.180);
+    vec3 col = mix(cTop, cMid, smoothstep(0.0, 0.55, g));
+    col = mix(col, cBot, smoothstep(0.45, 1.0, g));
+
+    /* Tres cortinas de anchos y ángulos distintos. Los periodos son primos
+       entre sí para que el conjunto no vuelva nunca a la misma pose. */
+    float v1 = veil(pp, -0.38,  0.30, 0.24, 0.16, t);
+    float v2 = veil(pp,  0.22, -0.28, 0.32, 0.12, t * 0.79 + 11.0);
+    float v3 = veil(pp, -0.10,  0.62, 0.18, 0.10, t * 1.31 + 4.0);
+
+    float veils = v1 * 0.55 + v2 * 0.40 + v3 * 0.28;
+
+    /* Textura de muy baja frecuencia: sin ella las cortinas son gaussianas
+       perfectas y se leen como un degradado de Photoshop. */
+    veils *= 0.80 + 0.35 * fbm(pp * 1.2 + vec2(t * 0.6, -t * 0.4));
+
+    /* Respiración lenta del conjunto — 39 s de periodo, por debajo del umbral
+       en que el ojo detecta el ciclo pero ya perceptible como "vivo". */
+    veils *= 0.92 + 0.08 * sin(uTime * 0.16);
+
+    /* Despeje central: el bloque de texto necesita fondo plano. Las cortinas
+       se atenúan a un 10% ahí y recuperan hacia los bordes, que es donde
+       queremos el interés visual. El radio y el suelo no son estéticos sino de
+       contraste: con un despeje más estrecho (0.70) el párrafo caía por debajo
+       de 4.5:1 en los extremos horizontales de su caja, no en el centro. */
+    float rad = length((vUv - vec2(0.5, 0.52)) * vec2(aspect, 1.0));
+    float clear = smoothstep(0.10, 0.90, rad);
+    veils *= mix(0.10, 1.0, clear);
+
+    col += vec3(0.678, 0.455, 0.765) * veils * 0.42;              // #AD74C3
+    col += vec3(0.851, 0.722, 0.902) * pow(veils, 2.4) * 0.16;    // #D9B8E6
+
+    /* Barrido de escaneo: una banda estrecha de luz que cruza el campo en
+       diagonal cada 15 s y pasa la mitad del ciclo fuera de pantalla. Es el
+       mismo gesto que el destello que recorre la hairline de ComingSoon.
+
+       Un único evento periódico en vez de movimiento continuo: es lo que hace
+       que el fondo se lea como animado sin volverse inquieto. El rango de
+       -1.6 a 1.6 excede el del eje (±0.7), así que el salto del fract() ocurre
+       siempre con la banda fuera del encuadre y nunca se ve cortar. */
+    float axis = dot(vUv - 0.5, normalize(vec2(0.82, -0.57)));
+    float sweepPos = fract(uTime / 15.0) * 3.2 - 1.6;
+    /* a*a y no pow(a, 2.0): pow() con base negativa es indefinido en GLSL. */
+    float a = (axis - sweepPos) / 0.055;
+    /* Máscara propia y más ancha que la de las cortinas: el barrido es luz
+       puntual y concentrada, así que hace más daño al contraste por unidad de
+       brillo. Con la máscara de las cortinas el párrafo caía a 3.84:1 durante
+       el segundo en que la banda cruza el texto. */
+    float sweep = exp(-a * a) * mix(0.06, 1.0, smoothstep(0.05, 1.05, rad));
+
+    /* El barrido no pinta una línea encima del fondo: enciende el material que
+       ya está ahí. Al multiplicar por veils revela la estructura de las
+       cortinas en lugar de taparla, y sobre el vacío casi no deja rastro. */
+    col += vec3(0.851, 0.722, 0.902) * sweep * (0.05 + veils * 0.55);
+
+    /* Halo del cursor: radio ancho (sigma ~0.95 en unidades de pantalla) y
+       amplitud baja. Debe notarse al mover el ratón despacio y pasar
+       desapercibido si no se mueve. */
     vec2 m = (uMouse - 0.5) * vec2(aspect, 1.0);
-    vec2 toM = p - m;
-    float d = length(toM);
-    float push = uPointer * 0.30 / (1.0 + d * d * 8.0);
-    vec2 pw = p + normalize(toM + 1e-5) * push;
+    float d = length(p - m);
+    col += vec3(0.478, 0.227, 0.557) * uPointer * exp(-d * d * 1.1) * 0.10;
 
-    /* Domain warping en dos pasadas: q desplaza el dominio, r desplaza el de
-       q, y el fbm final se evalúa sobre ese dominio ya retorcido. */
-    vec2 q = vec2(
-      fbm(pw * 1.55 + vec2(0.0, t)),
-      fbm(pw * 1.55 + vec2(5.2, 1.3 - t))
-    );
-    vec2 r = vec2(
-      fbm(pw * 1.55 + 2.8 * q + vec2(1.7, 9.2) + t * 1.6),
-      fbm(pw * 1.55 + 2.8 * q + vec2(8.3, 2.8) - t * 1.2)
-    );
-    float f = fbm(pw * 1.55 + 3.1 * r);
+    /* Viñeta: misma elipse y mismo color que la de ComingSoon
+       (rgba(15,4,24,0.55) desde el 40% hacia fuera). */
+    float vd = length((vUv - vec2(0.5, 0.55)) / vec2(0.75, 0.65));
+    col = mix(col, vec3(0.059, 0.016, 0.094),
+              smoothstep(0.40, 1.05, vd) * 0.55);
 
-    float density = smoothstep(-0.55, 0.95, f);
-
-    vec3 cVoid = vec3(0.016, 0.008, 0.035);  // casi negro, con tinte violeta
-    vec3 cDeep = vec3(0.105, 0.043, 0.180);
-    vec3 cMid  = vec3(0.322, 0.145, 0.404);  // #522566, morado de marca
-    vec3 cHot  = vec3(0.678, 0.455, 0.765);  // #AD74C3
-    vec3 cGlow = vec3(0.851, 0.722, 0.902);  // #D9B8E6
-
-    vec3 col = mix(cVoid, cDeep, smoothstep(0.00, 0.45, density));
-    col = mix(col, cMid, smoothstep(0.34, 0.78, density));
-    col = mix(col, cHot, smoothstep(0.70, 0.98, pow(density, 1.5)));
-
-    /* Filamentos: las crestas donde las dos componentes del warp coinciden.
-       Elevarlo a 8 los deja finos como hilos en vez de manchas. */
-    float filament = pow(1.0 - abs(r.x - r.y), 8.0) * density;
-    col += cGlow * filament * 0.58;
-
-    /* Halo que sigue al cursor — la energía que el push acaba de desplazar. */
-    float halo = uPointer * exp(-d * d * 10.0);
-    col += cHot  * halo * 0.20;
-    col += cGlow * pow(halo, 3.0) * 0.16;
-
-    /* Rolloff Reinhard sobre el canal más alto: los filamentos llegan a pasarse
-       de 1.0 y, al recortar por canal, el azul satura antes que el rojo y el
-       morado vira a magenta. Comprimir el extremo alto mantiene el tono y deja
-       los oscuros intactos. */
-    col = col / (1.0 + max(max(col.r, col.g), col.b) * 0.35);
-
-    /* Viñeta ligeramente ovalada: enfoca la mirada en el centro del hero. */
-    float vig = smoothstep(1.30, 0.20, length((vUv - 0.5) * vec2(1.0, 1.18)) * 1.65);
-    col *= mix(0.30, 1.0, vig);
-
-    /* Grano fino: rompe el banding de los degradados oscuros, que en pantallas
-       de 8 bits se ve mucho más que en cualquier otro rango. */
+    /* Grano: en el rango ciruela oscuro los degradados bandean bastante más
+       que en el resto de la gama, y a 8 bits se ve. */
     float grain = fract(sin(dot(vUv * uRes, vec2(12.9898, 78.233))) * 43758.5453);
-    col += (grain - 0.5) * 0.030;
+    col += (grain - 0.5) * 0.028;
 
-    gl_FragColor = vec4(col, 1.0);
+    /* Por construcción nada supera ~0.7, pero el clamp deja la garantía
+       escrita en vez de depender de que nadie suba una amplitud. */
+    gl_FragColor = vec4(clamp(col, 0.0, 0.98), 1.0);
   }
 `;
 
-function Nebula({ reducedMotion }: { reducedMotion: boolean }) {
+function Veils({ reducedMotion }: { reducedMotion: boolean }) {
   const material = useRef<THREE.ShaderMaterial>(null);
   const { size, viewport, invalidate } = useThree();
 
@@ -214,8 +261,9 @@ function Nebula({ reducedMotion }: { reducedMotion: boolean }) {
       : mat.uniforms.uTime.value + Math.min(delta, 0.05);
 
     /* Lerp normalizado por delta para que la inercia sea la misma a 60 y a
-       120 Hz. */
-    const k = 1 - Math.pow(0.0015, Math.min(delta, 0.05));
+       120 Hz. La base 0.05 da una constante de tiempo de ~340 ms: el campo
+       llega tarde al cursor a propósito, que es lo que lo vuelve calmado. */
+    const k = 1 - Math.pow(0.05, Math.min(delta, 0.05));
     current.current.x += (target.current.x - current.current.x) * k;
     current.current.y += (target.current.y - current.current.y) * k;
     current.current.on += (target.current.on - current.current.on) * k * 0.5;
@@ -234,7 +282,7 @@ function Nebula({ reducedMotion }: { reducedMotion: boolean }) {
         fragmentShader={fragmentShader}
         depthTest={false}
         depthWrite={false}
-        defines={{ OCTAVES: "5" }}
+        defines={{ OCTAVES: "2" }}
       />
     </mesh>
   );
@@ -257,7 +305,7 @@ export default function DarkMatterBackground() {
       frameloop={reducedMotion ? "demand" : "always"}
       style={{ position: "absolute", inset: 0 }}
     >
-      <Nebula reducedMotion={reducedMotion} />
+      <Veils reducedMotion={reducedMotion} />
     </Canvas>
   );
 }

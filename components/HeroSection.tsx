@@ -76,7 +76,10 @@ function StaggeredHeadline({
         hidden: {},
         visible: { transition: { staggerChildren: 0.05, delayChildren: 0.2 } },
       }}
-      className="text-[clamp(2.5rem,6.6vw,5.75rem)] font-bold text-white leading-[0.98] tracking-[-0.035em] text-balance"
+      /* El tope de 4.5rem no es estético: a 6.6vw las cuatro líneas medían
+         450px y el hero se iba a 1029px en un portátil de 900, empujando el
+         indicador de scroll encima de los CTAs. */
+      className="text-[clamp(2.25rem,5.2vw,4.5rem)] font-bold text-white leading-[1.0] tracking-[-0.035em] text-balance"
     >
       {lines.map((line, li) => (
         <span key={li} className="block">
@@ -118,7 +121,10 @@ export default function HeroSection() {
   const bgScale = useTransform(scrollY, [0, 700], [1, 1.08]);
 
   return (
-    <section className="relative isolate min-h-[100svh] flex items-center overflow-hidden bg-[#040209]">
+    /* El color de respaldo es el centro del degradado del shader: mientras el
+       canvas carga (ssr:false) la sección ya está en el ciruela correcto y no
+       hay destello negro. */
+    <section className="relative isolate min-h-[100svh] flex flex-col overflow-hidden bg-[#2A0E3F]">
       {/* Campo de materia oscura — WebGL, un solo draw call */}
       <motion.div
         aria-hidden
@@ -128,30 +134,26 @@ export default function HeroSection() {
         <DarkMatterBackground />
       </motion.div>
 
-      {/* Rejilla técnica muy tenue, desvanecida hacia los bordes */}
+      {/* Retícula de puntos — la misma que la vista ComingSoon, para que las
+          dos pantallas se lean como el mismo sitio. */}
       <div
         aria-hidden
-        className="absolute inset-0 z-10 opacity-[0.055] pointer-events-none"
+        className="absolute inset-0 z-10 opacity-[0.05] pointer-events-none"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
-          backgroundSize: "88px 88px",
+            "radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1px)",
+          backgroundSize: "38px 38px",
           maskImage:
-            "radial-gradient(ellipse 75% 65% at 50% 45%, black 20%, transparent 100%)",
+            "radial-gradient(ellipse 80% 70% at 50% 45%, black 35%, transparent 100%)",
         }}
-      />
-
-      {/* Fundido inferior hacia el lila de la sección siguiente. El degradado
-          arranca del mismo lila en alpha 0 (y no de `transparent`) para que no
-          se cuele un tinte gris al interpolar. */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-36 z-10 pointer-events-none bg-gradient-to-b from-[#F8EDFB]/0 to-[#F8EDFB]"
       />
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-20 w-full max-w-5xl mx-auto px-6 pt-32 pb-44 text-center"
+        /* flex-1 en columna: el bloque se centra en el espacio que sobra tras
+           el indicador, en vez de centrarse en la sección entera. Así los dos
+           no pueden solaparse por muy baja que sea la ventana. */
+        className="relative z-20 flex flex-1 flex-col justify-center w-full max-w-5xl mx-auto px-6 pt-24 pb-10 text-center"
       >
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -182,7 +184,9 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...revealSpring, delay: 0.45 }}
-          className="mt-8 mx-auto max-w-xl text-base md:text-[17px] text-white/55 leading-relaxed text-pretty"
+          /* 65% y no 55%: a 55 el párrafo se quedaba en 3.8:1 sobre el fondo
+             cuando el barrido lo cruza — por debajo de AA. */
+          className="mt-8 mx-auto max-w-xl text-base md:text-[17px] text-white/65 leading-relaxed text-pretty"
         >
           {h.sub}
         </motion.p>
@@ -219,15 +223,15 @@ export default function HeroSection() {
         </motion.div>
       </motion.div>
 
-      {/* Indicador de scroll. Se ancla por encima del fundido: sobre el lila
-          claro el borde blanco desaparecería. */}
+      {/* Indicador de scroll. En flujo normal y no en absolute: así no puede
+          pisar nunca a los CTAs por baja que sea la ventana. */}
       <motion.a
-        href="#services"
+        href="#vertientes"
         aria-label="Scroll"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5, duration: 0.6 }}
-        className="hidden md:flex absolute bottom-40 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-2 group"
+        className="relative z-20 hidden md:flex shrink-0 self-center pb-14 flex-col items-center gap-2 group"
       >
         <span className="flex items-start justify-center w-6 h-10 rounded-full border border-white/20 group-hover:border-white/45 transition-colors duration-300 p-1.5">
           <motion.span

@@ -2,14 +2,11 @@ import MotionProvider from "@/components/MotionProvider";
 import { ChatbotWidget } from "@/components/ChatbotWidget";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-import MetricsSection from "@/components/MetricsSection";
-import TechStackRow from "@/components/TechStackRow";
-import ServicesSection from "@/components/ServicesSection";
-import ProcessSection from "@/components/ProcessSection";
-import ProjectsSection from "@/components/ProjectsSection";
-import CTASection from "@/components/CTASection";
-import Footer from "@/components/Footer";
+import BrainSection from "@/components/BrainSection";
 
+/* Rework en curso: la página se está reconstruyendo sección a sección y por
+   ahora solo vive el hero. Los componentes de las secciones anteriores siguen
+   en components/ sin usar, para reaprovecharlos o rehacerlos uno a uno. */
 export default function Home() {
   return (
     <MotionProvider>
@@ -17,13 +14,7 @@ export default function Home() {
       <main>
         <Navbar />
         <HeroSection />
-        <MetricsSection />
-        <TechStackRow />
-        <ServicesSection />
-        <ProcessSection />
-        <ProjectsSection />
-        <CTASection />
-        <Footer />
+        <BrainSection />
       </main>
     </MotionProvider>
   );

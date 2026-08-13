@@ -1,23 +1,36 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { Canvas } from "@react-three/fiber";
+import type { MotionValue } from "framer-motion";
 import { BrainModel } from "./BrainModel";
 
-export default function BrainCanvas() {
+export default function BrainCanvas({
+  scrollRotation,
+}: {
+  scrollRotation: MotionValue<number>;
+}) {
+  /* Solo se monta con ssr:false, así que window ya existe en el primer render
+     y frameloop puede decidirse antes de crear el contexto WebGL. */
+  const [reducedMotion] = useState(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
   return (
     <Canvas
       dpr={[1, 2]}
-      camera={{ position: [0, 0, 5], fov: 35, near: 0.01, far: 100 }}
+      camera={{ position: [0, 0, 5], fov: 38, near: 0.01, far: 100 }}
+      /* El material es propio y no reacciona a luces, así que no hay ninguna
+         en la escena: todo el modelado de luz vive en el shader. */
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ background: "transparent" }}
+      frameloop={reducedMotion ? "demand" : "always"}
     >
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[4, 5, 3]} intensity={1.6} color="#FFFFFF" />
-      <directionalLight position={[-4, 2, -3]} intensity={1.0} color="#AD74C3" />
-
       <Suspense fallback={null}>
-        <BrainModel />
+        <BrainModel
+          scrollRotation={scrollRotation}
+          reducedMotion={reducedMotion}
+        />
       </Suspense>
     </Canvas>
   );

@@ -10,7 +10,6 @@ import {
 } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
-import { useLang } from "@/components/LangProvider";
 
 /* PLACEHOLDER — estructura de navegación de ejemplo mientras se define el
    mapa real del sitio. Sustituir por las secciones definitivas (y devolver
@@ -28,7 +27,6 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
-  const { lang, setLang } = useLang();
 
   /* Barra de progreso de lectura, suavizada con spring para que no salte con
      el scroll por rueda. */
@@ -81,25 +79,30 @@ export default function Navbar() {
         className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-[#AD74C3] to-[#7A3A8E]"
       />
 
-      <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
-        <a href="#" className="flex items-center shrink-0">
-          <Image
-            src={
-              scrolled
-                ? "/images/logos/logo_transparent_background.png"
-                : "/images/logos/white_logo_transparent_background.png"
-            }
-            alt="Mindware Labs"
-            width={180}
-            height={52}
-            className="h-10 w-auto"
-            priority
-          />
-        </a>
+      {/* Rejilla de tres columnas con los laterales a 1fr: los enlaces caen en
+          el centro exacto del viewport pese a que el logo y el CTA no midan lo
+          mismo. Con flex + justify-between el grupo central se descentraría. */}
+      <div className="max-w-7xl mx-auto px-6 py-3.5 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <div className="flex justify-start">
+          <a href="#" className="flex items-center">
+            <Image
+              src={
+                scrolled
+                  ? "/images/logos/logo_transparent_background.png"
+                  : "/images/logos/white_logo_transparent_background.png"
+              }
+              alt="Mindware Labs"
+              width={180}
+              height={52}
+              className="h-10 w-auto"
+              priority
+            />
+          </a>
+        </div>
 
-        {/* Desktop */}
+        {/* Centro */}
         <div
-          className="hidden md:flex items-center gap-1"
+          className="hidden md:flex items-center justify-center gap-1"
           onMouseLeave={() => setHovered(null)}
         >
           {NAV_ITEMS.map((item) => (
@@ -128,49 +131,11 @@ export default function Navbar() {
               <span className="relative">{item.label}</span>
             </a>
           ))}
-
-          <span
-            aria-hidden
-            className={`mx-3 h-5 w-px ${scrolled ? "bg-gray-200" : "bg-white/15"}`}
-          />
-
-          {/* Toggle de idioma — funcional, no es placeholder */}
-          <button
-            onClick={() => setLang(lang === "en" ? "es" : "en")}
-            className={`flex items-center gap-0.5 rounded-full p-0.5 text-xs font-semibold border transition-colors duration-300 ${
-              scrolled
-                ? "border-gray-200 bg-gray-50"
-                : "border-white/15 bg-white/[0.06] backdrop-blur-md"
-            }`}
-            aria-label="Switch language"
-          >
-            {(["en", "es"] as const).map((code) => (
-              <span
-                key={code}
-                className={`relative px-2.5 py-1 rounded-full transition-colors duration-200 ${
-                  lang === code
-                    ? "text-white"
-                    : scrolled
-                      ? "text-gray-400"
-                      : "text-white/45"
-                }`}
-              >
-                {lang === code && (
-                  <motion.span
-                    layoutId="lang-pill"
-                    aria-hidden
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#522566]"
-                  />
-                )}
-                <span className="relative">{code.toUpperCase()}</span>
-              </span>
-            ))}
-          </button>
-
+        </div>
+        <div className="flex justify-end">
           <a
             href="#cta"
-            className={`ml-3 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 hover:-translate-y-px ${
+            className={`hidden md:inline-flex px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 hover:-translate-y-px ${
               scrolled
                 ? "bg-[#522566] text-white hover:bg-[#7A3A8E] hover:shadow-lg hover:shadow-[#522566]/25"
                 : "bg-white text-[#1B0B2E] hover:shadow-[0_8px_30px_-6px_rgba(173,116,195,0.7)]"
@@ -178,17 +143,16 @@ export default function Navbar() {
           >
             {CTA_LABEL}
           </a>
-        </div>
 
-        {/* Mobile toggle */}
-        <button
-          className={`md:hidden transition-colors ${scrolled ? "text-[#522566]" : "text-white"}`}
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+          <button
+            className={`md:hidden transition-colors ${scrolled ? "text-[#522566]" : "text-white"}`}
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Drawer mobile */}
@@ -212,24 +176,6 @@ export default function Navbar() {
                   {item.label}
                 </a>
               ))}
-              <div className="flex items-center gap-2 py-1">
-                <span className="text-gray-400 text-sm font-medium">
-                  Language:
-                </span>
-                {(["en", "es"] as const).map((code) => (
-                  <button
-                    key={code}
-                    onClick={() => setLang(code)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                      lang === code
-                        ? "bg-[#522566] text-white"
-                        : "text-gray-400 hover:text-[#522566]"
-                    }`}
-                  >
-                    {code.toUpperCase()}
-                  </button>
-                ))}
-              </div>
               <a
                 href="#cta"
                 className="block w-full text-center px-5 py-3 rounded-full text-sm font-semibold bg-[#522566] text-white"
