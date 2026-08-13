@@ -2,13 +2,14 @@
 
 import {
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
 import dynamic from "next/dynamic";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const BrainCanvas = dynamic(() => import("@/components/BrainCanvas"), {
   ssr: false,
@@ -49,6 +50,14 @@ const BRANCHES = [
 const INTRO_END = 0.15;
 const STEP_SPAN = (1 - INTRO_END) / BRANCHES.length;
 
+/* Umbrales de cambio de escena, con histéresis: se entra en la fase de pasos
+   al 8% del recorrido y no se vuelve a la presentación hasta bajar del 4%. Sin
+   esa separación, quedarse parado justo en el umbral haría parpadear la escena
+   entera con cada micro-movimiento de la rueda. Ambos caen holgadamente antes
+   de INTRO_END, así que la escena ya está montada cuando arranca el paso 1. */
+const PHASE_IN = 0.08;
+const PHASE_OUT = 0.04;
+
 /* Fracción de su caja que ocupa el modelo en su posición más ancha. Tiene que
    coincidir con FILL en BrainModel: de ahí sale dónde empiezan las ramas. */
 const FILL = 0.96;
@@ -56,7 +65,12 @@ const FILL = 0.96;
 /* Escala de la caja del cerebro en cada fase. En la presentación es el
    protagonista; en los pasos cede sitio a la columna de texto. */
 const INTRO_SCALE = 0.92;
-const STEPS_SCALE = 0.84;
+const STEPS_SCALE = 0.76;
+
+/* Longitud mínima de la rama en la fase de pasos. De aquí sale la posición
+   horizontal del cerebro: centrarlo sin más en la columna izquierda lo dejaba
+   a 23px del arranque de las etiquetas y las ramas quedaban en muñones. */
+const MIN_BRANCH = 64;
 
 /* La rejilla de dos columnas: [1fr 1.05fr] con gap-10. */
 const COL_RATIO = 1.05;
@@ -70,6 +84,7 @@ export default function BrainSection() {
   const ref = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [phase, setPhase] = useState<"intro" | "steps">("intro");
 
   /* La geometría se mide en píxeles reales en vez de trabajar en un viewBox
      0–100 estirado: con preserveAspectRatio="none" los círculos salían elipses
@@ -103,6 +118,17 @@ export default function BrainSection() {
       Math.max(0, Math.floor((v - INTRO_END) / STEP_SPAN)),
     );
     setActive((prev) => (prev === next ? prev : next));
+
+    /* El cambio de escena es discreto, no proporcional al scroll. Antes el
+       cerebro se desplazaba linealmente con el progreso mientras la capa de
+       pasos no aparecía hasta el 75% de ese recorrido: entre medias el cerebro
+       derivaba a la izquierda con la derecha vacía. Con histéresis para que no
+       parpadee al quedarse justo en el umbral. */
+    setPhase((prev) => {
+      if (prev === "intro" && v > PHASE_IN) return "steps";
+      if (prev === "steps" && v < PHASE_OUT) return "intro";
+      return prev;
+    });
   });
 
   const smooth = useSpring(scrollYProgress, {
@@ -120,37 +146,40 @@ export default function BrainSection() {
   const stepsR = (box * STEPS_SCALE * FILL) / 2;
   const leftColW = (w - COL_GAP) / (1 + COL_RATIO);
   const introCx = w / 2;
-  const stepsCx = leftColW / 2;
   const cy = h / 2;
+  const stepsEndX = leftColW + COL_GAP - 14;
 
-  const brainX = useTransform(
-    smooth,
-    [0.04, INTRO_END],
-    ["0px", `${stepsCx - introCx}px`],
-  );
-  const brainScale = useTransform(
-    smooth,
-    [0.04, INTRO_END],
-    [INTRO_SCALE, STEPS_SCALE],
-  );
+  /* El cerebro se coloca lo justo a la izquierda para que su rama mida al menos
+     MIN_BRANCH, y nunca tanto como para salirse del escenario por la izquierda
+     (de ahí el max con su propio radio). */
+  const stepsCx = Math.max(stepsR, stepsEndX - MIN_BRANCH - stepsR - BRANCH_GAP);
 
-  /* Media vuelta por paso: se lee como giro 3D sin marear. */
+  /* El cerebro va a la posición de la escena activa, no a una interpolación
+     del scroll: el spring hace todo el viaje de una vez en cuanto la escena
+     cambia, y las dos capas se cruzan en ese mismo instante.
+
+     El objetivo TIENE que ser un MotionValue. Con un número suelto, useSpring
+     no reapunta nunca: useFollowValue lo lee solo en el primer render y
+     attachFollow únicamente se suscribe si la fuente es un MotionValue. */
+  const xTarget = useMotionValue(0);
+  const scaleTarget = useMotionValue(INTRO_SCALE);
+
+  useEffect(() => {
+    xTarget.set(phase === "steps" ? stepsCx - introCx : 0);
+    scaleTarget.set(phase === "steps" ? STEPS_SCALE : INTRO_SCALE);
+  }, [phase, stepsCx, introCx, xTarget, scaleTarget]);
+
+  const springCfg = { stiffness: 110, damping: 22, mass: 0.9 };
+  const xSpring = useSpring(xTarget, springCfg);
+  const scaleSpring = useSpring(scaleTarget, springCfg);
+  const brainX = useTransform(xSpring, (v) => `${v}px`);
+  const brainScale = useTransform(scaleSpring, (v) => `${v}`);
+
+  /* La rotación sí sigue al scroll: media vuelta por paso. */
   const rotation = useTransform(smooth, [INTRO_END, 1], [0, Math.PI * 6]);
-
-  const introOpacity = useTransform(
-    smooth,
-    [0, 0.04, INTRO_END * 0.8],
-    [1, 1, 0],
-  );
-  const stepsOpacity = useTransform(
-    smooth,
-    [INTRO_END * 0.75, INTRO_END],
-    [0, 1],
-  );
 
   const rowCy = (i: number) => ((i + 0.5) / BRANCHES.length) * h;
   const stepsStartX = stepsCx + stepsR + BRANCH_GAP;
-  const stepsEndX = leftColW + COL_GAP - 14;
   const ready = w > 0 && h > 0;
 
   return (
@@ -202,7 +231,12 @@ export default function BrainSection() {
             {/* ── Fase 1: presentación ─────────────────────────────────── */}
             <motion.div
               aria-hidden
-              style={{ opacity: introOpacity }}
+              /* Ligado a la escena, no al scroll: entra y sale a la vez que el
+                 cerebro se mueve. En móvil está en display:none, así que la
+                 opacidad que escriba framer da igual. */
+              initial={{ opacity: 1 }}
+              animate={{ opacity: phase === "intro" ? 1 : 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
               className="hidden lg:block pointer-events-none absolute inset-0"
             >
               {ready && (
@@ -272,7 +306,12 @@ export default function BrainSection() {
 
             {/* ── Fase 2: pasos ────────────────────────────────────────── */}
             <motion.div
-              style={{ opacity: stepsOpacity }}
+              /* initial explícito: sin él framer no escribe nada en el montaje
+                 y la capa se queda a la opacidad 1 que le da el CSS, o sea
+                 visible desde el principio encima de la presentación. */
+              initial={{ opacity: 0 }}
+              animate={{ opacity: phase === "steps" ? 1 : 0 }}
+              transition={{ duration: 0.35, ease: "easeOut", delay: 0.12 }}
               className="hidden lg:block pointer-events-none absolute inset-0"
             >
               {ready && (

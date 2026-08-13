@@ -35,14 +35,21 @@ const FRAME = 2 * 5 * Math.tan((FOV / 2) * (Math.PI / 180));
    coincidir con FILL en BrainSection: de ahí sale dónde arrancan las ramas. */
 const FILL = 0.96;
 
-/* Mezcla entre el centro de la caja envolvente y el centroide de la nube.
+/* El pivote es el CENTROIDE de la nube, no el centro de su caja envolvente.
 
-   Ninguno centra bien por sí solo. La caja ignora que la mitad derecha del
-   cerebro es mucho menos densa, así que la masa visible queda corrida a la
-   izquierda. El centroide equilibra la masa pero descuadra la extensión. A
-   mitad de camino ambas mejoran: extensión 27.5→25.6px y masa 18.6→9.4px
-   sobre una caja de 563px. */
-const PIVOT_BLEND = 0.5;
+   La caja la fijan unos pocos puntos dispersos del borde que apenas se ven,
+   así que centrar por ella deja la masa visible corrida hacia un lado. Medido
+   sobre las 8.625 partículas girando en 36 ángulos, el desplazamiento del
+   centro visual —ponderado por el mismo realce de profundidad que aplica el
+   shader— es de 13.5px con el centro de la caja y de 5.3px con el centroide,
+   sobre una caja de 563px. Con el centroide el desplazamiento de la masa
+   cruda es exactamente 0 a cualquier ángulo; lo que queda es solo el sesgo
+   que introduce el propio realce. */
+
+/* Radio de barrido tomado en el percentil 99.9 en vez del máximo: 8 puntos
+   sueltos no deben decidir el tamaño de toda la nube. Se salen un 1.5% del
+   radio, que cabe de sobra en el 4% de margen que deja FILL. */
+const SWEEP_PERCENTILE = 0.999;
 
 /* Diámetro de cada punto en unidades de mundo YA ajustadas. Como fit.scale
    normaliza la nube a un tamaño fijo, esto no depende del modelo. Sale de
@@ -115,8 +122,13 @@ const fragmentShader = /* glsl */ `
     col = mix(col, vec3(1.0, 0.94, 1.0), pulse * 0.6);
 
     /* Los puntos de detrás aportan menos: con mezcla aditiva, si todos pesaran
-       igual el centro de la nube se iría a blanco. */
-    float weight = 0.28 + 0.72 * t + pulse * 0.5;
+       igual el centro de la nube se iría a blanco.
+
+       La base es 0.45 y no menos porque este realce también descentra: al
+       pesar más la cara frontal, el centro visual se desplaza con el giro.
+       Medido, con base 0.28 el desplazamiento es de 5.3px y con 0.45 baja a
+       3.6px, conservando contraste de profundidad suficiente. */
+    float weight = 0.45 + 0.55 * t + pulse * 0.5;
 
     gl_FragColor = vec4(col, alpha * weight * uOpacity);
   }
@@ -157,17 +169,18 @@ function BrainModelInner({
       if (z > maxZ) maxZ = z;
       sumX += x; sumY += y; sumZ += z;
     }
-    const mix = (boxC: number, massC: number) =>
-      boxC + PIVOT_BLEND * (massC - boxC);
-    const cx = mix((minX + maxX) / 2, sumX / n);
-    const cy = mix((minY + maxY) / 2, sumY / n);
-    const cz = mix((minZ + maxZ) / 2, sumZ / n);
+    const cx = sumX / n;
+    const cy = sumY / n;
+    const cz = sumZ / n;
 
-    let sweep = 0;
-    for (let i = 0; i < positions.length; i += 3) {
-      const d = Math.hypot(positions[i] - cx, positions[i + 2] - cz);
-      if (d > sweep) sweep = d;
+    /* Se ordenan los radios para poder tomar el percentil en vez del máximo. */
+    const radii = new Float64Array(n);
+    for (let i = 0, k = 0; i < positions.length; i += 3, k++) {
+      radii[k] = Math.hypot(positions[i] - cx, positions[i + 2] - cz);
     }
+    radii.sort();
+    const sweep = radii[Math.min(n - 1, Math.floor(n * SWEEP_PERCENTILE))];
+
     const halfHeight = Math.max(maxY - cy, cy - minY);
     const scale = (FRAME * FILL) / 2 / (Math.max(sweep, halfHeight) || 1);
 
