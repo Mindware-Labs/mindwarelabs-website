@@ -124,7 +124,10 @@ export default function HeroSection() {
     /* El color de respaldo es el centro del degradado del shader: mientras el
        canvas carga (ssr:false) la sección ya está en el ciruela correcto y no
        hay destello negro. */
-    <section className="relative isolate min-h-[100svh] flex flex-col overflow-hidden bg-[#2A0E3F]">
+    <section
+      data-navbar-theme="dark"
+      className="relative isolate min-h-[100svh] flex flex-col overflow-hidden bg-[#2A0E3F]"
+    >
       {/* Campo de materia oscura — WebGL, un solo draw call */}
       <motion.div
         aria-hidden

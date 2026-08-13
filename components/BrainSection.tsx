@@ -186,6 +186,7 @@ export default function BrainSection() {
     <section
       id="vertientes"
       ref={ref}
+      data-navbar-theme="dark"
       className="relative bg-[#1E0A2E] lg:h-[400svh]"
     >
       <div className="relative lg:sticky lg:top-0 lg:h-[100svh] overflow-hidden flex flex-col justify-center py-20 lg:py-0">

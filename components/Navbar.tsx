@@ -23,7 +23,7 @@ const NAV_ITEMS = [
 const CTA_LABEL = "Placeholder CTA";
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const [darkTheme, setDarkTheme] = useState(true);
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -40,26 +40,30 @@ export default function Navbar() {
     setHidden(y > prev && y > 240 && !mobileOpen);
   });
 
-  /* El cambio a barra sólida se dispara al terminar el hero, no a un número
-     fijo de píxeles: sobre el fondo oscuro el texto va en blanco y sobre el
-     resto del sitio en gris. */
+  /* El tema depende de la sección situada bajo la barra. Esto evita que la nav
+     reaparezca blanca al subir dentro de una sección oscura y permite marcar
+     futuras secciones oscuras sin acoplar la lógica a sus alturas. */
   useEffect(() => {
-    let threshold = 0;
-    const recalc = () => {
-      const hero = document.querySelector<HTMLElement>("section");
-      threshold = hero
-        ? Math.max(hero.offsetHeight - 80, 0)
-        : window.innerHeight * 0.85;
+    const darkSections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-navbar-theme="dark"]'),
+    );
+
+    const syncTheme = () => {
+      const probeY = 40;
+      const isDark = darkSections.some((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top <= probeY && rect.bottom > probeY;
+      });
+      setDarkTheme((current) => (current === isDark ? current : isDark));
     };
-    recalc();
-    const onScroll = () => setScrolled(window.scrollY > threshold);
+
     /* Estado inicial correcto si se recarga la página ya scrolleada. */
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", recalc);
+    syncTheme();
+    window.addEventListener("scroll", syncTheme, { passive: true });
+    window.addEventListener("resize", syncTheme);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", recalc);
+      window.removeEventListener("scroll", syncTheme);
+      window.removeEventListener("resize", syncTheme);
     };
   }, []);
 
@@ -68,9 +72,9 @@ export default function Navbar() {
       animate={{ y: hidden ? "-110%" : "0%" }}
       transition={{ type: "spring", stiffness: 260, damping: 30 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500 ${
-        scrolled
-          ? "bg-white/90 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.06)]"
-          : "bg-transparent"
+        darkTheme
+          ? "bg-transparent"
+          : "bg-white/90 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.06)]"
       }`}
     >
       <motion.span
@@ -87,9 +91,9 @@ export default function Navbar() {
           <a href="#" className="flex items-center">
             <Image
               src={
-                scrolled
-                  ? "/images/logos/logo_transparent_background.png"
-                  : "/images/logos/white_logo_transparent_background.png"
+                darkTheme
+                  ? "/images/logos/white_logo_transparent_background.png"
+                  : "/images/logos/logo_transparent_background.png"
               }
               alt="Mindware Labs"
               width={180}
@@ -111,9 +115,9 @@ export default function Navbar() {
               href={item.href}
               onMouseEnter={() => setHovered(item.href)}
               className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 ${
-                scrolled
-                  ? "text-gray-600 hover:text-[#522566]"
-                  : "text-white/70 hover:text-white"
+                darkTheme
+                  ? "text-white/70 hover:text-white"
+                  : "text-gray-600 hover:text-[#522566]"
               }`}
             >
               {/* Píldora que se desliza entre enlaces con layoutId en lugar de
@@ -124,7 +128,7 @@ export default function Navbar() {
                   aria-hidden
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   className={`absolute inset-0 rounded-full ${
-                    scrolled ? "bg-[#522566]/[0.07]" : "bg-white/[0.10]"
+                    darkTheme ? "bg-white/[0.10]" : "bg-[#522566]/[0.07]"
                   }`}
                 />
               )}
@@ -136,16 +140,16 @@ export default function Navbar() {
           <a
             href="#cta"
             className={`hidden md:inline-flex px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 hover:-translate-y-px ${
-              scrolled
-                ? "bg-[#522566] text-white hover:bg-[#7A3A8E] hover:shadow-lg hover:shadow-[#522566]/25"
-                : "bg-white text-[#1B0B2E] hover:shadow-[0_8px_30px_-6px_rgba(173,116,195,0.7)]"
+              darkTheme
+                ? "bg-white text-[#1B0B2E] hover:shadow-[0_8px_30px_-6px_rgba(173,116,195,0.7)]"
+                : "bg-[#522566] text-white hover:bg-[#7A3A8E] hover:shadow-lg hover:shadow-[#522566]/25"
             }`}
           >
             {CTA_LABEL}
           </a>
 
           <button
-            className={`md:hidden transition-colors ${scrolled ? "text-[#522566]" : "text-white"}`}
+            className={`md:hidden transition-colors ${darkTheme ? "text-white" : "text-[#522566]"}`}
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
