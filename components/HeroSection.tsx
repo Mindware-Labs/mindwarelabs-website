@@ -6,8 +6,8 @@ import dynamic from "next/dynamic";
 import { useRef } from "react";
 import { useLang } from "@/components/LangProvider";
 
-const DarkMatterBackground = dynamic(
-  () => import("@/components/DarkMatterBackground"),
+const FlowFieldBackground = dynamic(
+  () => import("@/components/FlowFieldBackground"),
   { ssr: false, loading: () => null },
 );
 
@@ -133,28 +133,21 @@ export default function HeroSection() {
       data-navbar-theme="dark"
       className="relative isolate min-h-[100svh] flex flex-col overflow-hidden bg-[#2A0E3F]"
     >
-      {/* Campo de materia oscura — WebGL, un solo draw call */}
+      {/* Campo de corriente — WebGL, un solo draw call.
+
+          Ya no hay encima la capa CSS de puntos a 38px que llevaba antes. Una
+          rejilla de paso fijo sobre unas líneas de corriente curvas se lee como
+          dos sistemas que no tienen nada que ver, y en el hueco central
+          reintroducía densidad justo donde el shader se ocupa de quitarla. La
+          continuidad con el resto del sitio la sostiene la rampa de marca, no
+          el mismo patrón repetido en cada sección. */}
       <motion.div
         aria-hidden
         style={{ scale: bgScale }}
         className="absolute inset-0 z-0"
       >
-        <DarkMatterBackground />
+        <FlowFieldBackground />
       </motion.div>
-
-      {/* Retícula de puntos — la misma que la vista ComingSoon, para que las
-          dos pantallas se lean como el mismo sitio. */}
-      <div
-        aria-hidden
-        className="absolute inset-0 z-10 opacity-[0.05] pointer-events-none"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1px)",
-          backgroundSize: "38px 38px",
-          maskImage:
-            "radial-gradient(ellipse 80% 70% at 50% 45%, black 35%, transparent 100%)",
-        }}
-      />
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
@@ -203,9 +196,18 @@ export default function HeroSection() {
           </Magnetic>
 
           <Magnetic strength={0.18}>
+            {/* El borde va al 50% y no al 35% que llevaba. Es el único trazo
+                que delimita este control, así que WCAG 1.4.11 le pide 3:1
+                contra el fondo, y al 35% se quedaba en 2.4:1 — ya fallaba con
+                el fondo anterior, no es cosa del nuevo. Medido sobre el peor
+                píxel que el campo alcanza bajo el botón: 50% da 4.3:1 real y
+                3.4:1 incluso contra la cota teórica, que asume línea de
+                corriente, pulso, cursor y velocidad máxima coincidiendo en el
+                mismo píxel. El hover sube en proporción para que siga
+                leyéndose como un cambio de estado. */}
             <a
               href="#vertientes"
-              className={`flex w-full items-center justify-center gap-2 px-6 py-4 rounded-full border border-white/35 bg-white/[0.03] backdrop-blur-md text-white/85 font-medium text-[0.9375rem] hover:bg-white/[0.08] hover:border-white/55 hover:text-white transition-colors duration-300 ${FOCUS_RING}`}
+              className={`flex w-full items-center justify-center gap-2 px-6 py-4 rounded-full border border-white/50 bg-white/[0.03] backdrop-blur-md text-white/85 font-medium text-[0.9375rem] hover:bg-white/[0.08] hover:border-white/70 hover:text-white transition-colors duration-300 ${FOCUS_RING}`}
             >
               {h.ctaSecondary}
             </a>
@@ -224,7 +226,14 @@ export default function HeroSection() {
         className={`hero-fade absolute inset-x-0 bottom-0 z-20 mx-auto hidden w-fit md:[@media(min-height:820px)]:flex px-4 pb-14 flex-col items-center gap-2 group ${FOCUS_RING}`}
         style={{ animationDelay: "1.5s" }}
       >
-        <span className="flex items-start justify-center w-6 h-10 rounded-full border border-white/35 group-hover:border-white/60 transition-colors duration-300 p-1.5">
+        {/* Un escalón por encima del CTA (60% frente a 50%) y no por capricho:
+            este aro cae fuera de la elipse que protege el bloque de contenido,
+            así que el campo pasa por detrás a plena intensidad. Con 50% cumple
+            de sobra en la práctica —4.3:1 sobre 100 s de animación con el
+            cursor encima— pero se queda en 2.7:1 contra la cota teórica; con
+            60% cumple también contra ella. El punto interior no puede sostener
+            solo la identificación del control: #AD74C3 no llega a 3:1 ahí. */}
+        <span className="flex items-start justify-center w-6 h-10 rounded-full border border-white/60 group-hover:border-white/80 transition-colors duration-300 p-1.5">
           <motion.span
             animate={{ y: [0, 14, 0], opacity: [1, 0.2, 1] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}

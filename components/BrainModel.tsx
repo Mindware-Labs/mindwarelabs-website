@@ -26,10 +26,27 @@ import type { Group } from "three";
 
 const POINTS_URL = "/models/brain-points.bin";
 
-/* Encuadre visible a z=0 con la cámara en z=5 y fov 38: 2·5·tan(19°). Si se
-   toca la cámara en BrainCanvas hay que recalcular esto. */
-const FOV = 38;
-const FRAME = 2 * 5 * Math.tan((FOV / 2) * (Math.PI / 180));
+/* Cámara casi ortográfica: lejos y con un fov estrecho que conserva el mismo
+   encuadre que la cámara original (fov 38 a z=5). Con la cámara cerca, la
+   mitad delantera de la nube se magnificaba ×1.5 y la trasera se encogía a
+   ×0.75: como el cerebro no es simétrico adelante-atrás, en ciertos ángulos
+   del giro la masa visible se hinchaba hacia un lado y desbordaba el anillo.
+   Medido sobre la nube real: hasta 27px de descentrado y 17px de desborde en
+   una caja de 563px. A z=30 la silueta queda acotada por el radio de barrido
+   a cualquier ángulo y el descentrado geométrico desaparece. */
+const CAMERA_Z = 30;
+
+/* Alto visible en z=0. Es el encuadre original (2·5·tan 19°): conservarlo
+   mantiene válidos FILL, POINT_SIZE y la geometría de las ramas. */
+const FRAME = 3.4433;
+
+/* BrainCanvas monta la cámara con esto: un solo sitio decide el encuadre. */
+export const CAMERA = {
+  z: CAMERA_Z,
+  fov: (2 * Math.atan(FRAME / 2 / CAMERA_Z) * 180) / Math.PI,
+  near: 0.1,
+  far: 100,
+} as const;
 
 /* Fracción del encuadre que ocupa la nube en su posición más ancha. Tiene que
    coincidir con FILL en BrainSection: de ahí sale dónde arrancan las ramas. */
@@ -44,7 +61,8 @@ const FILL = 0.96;
    shader— es de 13.5px con el centro de la caja y de 5.3px con el centroide,
    sobre una caja de 563px. Con el centroide el desplazamiento de la masa
    cruda es exactamente 0 a cualquier ángulo; lo que queda es solo el sesgo
-   que introduce el propio realce. */
+   que introduce el propio realce, y ese lo cancela la compensación `drift`
+   que se calcula en `fit` y aplica useFrame. */
 
 /* Radio de barrido tomado en el percentil 99.9 en vez del máximo: 8 puntos
    sueltos no deben decidir el tamaño de toda la nube. Se salen un 1.5% del
@@ -53,7 +71,7 @@ const SWEEP_PERCENTILE = 0.999;
 
 /* Diámetro de cada punto en unidades de mundo YA ajustadas. Como fit.scale
    normaliza la nube a un tamaño fijo, esto no depende del modelo. Sale de
-   querer ~3.2px con un canvas de 563: 3.2·5·tan(19°)/563. */
+   querer ~3.2px con un canvas de 563: 3.2·FRAME/563. */
 const POINT_SIZE = 0.0196;
 
 /* La carga se cachea a nivel de módulo para que el <Suspense> de arriba la
@@ -68,9 +86,10 @@ function loadPoints() {
 
 const vertexShader = /* glsl */ `
   uniform float uSize;
-  uniform float uScale;   // altura del canvas en píxeles / (2·tan(fov/2))
+  uniform float uScale;   // alto del canvas en píxeles · z de cámara / FRAME
   uniform vec2  uYRange;  // mínimo y máximo de Y, para normalizar el pulso
   uniform vec2  uXRange;  // rango horizontal para iluminación direccional
+  uniform vec2  uDepth;   // distancia a cámara del punto más cercano y el más lejano
 
   varying float vViewZ;
   varying float vNy;
@@ -84,8 +103,12 @@ const vertexShader = /* glsl */ `
     vViewZ = -mv.z;
 
     /* Atenuación por perspectiva hecha a mano: un punto de diámetro uSize a
-       distancia d ocupa uSize·uScale/d píxeles. */
-    gl_PointSize = uSize * uScale / max(vViewZ, 0.001);
+       distancia d ocupa uSize·uScale/d píxeles. Con la cámara casi
+       ortográfica eso es prácticamente constante, así que la pista de
+       profundidad se añade explícita y ACOTADA: ±14% de diámetro entre la
+       cara cercana y la lejana, en vez del ×2 que imponía la cámara cerca. */
+    float tz = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
+    gl_PointSize = uSize * uScale / max(vViewZ, 0.001) * mix(0.86, 1.14, tz);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -186,16 +209,50 @@ function BrainModelInner({
     const cy = sumY / n;
     const cz = sumZ / n;
 
-    /* Se ordenan los radios para poder tomar el percentil en vez del máximo. */
+    /* Se ordenan los radios para poder tomar el percentil en vez del máximo.
+       En el mismo bucle se acumulan los momentos de segundo orden centrados:
+       de ellos salen, en forma cerrada, la anchura proyectada y el
+       corrimiento del centro visual a cualquier ángulo de giro. */
     const radii = new Float64Array(n);
+    let sxx = 0, szz = 0, sxz = 0, sxy = 0, syz = 0;
     for (let i = 0, k = 0; i < positions.length; i += 3, k++) {
-      radii[k] = Math.hypot(positions[i] - cx, positions[i + 2] - cz);
+      const dx = positions[i] - cx;
+      const dy = positions[i + 1] - cy;
+      const dz = positions[i + 2] - cz;
+      radii[k] = Math.hypot(dx, dz);
+      sxx += dx * dx; szz += dz * dz; sxz += dx * dz;
+      sxy += dx * dy; syz += dy * dz;
     }
     radii.sort();
     const sweep = radii[Math.min(n - 1, Math.floor(n * SWEEP_PERCENTILE))];
 
     const halfHeight = Math.max(maxY - cy, cy - minY);
     const scale = (FRAME * FILL) / 2 / (Math.max(sweep, halfHeight) || 1);
+
+    /* El realce de profundidad del shader (alpha, color y tamaño crecen hacia
+       la cámara) pesa más la cara delantera: aun girando sobre el centroide,
+       el centro VISUAL se corre unos píxeles según el ángulo. Ese peso,
+       aproximado como recta a+b·t sobre la profundidad normalizada t, permite
+       escribir la media ponderada de la proyección en forma cerrada a partir
+       de los momentos: w(z') = (a+b/2) + (b/2s)·z', y como Σx'=Σy=Σz'=0 solo
+       sobreviven los términos cruzados. useFrame la aplica invertida y el
+       centro percibido queda clavado (medido: de 27px de deriva a <5px). */
+    const luma = (r: number, g: number, b: number) =>
+      0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const lFar = luma(0.322, 0.145, 0.404);
+    const lNear = luma(0.851, 0.722, 0.902);
+    const SAMPLES = 256;
+    let st = 0, sf = 0, stt = 0, stf = 0;
+    for (let i = 0; i < SAMPLES; i++) {
+      const t = i / (SAMPLES - 1);
+      const wPerc =
+        (0.45 + 0.55 * t) * // peso alpha del fragment
+        (lFar + (lNear - lFar) * Math.pow(t, 1.4)) * // luminancia del color
+        Math.pow(0.86 + 0.28 * t, 2); // área de la pista de tamaño del vertex
+      st += t; sf += wPerc; stt += t * t; stf += t * wPerc;
+    }
+    const bFit = (SAMPLES * stf - st * sf) / (SAMPLES * stt - st * st);
+    const aFit = (sf - bFit * st) / SAMPLES;
 
     return {
       scale,
@@ -207,7 +264,25 @@ function BrainModelInner({
       /* Distancia a cámara del punto más cercano y del más lejano, ya en
          unidades escaladas: con eso el degradado de profundidad usa el rango
          real de la nube en vez de constantes a ojo. */
-      depth: [5 - sweep * scale, 5 + sweep * scale] as const,
+      depth: [CAMERA_Z - sweep * scale, CAMERA_Z + sweep * scale] as const,
+      /* Corrimiento del centro visual por ángulo θ, en unidades del modelo:
+         x: gain·(x1·sin2θ + x2·cos2θ)   y: gain·(y1·sinθ + y2·cosθ) */
+      drift: {
+        gain: bFit / 2 / ((aFit + bFit / 2) * sweep * n),
+        x1: (szz - sxx) / 2,
+        x2: sxz,
+        y1: -sxy,
+        y2: syz,
+      },
+      /* Varianza de la anchura proyectada por ángulo: de frente la misma nube
+         cabe en menos área y con mezcla aditiva brillaría ~25% más, así que
+         useFrame rebaja uOpacity en proporción a la anchura. */
+      width: {
+        xx: sxx,
+        zz: szz,
+        xz: sxz,
+        max: (sxx + szz) / 2 + Math.hypot((sxx - szz) / 2, sxz),
+      },
     };
   }, [positions]);
 
@@ -225,7 +300,7 @@ function BrainModelInner({
       uScale: { value: 600 },
       uYRange: { value: [0, 1] },
       uXRange: { value: [0, 1] },
-      uDepth: { value: [4, 6] },
+      uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
       uOpacity: { value: 0.85 },
     }),
     [],
@@ -233,29 +308,44 @@ function BrainModelInner({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    const material = materialRef.current;
 
+    /* Giro ambiental muy lento cuando la página está quieta, más la rotación
+       dirigida por el recorrido de scroll. */
+    if (!reducedMotion) idle.current += dt * 0.055;
+    const theta = idle.current + scrollRotation.get();
+    const sin = Math.sin(theta);
+    const cos = Math.cos(theta);
+    const sin2 = 2 * sin * cos;
+    const cos2 = cos * cos - sin * sin;
+
+    const material = materialRef.current;
     if (material) {
       if (!reducedMotion) material.uniforms.uTime.value += dt;
       /* El tamaño en píxeles depende de la resolución del canvas, así que se
          recalcula: si no, al redimensionar los puntos cambiarían de grosor
-         aparente. */
+         aparente. uScale = alto_px/(2·tan(fov/2)) = alto_px·z/FRAME. */
       material.uniforms.uScale.value =
-        (size.height * viewport.dpr) /
-        (2 * Math.tan((FOV / 2) * (Math.PI / 180)));
+        (size.height * viewport.dpr * CAMERA_Z) / FRAME;
       material.uniforms.uYRange.value = [fit.yRange[0], fit.yRange[1]];
       material.uniforms.uXRange.value = [fit.xRange[0], fit.xRange[1]];
       material.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
+      /* Densidad constante durante el giro: la opacidad sigue a la anchura
+         proyectada para que la vista frontal, más estrecha, no se encienda. */
+      const varX =
+        fit.width.xx * cos * cos + fit.width.zz * sin * sin + fit.width.xz * sin2;
+      material.uniforms.uOpacity.value =
+        0.85 * Math.sqrt(Math.max(varX, 0) / fit.width.max);
     }
 
     const group = groupRef.current;
     if (!group) return;
 
-    /* Giro ambiental muy lento cuando la página está quieta, más la rotación
-       dirigida por el recorrido de scroll. */
-    if (!reducedMotion) idle.current += dt * 0.055;
-    group.rotation.y = idle.current + scrollRotation.get();
-
+    group.rotation.y = theta;
+    /* Contra-corrimiento del centro visual: la masa percibida —ponderada por
+       el realce de profundidad— queda en el centro exacto a cualquier ángulo. */
+    const { gain, x1, x2, y1, y2 } = fit.drift;
+    group.position.x = -fit.scale * gain * (x1 * sin2 + x2 * cos2);
+    group.position.y = -fit.scale * gain * (y1 * sin + y2 * cos);
   });
 
   return (

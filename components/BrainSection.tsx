@@ -17,31 +17,30 @@ const BrainCanvas = dynamic(() => import("@/components/BrainCanvas"), {
   loading: () => null,
 });
 
-/* PLACEHOLDER — vertientes de ejemplo hasta que se cierre el catálogo real. */
 const BRANCHES = [
   {
-    label: "Desarrollo a Medida",
-    body: "Placeholder. Aquí va la descripción de esta vertiente: qué problema resuelve y cómo lo abordamos.",
+    label: "Ingeniería de Software a Medida",
+    body: "Desarrollamos soluciones a medida, no atajos.",
   },
   {
-    label: "Sistemas Internos",
-    body: "Placeholder. Aquí va la descripción de esta vertiente: qué problema resuelve y cómo lo abordamos.",
+    label: "Modernización de Sistemas Críticos",
+    body: "Transformamos tu legado en ventaja competitiva.",
   },
   {
-    label: "Automatización",
-    body: "Placeholder. Aquí va la descripción de esta vertiente: qué problema resuelve y cómo lo abordamos.",
+    label: "Automatización de Procesos Inteligente",
+    body: "Elevamos la eficiencia operativa mediante la IA.",
   },
   {
-    label: "Arquitectura Cloud",
-    body: "Placeholder. Aquí va la descripción de esta vertiente: qué problema resuelve y cómo lo abordamos.",
+    label: "Nube Híbrida y Escalable",
+    body: "Arquitecturas robustas que crecen con tu negocio.",
   },
   {
-    label: "Integraciones & APIs",
-    body: "Placeholder. Aquí va la descripción de esta vertiente: qué problema resuelve y cómo lo abordamos.",
+    label: "Integración de APIs y Microservicios",
+    body: "Conectamos tus sistemas para un flujo de datos unificado.",
   },
   {
-    label: "Datos & IA",
-    body: "Placeholder. Aquí va la descripción de esta vertiente: qué problema resuelve y cómo lo abordamos.",
+    label: "Estrategia de Datos e IA Aplicada",
+    body: "Convertimos tus datos en decisiones estratégicas.",
   },
 ];
 
@@ -252,16 +251,16 @@ export default function BrainSection() {
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-6">
           {/* Encabezado centrado: la composición es simétrica y un titular
-              alineado a la izquierda peleaba con ella. — PLACEHOLDER */}
+              alineado a la izquierda peleaba con ella. */}
           <div className="mb-6 lg:mb-8 text-center">
             <span className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.04] backdrop-blur-md px-4 py-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#AD74C3]" />
               <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D9B8E6]">
-                Placeholder Eyebrow
+                Nuestra Arquitectura Cognitiva
               </span>
             </span>
             <h2 className="mt-4 text-[clamp(1.5rem,2.6vw,2rem)] font-bold text-white leading-[1.1] tracking-[-0.03em]">
-              Placeholder Heading
+              Plataforma de Servicios de IA Empresarial
             </h2>
           </div>
 
@@ -776,46 +775,86 @@ export default function BrainSection() {
                   className="absolute inset-0 h-full w-full"
                 >
                   <defs>
-                    <linearGradient
-                      id="branch-stroke"
-                      x1="0"
-                      y1="0"
-                      x2="1"
-                      y2="0"
-                    >
+                    {/* Mismas dos temperaturas que la presentación: 01–03 fríos,
+                        04–06 cálidos. Así el color de cada rama no cambia al
+                        cruzar de fase, solo se reacomoda a una sola columna. */}
+                    <linearGradient id="branch-stroke-cool" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%" stopColor="#AD74C3" stopOpacity="0" />
-                      <stop
-                        offset="100%"
-                        stopColor="#D9B8E6"
-                        stopOpacity="1"
-                      />
+                      <stop offset="55%" stopColor="#9C8FE0" stopOpacity="0.85" />
+                      <stop offset="100%" stopColor="#76A9FF" stopOpacity="1" />
                     </linearGradient>
+                    <linearGradient id="branch-stroke-warm" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#AD74C3" stopOpacity="0" />
+                      <stop offset="55%" stopColor="#D68FA0" stopOpacity="0.85" />
+                      <stop offset="100%" stopColor="#FF9660" stopOpacity="1" />
+                    </linearGradient>
+                    <filter id="step-glow" x="-250%" y="-250%" width="600%" height="600%">
+                      <feGaussianBlur stdDeviation="2.5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
                   </defs>
                   {BRANCHES.map((b, i) => {
                     const y = rowCy(i);
                     const isActive = i === active;
+                    const left = i < 3;
+                    const accent = left ? "#76A9FF" : "#FF9660";
                     const dx = (stepsEndX - stepsStartX) * 0.55;
+                    const path = `M ${stepsStartX} ${cy} C ${stepsStartX + dx} ${cy}, ${stepsEndX - dx} ${y}, ${stepsEndX} ${y}`;
                     return (
                       <g key={b.label}>
                         <motion.path
-                          d={`M ${stepsStartX} ${cy} C ${stepsStartX + dx} ${cy}, ${stepsEndX - dx} ${y}, ${stepsEndX} ${y}`}
+                          d={path}
                           fill="none"
-                          stroke="url(#branch-stroke)"
+                          stroke={`url(#branch-stroke-${left ? "cool" : "warm"})`}
                           strokeLinecap="round"
+                          filter={isActive ? "url(#step-glow)" : undefined}
                           animate={{
-                            strokeWidth: isActive ? 2.2 : 1,
-                            opacity: isActive ? 1 : 0.26,
+                            strokeWidth: isActive ? 2.4 : 1,
+                            opacity: isActive ? 1 : 0.24,
                           }}
                           transition={{ duration: 0.45, ease: "easeOut" }}
+                        />
+                        {/* Puerto óptico: el mismo trío halo/anillo/núcleo que
+                            usa la presentación, para que la etiqueta activa se
+                            lea como el mismo tipo de terminal, no uno distinto. */}
+                        <motion.circle
+                          cx={stepsEndX}
+                          cy={y}
+                          r={10}
+                          fill={accent}
+                          animate={{ opacity: isActive ? 0.14 : 0 }}
+                          transition={{ duration: 0.45 }}
                         />
                         <motion.circle
                           cx={stepsEndX}
                           cy={y}
-                          r={3.5}
-                          fill="#D9B8E6"
-                          animate={{ opacity: isActive ? 1 : 0.28 }}
+                          r={4.5}
+                          fill="#1E0A2E"
+                          stroke={accent}
+                          strokeWidth={1.25}
+                          animate={{ opacity: isActive ? 1 : 0.32 }}
                           transition={{ duration: 0.45 }}
                         />
+                        <motion.circle
+                          cx={stepsEndX}
+                          cy={y}
+                          r={1.65}
+                          fill="#FFF7FF"
+                          filter={isActive ? "url(#step-glow)" : undefined}
+                          animate={{ opacity: isActive ? 1 : 0.32 }}
+                          transition={{ duration: 0.45 }}
+                        />
+                        {/* Pulso de energía sobre la rama activa: nace y muere
+                            con isActive, así cada cambio de paso arranca un
+                            viaje nuevo del cerebro hacia esa etiqueta. */}
+                        {isActive && !reducedMotion && (
+                          <circle r={3} fill="#F8EDFB" filter="url(#step-glow)">
+                            <animateMotion path={path} dur="1.5s" repeatCount="indefinite" />
+                          </circle>
+                        )}
                       </g>
                     );
                   })}
@@ -833,6 +872,7 @@ export default function BrainSection() {
               >
                 {BRANCHES.map((b, i) => {
                   const isActive = i === active;
+                  const accent = i < 3 ? "#76A9FF" : "#FF9660";
                   return (
                     <div
                       key={b.label}
@@ -840,7 +880,11 @@ export default function BrainSection() {
                     >
                       <div className="flex items-baseline gap-3">
                         <span
-                          className={`text-[11px] font-semibold tabular-nums tracking-[0.18em] text-[#AD74C3] transition-opacity duration-500 ${
+                          style={{
+                            color: accent,
+                            textShadow: isActive ? `0 0 10px ${accent}` : "none",
+                          }}
+                          className={`text-[11px] font-semibold tabular-nums tracking-[0.18em] transition-[opacity,text-shadow] duration-500 ${
                             isActive ? "opacity-100" : "opacity-40"
                           }`}
                         >
@@ -890,21 +934,31 @@ export default function BrainSection() {
 
             {/* Móvil: sin coreografía */}
             <div className="lg:hidden mt-10 space-y-6">
-              {BRANCHES.map((b, i) => (
-                <div key={b.label} className="border-l border-[#AD74C3]/40 pl-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="text-[11px] font-semibold tabular-nums tracking-[0.18em] text-[#AD74C3]">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="text-[1.25rem] font-bold text-white leading-[1.12] tracking-[-0.025em]">
-                      {b.label}
-                    </h3>
+              {BRANCHES.map((b, i) => {
+                const accent = i < 3 ? "#76A9FF" : "#FF9660";
+                return (
+                  <div
+                    key={b.label}
+                    style={{ borderColor: `${accent}66` }}
+                    className="border-l pl-4"
+                  >
+                    <div className="flex items-baseline gap-3">
+                      <span
+                        style={{ color: accent }}
+                        className="text-[11px] font-semibold tabular-nums tracking-[0.18em]"
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <h3 className="text-[1.25rem] font-bold text-white leading-[1.12] tracking-[-0.025em]">
+                        {b.label}
+                      </h3>
+                    </div>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-white/65">
+                      {b.body}
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-white/65">
-                    {b.body}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
