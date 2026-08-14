@@ -22,6 +22,12 @@ import type { Group } from "three";
    public/models/brain-points.bin son esos centros: 8.625 posiciones en
    Float32 (101 KB, 158× menos). Se extrajeron del GLB por componentes conexas
    del índice, fusionando las que las costuras de UV habían partido en dos.
+
+   Sobre la nube va una RED SINÁPTICA: aristas finas entre puntos vecinos
+   (LineSegments) y señales luminosas que las recorren (Points desplazados en
+   el vertex shader). El grafo se construye una vez con una rejilla espacial y
+   es determinista; los tres sistemas comparten paleta, realce de profundidad
+   y normalización de opacidad, así leen como un único volumen.
    ───────────────────────────────────────────────────────────────────────── */
 
 const POINTS_URL = "/models/brain-points.bin";
@@ -37,7 +43,7 @@ const POINTS_URL = "/models/brain-points.bin";
 const CAMERA_Z = 30;
 
 /* Alto visible en z=0. Es el encuadre original (2·5·tan 19°): conservarlo
-   mantiene válidos FILL, POINT_SIZE y la geometría de las ramas. */
+   mantiene válidos FILL y POINT_SIZE. */
 const FRAME = 3.4433;
 
 /* BrainCanvas monta la cámara con esto: un solo sitio decide el encuadre. */
@@ -48,8 +54,8 @@ export const CAMERA = {
   far: 100,
 } as const;
 
-/* Fracción del encuadre que ocupa la nube en su posición más ancha. Tiene que
-   coincidir con FILL en BrainSection: de ahí sale dónde arrancan las ramas. */
+/* Fracción del encuadre que ocupa la nube en su posición más ancha: el 4%
+   restante es el margen que absorbe los pocos puntos fuera del percentil. */
 const FILL = 0.96;
 
 /* El pivote es el CENTROIDE de la nube, no el centro de su caja envolvente.
@@ -73,6 +79,24 @@ const SWEEP_PERCENTILE = 0.999;
    normaliza la nube a un tamaño fijo, esto no depende del modelo. Sale de
    querer ~3.2px con un canvas de 563: 3.2·FRAME/563. */
 const POINT_SIZE = 0.0196;
+
+/* ── Red sináptica ──────────────────────────────────────────────────────
+   Calibrado offline sobre la nube real (scratchpad/brain-syn.mjs): aristas
+   de entre 2.2 y 5 medianas de distancia al vecino más cercano — más cortas
+   son ruido invisible, más largas cruzan surcos que deben quedar oscuros. El
+   tope de grado reparte la malla por toda la corteza en vez de concentrarla
+   en las zonas densas, y de las candidatas sobreviven las 4500 más cortas. */
+const EDGE_MIN_F = 2.2;
+const EDGE_MAX_F = 5.0;
+const EDGE_DEG_CAP = 2;
+const EDGE_MAX = 4500;
+
+/* Diámetro de la señal viajera: ~6.5px en un canvas de 563 (6.5·FRAME/563),
+   el doble que un punto de la nube. Solo el 12% de las aristas lleva señal
+   (~550 a la vez): con más, el cerebro entero se enciende en purpurina
+   blanca. Calibrado visualmente con el simulador offline. */
+const SPARK_SIZE = 0.0398;
+const SPARK_FRAC = 0.12;
 
 /* La carga se cachea a nivel de módulo para que el <Suspense> de arriba la
    resuelva una sola vez aunque el componente se remonte. */
@@ -171,6 +195,97 @@ const fragmentShader = /* glsl */ `
     gl_FragColor = vec4(col, alpha * weight * uOpacity);
   }
 `;
+
+/* Fibra sináptica: misma paleta y mismo realce de profundidad que los puntos,
+   para que la malla se hunda en el volumen en vez de flotar encima. */
+const lineVertexShader = /* glsl */ `
+  varying float vViewZ;
+
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vViewZ = -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const lineFragmentShader = /* glsl */ `
+  precision highp float;
+
+  uniform vec2  uDepth;
+  uniform float uOpacity;
+
+  varying float vViewZ;
+
+  void main() {
+    float t = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
+    vec3 cFar  = vec3(0.322, 0.145, 0.404);
+    vec3 cNear = vec3(0.851, 0.722, 0.902);
+    vec3 col = mix(cFar, cNear, pow(t, 1.4));
+    float weight = 0.45 + 0.55 * t;
+    /* 0.35 de base: calibrado para que la malla se lea como tejido fino sin
+       robarle protagonismo a la anatomía de puntos. */
+    gl_FragColor = vec4(col, 0.35 * weight * uOpacity);
+  }
+`;
+
+/* Señal viajera: un sprite por arista activa. El vertex shader lo desplaza a
+   lo largo de la arista con el tiempo; el fundido sin(π·p) evita que aparezca
+   o desaparezca de golpe en los extremos. */
+const sparkVertexShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uScale;
+  uniform float uSize;
+
+  attribute vec3 aEnd;
+  attribute vec2 aSeed;   // x: fase, y: sorteo del periodo
+
+  varying float vViewZ;
+  varying float vEnvelope;
+
+  void main() {
+    float period = 3.0 + 2.0 * aSeed.y;   // 3–5 s por trayecto
+    float p = fract(uTime / period + aSeed.x);
+    vEnvelope = sin(3.14159265 * p);
+
+    vec4 mv = modelViewMatrix * vec4(mix(position, aEnd, p), 1.0);
+    vViewZ = -mv.z;
+    gl_PointSize = uSize * uScale / max(vViewZ, 0.001);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const sparkFragmentShader = /* glsl */ `
+  precision highp float;
+
+  uniform vec2  uDepth;
+  uniform float uOpacity;
+  uniform float uSparks;  // 0 con movimiento reducido: sin señales congeladas
+
+  varying float vViewZ;
+  varying float vEnvelope;
+
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float fall = clamp((0.5 - d) / 0.38, 0.0, 1.0);
+    float t = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
+    float weight = 0.45 + 0.55 * t;
+    float alpha = 0.9 * vEnvelope * weight * uOpacity * fall * fall * uSparks;
+    if (alpha <= 0.002) discard;
+    gl_FragColor = vec4(1.0, 0.95, 1.0, alpha);
+  }
+`;
+
+/* Hash determinista por índice: el grafo y las fases de las señales son
+   idénticos en cada carga, sin Math.random. Desplazamientos SIN signo (>>>)
+   e imul: con >> aritmético el XOR final cancelaba siempre el bit alto y el
+   resultado quedaba confinado a [0, 0.5). Uniforme en [0, 1), verificado. */
+function hash(i: number) {
+  let x = (i * 2654435761) >>> 0;
+  x ^= x >>> 16;
+  x = Math.imul(x, 2246822519) >>> 0;
+  x ^= x >>> 13;
+  return (x >>> 0) / 4294967296;
+}
 
 function BrainModelInner({
   scrollRotation,
@@ -292,7 +407,153 @@ function BrainModelInner({
     return g;
   }, [positions]);
 
+  /* Red sináptica: grafo de vecindad construido una vez con rejilla espacial.
+     Las distancias se derivan de la mediana al vecino más cercano, así el
+     grafo se recalibra solo si algún día se cambia el modelo de puntos. */
+  const web = useMemo(() => {
+    const n = positions.length / 3;
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let i = 0; i < positions.length; i += 3) {
+      if (positions[i] < minX) minX = positions[i];
+      if (positions[i] > maxX) maxX = positions[i];
+      if (positions[i + 1] < minY) minY = positions[i + 1];
+      if (positions[i + 1] > maxY) maxY = positions[i + 1];
+      if (positions[i + 2] < minZ) minZ = positions[i + 2];
+      if (positions[i + 2] > maxZ) maxZ = positions[i + 2];
+    }
+    const maxDim = Math.max(maxX - minX, maxY - minY, maxZ - minZ) || 1;
+
+    /* Rejilla espacial con clave entera empaquetada (10 bits por eje) y
+       distancias al CUADRADO: las claves de texto, los callbacks por par y
+       Math.hypot sobre ~900k pares rechazados eran lo que dominaba el coste
+       (medido: ~130 ms de bloqueo del hilo al montar; así queda en decenas).
+       La raíz solo se toma para la mediana, y ordenar por d² ordena por d. */
+    const buildGrid = (cell: number) => {
+      const grid = new Map<number, number[]>();
+      for (let k = 0; k < n; k++) {
+        const key =
+          (Math.floor(positions[k * 3] / cell) + 512) |
+          ((Math.floor(positions[k * 3 + 1] / cell) + 512) << 10) |
+          ((Math.floor(positions[k * 3 + 2] / cell) + 512) << 20);
+        const bucket = grid.get(key);
+        if (bucket) bucket.push(k);
+        else grid.set(key, [k]);
+      }
+      return grid;
+    };
+
+    /* Mediana de distancia al vecino más cercano. */
+    const nnCell = maxDim / 30;
+    const nnGrid = buildGrid(nnCell);
+    const nnSq: number[] = [];
+    for (let k = 0; k < n; k++) {
+      const px = positions[k * 3], py = positions[k * 3 + 1], pz = positions[k * 3 + 2];
+      const gx = Math.floor(px / nnCell) + 512;
+      const gy = Math.floor(py / nnCell) + 512;
+      const gz = Math.floor(pz / nnCell) + 512;
+      let best = Infinity;
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dz = -1; dz <= 1; dz++) {
+            const bucket = nnGrid.get((gx + dx) | ((gy + dy) << 10) | ((gz + dz) << 20));
+            if (!bucket) continue;
+            for (const j of bucket) {
+              if (j === k) continue;
+              const ax = positions[j * 3] - px;
+              const ay = positions[j * 3 + 1] - py;
+              const az = positions[j * 3 + 2] - pz;
+              const d2 = ax * ax + ay * ay + az * az;
+              if (d2 < best) best = d2;
+            }
+          }
+      if (isFinite(best)) nnSq.push(best);
+    }
+    nnSq.sort((a, b) => a - b);
+    const medianSq = nnSq[Math.floor(nnSq.length / 2)];
+    const medianNN = medianSq ? Math.sqrt(medianSq) : maxDim / 100;
+
+    /* Candidatas dentro de la banda de distancias, las más cortas primero,
+       con tope de grado por punto. */
+    const minD2 = EDGE_MIN_F * medianNN * (EDGE_MIN_F * medianNN);
+    const maxD = EDGE_MAX_F * medianNN;
+    const maxD2 = maxD * maxD;
+    const grid = buildGrid(maxD);
+    const candidates: [number, number, number][] = [];
+    for (let k = 0; k < n; k++) {
+      const px = positions[k * 3], py = positions[k * 3 + 1], pz = positions[k * 3 + 2];
+      const gx = Math.floor(px / maxD) + 512;
+      const gy = Math.floor(py / maxD) + 512;
+      const gz = Math.floor(pz / maxD) + 512;
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dz = -1; dz <= 1; dz++) {
+            const bucket = grid.get((gx + dx) | ((gy + dy) << 10) | ((gz + dz) << 20));
+            if (!bucket) continue;
+            for (const j of bucket) {
+              if (j <= k) continue;
+              const ax = positions[j * 3] - px;
+              const ay = positions[j * 3 + 1] - py;
+              const az = positions[j * 3 + 2] - pz;
+              const d2 = ax * ax + ay * ay + az * az;
+              if (d2 >= minD2 && d2 <= maxD2) candidates.push([k, j, d2]);
+            }
+          }
+    }
+    candidates.sort((a, b) => a[2] - b[2]);
+    const degree = new Uint8Array(n);
+    const edges: [number, number][] = [];
+    for (const [i, j] of candidates) {
+      if (degree[i] >= EDGE_DEG_CAP || degree[j] >= EDGE_DEG_CAP) continue;
+      degree[i]++;
+      degree[j]++;
+      edges.push([i, j]);
+      if (edges.length >= EDGE_MAX) break;
+    }
+
+    const linePos = new Float32Array(edges.length * 6);
+    edges.forEach(([i, j], e) => {
+      linePos[e * 6] = positions[i * 3];
+      linePos[e * 6 + 1] = positions[i * 3 + 1];
+      linePos[e * 6 + 2] = positions[i * 3 + 2];
+      linePos[e * 6 + 3] = positions[j * 3];
+      linePos[e * 6 + 4] = positions[j * 3 + 1];
+      linePos[e * 6 + 5] = positions[j * 3 + 2];
+    });
+    const lines = new BufferGeometry();
+    lines.setAttribute("position", new BufferAttribute(linePos, 3));
+
+    /* Señales: el sorteo usa el índice de arista, así la selección y las
+       fases no cambian entre cargas. */
+    const active: number[] = [];
+    for (let e = 0; e < edges.length; e++) {
+      if (hash(e + 123457) < SPARK_FRAC) active.push(e);
+    }
+    const start = new Float32Array(active.length * 3);
+    const end = new Float32Array(active.length * 3);
+    const seed = new Float32Array(active.length * 2);
+    active.forEach((e, m) => {
+      const [i, j] = edges[e];
+      start[m * 3] = positions[i * 3];
+      start[m * 3 + 1] = positions[i * 3 + 1];
+      start[m * 3 + 2] = positions[i * 3 + 2];
+      end[m * 3] = positions[j * 3];
+      end[m * 3 + 1] = positions[j * 3 + 1];
+      end[m * 3 + 2] = positions[j * 3 + 2];
+      seed[m * 2] = hash(e);
+      seed[m * 2 + 1] = hash(e + 77777);
+    });
+    const sparks = new BufferGeometry();
+    sparks.setAttribute("position", new BufferAttribute(start, 3));
+    sparks.setAttribute("aEnd", new BufferAttribute(end, 3));
+    sparks.setAttribute("aSeed", new BufferAttribute(seed, 2));
+
+    return { lines, sparks };
+  }, [positions]);
+
   const materialRef = useRef<ShaderMaterial>(null);
+  const lineMaterialRef = useRef<ShaderMaterial>(null);
+  const sparkMaterialRef = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -302,6 +563,24 @@ function BrainModelInner({
       uXRange: { value: [0, 1] },
       uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
       uOpacity: { value: 0.85 },
+    }),
+    [],
+  );
+  const lineUniforms = useMemo(
+    () => ({
+      uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
+      uOpacity: { value: 0.85 },
+    }),
+    [],
+  );
+  const sparkUniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uSize: { value: SPARK_SIZE },
+      uScale: { value: 600 },
+      uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
+      uOpacity: { value: 0.85 },
+      uSparks: { value: 1 },
     }),
     [],
   );
@@ -318,23 +597,40 @@ function BrainModelInner({
     const sin2 = 2 * sin * cos;
     const cos2 = cos * cos - sin * sin;
 
+    /* El tamaño en píxeles depende de la resolución del canvas, así que se
+       recalcula: si no, al redimensionar los puntos cambiarían de grosor
+       aparente. uScale = alto_px/(2·tan(fov/2)) = alto_px·z/FRAME. */
+    const scalePx = (size.height * viewport.dpr * CAMERA_Z) / FRAME;
+    /* Densidad constante durante el giro: la opacidad sigue a la anchura
+       proyectada para que la vista frontal, más estrecha, no se encienda. */
+    const varX =
+      fit.width.xx * cos * cos + fit.width.zz * sin * sin + fit.width.xz * sin2;
+    const opacity = 0.85 * Math.sqrt(Math.max(varX, 0) / fit.width.max);
+
     const material = materialRef.current;
     if (material) {
       if (!reducedMotion) material.uniforms.uTime.value += dt;
-      /* El tamaño en píxeles depende de la resolución del canvas, así que se
-         recalcula: si no, al redimensionar los puntos cambiarían de grosor
-         aparente. uScale = alto_px/(2·tan(fov/2)) = alto_px·z/FRAME. */
-      material.uniforms.uScale.value =
-        (size.height * viewport.dpr * CAMERA_Z) / FRAME;
+      material.uniforms.uScale.value = scalePx;
       material.uniforms.uYRange.value = [fit.yRange[0], fit.yRange[1]];
       material.uniforms.uXRange.value = [fit.xRange[0], fit.xRange[1]];
       material.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
-      /* Densidad constante durante el giro: la opacidad sigue a la anchura
-         proyectada para que la vista frontal, más estrecha, no se encienda. */
-      const varX =
-        fit.width.xx * cos * cos + fit.width.zz * sin * sin + fit.width.xz * sin2;
-      material.uniforms.uOpacity.value =
-        0.85 * Math.sqrt(Math.max(varX, 0) / fit.width.max);
+      material.uniforms.uOpacity.value = opacity;
+    }
+
+    const lineMaterial = lineMaterialRef.current;
+    if (lineMaterial) {
+      lineMaterial.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
+      lineMaterial.uniforms.uOpacity.value = opacity;
+    }
+
+    const sparkMaterial = sparkMaterialRef.current;
+    if (sparkMaterial && material) {
+      /* Mismo reloj que los puntos: las señales se congelan junto al pulso. */
+      sparkMaterial.uniforms.uTime.value = material.uniforms.uTime.value;
+      sparkMaterial.uniforms.uScale.value = scalePx;
+      sparkMaterial.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
+      sparkMaterial.uniforms.uOpacity.value = opacity;
+      sparkMaterial.uniforms.uSparks.value = reducedMotion ? 0 : 1;
     }
 
     const group = groupRef.current;
@@ -348,13 +644,15 @@ function BrainModelInner({
     group.position.y = -fit.scale * gain * (y1 * sin + y2 * cos);
   });
 
+  const centerOffset = [
+    -fit.center[0],
+    -fit.center[1],
+    -fit.center[2],
+  ] as const;
+
   return (
     <group ref={groupRef} scale={fit.scale}>
-      <points
-        geometry={geometry}
-        frustumCulled={false}
-        position={[-fit.center[0], -fit.center[1], -fit.center[2]]}
-      >
+      <points geometry={geometry} frustumCulled={false} position={centerOffset}>
         <shaderMaterial
           ref={materialRef}
           uniforms={uniforms}
@@ -364,6 +662,36 @@ function BrainModelInner({
           depthWrite={false}
           /* Aditiva: donde se acumulan partículas la nube se enciende sola, y
              eso es lo que la hace leer como volumen y no como confeti. */
+          blending={AdditiveBlending}
+        />
+      </points>
+      <lineSegments
+        geometry={web.lines}
+        frustumCulled={false}
+        position={centerOffset}
+      >
+        <shaderMaterial
+          ref={lineMaterialRef}
+          uniforms={lineUniforms}
+          vertexShader={lineVertexShader}
+          fragmentShader={lineFragmentShader}
+          transparent
+          depthWrite={false}
+          blending={AdditiveBlending}
+        />
+      </lineSegments>
+      <points
+        geometry={web.sparks}
+        frustumCulled={false}
+        position={centerOffset}
+      >
+        <shaderMaterial
+          ref={sparkMaterialRef}
+          uniforms={sparkUniforms}
+          vertexShader={sparkVertexShader}
+          fragmentShader={sparkFragmentShader}
+          transparent
+          depthWrite={false}
           blending={AdditiveBlending}
         />
       </points>
