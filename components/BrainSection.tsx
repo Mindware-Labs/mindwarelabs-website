@@ -4,6 +4,7 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -80,11 +81,38 @@ const INTRO_LABEL_FRAC = 0.14; // ancla de las etiquetas de presentación
 const INTRO_ROW_FRAC = [0.22, 0.5, 0.78];
 const BRANCH_GAP = 16; // separación entre el borde del cerebro y su rama
 
+type Point = { x: number; y: number };
+
+/* Posición sobre una Bézier cúbica. Los dos micro-nodos intermedios se
+   calculan con la misma curva que se dibuja, así nunca parecen flotantes. */
+function cubicPoint(
+  start: Point,
+  controlA: Point,
+  controlB: Point,
+  end: Point,
+  t: number,
+) {
+  const mt = 1 - t;
+  return {
+    x:
+      mt * mt * mt * start.x +
+      3 * mt * mt * t * controlA.x +
+      3 * mt * t * t * controlB.x +
+      t * t * t * end.x,
+    y:
+      mt * mt * mt * start.y +
+      3 * mt * mt * t * controlA.y +
+      3 * mt * t * t * controlB.y +
+      t * t * t * end.y,
+  };
+}
+
 export default function BrainSection() {
   const ref = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [phase, setPhase] = useState<"intro" | "steps">("intro");
+  const reducedMotion = useReducedMotion() ?? false;
 
   /* La geometría se mide en píxeles reales en vez de trabajar en un viewBox
      0–100 estirado: con preserveAspectRatio="none" los círculos salían elipses
@@ -175,12 +203,24 @@ export default function BrainSection() {
   const brainX = useTransform(xSpring, (v) => `${v}px`);
   const brainScale = useTransform(scaleSpring, (v) => `${v}`);
 
-  /* La rotación sí sigue al scroll: media vuelta por paso. */
-  const rotation = useTransform(smooth, [INTRO_END, 1], [0, Math.PI * 6]);
+  /* Tres vueltas durante el recorrido completo; queda inmóvil para quienes
+     hayan solicitado reducir el movimiento en el sistema. */
+  const rotation = useTransform(
+    smooth,
+    [INTRO_END, 1],
+    reducedMotion ? [0, 0] : [0, Math.PI * 6],
+  );
 
   const rowCy = (i: number) => ((i + 0.5) / BRANCHES.length) * h;
   const stepsStartX = stepsCx + stepsR + BRANCH_GAP;
   const ready = w > 0 && h > 0;
+  /* El halo roza la silueta exterior. Los dos semianillos terminan arriba y
+     abajo, detrás de la nube; ahí se perciben como un único circuito sin
+     dibujar nada sobre la cara anterior. */
+  const haloRx = introR * 0.99;
+  const haloRy = introR * 0.97;
+  const leftHaloPath = `M ${introCx} ${cy + haloRy} A ${haloRx} ${haloRy} 0 0 1 ${introCx} ${cy - haloRy}`;
+  const rightHaloPath = `M ${introCx} ${cy - haloRy} A ${haloRx} ${haloRy} 0 0 1 ${introCx} ${cy + haloRy}`;
 
   return (
     <section
@@ -195,7 +235,7 @@ export default function BrainSection() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 45% 55% at 50% 55%, rgba(173,116,195,0.16), transparent 70%)",
+              "radial-gradient(ellipse 32% 58% at 35% 55%, rgba(70,104,255,0.10), transparent 72%), radial-gradient(ellipse 32% 58% at 65% 55%, rgba(255,112,67,0.085), transparent 72%), radial-gradient(ellipse 48% 58% at 50% 55%, rgba(173,116,195,0.16), transparent 72%), linear-gradient(180deg, #190725 0%, #100418 100%)",
           }}
         />
         <div
@@ -245,36 +285,437 @@ export default function BrainSection() {
                   viewBox={`0 0 ${w} ${h}`}
                   className="absolute inset-0 h-full w-full"
                 >
+                  <defs>
+                    {/* Entrada fría a la izquierda; salida cálida a la derecha. */}
+                    <linearGradient
+                      id="synapse-left"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
+                      <stop offset="0%" stopColor="#6BB9FF" stopOpacity="0.88" />
+                      <stop offset="42%" stopColor="#7768FF" stopOpacity="0.92" />
+                      <stop offset="100%" stopColor="#D8A7FF" stopOpacity="1" />
+                    </linearGradient>
+                    <linearGradient
+                      id="synapse-right"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
+                      <stop offset="0%" stopColor="#D8A7FF" stopOpacity="1" />
+                      <stop offset="50%" stopColor="#CF64D7" stopOpacity="0.94" />
+                      <stop offset="100%" stopColor="#FF9B58" stopOpacity="0.9" />
+                    </linearGradient>
+                    <linearGradient id="ring-cool" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#5EB8FF" stopOpacity="1" />
+                      <stop offset="72%" stopColor="#796DFF" stopOpacity="0.9" />
+                      <stop offset="100%" stopColor="#C783EA" stopOpacity="0.48" />
+                    </linearGradient>
+                    <linearGradient id="ring-warm" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#C783EA" stopOpacity="0.48" />
+                      <stop offset="28%" stopColor="#D85DBD" stopOpacity="0.9" />
+                      <stop offset="100%" stopColor="#FF965A" stopOpacity="1" />
+                    </linearGradient>
+                    <filter
+                      id="synapse-glow-cool"
+                      x="-200%"
+                      y="-200%"
+                      width="500%"
+                      height="500%"
+                    >
+                      <feGaussianBlur stdDeviation="5" result="blur" />
+                      <feFlood floodColor="#668BFF" floodOpacity="0.85" result="color" />
+                      <feComposite in="color" in2="blur" operator="in" result="glow" />
+                      <feMerge>
+                        <feMergeNode in="glow" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                    <filter
+                      id="synapse-glow-warm"
+                      x="-200%"
+                      y="-200%"
+                      width="500%"
+                      height="500%"
+                    >
+                      <feGaussianBlur stdDeviation="5" result="blur" />
+                      <feFlood floodColor="#FF784D" floodOpacity="0.8" result="color" />
+                      <feComposite in="color" in2="blur" operator="in" result="glow" />
+                      <feMerge>
+                        <feMergeNode in="glow" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+
+                  {/* Circuito periférico: tres capas por lado. El halo ancho
+                      aporta volumen, la fibra fina define la elipse y el tramo
+                      segmentado hace visible el procesamiento continuo. */}
+                  {[
+                    {
+                      path: leftHaloPath,
+                      gradient: "url(#ring-cool)",
+                      filter: "url(#synapse-glow-cool)",
+                      direction: -1,
+                    },
+                    {
+                      path: rightHaloPath,
+                      gradient: "url(#ring-warm)",
+                      filter: "url(#synapse-glow-warm)",
+                      direction: 1,
+                    },
+                  ].map((ring, ringIndex) => (
+                    <g key={ringIndex}>
+                      <path
+                        d={ring.path}
+                        fill="none"
+                        stroke={ring.gradient}
+                        strokeWidth={18}
+                        strokeOpacity={0.1}
+                        strokeLinecap="round"
+                        filter={ring.filter}
+                      />
+                      {[-4, 0, 4].map((offset, strand) => {
+                        const rx = haloRx + offset;
+                        const ry = haloRy + offset * 0.55;
+                        const d = ringIndex === 0
+                          ? `M ${introCx} ${cy + ry} A ${rx} ${ry} 0 0 1 ${introCx} ${cy - ry}`
+                          : `M ${introCx} ${cy - ry} A ${rx} ${ry} 0 0 1 ${introCx} ${cy + ry}`;
+                        return (
+                          <path
+                            key={strand}
+                            d={d}
+                            fill="none"
+                            stroke={ring.gradient}
+                            strokeWidth={strand === 1 ? 1.35 : 0.55}
+                            strokeOpacity={strand === 1 ? 0.76 : 0.34}
+                            strokeDasharray={strand === 1 ? "58 12 24 18" : "9 16"}
+                            strokeLinecap="round"
+                          />
+                        );
+                      })}
+                      <motion.path
+                        d={ring.path}
+                        fill="none"
+                        stroke={ringIndex === 0 ? "#D6E7FF" : "#FFE0CB"}
+                        strokeWidth={2.2}
+                        strokeOpacity={0.92}
+                        strokeDasharray="30 520"
+                        strokeLinecap="round"
+                        filter={ring.filter}
+                        animate={{
+                          strokeDashoffset: reducedMotion ? 0 : ring.direction * 550,
+                        }}
+                        transition={{
+                          duration: 7.5,
+                          repeat: reducedMotion ? 0 : Infinity,
+                          ease: "linear",
+                        }}
+                      />
+                    </g>
+                  ))}
+
                   {BRANCHES.map((b, i) => {
                     const left = i < 3;
+                    const row = i % 3;
                     const y = INTRO_ROW_FRAC[i % 3] * h;
-                    const sx = left
-                      ? introCx - introR - BRANCH_GAP
-                      : introCx + introR + BRANCH_GAP;
+                    /* Cada servicio aterriza sobre la elipse periférica. La
+                       cara anterior queda completamente libre. */
+                    const nodeY = cy + (y - cy) * 0.62;
+                    const normalizedY = Math.min(
+                      0.999,
+                      Math.abs(nodeY - cy) / haloRy,
+                    );
+                    const cortexHalfWidth =
+                      haloRx * Math.sqrt(1 - normalizedY * normalizedY);
+                    const nodeX = left
+                      ? introCx - cortexHalfWidth
+                      : introCx + cortexHalfWidth;
                     const ex = left
                       ? INTRO_LABEL_FRAC * w + 22
                       : w - INTRO_LABEL_FRAC * w - 22;
-                    const dx = (ex - sx) * 0.55;
+                    const span = Math.abs(ex - nodeX);
+                    const direction = left ? -1 : 1;
+                    const inward = -direction;
+                    const accent = left ? "#76A9FF" : "#FF9660";
+                    const glowFilter = `url(#synapse-glow-${left ? "cool" : "warm"})`;
+                    const controlA = {
+                      x: nodeX + direction * Math.max(56, span * 0.22),
+                      y: nodeY + (row === 1 ? 0 : row === 0 ? -18 : 18),
+                    };
+                    const controlB = {
+                      x: ex - direction * Math.max(46, span * 0.24),
+                      y: y + (row === 1 ? 0 : row === 0 ? 12 : -12),
+                    };
+                    const cortex = { x: nodeX, y: nodeY };
+                    const end = { x: ex, y };
+                    const path = `M ${cortex.x} ${cortex.y} C ${controlA.x} ${controlA.y}, ${controlB.x} ${controlB.y}, ${end.x} ${end.y}`;
+                    const flowPath = left
+                      ? `M ${end.x} ${end.y} C ${controlB.x} ${controlB.y}, ${controlA.x} ${controlA.y}, ${cortex.x} ${cortex.y}`
+                      : path;
+                    const strandOffsets = [-8, -5, -2.5, 0, 2.5, 5, 8];
+                    const strandPaths = strandOffsets.map((offset, strand) => {
+                      const twist = (strand % 2 === 0 ? 1 : -1) * (3 + row * 1.4);
+                      return `M ${cortex.x} ${cortex.y + offset * 0.14} C ${controlA.x} ${controlA.y + offset + twist}, ${controlB.x} ${controlB.y - offset * 0.7}, ${end.x} ${end.y + offset * 0.06}`;
+                    });
+                    const junctionA = cubicPoint(
+                      cortex,
+                      controlA,
+                      controlB,
+                      end,
+                      0.34,
+                    );
+                    const junctionB = cubicPoint(
+                      cortex,
+                      controlA,
+                      controlB,
+                      end,
+                      0.68,
+                    );
+                    const terminalEdge = left
+                      ? INTRO_LABEL_FRAC * w + 4
+                      : w - INTRO_LABEL_FRAC * w - 4;
+                    const gradient = `url(#synapse-${left ? "left" : "right"})`;
+
                     return (
                       <g key={b.label}>
-                        <motion.path
-                          d={`M ${sx} ${cy} C ${sx + dx} ${cy}, ${ex - dx} ${y}, ${ex} ${y}`}
+                        <path
+                          id={`fiber-data-${i}`}
+                          d={flowPath}
                           fill="none"
-                          stroke="#AD74C3"
-                          strokeOpacity={0.45}
-                          strokeWidth={1.25}
+                          stroke="none"
+                        />
+                        {/* Dos empalmes tangenciales cosen cada puerto al halo
+                            sin proyectar ninguna raíz hacia la cara central. */}
+                        {[-1, 1].map((rootDirection) => {
+                          const rootEndX = nodeX + inward * 7;
+                          const rootEndY = nodeY + rootDirection * 16;
+                          return (
+                            <g key={rootDirection}>
+                              <path
+                                d={`M ${nodeX} ${nodeY} Q ${nodeX + inward * 3} ${nodeY + rootDirection * 8}, ${rootEndX} ${rootEndY}`}
+                                fill="none"
+                                stroke={accent}
+                                strokeOpacity={0.32}
+                                strokeWidth={0.85}
+                                strokeLinecap="round"
+                              />
+                              <circle
+                                cx={rootEndX}
+                                cy={rootEndY}
+                                r={1.35}
+                                fill={accent}
+                                opacity={0.58}
+                              />
+                            </g>
+                          );
+                        })}
+
+                        {/* Halo volumétrico del ramal exterior. */}
+                        <motion.path
+                          d={path}
+                          fill="none"
+                          stroke={accent}
+                          strokeOpacity={0.13}
+                          strokeWidth={15}
                           strokeLinecap="round"
-                          initial={{ pathLength: 0 }}
-                          whileInView={{ pathLength: 1 }}
+                          filter={glowFilter}
+                          initial={{ pathLength: 0, opacity: 0 }}
+                          whileInView={{ pathLength: 1, opacity: 1 }}
                           viewport={{ once: true, margin: "-80px" }}
                           transition={{
-                            duration: 0.8,
-                            delay: 0.1 + i * 0.07,
+                            duration: 1,
+                            delay: 0.08 + i * 0.06,
                             ease: [0.22, 1, 0.36, 1],
                           }}
                         />
-                        {/* viewBox en píxeles reales: el círculo sale redondo */}
-                        <circle cx={ex} cy={y} r={3.5} fill="#D9B8E6" />
+
+                        {/* Siete filamentos con torsiones independientes crean
+                            volumen alrededor de la espina óptica central. */}
+                        {strandPaths.map((strandPath, strand) => (
+                          <motion.path
+                            key={strand}
+                            d={strandPath}
+                            fill="none"
+                            stroke={gradient}
+                            strokeWidth={strand === 3 ? 1.25 : 0.48 + (strand % 3) * 0.12}
+                            strokeOpacity={strand === 3 ? 0.9 : 0.3 + (strand % 4) * 0.1}
+                            strokeLinecap="round"
+                            initial={{ pathLength: 0, opacity: 0 }}
+                            whileInView={{ pathLength: 1, opacity: 1 }}
+                            viewport={{ once: true, margin: "-80px" }}
+                            transition={{
+                              duration: 0.95 + strand * 0.055,
+                              delay: 0.08 + i * 0.055 + strand * 0.018,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                          />
+                        ))}
+
+                        {/* Espina luminosa: compacta el haz sin convertirlo en
+                            una línea vectorial uniforme. */}
+                        <motion.path
+                          d={path}
+                          fill="none"
+                          stroke={gradient}
+                          strokeWidth={1.5}
+                          strokeLinecap="round"
+                          filter={glowFilter}
+                          initial={{ pathLength: 0, opacity: 0 }}
+                          whileInView={{ pathLength: 1, opacity: 1 }}
+                          viewport={{ once: true, margin: "-80px" }}
+                          transition={{
+                            duration: 0.9,
+                            delay: 0.12 + i * 0.06,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        />
+
+                        {/* Flujo de datos: una trama mínima viaja desde la
+                            corteza hacia cada capacidad. */}
+                        <motion.path
+                          d={path}
+                          fill="none"
+                          stroke={left ? "#BFD8FF" : "#FFD3B7"}
+                          strokeWidth={0.9}
+                          strokeLinecap="round"
+                          strokeDasharray="1 10 0.5 16"
+                          initial={{ opacity: 0, strokeDashoffset: 0 }}
+                          whileInView={{ opacity: 0.88 }}
+                          animate={{
+                            strokeDashoffset: reducedMotion ? 0 : left ? 64 : -64,
+                          }}
+                          viewport={{ once: true, margin: "-80px" }}
+                          transition={{
+                            opacity: {
+                              duration: 0.5,
+                              delay: 0.55 + i * 0.06,
+                            },
+                            strokeDashoffset: {
+                              duration: 2.6 + (i % 3) * 0.25,
+                              repeat: reducedMotion ? 0 : Infinity,
+                              ease: "linear",
+                            },
+                          }}
+                        />
+
+                        {/* Código microscópico viajando en la dirección real
+                            del flujo: entra por 01–03 y sale por 04–06. */}
+                        <text
+                          fill={accent}
+                          fillOpacity={0.46}
+                          fontSize={5.2}
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                          letterSpacing={2.1}
+                        >
+                          <textPath href={`#fiber-data-${i}`} startOffset="-24%">
+                            01001 · 11010 · 00111 · 10100
+                            {!reducedMotion && (
+                              <animate
+                                attributeName="startOffset"
+                                from="-32%"
+                                to="92%"
+                                dur={`${8.2 + row * 0.8}s`}
+                                repeatCount="indefinite"
+                              />
+                            )}
+                          </textPath>
+                        </text>
+
+                        {/* Puerto óptico sobre el anillo periférico. */}
+                        <motion.circle
+                          cx={nodeX}
+                          cy={nodeY}
+                          r={13}
+                          fill={accent}
+                          initial={{ opacity: 0 }}
+                          whileInView={{ opacity: 0.14 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.6, delay: 0.24 + i * 0.06 }}
+                        />
+                        <motion.circle
+                          cx={nodeX}
+                          cy={nodeY}
+                          r={6.5}
+                          fill="none"
+                          stroke={accent}
+                          strokeWidth={1}
+                          initial={{ opacity: 0, scale: 0.4 }}
+                          whileInView={{ opacity: 0.5, scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{
+                            duration: 0.55,
+                            delay: 0.22 + i * 0.06,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        />
+                        <circle
+                          cx={nodeX}
+                          cy={nodeY}
+                          r={2.75}
+                          fill="#F8EDFB"
+                          filter={glowFilter}
+                        />
+
+                        {/* Dos relés apoyados exactamente sobre la Bézier. */}
+                        {[junctionA, junctionB].map((junction, junctionIndex) => (
+                          <motion.circle
+                            key={junctionIndex}
+                            cx={junction.x}
+                            cy={junction.y}
+                            r={junctionIndex === 0 ? 2 : 1.6}
+                            fill={accent}
+                            stroke="#1E0A2E"
+                            strokeWidth={1.5}
+                            initial={{ opacity: 0, scale: 0 }}
+                            whileInView={{ opacity: 0.86, scale: 1 }}
+                            viewport={{ once: true }}
+                            transition={{
+                              duration: 0.4,
+                              delay:
+                                0.48 + i * 0.06 + junctionIndex * 0.12,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                          />
+                        ))}
+
+                        {/* Terminal: el trazo no acaba en un punto aislado,
+                            sino en un pequeño rail que entra en la etiqueta. */}
+                        <line
+                          x1={ex}
+                          y1={y}
+                          x2={terminalEdge}
+                          y2={y}
+                          stroke={accent}
+                          strokeOpacity={0.72}
+                          strokeWidth={1}
+                        />
+                        <circle
+                          cx={ex}
+                          cy={y}
+                          r={10}
+                          fill={accent}
+                          opacity={0.1}
+                          filter={glowFilter}
+                        />
+                        <circle
+                          cx={ex}
+                          cy={y}
+                          r={4.5}
+                          fill="#1E0A2E"
+                          stroke={accent}
+                          strokeWidth={1.25}
+                        />
+                        <circle
+                          cx={ex}
+                          cy={y}
+                          r={1.65}
+                          fill="#FFF7FF"
+                          filter={glowFilter}
+                        />
                       </g>
                     );
                   })}
@@ -283,6 +724,7 @@ export default function BrainSection() {
 
               {BRANCHES.map((b, i) => {
                 const left = i < 3;
+                const accent = left ? "#8CB8FF" : "#FFAA79";
                 return (
                   <div
                     key={b.label}
@@ -294,10 +736,22 @@ export default function BrainSection() {
                       transform: left
                         ? "translate(-100%, -50%)"
                         : "translate(0, -50%)",
+                      filter: `drop-shadow(0 0 12px ${left ? "rgba(103,139,255,0.16)" : "rgba(255,126,73,0.14)"})`,
                     }}
                     className={`absolute w-40 ${left ? "text-right" : "text-left"}`}
                   >
-                    <p className="text-[15px] font-semibold text-white leading-snug">
+                    <span
+                      className="mb-1 block text-[9px] font-semibold tabular-nums tracking-[0.2em]"
+                      style={{ color: accent, textShadow: `0 0 10px ${accent}` }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <p
+                      className="text-[15px] font-semibold text-white leading-snug tracking-[-0.015em]"
+                      style={{
+                        textShadow: `0 0 18px ${left ? "rgba(112,154,255,0.28)" : "rgba(255,142,82,0.24)"}`,
+                      }}
+                    >
                       {b.label}
                     </p>
                   </div>

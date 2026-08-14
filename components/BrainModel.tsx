@@ -70,12 +70,15 @@ const vertexShader = /* glsl */ `
   uniform float uSize;
   uniform float uScale;   // altura del canvas en píxeles / (2·tan(fov/2))
   uniform vec2  uYRange;  // mínimo y máximo de Y, para normalizar el pulso
+  uniform vec2  uXRange;  // rango horizontal para iluminación direccional
 
   varying float vViewZ;
   varying float vNy;
+  varying float vNx;
 
   void main() {
     vNy = (position.y - uYRange.x) / max(uYRange.y - uYRange.x, 0.0001);
+    vNx = (position.x - uXRange.x) / max(uXRange.y - uXRange.x, 0.0001);
 
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vViewZ = -mv.z;
@@ -96,6 +99,7 @@ const fragmentShader = /* glsl */ `
 
   varying float vViewZ;
   varying float vNy;
+  varying float vNx;
 
   void main() {
     /* gl_PointCoord va de 0 a 1 dentro del cuadrado del punto. El smoothstep
@@ -121,6 +125,17 @@ const fragmentShader = /* glsl */ `
     float pulse = exp(-a * a);
     col = mix(col, vec3(1.0, 0.94, 1.0), pulse * 0.6);
 
+    /* Respiración central y luz direccional tomada de los haces: fría en el
+       hemisferio de entrada y cálida en el de salida. La mezcla es mínima
+       para no teñir la anatomía, pero une cerebro y fibras en un solo volumen. */
+    float breathe = 0.5 + 0.5 * sin(uTime * 1.35);
+    float core = exp(-pow((vNy - 0.5) / 0.32, 2.0));
+    vec3 coolLight = vec3(0.30, 0.54, 1.0);
+    vec3 warmLight = vec3(1.0, 0.42, 0.22);
+    vec3 directional = mix(coolLight, warmLight, smoothstep(0.18, 0.82, vNx));
+    col = mix(col, directional, (0.035 + 0.04 * breathe) * core);
+    col *= 0.94 + 0.12 * breathe * core;
+
     /* Los puntos de detrás aportan menos: con mezcla aditiva, si todos pesaran
        igual el centro de la nube se iría a blanco.
 
@@ -135,8 +150,6 @@ const fragmentShader = /* glsl */ `
 `;
 
 function BrainModelInner({
-  /* Rotación en radianes que viene del progreso de scroll de la sección. Se
-     lee con .get() dentro de useFrame para no provocar renders de React. */
   scrollRotation,
   reducedMotion,
 }: {
@@ -190,6 +203,7 @@ function BrainModelInner({
       /* Sin desplazar ni escalar: el shader normaliza sobre `position`, que es
          el atributo crudo, no la posición transformada. */
       yRange: [minY, maxY] as const,
+      xRange: [minX, maxX] as const,
       /* Distancia a cámara del punto más cercano y del más lejano, ya en
          unidades escaladas: con eso el degradado de profundidad usa el rango
          real de la nube en vez de constantes a ojo. */
@@ -210,6 +224,7 @@ function BrainModelInner({
       uSize: { value: POINT_SIZE },
       uScale: { value: 600 },
       uYRange: { value: [0, 1] },
+      uXRange: { value: [0, 1] },
       uDepth: { value: [4, 6] },
       uOpacity: { value: 0.85 },
     }),
@@ -229,22 +244,21 @@ function BrainModelInner({
         (size.height * viewport.dpr) /
         (2 * Math.tan((FOV / 2) * (Math.PI / 180)));
       material.uniforms.uYRange.value = [fit.yRange[0], fit.yRange[1]];
+      material.uniforms.uXRange.value = [fit.xRange[0], fit.xRange[1]];
       material.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
     }
 
-    const g = groupRef.current;
-    if (!g) return;
+    const group = groupRef.current;
+    if (!group) return;
 
-    /* Deriva constante + rotación de scroll. La deriva mantiene el objeto vivo
-       con la página quieta; el scroll manda cuando el usuario baja. */
+    /* Giro ambiental muy lento cuando la página está quieta, más la rotación
+       dirigida por el recorrido de scroll. */
     if (!reducedMotion) idle.current += dt * 0.055;
-    g.rotation.y = idle.current + scrollRotation.get();
+    group.rotation.y = idle.current + scrollRotation.get();
+
   });
 
   return (
-    /* El giro va en el grupo padre y el desplazamiento del pivote en el hijo.
-       Al revés (three aplica T·R·S sobre el mismo objeto) la nube giraría
-       alrededor del origen de su geometría y orbitaría en lugar de rotar. */
     <group ref={groupRef} scale={fit.scale}>
       <points
         geometry={geometry}

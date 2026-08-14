@@ -158,13 +158,12 @@ export default function HeroSection() {
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        /* flex-1 en columna: el bloque se centra en el espacio que sobra tras
-           el indicador, en vez de centrarse en la sección entera. Así los dos
-           no pueden solaparse por muy baja que sea la ventana.
-
-           El relleno cede en pantallas bajas: 232px fijos de padding eran lo
-           que empujaba los CTAs fuera del pliegue a 650px de alto. */
-        className="relative z-20 flex flex-1 flex-col items-center justify-center w-full max-w-5xl mx-auto px-6 pt-16 pb-6 [@media(min-height:820px)]:pt-24 [@media(min-height:820px)]:pb-10 text-center"
+        /* El contenido se centra en el área útil situada ENTRE el borde
+           inferior de la navbar (72px) y el final del hero. El indicador de
+           scroll es absoluto y no participa en el reparto: si estuviera en
+           flujo reservaría 96px abajo y desplazaría todo el bloque hacia
+           arriba. */
+        className="relative z-20 flex min-h-[100svh] flex-1 flex-col items-center justify-center w-full max-w-5xl mx-auto px-6 pt-[4.25rem] pb-0 text-center lg:pt-[4.5rem]"
       >
         <StaggeredHeadline
           lines={[
@@ -214,16 +213,15 @@ export default function HeroSection() {
         </div>
       </motion.div>
 
-      {/* Indicador de scroll. En flujo normal y no en absolute: así no puede
-          pisar nunca a los CTAs por baja que sea la ventana. Se oculta también
-          por altura, no solo por ancho: por debajo de 700px de alto ya no cabe
-          sin empujar los botones fuera del pliegue. */}
+      {/* Indicador superpuesto: no altera el centro geométrico del contenido.
+          Solo aparece cuando la altura deja espacio suficiente para que no
+          pueda acercarse a los CTAs. */}
       <a
         href="#vertientes"
         aria-label="Scroll"
         /* px-4 no es estético: ensancha el área de pulsación de 24 a 56px sin
            mover el icono. */
-        className={`hero-fade relative z-20 hidden md:[@media(min-height:700px)]:flex shrink-0 self-center px-4 pb-14 flex-col items-center gap-2 group ${FOCUS_RING}`}
+        className={`hero-fade absolute inset-x-0 bottom-0 z-20 mx-auto hidden w-fit md:[@media(min-height:820px)]:flex px-4 pb-14 flex-col items-center gap-2 group ${FOCUS_RING}`}
         style={{ animationDelay: "1.5s" }}
       >
         <span className="flex items-start justify-center w-6 h-10 rounded-full border border-white/35 group-hover:border-white/60 transition-colors duration-300 p-1.5">
