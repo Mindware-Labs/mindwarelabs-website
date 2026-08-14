@@ -295,17 +295,52 @@ export default function DarkMatterBackground() {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
 
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+
+  /* El bucle de r3f reprograma requestAnimationFrame incondicionalmente
+     mientras frameloop sea "always": no comprueba visibilidad. Sin esto, el
+     shader seguía pintando una pasada a pantalla completa por frame durante el
+     80% de la página donde el hero ni siquiera se ve, y también con la pestaña
+     en segundo plano. */
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry.isIntersecting),
+      { threshold: 0 },
+    );
+    io.observe(el);
+
+    const onVisibility = () =>
+      setTabVisible(document.visibilityState === "visible");
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  const running = !reducedMotion && onScreen && tabVisible;
+
   return (
-    <Canvas
-      /* El shader es de baja frecuencia: por encima de 1.5x el DPR solo se
-         gastan píxeles sin ganar detalle visible. */
-      dpr={[1, 1.5]}
-      gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
-      /* Sin movimiento no hay nada que reanimar: un solo frame y a dormir. */
-      frameloop={reducedMotion ? "demand" : "always"}
-      style={{ position: "absolute", inset: 0 }}
-    >
-      <Veils reducedMotion={reducedMotion} />
-    </Canvas>
+    <div ref={hostRef} className="absolute inset-0">
+      <Canvas
+        /* El shader es de baja frecuencia: por encima de 1.5x el DPR solo se
+           gastan píxeles sin ganar detalle visible. */
+        dpr={[1, 1.5]}
+        gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
+        /* "demand" en lugar de "never": deja de consumir GPU pero permite
+           repintar en un redimensionado, y el último frame sigue en pantalla. */
+        frameloop={running ? "always" : "demand"}
+        style={{ position: "absolute", inset: 0 }}
+      >
+        <Veils reducedMotion={reducedMotion} />
+      </Canvas>
+    </div>
   );
 }

@@ -4,6 +4,34 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Rampa de marca.
+
+   Vivía en tailwind.config.ts, que en Tailwind v4 no se carga solo: hace falta
+   una directiva @config y no había ninguna, así que aquel archivo no generaba
+   nada — `bg-primary` pintaba el gris casi negro de shadcn, no el ciruela.
+
+   Bloque propio y `static`: v4 elimina por defecto las variables de tema que
+   ninguna utilidad usa, así que sin `static` la rampa se definía y luego
+   desaparecía del CSS servido — comprobado, las variables salían vacías. Con
+   `static` se emiten siempre, y el mismo color sirve para utilidades
+   (`bg-brand-700`), para valores arbitrarios y para pasarlo a los shaders
+   desde JS.
+
+   Namespace `brand-` a propósito, para no chocar con los tokens semánticos de
+   shadcn (--primary, --accent), que son otra cosa. */
+@theme static {
+  --color-brand-50: #f8edfb;
+  --color-brand-100: #eadff0;
+  --color-brand-200: #d9b8e6;
+  --color-brand-400: #ad74c3;
+  --color-brand-500: #7a3a8e;
+  --color-brand-700: #522566;
+  --color-brand-900: #3d1a4e;
+  --color-brand-plum: #2a0e3f;
+  --color-brand-deep: #1e0a2e;
+  --color-brand-ink: #1b0b2e;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -129,15 +157,6 @@
     @apply font-sans;
     scroll-behavior: smooth;
   }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    .animate-marquee,
-    .text-shimmer {
-      animation: none;
-    }
-  }
   ::selection {
     background: #ad74c3;
     color: #fff;
@@ -173,4 +192,60 @@
 .text-shimmer {
   background-size: 200% auto;
   animation: shimmer 6s linear infinite;
+}
+
+/* Entrada del hero.
+
+   Va en CSS y no en framer-motion porque el estado inicial de framer es lo que
+   se sirve en el HTML: el titular —elemento LCP— no aparecía hasta que el
+   bundle hidrataba, y con JS desactivado no aparecía nunca. Estos keyframes
+   arrancan en el primer pintado. */
+@keyframes hero-rise {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.hero-word {
+  animation: hero-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-fade {
+  animation: hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Motion reducido.
+
+   Este bloque va SIN capa y al final del archivo a propósito. Estaba dentro de
+   @layer base, y el CSS sin capa gana a cualquier capa: la regla .text-shimmer
+   de arriba lo anulaba y el brillo seguía corriendo para quien había pedido
+   menos movimiento. Comprobado en el navegador antes de moverlo. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .text-shimmer,
+  .animate-ping {
+    animation: none;
+  }
+  /* La entrada no se elimina, se resuelve al instante: quitarla dejaría el
+     contenido en su estado inicial, es decir, invisible. */
+  .hero-word,
+  .hero-fade {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
 }

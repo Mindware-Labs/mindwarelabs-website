@@ -1,26 +1,30 @@
 "use client";
 
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRef } from "react";
 import { useLang } from "@/components/LangProvider";
-import { revealSpring } from "@/components/Reveal";
 
 const DarkMatterBackground = dynamic(
   () => import("@/components/DarkMatterBackground"),
   { ssr: false, loading: () => null },
 );
 
-/* Botón magnético: se desplaza hacia el cursor cuando entra en su radio.
-   Solo con puntero fino — en táctil no hay hover que seguir y el offset se
-   quedaría pegado tras el tap. */
+/* Único destino real que existe hoy. El correo ya está publicado en el JSON-LD
+   del layout, así que no expone nada nuevo. Sustituir por la URL de agenda
+   cuando exista. */
+const CONTACT_HREF = "mailto:labsmindware@gmail.com";
+
+/* Anillo de foco compartido: sobre el ciruela del hero el anillo por defecto
+   del navegador es prácticamente invisible. */
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D9B8E6]";
+
+/* Desplazamiento máximo del efecto magnético, en píxeles. Sin tope, un cursor
+   lejano arrastraba el botón fuera de donde el usuario había apuntado. */
+const MAGNET_MAX = 10;
+
 function Magnetic({
   children,
   strength = 0.28,
@@ -44,8 +48,10 @@ function Magnetic({
           return;
         const r = ref.current?.getBoundingClientRect();
         if (!r) return;
-        x.set((e.clientX - (r.left + r.width / 2)) * strength);
-        y.set((e.clientY - (r.top + r.height / 2)) * strength);
+        const clamp = (v: number) =>
+          Math.max(-MAGNET_MAX, Math.min(MAGNET_MAX, v));
+        x.set(clamp((e.clientX - (r.left + r.width / 2)) * strength));
+        y.set(clamp((e.clientY - (r.top + r.height / 2)) * strength));
       }}
       onPointerLeave={() => {
         x.set(0);
@@ -57,55 +63,54 @@ function Magnetic({
   );
 }
 
-/* Titular revelado palabra por palabra: cada una sube desde detrás de una
-   máscara overflow-hidden, con física spring en lugar de easing fijo. */
+/* Titular revelado palabra por palabra.
+
+   La animación es CSS y no framer-motion a propósito. Con framer, el estado
+   `initial` es lo que se sirve en el HTML: cada palabra salía a translateY(115%)
+   dentro de una máscara y el titular —que es el elemento LCP— no aparecía hasta
+   que el bundle hidrataba. Con keyframes CSS arranca en el primer pintado, sin
+   depender de JS, y sigue funcionando con JS desactivado. */
 function StaggeredHeadline({
   lines,
 }: {
   lines: { text: string; accent: boolean }[];
 }) {
+  let index = 0;
   return (
-    <motion.h1
-      /* Cada palabra va en su propio inline-block y la separación es margen,
-         no un espacio de texto: sin aria-label los lectores de pantalla (y el
-         copiar/pegar) leerían "SoftwareBuiltAround". */
-      aria-label={lines.map((l) => l.text).join(" ")}
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.05, delayChildren: 0.2 } },
-      }}
-      /* El tope de 4.5rem no es estético: a 6.6vw las cuatro líneas medían
-         450px y el hero se iba a 1029px en un portátil de 900, empujando el
-         indicador de scroll encima de los CTAs. */
-      className="text-[clamp(2.25rem,5.2vw,4.5rem)] font-bold text-white leading-[1.0] tracking-[-0.035em] text-balance"
+    <h1
+      /* El tope de 4.5rem evita que las cuatro líneas desborden en pantallas
+         anchas; el término vh evita que desborden en pantallas bajas, que es
+         donde los CTAs se caían del pliegue. */
+      className="text-[clamp(2.25rem,min(5.2vw,7.4vh),4.5rem)] font-bold text-white leading-[1.0] tracking-[-0.035em] text-balance"
     >
       {lines.map((line, li) => (
         <span key={li} className="block">
-          {line.text.split(" ").map((word, wi) => (
-            <span
-              key={wi}
-              className="inline-block overflow-hidden align-bottom mr-[0.24em] last:mr-0"
-            >
-              <motion.span
-                variants={{
-                  hidden: { y: "115%" },
-                  visible: { y: 0, transition: revealSpring },
-                }}
-                className={`inline-block ${
-                  line.accent
-                    ? "text-shimmer bg-[linear-gradient(90deg,#D9B8E6,#AD74C3,#D9B8E6)] bg-clip-text text-transparent"
-                    : ""
-                }`}
-              >
-                {word}
-              </motion.span>
-            </span>
-          ))}
+          {line.text.split(" ").map((word, wi, words) => {
+            const delay = 0.2 + index++ * 0.05;
+            return (
+              <span key={wi}>
+                {/* La máscara recorta la palabra mientras sube. */}
+                <span className="inline-block overflow-hidden align-bottom">
+                  <span
+                    className={`hero-word inline-block ${
+                      line.accent
+                        ? "text-shimmer bg-[linear-gradient(90deg,#D9B8E6,#AD74C3,#D9B8E6)] bg-clip-text text-transparent"
+                        : ""
+                    }`}
+                    style={{ animationDelay: `${delay}s` }}
+                  >
+                    {word}
+                  </span>
+                </span>
+                {/* Espacio real y no margen: con margen, el texto copiado y el
+                    buscador del navegador recibían "SoftwareBuiltAround". */}
+                {wi < words.length - 1 ? " " : null}
+              </span>
+            );
+          })}
         </span>
       ))}
-    </motion.h1>
+    </h1>
   );
 }
 
@@ -155,24 +160,28 @@ export default function HeroSection() {
         style={{ y: contentY, opacity: contentOpacity }}
         /* flex-1 en columna: el bloque se centra en el espacio que sobra tras
            el indicador, en vez de centrarse en la sección entera. Así los dos
-           no pueden solaparse por muy baja que sea la ventana. */
-        className="relative z-20 flex flex-1 flex-col justify-center w-full max-w-5xl mx-auto px-6 pt-24 pb-10 text-center"
+           no pueden solaparse por muy baja que sea la ventana.
+
+           El relleno cede en pantallas bajas: 232px fijos de padding eran lo
+           que empujaba los CTAs fuera del pliegue a 650px de alto. */
+        className="relative z-20 flex flex-1 flex-col justify-center w-full max-w-5xl mx-auto px-6 pt-16 pb-6 [@media(min-height:820px)]:pt-24 [@media(min-height:820px)]:pb-10 text-center"
       >
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={revealSpring}
-        >
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.04] backdrop-blur-md px-4 py-1.5 mb-8">
+        <div className="hero-fade" style={{ animationDelay: "0s" }}>
+          {/* border-white/35: a white/12 el borde daba 1.40:1 contra el fondo,
+              por debajo del 3:1 que WCAG 1.4.11 pide a los elementos no
+              textuales. Medido: /30 se queda en 2.62 y /35 llega a 3.11. */}
+          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/35 bg-white/[0.04] backdrop-blur-md px-4 py-1.5 mb-8">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#AD74C3] opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#AD74C3]" />
             </span>
-            <span className="text-[#D9B8E6] text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.2em]">
+            {/* Tamaños en rem y no en px: en px el texto ignoraba por completo
+                la preferencia de tamaño de fuente del usuario (WCAG 1.4.4). */}
+            <span className="text-[#D9B8E6] text-[0.625rem] md:text-[0.6875rem] font-semibold uppercase tracking-[0.2em]">
               {h.eyebrow}
             </span>
           </span>
-        </motion.div>
+        </div>
 
         <StaggeredHeadline
           lines={[
@@ -183,27 +192,23 @@ export default function HeroSection() {
           ]}
         />
 
-        <motion.p
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...revealSpring, delay: 0.45 }}
+        <p
           /* 65% y no 55%: a 55 el párrafo se quedaba en 3.8:1 sobre el fondo
              cuando el barrido lo cruza — por debajo de AA. */
-          className="mt-8 mx-auto max-w-xl text-base md:text-[17px] text-white/65 leading-relaxed text-pretty"
+          className="hero-fade mt-8 mx-auto max-w-xl text-base md:text-[1.0625rem] text-white/65 leading-relaxed text-pretty"
+          style={{ animationDelay: "0.45s" }}
         >
           {h.sub}
-        </motion.p>
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...revealSpring, delay: 0.55 }}
-          className="mt-10 flex flex-col sm:flex-row gap-3 justify-center items-center"
+        <div
+          className="hero-fade mt-10 flex flex-col sm:flex-row gap-3 justify-center items-center"
+          style={{ animationDelay: "0.55s" }}
         >
           <Magnetic>
             <a
-              href="#contact"
-              className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-white text-[#1B0B2E] font-semibold text-[15px] shadow-[0_8px_40px_-8px_rgba(173,116,195,0.6)] hover:shadow-[0_12px_50px_-6px_rgba(173,116,195,0.85)] transition-shadow duration-300"
+              href={CONTACT_HREF}
+              className={`group relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-white text-[#1B0B2E] font-semibold text-[0.9375rem] shadow-[0_8px_40px_-8px_rgba(173,116,195,0.6)] hover:shadow-[0_12px_50px_-6px_rgba(173,116,195,0.85)] transition-shadow duration-300 ${FOCUS_RING}`}
             >
               {/* Barrido de brillo al pasar el cursor */}
               <span
@@ -217,33 +222,35 @@ export default function HeroSection() {
 
           <Magnetic strength={0.18}>
             <a
-              href="#services"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-white/18 bg-white/[0.03] backdrop-blur-md text-white/85 font-medium text-[15px] hover:bg-white/[0.08] hover:border-white/35 hover:text-white transition-colors duration-300"
+              href="#vertientes"
+              className={`inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-white/35 bg-white/[0.03] backdrop-blur-md text-white/85 font-medium text-[0.9375rem] hover:bg-white/[0.08] hover:border-white/55 hover:text-white transition-colors duration-300 ${FOCUS_RING}`}
             >
               {h.ctaSecondary}
             </a>
           </Magnetic>
-        </motion.div>
+        </div>
       </motion.div>
 
       {/* Indicador de scroll. En flujo normal y no en absolute: así no puede
-          pisar nunca a los CTAs por baja que sea la ventana. */}
-      <motion.a
+          pisar nunca a los CTAs por baja que sea la ventana. Se oculta también
+          por altura, no solo por ancho: por debajo de 700px de alto ya no cabe
+          sin empujar los botones fuera del pliegue. */}
+      <a
         href="#vertientes"
         aria-label="Scroll"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 0.6 }}
-        className="relative z-20 hidden md:flex shrink-0 self-center pb-14 flex-col items-center gap-2 group"
+        /* px-4 no es estético: ensancha el área de pulsación de 24 a 56px sin
+           mover el icono. */
+        className={`hero-fade relative z-20 hidden md:[@media(min-height:700px)]:flex shrink-0 self-center px-4 pb-14 flex-col items-center gap-2 group ${FOCUS_RING}`}
+        style={{ animationDelay: "1.5s" }}
       >
-        <span className="flex items-start justify-center w-6 h-10 rounded-full border border-white/20 group-hover:border-white/45 transition-colors duration-300 p-1.5">
+        <span className="flex items-start justify-center w-6 h-10 rounded-full border border-white/35 group-hover:border-white/60 transition-colors duration-300 p-1.5">
           <motion.span
             animate={{ y: [0, 14, 0], opacity: [1, 0.2, 1] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
             className="w-1 h-2 rounded-full bg-[#AD74C3]"
           />
         </span>
-      </motion.a>
+      </a>
     </section>
   );
 }
