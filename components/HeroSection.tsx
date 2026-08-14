@@ -42,7 +42,7 @@ function Magnetic({
     <motion.span
       ref={ref}
       style={{ x: sx, y: sy }}
-      className="inline-block [@media(hover:none)]:!translate-x-0 [@media(hover:none)]:!translate-y-0"
+      className="block w-full sm:w-64 [@media(hover:none)]:!translate-x-0 [@media(hover:none)]:!translate-y-0"
       onPointerMove={(e) => {
         if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
           return;
@@ -81,7 +81,7 @@ function StaggeredHeadline({
       /* El tope de 4.5rem evita que las cuatro líneas desborden en pantallas
          anchas; el término vh evita que desborden en pantallas bajas, que es
          donde los CTAs se caían del pliegue. */
-      className="text-[clamp(2.25rem,min(5.2vw,7.4vh),4.5rem)] font-bold text-white leading-[1.0] tracking-[-0.035em] text-balance"
+      className="w-full max-w-4xl mx-auto text-center text-[clamp(2.25rem,min(5.2vw,7.4vh),4.5rem)] font-bold text-white leading-[1.0] tracking-[-0.035em] text-balance"
     >
       {lines.map((line, li) => (
         <span key={li} className="block">
@@ -164,25 +164,8 @@ export default function HeroSection() {
 
            El relleno cede en pantallas bajas: 232px fijos de padding eran lo
            que empujaba los CTAs fuera del pliegue a 650px de alto. */
-        className="relative z-20 flex flex-1 flex-col justify-center w-full max-w-5xl mx-auto px-6 pt-16 pb-6 [@media(min-height:820px)]:pt-24 [@media(min-height:820px)]:pb-10 text-center"
+        className="relative z-20 flex flex-1 flex-col items-center justify-center w-full max-w-5xl mx-auto px-6 pt-16 pb-6 [@media(min-height:820px)]:pt-24 [@media(min-height:820px)]:pb-10 text-center"
       >
-        <div className="hero-fade" style={{ animationDelay: "0s" }}>
-          {/* border-white/35: a white/12 el borde daba 1.40:1 contra el fondo,
-              por debajo del 3:1 que WCAG 1.4.11 pide a los elementos no
-              textuales. Medido: /30 se queda en 2.62 y /35 llega a 3.11. */}
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/35 bg-white/[0.04] backdrop-blur-md px-4 py-1.5 mb-8">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#AD74C3] opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#AD74C3]" />
-            </span>
-            {/* Tamaños en rem y no en px: en px el texto ignoraba por completo
-                la preferencia de tamaño de fuente del usuario (WCAG 1.4.4). */}
-            <span className="text-[#D9B8E6] text-[0.625rem] md:text-[0.6875rem] font-semibold uppercase tracking-[0.2em]">
-              {h.eyebrow}
-            </span>
-          </span>
-        </div>
-
         <StaggeredHeadline
           lines={[
             { text: h.line1, accent: false },
@@ -195,20 +178,20 @@ export default function HeroSection() {
         <p
           /* 65% y no 55%: a 55 el párrafo se quedaba en 3.8:1 sobre el fondo
              cuando el barrido lo cruza — por debajo de AA. */
-          className="hero-fade mt-8 mx-auto max-w-xl text-base md:text-[1.0625rem] text-white/65 leading-relaxed text-pretty"
+          className="hero-fade w-full mt-8 mx-auto max-w-xl text-center text-base md:text-[1.0625rem] text-white/65 leading-relaxed text-pretty"
           style={{ animationDelay: "0.45s" }}
         >
           {h.sub}
         </p>
 
         <div
-          className="hero-fade mt-10 flex flex-col sm:flex-row gap-3 justify-center items-center"
+          className="hero-fade mt-10 mx-auto flex w-full max-w-64 flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row"
           style={{ animationDelay: "0.55s" }}
         >
           <Magnetic>
             <a
               href={CONTACT_HREF}
-              className={`group relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-white text-[#1B0B2E] font-semibold text-[0.9375rem] shadow-[0_8px_40px_-8px_rgba(173,116,195,0.6)] hover:shadow-[0_12px_50px_-6px_rgba(173,116,195,0.85)] transition-shadow duration-300 ${FOCUS_RING}`}
+              className={`group relative flex w-full items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-white text-[#1B0B2E] font-semibold text-[0.9375rem] shadow-[0_8px_40px_-8px_rgba(173,116,195,0.6)] hover:shadow-[0_12px_50px_-6px_rgba(173,116,195,0.85)] transition-shadow duration-300 ${FOCUS_RING}`}
             >
               {/* Barrido de brillo al pasar el cursor */}
               <span
@@ -223,7 +206,7 @@ export default function HeroSection() {
           <Magnetic strength={0.18}>
             <a
               href="#vertientes"
-              className={`inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-white/35 bg-white/[0.03] backdrop-blur-md text-white/85 font-medium text-[0.9375rem] hover:bg-white/[0.08] hover:border-white/55 hover:text-white transition-colors duration-300 ${FOCUS_RING}`}
+              className={`flex w-full items-center justify-center gap-2 px-6 py-4 rounded-full border border-white/35 bg-white/[0.03] backdrop-blur-md text-white/85 font-medium text-[0.9375rem] hover:bg-white/[0.08] hover:border-white/55 hover:text-white transition-colors duration-300 ${FOCUS_RING}`}
             >
               {h.ctaSecondary}
             </a>

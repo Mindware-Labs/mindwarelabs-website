@@ -4,7 +4,6 @@ export const en = {
     cta: "Book a Call",
   },
   hero: {
-    eyebrow: "Custom Software Studio · Based in Latin America",
     line1: "Software Built Around",
     line2: "Your Business.",
     line3: "Not Off-the-Shelf",
@@ -159,7 +158,6 @@ export const es: typeof en = {
     cta: "Agendar llamada",
   },
   hero: {
-    eyebrow: "Estudio de Software a Medida · Con base en Latinoamérica",
     line1: "Software Diseñado para",
     line2: "Tu Negocio.",
     line3: "Sin Soluciones",
