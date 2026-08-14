@@ -185,11 +185,6 @@ export default function HeroSection() {
               href={CONTACT_HREF}
               className={`group relative flex w-full items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-white text-[#1B0B2E] font-semibold text-[0.9375rem] shadow-[0_8px_40px_-8px_rgba(173,116,195,0.6)] hover:shadow-[0_12px_50px_-6px_rgba(173,116,195,0.85)] transition-shadow duration-300 ${FOCUS_RING}`}
             >
-              {/* Barrido de brillo al pasar el cursor */}
-              <span
-                aria-hidden
-                className="absolute inset-0 -translate-x-[150%] group-hover:translate-x-[150%] transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-[#AD74C3]/25 to-transparent skew-x-12"
-              />
               <span className="relative">{h.ctaPrimary}</span>
               <ArrowRight className="relative w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
             </a>
