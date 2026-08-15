@@ -26,6 +26,8 @@ export const en = {
     builtWith: "Built with",
   },
   services: {
+    /* Ya no se pinta en BrainSection —el titular carga solo con el mensaje—,
+       pero ServicesSection (hoy fuera de la página) sigue leyéndola. */
     eyebrow: "Software Engineering, End to End",
     heading1: "Six capabilities.",
     heading2: "One connected brain.",

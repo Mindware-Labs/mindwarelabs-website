@@ -6,8 +6,8 @@ import dynamic from "next/dynamic";
 import { useRef } from "react";
 import { useLang } from "@/components/LangProvider";
 
-const FlowFieldBackground = dynamic(
-  () => import("@/components/FlowFieldBackground"),
+const ApertureBackground = dynamic(
+  () => import("@/components/ApertureBackground"),
   { ssr: false, loading: () => null },
 );
 
@@ -128,25 +128,26 @@ export default function HeroSection() {
   return (
     /* El color de respaldo es el centro del degradado del shader: mientras el
        canvas carga (ssr:false) la sección ya está en el ciruela correcto y no
-       hay destello negro. */
+       hay destello negro. Es un escalón más hondo que la rampa del resto del
+       sitio porque el fondo del hero SUMA luz sobre él (§ ApertureBackground)
+       y necesita lienzo oscuro; el resto de secciones sigue en #2A0E3F. */
     <section
       data-navbar-theme="dark"
-      className="relative isolate min-h-[100svh] flex flex-col overflow-hidden bg-[#2A0E3F]"
+      className="relative isolate min-h-[100svh] flex flex-col overflow-hidden bg-[#210B31]"
     >
-      {/* Campo de corriente — WebGL, un solo draw call.
+      {/* El haz enfocado — WebGL, un solo draw call.
 
-          Ya no hay encima la capa CSS de puntos a 38px que llevaba antes. Una
-          rejilla de paso fijo sobre unas líneas de corriente curvas se lee como
-          dos sistemas que no tienen nada que ver, y en el hueco central
-          reintroducía densidad justo donde el shader se ocupa de quitarla. La
-          continuidad con el resto del sitio la sostiene la rampa de marca, no
-          el mismo patrón repetido en cada sección. */}
+          No hay encima ninguna capa CSS de puntos ni de rejilla. Un patrón de
+          paso fijo por delante de un espacio con profundidad de campo se lee
+          como dos sistemas que no tienen nada que ver: uno pegado al cristal y
+          otro detrás. La continuidad con el resto del sitio la sostiene la
+          rampa de marca, no el mismo patrón repetido en cada sección. */}
       <motion.div
         aria-hidden
         style={{ scale: bgScale }}
         className="absolute inset-0 z-0"
       >
-        <FlowFieldBackground />
+        <ApertureBackground />
       </motion.div>
 
       <motion.div

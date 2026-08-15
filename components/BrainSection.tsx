@@ -33,6 +33,11 @@ import {
   useState,
 } from "react";
 import { useLang } from "@/components/LangProvider";
+import {
+  anchorDirection,
+  presentedDirection,
+  serviceRotation,
+} from "@/components/BrainModel";
 
 const BrainCanvas = dynamic(() => import("@/components/BrainCanvas"), {
   ssr: false,
@@ -70,22 +75,18 @@ const ACCENTS = [
    cruzando por encima del cerebro en vez de tocarlo.
    ───────────────────────────────────────────────────────────────────────── */
 
-/* Radio de amarre en fracción del lado de la caja del cerebro. El anillo de
-   órbita vive en 0.45, pero la NUBE es más pequeña: medida sobre las 8.625
-   partículas en 24 ángulos de giro, su silueta cae entre 0.337 y 0.407 en las
-   seis direcciones de amarre. Con 0.345 el terminal muerde siempre la corteza
-   —como mucho 4 px fuera en el giro más desfavorable— en lugar de quedarse
-   flotando en el vacío que separa el anillo del tejido. */
-const LAND = 0.345;
-
 /* Separación entre el borde interior de la tarjeta y el arranque de la fibra:
    la fibra nace de la barra de acento, no pegada al texto. */
 const GAP = 12;
 
-/* El amarre es RADIAL respecto a la tarjeta —no un ángulo fijo—, y este
-   pequeño desvío en grados abre el abanico para que las seis fibras no se
-   amontonen en el ecuador. */
-const SPLAY = [9, -9, 0, 0, -9, 9] as const;
+/* Radio de amarre en fracción del lado de la caja. No sale de la silueta sino
+   de dónde cae de verdad la región encendida: replicando el casquete del shader
+   sobre las 8.625 partículas, el centro visual de cada una de las seis regiones
+   —ya presentada hacia su tarjeta— queda en 0.278 veces su dirección
+   proyectada, y la superficie en esa misma dirección en 0.385. El terminal va
+   en medio, así que llega al borde exterior de la región y el halo la cubre
+   entera en vez de quedarse corto o pasarse de largo. */
+const CORTEX_R = 0.33;
 
 /* Tiradores de la cúbica en fracción de la cuerda, acotados: la fibra sale
    horizontal de la tarjeta y entra perpendicular a la corteza. */
@@ -143,20 +144,30 @@ function cubic(a: Point, b: Point, c: Point, d: Point) {
 
 function buildConnector(card: Rect, brain: Brain, index: number): Connector {
   const side = index % 2 === 0 ? -1 : 1; // -1: tarjeta a la izquierda
-  const rim = brain.size * LAND;
+  const rim = brain.size * CORTEX_R;
 
   const start = {
     x: side === -1 ? card.x + card.w + GAP : card.x - GAP,
     y: card.y + card.h / 2,
   };
 
-  const angle =
-    Math.atan2(start.y - brain.cy, start.x - brain.cx) + SPLAY[index] * DEG;
-  const normal = { x: Math.cos(angle), y: Math.sin(angle) };
+  /* El amarre ya no se deduce de dónde está la tarjeta: es el SITIO que esa
+     disciplina ocupa en la corteza, proyectado en pantalla con el cerebro ya
+     orientado hacia ella. La fibra termina exactamente donde el shader
+     enciende el tejido y donde vive el marcador. Antes era un punto radial
+     respecto a la tarjeta —geometría de la interfaz, no del cerebro— y por eso
+     daba igual hacia dónde mirase el cerebro. */
+  const dir = presentedDirection(index);
   const end = {
-    x: brain.cx + rim * normal.x,
-    y: brain.cy + rim * normal.y,
+    x: brain.cx + dir.x * rim,
+    y: brain.cy - dir.y * rim,
   };
+  const span = Math.hypot(end.x - brain.cx, end.y - brain.cy) || 1;
+  const normal = {
+    x: (end.x - brain.cx) / span,
+    y: (end.y - brain.cy) / span,
+  };
+  const angle = Math.atan2(normal.y, normal.x);
 
   const chord = Math.hypot(end.x - start.x, end.y - start.y) || 1;
   const bow = Math.min(BOW_MAX, Math.max(BOW_MIN, chord * BOW));
@@ -319,6 +330,92 @@ function serviceWindow(index: number, total: number) {
     center + half,
     center + half * 2,
   ];
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Orientación.
+
+   El giro NO es una función del scroll. Es la orientación que presenta la
+   disciplina activa, y por eso se queda quieta mientras lees una tarjeta y
+   solo gira en el tramo entre dos. Antes el scroll se mapeaba linealmente a
+   una vuelta completa: el cerebro giraba sin parar y acababa exactamente donde
+   empezó, que es la definición de un movimiento que no dice nada.
+
+   El tramo de giro ocupa la mitad central del capítulo. Con una rampa lineal
+   el cerebro nunca se detiene y vuelve a leerse como decoración; con este
+   mantener-y-girar cada disciplina tiene su pose y el movimiento tiene un
+   principio y un final. */
+const TURN_START = 0.3;
+const TURN_END = 0.8;
+
+function orientationAt(value: number, total: number) {
+  if (total < 2) return serviceRotation(0);
+  const chapter = Math.min(total - 1, Math.max(0, value * (total - 1)));
+  const from = Math.min(total - 2, Math.floor(chapter));
+  const f = chapter - from;
+  const u = Math.min(1, Math.max(0, (f - TURN_START) / (TURN_END - TURN_START)));
+  const eased = u * u * (3 - 2 * u);
+  const a = serviceRotation(from);
+  const b = serviceRotation(from + 1);
+  return a + (b - a) * eased;
+}
+
+/* Los marcadores viven en el mismo radio que el amarre de las fibras, así que
+   marcador y terminal caen en el mismo punto. */
+const MARKER_R = CORTEX_R;
+
+/* Marcador de región: no es un punto repartido por un anillo, es la PROYECCIÓN
+   del sitio que esa disciplina ocupa en la corteza. Se mueve con el cerebro y
+   se apaga cuando su región se va detrás — que es la única manera de que se
+   note que el volumen tiene dos caras. */
+function CortexMarker({
+  index,
+  rotation,
+  active,
+  label,
+}: {
+  index: number;
+  rotation: MotionValue<number>;
+  active: boolean;
+  label: string;
+}) {
+  const dir = anchorDirection(index);
+  const depth = useTransform(
+    rotation,
+    (t) => -dir.x * Math.sin(t) + dir.z * Math.cos(t),
+  );
+  /* Redondeo explícito y no cosmético: framer serializa estos valores con una
+     precisión distinta en el render del servidor y en el del cliente, y React
+     abortaba el parcheo del árbol con un aviso de hidratación
+     (40.0355% frente a 40.03546676355296%). Fijando los decimales, las dos
+     cadenas son idénticas. */
+  const left = useTransform(rotation, (t) => {
+    const x = dir.x * Math.cos(t) + dir.z * Math.sin(t);
+    return `${(50 + x * MARKER_R * 100).toFixed(3)}%`;
+  });
+  const front = useTransform(depth, (z) =>
+    Math.min(1, Math.max(0, (z + 0.35) / 0.9)),
+  );
+  const opacity = useTransform(front, (f) =>
+    Number(((active ? 0.25 + 0.75 * f : 0.1 + 0.35 * f)).toFixed(3)),
+  );
+  const scale = useTransform(front, (f) => Number((0.62 + 0.38 * f).toFixed(3)));
+
+  return (
+    <motion.span
+      aria-hidden
+      title={label}
+      style={{
+        left,
+        top: `${(50 - dir.y * MARKER_R * 100).toFixed(3)}%`,
+        opacity,
+        scale,
+        backgroundColor: active ? ACCENTS[index] : "rgba(217,184,230,.55)",
+        boxShadow: active ? `0 0 16px 5px ${ACCENTS[index]}80` : "none",
+      }}
+      className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background-color,box-shadow] duration-500"
+    />
+  );
 }
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -591,6 +688,10 @@ function NeuralConnectorLayer({
   );
 }
 
+/* El pulso ya no sale del centro geométrico del cerebro, que no es ningún
+   sitio: sale de la REGIÓN que se acaba de activar. Antes era un aro
+   concéntrico que se expandía en cada cambio —el mismo gesto pasara lo que
+   pasara—; ahora nace donde el tejido se enciende y donde llega la fibra. */
 function BrainPulse({
   activeIndex,
   reducedMotion,
@@ -598,15 +699,18 @@ function BrainPulse({
   activeIndex: number;
   reducedMotion: boolean;
 }) {
+  const dir = presentedDirection(activeIndex);
   return (
     <motion.span
       key={`brain-pulse-${activeIndex}`}
       aria-hidden
-      initial={reducedMotion ? false : { opacity: 0.72, scale: 0.18 }}
-      animate={{ opacity: 0, scale: reducedMotion ? 1 : 1.42 }}
-      transition={{ duration: reducedMotion ? 0 : 0.9, ease: [0.16, 1, 0.3, 1] }}
-      className="pointer-events-none absolute inset-[27%] z-10 rounded-full border"
+      initial={reducedMotion ? false : { opacity: 0.7, scale: 0.12 }}
+      animate={{ opacity: 0, scale: reducedMotion ? 1 : 1.25 }}
+      transition={{ duration: reducedMotion ? 0 : 0.95, ease: [0.16, 1, 0.3, 1] }}
+      className="pointer-events-none absolute z-10 size-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full border"
       style={{
+        left: `${(50 + dir.x * CORTEX_R * 100).toFixed(3)}%`,
+        top: `${(50 - dir.y * CORTEX_R * 100).toFixed(3)}%`,
         borderColor: ACCENTS[activeIndex],
         boxShadow: `0 0 48px ${ACCENTS[activeIndex]}35`,
       }}
@@ -635,7 +739,14 @@ function DesktopServiceNode({
   const Icon = ICONS[index];
   const accent = ACCENTS[index];
   const input = serviceWindow(index, total);
-  const opacity = useTransform(progress, input, [0.38, 0.56, 1, 0.56, 0.38]);
+  /* La atenuación ya casi no la pone la opacidad, y es a propósito. Este valor
+     multiplica al alfa del color del texto, así que el 0.38 original dejaba la
+     descripción de una tarjeta lejana en un 17% de blanco efectivo: no
+     atenuada, ilegible (medido, 2.56:1). Con el suelo en 0.80 la diferencia
+     entre activa e inactiva la marcan el acento, la jerarquía tipográfica y la
+     escala —que es la forma culta de hacerlo— y todo el texto se queda por
+     encima del umbral: medido, 5.1:1 en el peor caso. */
+  const opacity = useTransform(progress, input, [0.8, 0.9, 1, 0.9, 0.8]);
   const scale = useTransform(
     progress,
     input,
@@ -656,82 +767,135 @@ function DesktopServiceNode({
       ref={nodeRef}
       style={{ opacity, scale, x }}
       aria-current={active ? "step" : undefined}
+      /* El ordinal solo existe como número fantasma, que es decorativo y va
+         oculto a la lectura: sin esta etiqueta la tarjeta perdería su posición
+         en la serie al recorrerla con un lector de pantalla. */
       aria-label={`${String(index + 1).padStart(2, "0")}. ${service.title}`}
-      /* Pegadas al borde del escenario: con el sangrado anterior las tarjetas
-         de la fila central invadían el anillo del cerebro y no quedaba hueco
-         donde dibujar la fibra. */
-      className={`absolute z-20 w-[clamp(13.5rem,20vw,17.5rem)] will-change-transform ${
+      className={`absolute z-20 w-[clamp(14rem,20vw,18rem)] will-change-transform ${
         side === "left" ? "left-0 text-right" : "right-0 text-left"
       }`}
     >
-      <div className="relative isolate overflow-hidden rounded-2xl border border-white/[0.12] bg-[#15061f]/78 p-3.5 backdrop-blur-xl">
-        <motion.span
+      <div
+        /* El paso entre filas es el 34% del alto del escenario: en una ventana
+           baja son ~185 px y la tarjeta no puede pasar de ahí. Por eso el
+           bloque respira con la altura disponible en vez de llevar medidas
+           fijas — medido, con las medidas de una pantalla alta las filas se
+           solapaban 15 px a 1280×800. */
+        className="relative isolate overflow-hidden rounded-[1.15rem] p-3 backdrop-blur-xl transition-[border-color,background-color] duration-500 [@media(min-height:880px)]:p-4"
+        style={{
+          /* Fondo con caída vertical propia en vez de un plano liso: la tarjeta
+             recibe la luz por arriba, como el resto del sitio. */
+          backgroundImage:
+            "linear-gradient(168deg, rgba(38,15,54,0.86), rgba(17,6,26,0.90))",
+          border: "1px solid",
+          /* El borde del lado por el que entra la fibra toma el acento cuando
+             la disciplina está activa: la tarjeta y su conexión son la misma
+             pieza, no dos elementos que casualmente se tocan. */
+          borderColor: active ? `${accent}38` : "rgba(255,255,255,0.09)",
+        }}
+      >
+        {/* Filo superior: un píxel de luz que separa la tarjeta del fondo sin
+            recurrir a una sombra, que a este tamaño ensucia. */}
+        <span
           aria-hidden
-          initial={false}
-          animate={{ opacity: active ? 0.72 : 0, scale: active ? 1 : 0.94 }}
-          transition={{ duration: reducedMotion ? 0 : 0.42 }}
-          className="pointer-events-none absolute -inset-6 -z-10 blur-2xl"
+          className="pointer-events-none absolute inset-x-4 top-0 h-px"
           style={{
-            background: `radial-gradient(circle at ${side === "left" ? "100%" : "0%"} 50%, ${accent}66, transparent 68%)`,
+            background: `linear-gradient(90deg, transparent, ${active ? accent : "rgba(255,255,255,0.28)"}, transparent)`,
+            opacity: active ? 0.75 : 0.5,
           }}
         />
+
         <motion.span
           aria-hidden
           initial={false}
-          animate={{ opacity: active ? 1 : 0, scaleX: active ? 1 : 0.08 }}
-          transition={{ duration: reducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className={`absolute inset-y-0 w-px origin-center ${
+          animate={{ opacity: active ? 0.6 : 0, scale: active ? 1 : 0.92 }}
+          transition={{ duration: reducedMotion ? 0 : 0.42 }}
+          className="pointer-events-none absolute -inset-8 -z-10 blur-2xl"
+          style={{
+            background: `radial-gradient(circle at ${side === "left" ? "100%" : "0%"} 50%, ${accent}5c, transparent 66%)`,
+          }}
+        />
+
+        {/* Índice fantasma: ancla editorial en la esquina exterior, detrás del
+            texto. Da escala y jerarquía sin gastar ni una línea de contenido. */}
+        <span
+          aria-hidden
+          className={`pointer-events-none absolute -top-1 -z-10 select-none font-mono text-[2.5rem] font-semibold leading-none tracking-tighter transition-colors duration-500 [@media(min-height:880px)]:text-[3.1rem] ${
+            side === "left" ? "left-2" : "right-2"
+          }`}
+          style={{ color: active ? `${accent}1f` : "rgba(255,255,255,0.045)" }}
+        >
+          {String(index + 1).padStart(2, "0")}
+        </span>
+
+        {/* Puerto: donde la fibra se enchufa. Va centrado en vertical porque es
+            exactamente la altura a la que arranca el conector. */}
+        <motion.span
+          aria-hidden
+          initial={false}
+          animate={{ opacity: active ? 1 : 0, scaleY: active ? 1 : 0.25 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, ease: EASE_OUT }}
+          className={`absolute top-1/2 h-9 w-[2px] -translate-y-1/2 rounded-full ${
             side === "left" ? "right-0" : "left-0"
           }`}
           style={{
             background: `linear-gradient(180deg, transparent, ${accent}, transparent)`,
-            boxShadow: `0 0 18px ${accent}`,
+            boxShadow: `0 0 14px ${accent}`,
           }}
         />
 
         <div
           className={`flex items-center gap-2.5 ${
-            side === "left" ? "justify-end" : "justify-start"
+            side === "left" ? "flex-row-reverse" : "flex-row"
           }`}
         >
-          {side === "right" && (
-            <motion.span
-              animate={{ rotate: active && !reducedMotion ? -6 : 0 }}
-              className="grid size-8 shrink-0 place-items-center rounded-lg border bg-white/[0.035]"
-              style={{ borderColor: `${accent}45`, color: accent }}
-            >
-              <Icon className="size-3.5" strokeWidth={1.7} aria-hidden />
-            </motion.span>
-          )}
-          <p
-            className="text-[0.57rem] font-semibold uppercase leading-tight tracking-[0.14em]"
+          <motion.span
+            aria-hidden
+            animate={{
+              borderColor: active ? `${accent}66` : "rgba(255,255,255,0.10)",
+              backgroundColor: active ? `${accent}14` : "rgba(255,255,255,0.03)",
+            }}
+            transition={{ duration: reducedMotion ? 0 : 0.4 }}
+            className="grid size-8 shrink-0 place-items-center rounded-[0.6rem] border [@media(min-height:880px)]:size-9"
             style={{ color: active ? accent : "rgba(217,184,230,0.62)" }}
+          >
+            <Icon className="size-4" strokeWidth={1.6} />
+          </motion.span>
+          <p
+            className="min-w-0 text-[0.6rem] font-semibold uppercase leading-[1.35] tracking-[0.15em] transition-colors duration-500"
+            style={{ color: active ? accent : "rgba(217,184,230,0.58)" }}
           >
             {service.kicker}
           </p>
-          <span className="font-mono text-[0.625rem] tracking-[0.18em] text-white/38">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          {side === "left" && (
-            <motion.span
-              animate={{ rotate: active && !reducedMotion ? 6 : 0 }}
-              className="grid size-8 shrink-0 place-items-center rounded-lg border bg-white/[0.035]"
-              style={{ borderColor: `${accent}45`, color: accent }}
-            >
-              <Icon className="size-3.5" strokeWidth={1.7} aria-hidden />
-            </motion.span>
-          )}
         </div>
+
         <h3
-          className={`mt-2 text-[clamp(0.95rem,1.25vw,1.05rem)] font-semibold leading-tight transition-colors duration-300 ${
-            active ? "text-white" : "text-white/72"
+          className={`mt-2 text-[clamp(0.95rem,1.3vw,1.15rem)] font-semibold leading-[1.2] tracking-[-0.015em] transition-colors duration-500 [@media(min-height:880px)]:mt-3 ${
+            active ? "text-white" : "text-white/78"
           }`}
         >
           {service.title}
         </h3>
+
+        {/* Regla corta bajo el título, del lado del texto: cierra el bloque de
+            cabecera y marca la alineación sin dibujar una caja dentro de otra. */}
+        <span
+          aria-hidden
+          className={`mt-1.5 block h-px w-9 transition-opacity duration-500 [@media(min-height:880px)]:mt-2.5 ${
+            side === "left" ? "ml-auto" : ""
+          }`}
+          style={{
+            background: `linear-gradient(90deg, ${side === "left" ? "transparent" : accent}, ${side === "left" ? accent : "transparent"})`,
+            opacity: active ? 0.85 : 0.28,
+          }}
+        />
+
         <p
-          className={`mt-1.5 line-clamp-2 text-[0.7rem] leading-relaxed transition-colors duration-300 ${
-            active ? "text-white/64" : "text-white/42"
+          /* Tres líneas: es lo que miden las seis descripciones a este ancho.
+              Con dos se recortaban las seis, y una tarjeta de capacidades que
+              corta la frase a mitad no está terminada. */
+          className={`mt-1.5 line-clamp-3 text-[0.72rem] leading-[1.42] transition-colors duration-500 [@media(min-height:880px)]:mt-2.5 [@media(min-height:880px)]:text-[0.74rem] [@media(min-height:880px)]:leading-[1.5] ${
+            active ? "text-white/72" : "text-white/62"
           }`}
         >
           {service.solution}
@@ -957,20 +1121,11 @@ export default function BrainSection() {
     mass: 0.65,
   });
 
-  const desktopRotation = useTransform(
-    desktopProgress,
-    [0, 1],
-    reducedMotion ? [0, 0] : [-0.25, Math.PI * 2 - 0.25],
+  const desktopRotation = useTransform(desktopProgress, (value) =>
+    reducedMotion ? serviceRotation(0) : orientationAt(value, services.length),
   );
-  const mobileRotation = useTransform(
-    mobileProgress,
-    [0, 1],
-    reducedMotion ? [0, 0] : [-0.25, Math.PI * 2 - 0.25],
-  );
-  const orbitRotation = useTransform(
-    desktopProgress,
-    [0, 1],
-    reducedMotion ? [0, 0] : [-12, 348],
+  const mobileRotation = useTransform(mobileProgress, (value) =>
+    reducedMotion ? serviceRotation(0) : orientationAt(value, services.length),
   );
   const progressScale = useTransform(desktopProgress, [0, 1], [0.02, 1]);
 
@@ -1029,16 +1184,13 @@ export default function BrainSection() {
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-14 pt-20 sm:px-6 xl:flex xl:h-full xl:flex-col xl:justify-center xl:py-10">
           <header className="mx-auto max-w-2xl text-center xl:shrink-0">
-            <div className="flex items-center justify-center gap-3">
-              <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#AD74C3]" />
-              <span className="text-[0.625rem] font-bold uppercase tracking-[0.22em] text-[#D9B8E6]">
-                {t.services.eyebrow}
-              </span>
-              <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#AD74C3]" />
-            </div>
-            <h2 className="mt-4 text-[clamp(1.8rem,3.1vw,2.8rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-white">
-              {t.services.heading1}{" "}
-              <span className="bg-gradient-to-r from-[#D9B8E6] via-[#AD74C3] to-[#C8F4FF] bg-clip-text text-transparent">
+            {/* Cada mitad del titular en su propia línea: el corte no puede
+                quedar a merced del ancho disponible, porque son dos
+                afirmaciones —cuántas capacidades y que son una sola— y partir
+                la segunda por la mitad deshace la frase. */}
+            <h2 className="text-[clamp(1.8rem,3.1vw,2.8rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-white text-balance">
+              <span className="block">{t.services.heading1}</span>
+              <span className="block bg-gradient-to-r from-[#D9B8E6] via-[#AD74C3] to-[#C8F4FF] bg-clip-text text-transparent">
                 {t.services.heading2}
               </span>
             </h2>
@@ -1060,31 +1212,26 @@ export default function BrainSection() {
               ref={brainRef}
               className="absolute inset-x-0 top-1/2 z-10 mx-auto aspect-square h-[min(60svh,36rem)] -translate-y-1/2"
             >
-              <motion.div
+              {/* El anillo ya NO gira. Antes daba una vuelta completa con el
+                  scroll y sus seis puntos estaban repartidos a intervalos
+                  iguales, sin relación con nada: era un reloj decorativo. Ahora
+                  es un marco quieto —el límite del sistema— y los puntos se han
+                  ido a donde les corresponde, sobre el propio tejido. */}
+              <div
                 aria-hidden
-                style={{ rotate: orbitRotation, borderColor: `${ACCENTS[activeIndex]}35` }}
+                style={{ borderColor: `${ACCENTS[activeIndex]}35` }}
                 className="absolute inset-[5%] rounded-full border transition-colors duration-500"
-              >
-                {services.map((service, index) => {
-                  const angle = (index / services.length) * Math.PI * 2 - Math.PI / 2;
-                  return (
-                    <span
-                      key={service.title}
-                      className="absolute size-1.5 rounded-full transition-[background-color,box-shadow,transform] duration-500"
-                      style={{
-                        left: `${50 + 50 * Math.cos(angle)}%`,
-                        top: `${50 + 50 * Math.sin(angle)}%`,
-                        transform: `translate(-50%, -50%) scale(${activeIndex === index ? 1.45 : 1})`,
-                        backgroundColor:
-                          activeIndex === index ? ACCENTS[index] : "rgba(173,116,195,.42)",
-                        boxShadow:
-                          activeIndex === index ? `0 0 16px 5px ${ACCENTS[index]}99` : "none",
-                      }}
-                    />
-                  );
-                })}
-              </motion.div>
+              />
               <div className="absolute inset-[13%] rounded-full border border-dashed border-white/[0.07]" />
+              {services.map((service, index) => (
+                <CortexMarker
+                  key={service.title}
+                  index={index}
+                  rotation={desktopRotation}
+                  active={activeIndex === index}
+                  label={service.title}
+                />
+              ))}
               <BrainPulse activeIndex={activeIndex} reducedMotion={reducedMotion} />
               {isDesktop === true && (
                 <BrainCanvas
@@ -1112,7 +1259,11 @@ export default function BrainSection() {
                 <div
                   key={service.title}
                   className="absolute inset-x-0"
-                  style={{ top: `${2 + Math.floor(index / 2) * 34}%` }}
+                  /* Las tres filas arrancan en 0 / 33.5 / 67% del escenario. El reparto
+                     anterior (2 / 36 / 70) dejaba a la última fila sin sitio en cuanto
+                     la descripción pasó a caber entera: medido a 1280×800, se salía
+                     13 px por debajo del escenario. */
+                  style={{ top: `${Math.floor(index / 2) * 33.5}%` }}
                 >
                   <DesktopServiceNode
                     service={service}
@@ -1153,6 +1304,15 @@ export default function BrainSection() {
                 className="absolute inset-[6%] rounded-full border"
               />
               <div className="absolute inset-[14%] rounded-full border border-dashed border-white/[0.07]" />
+              {services.map((service, index) => (
+                <CortexMarker
+                  key={service.title}
+                  index={index}
+                  rotation={mobileRotation}
+                  active={activeIndex === index}
+                  label={service.title}
+                />
+              ))}
               <BrainPulse activeIndex={activeIndex} reducedMotion={reducedMotion} />
               {isDesktop === false && (
                 <BrainCanvas

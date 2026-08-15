@@ -8,7 +8,7 @@ import {
   BufferGeometry,
   Color,
   ShaderMaterial,
-  Vector2,
+  Vector3,
 } from "three";
 import type { MotionValue } from "framer-motion";
 import type { Group } from "three";
@@ -45,16 +45,79 @@ const SERVICE_ACCENTS = [
   new Color("#C8F4FF"),
 ] as const;
 
-/* Zonas visuales —no etiquetas anatómicas— que reparten la actividad por la
-   nube para que cada disciplina tenga una respuesta espacial reconocible. */
-const SERVICE_FOCUS = [
-  new Vector2(0.34, 0.66),
-  new Vector2(0.66, 0.67),
-  new Vector2(0.28, 0.46),
-  new Vector2(0.72, 0.47),
-  new Vector2(0.4, 0.28),
-  new Vector2(0.62, 0.3),
+/* ─────────────────────────────────────────────────────────────────────────
+   Anatomía de las seis disciplinas.
+
+   Cada capacidad ocupa un SITIO en la corteza —un azimut y una elevación en el
+   espacio del modelo—, no una posición en pantalla. Está pintado en el tejido,
+   así que gira con la nube y se va detrás cuando el cerebro se aparta.
+
+   Antes esto era un par (x, y) normalizado sobre el modelo, que no es un sitio
+   sino una REBANADA: una franja vertical que atravesaba el volumen de lado a
+   lado. Mientras el cerebro no giraba, colaba; en cuanto giraba, la franja se
+   emborronaba por toda la silueta en vez de quedarse donde estaba.
+
+   Los azimuts tampoco son decorativos. Las disciplinas de las tarjetas de la
+   izquierda viven en el flanco izquierdo y las de la derecha en el derecho, y
+   los valores están elegidos para que al presentar cada región hacia SU tarjeta
+   el giro necesario alterne de sentido y no acumule nunca una vuelta: el
+   cerebro mira a un lado y a otro, que es lo que hace un sistema cuando
+   atiende, en vez de dar vueltas sobre sí mismo.
+
+   La elevación reparte las seis regiones en tres alturas, las mismas que
+   ocupan las filas de tarjetas.
+   ───────────────────────────────────────────────────────────────────────── */
+const DEG = Math.PI / 180;
+
+const SERVICE_ANCHOR = [
+  { azimuth: -73, elevation: 26 },
+  { azimuth: 69, elevation: 30 },
+  { azimuth: -53, elevation: 0 },
+  { azimuth: 81, elevation: -6 },
+  { azimuth: -65, elevation: -28 },
+  { azimuth: 57, elevation: -30 },
 ] as const;
+
+/* A cuánto del eje de cámara se presenta la región activa. De frente quedaría
+   escorzada contra el centro del volumen, donde la nube es más densa y no se
+   distingue nada; de perfil desaparecería por el borde. 35° la deja entera y
+   claramente del lado de su tarjeta. */
+const PRESENT_AZIMUTH = 35;
+
+/** Dirección unitaria de una disciplina en el espacio del modelo. */
+export function anchorDirection(index: number) {
+  const { azimuth, elevation } = SERVICE_ANCHOR[index];
+  const az = azimuth * DEG;
+  const el = elevation * DEG;
+  return {
+    x: Math.sin(az) * Math.cos(el),
+    y: Math.sin(el),
+    z: Math.cos(az) * Math.cos(el),
+  };
+}
+
+/** Giro que lleva la región de esa disciplina delante de su tarjeta. */
+export function serviceRotation(index: number) {
+  const side = index % 2 === 0 ? -1 : 1;
+  return (side * PRESENT_AZIMUTH - SERVICE_ANCHOR[index].azimuth) * DEG;
+}
+
+/** Dirección de la región YA presentada: el sitio exacto al que mira la fibra. */
+export function presentedDirection(index: number) {
+  const side = index % 2 === 0 ? -1 : 1;
+  const az = side * PRESENT_AZIMUTH * DEG;
+  const el = SERVICE_ANCHOR[index].elevation * DEG;
+  return {
+    x: Math.sin(az) * Math.cos(el),
+    y: Math.sin(el),
+    z: Math.cos(az) * Math.cos(el),
+  };
+}
+
+const ANCHOR_VECTORS = SERVICE_ANCHOR.map((_, i) => {
+  const d = anchorDirection(i);
+  return new Vector3(d.x, d.y, d.z);
+});
 
 /* Cámara casi ortográfica: lejos y con un fov estrecho que conserva el mismo
    encuadre que la cámara original (fov 38 a z=5). Con la cámara cerca, la
@@ -139,13 +202,25 @@ const vertexShader = /* glsl */ `
   uniform vec2  uXRange;  // rango horizontal para iluminación direccional
   uniform vec2  uDepth;   // distancia a cámara del punto más cercano y el más lejano
 
+  uniform vec3  uCenter;  // centroide de la nube, en coordenadas del modelo
+  uniform float uSweep;   // radio de barrido: normaliza la profundidad del tejido
+
   varying float vViewZ;
   varying float vNy;
   varying float vNx;
+  varying vec3  vDir;     // dirección del punto DENTRO del modelo
+  varying float vRad;     // 0 en el centro, 1 en la superficie
 
   void main() {
     vNy = (position.y - uYRange.x) / max(uYRange.y - uYRange.x, 0.0001);
     vNx = (position.x - uXRange.x) / max(uXRange.y - uXRange.x, 0.0001);
+
+    /* En el espacio del MODELO, no en el de la vista: así la región de servicio
+       queda pintada en el tejido y viaja con él al girar. */
+    vec3 rel = position - uCenter;
+    float rl = length(rel);
+    vDir = rel / max(rl, 1e-5);
+    vRad = rl / max(uSweep, 1e-5);
 
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vViewZ = -mv.z;
@@ -166,8 +241,9 @@ const fragmentShader = /* glsl */ `
 
   uniform float uTime;
   uniform float uScroll;
+  uniform float uTransit;  // 1 mientras el cerebro gira, 0 cuando está quieto
   uniform vec3  uAccent;
-  uniform vec2  uFocus;
+  uniform vec3  uAnchor;
   uniform float uFocusIntensity;
   uniform vec2  uDepth;   // distancia a cámara del punto más cercano y del más lejano
   uniform float uOpacity;
@@ -175,6 +251,8 @@ const fragmentShader = /* glsl */ `
   varying float vViewZ;
   varying float vNy;
   varying float vNx;
+  varying vec3  vDir;
+  varying float vRad;
 
   void main() {
     /* gl_PointCoord va de 0 a 1 dentro del cuadrado del punto. El smoothstep
@@ -200,19 +278,25 @@ const fragmentShader = /* glsl */ `
     float pulse = exp(-a * a);
     col = mix(col, vec3(1.0, 0.94, 1.0), pulse * 0.6);
 
-    /* Cada transición entre servicios lanza un barrido ligado al scroll. La
-       banda atraviesa el volumen cinco veces, una por enlace del sistema, y
-       hace visible que la interfaz y la anatomía pertenecen al mismo gesto. */
+    /* Barrido de tránsito. Antes iba atado al scroll a secas: la banda subía y
+       bajaba constantemente aunque el cerebro no estuviera haciendo nada, que
+       es la misma clase de movimiento sin causa que el giro perpetuo. Ahora la
+       amplitud la da uTransit, que solo vale 1 MIENTRAS el cerebro gira: la
+       señal recorre el volumen justo cuando la atención cambia de sitio. */
     float scrollPos = fract(uScroll * 5.0001) * 1.5 - 0.25;
     float scrollDelta = (vNy - scrollPos) / 0.045;
-    float scrollPulse = exp(-scrollDelta * scrollDelta);
+    float scrollPulse = exp(-scrollDelta * scrollDelta) * uTransit;
     col = mix(col, vec3(0.93, 0.82, 1.0), scrollPulse * 0.82);
 
-    /* Foco de servicio. La zona se mueve entre seis posiciones y el color se
-       interpola desde JS; así cada capacidad parece activar una constelación
-       propia sin alterar ni duplicar la geometría. */
-    vec2 focusDelta = vec2(vNx, vNy) - uFocus;
-    float region = exp(-dot(focusDelta, focusDelta) / 0.026) * uFocusIntensity;
+    /* Región de servicio: un CASQUETE en la superficie del modelo. Dos
+       condiciones, y las dos hacen falta — el casquete la sitúa en una
+       dirección concreta y la cáscara la deja en la corteza, porque una cuña
+       que llega hasta el centro no es una región, es un relleno. Al vivir en
+       coordenadas de modelo, gira con el cerebro: es un sitio, no una mancha
+       en pantalla. */
+    float cap = smoothstep(0.68, 0.96, dot(vDir, uAnchor));
+    float shell = smoothstep(0.50, 0.92, vRad);
+    float region = cap * shell * uFocusIntensity;
     float accentMix = 0.08 + region * 0.7 + scrollPulse * 0.16;
     col = mix(col, uAccent, clamp(accentMix, 0.0, 0.82));
 
@@ -346,6 +430,8 @@ function BrainModelInner({
 }) {
   const groupRef = useRef<Group>(null);
   const idle = useRef(0);
+  const lastTheta = useRef(0);
+  const transit = useRef(0);
   const positions = use(loadPoints());
   const { size, viewport } = useThree();
 
@@ -421,6 +507,9 @@ function BrainModelInner({
 
     return {
       scale,
+      /* El casquete de servicio necesita saber dónde está el centro y hasta
+         dónde llega el tejido, así que ambos salen de aquí a los uniformes. */
+      sweep,
       center: [cx, cy, cz] as const,
       /* Sin desplazar ni escalar: el shader normaliza sobre `position`, que es
          el atributo crudo, no la posición transformada. */
@@ -608,8 +697,11 @@ function BrainModelInner({
     () => ({
       uTime: { value: 0 },
       uScroll: { value: 0 },
+      uTransit: { value: 0 },
       uAccent: { value: SERVICE_ACCENTS[0].clone() },
-      uFocus: { value: SERVICE_FOCUS[0].clone() },
+      uAnchor: { value: ANCHOR_VECTORS[0].clone() },
+      uCenter: { value: new Vector3() },
+      uSweep: { value: 1 },
       uFocusIntensity: { value: 1 },
       uSize: { value: POINT_SIZE },
       uScale: { value: 600 },
@@ -644,10 +736,23 @@ function BrainModelInner({
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
 
-    /* Giro ambiental muy lento cuando la página está quieta, más la rotación
-       dirigida por el recorrido de scroll. */
-    if (!reducedMotion) idle.current += dt * 0.055;
-    const theta = idle.current + scrollRotation.get();
+    /* El cerebro NO tiene giro propio. Antes acumulaba 0.055 rad/s pasara lo
+       que pasara: daba vueltas sobre sí mismo aunque nadie tocara la página, y
+       eso es exactamente lo que hacía que la rotación no significara nada.
+       Ahora el ángulo lo decide entero quien mira —la disciplina activa— y lo
+       único que queda encima es un balanceo de ±1.1°, por debajo del umbral en
+       que se lee como rotación, para que no parezca una imagen congelada. */
+    if (!reducedMotion) idle.current += dt;
+    const sway = reducedMotion ? 0 : Math.sin(idle.current * 0.21) * 0.019;
+    const theta = scrollRotation.get() + sway;
+
+    /* Cuánto está girando, medido y no supuesto: velocidad angular normalizada
+       contra el ritmo típico de una transición (0.6 rad/s), suavizada para que
+       no parpadee entre frames. De aquí sale el barrido del shader. */
+    const spin = Math.abs(theta - lastTheta.current) / Math.max(dt, 1e-4);
+    lastTheta.current = theta;
+    transit.current +=
+      (Math.min(1, spin / 0.6) - transit.current) * (1 - Math.exp(-dt * 5));
     const sin = Math.sin(theta);
     const cos = Math.cos(theta);
     const sin2 = 2 * sin * cos;
@@ -678,14 +783,23 @@ function BrainModelInner({
     if (material) {
       if (!reducedMotion) material.uniforms.uTime.value += dt;
       material.uniforms.uScroll.value = reducedMotion ? 0 : storyProgress;
+      material.uniforms.uTransit.value = reducedMotion ? 0 : transit.current;
       material.uniforms.uAccent.value.lerp(
         SERVICE_ACCENTS[serviceIndex],
         colorFollow,
       );
-      material.uniforms.uFocus.value.lerp(
-        SERVICE_FOCUS[serviceIndex],
-        focusFollow,
+      /* Se interpola la DIRECCIÓN y se renormaliza: un lerp crudo entre dos
+         vectores unitarios pasa por dentro del volumen y la región se hundiría
+         hacia el centro a mitad de camino. */
+      material.uniforms.uAnchor.value
+        .lerp(ANCHOR_VECTORS[serviceIndex], focusFollow)
+        .normalize();
+      material.uniforms.uCenter.value.set(
+        fit.center[0],
+        fit.center[1],
+        fit.center[2],
       );
+      material.uniforms.uSweep.value = fit.sweep;
       material.uniforms.uFocusIntensity.value +=
         (focusIntensity - material.uniforms.uFocusIntensity.value) * focusFollow;
       material.uniforms.uScale.value = scalePx;
