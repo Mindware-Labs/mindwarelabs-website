@@ -22,7 +22,16 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useLang } from "@/components/LangProvider";
 
 const BrainCanvas = dynamic(() => import("@/components/BrainCanvas"), {
@@ -50,14 +59,234 @@ const ACCENTS = [
   "#C8F4FF",
 ] as const;
 
-const CONNECTOR_PATHS = [
-  "M 462 220 C 414 193 384 78 310 65",
-  "M 538 220 C 586 193 616 78 690 65",
-  "M 450 250 C 405 246 365 235 310 235",
-  "M 550 250 C 595 246 635 235 690 235",
-  "M 462 280 C 414 307 384 392 310 405",
-  "M 538 280 C 586 307 616 392 690 405",
-] as const;
+/* ─────────────────────────────────────────────────────────────────────────
+   Haz sináptico: de la tarjeta a la corteza.
+
+   Las fibras no son un trazado fijo. Se calculan a partir de la posición REAL
+   —medida en píxeles del escenario— de cada tarjeta y del cerebro, así que
+   siguen amarrando bien con cualquier alto de ventana. Antes eran seis curvas
+   escritas a mano en un viewBox de 1000×500 estirado con
+   preserveAspectRatio="none": la deformación las descolocaba y acababan
+   cruzando por encima del cerebro en vez de tocarlo.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Radio de amarre en fracción del lado de la caja del cerebro. El anillo de
+   órbita vive en 0.45, pero la NUBE es más pequeña: medida sobre las 8.625
+   partículas en 24 ángulos de giro, su silueta cae entre 0.337 y 0.407 en las
+   seis direcciones de amarre. Con 0.345 el terminal muerde siempre la corteza
+   —como mucho 4 px fuera en el giro más desfavorable— en lugar de quedarse
+   flotando en el vacío que separa el anillo del tejido. */
+const LAND = 0.345;
+
+/* Separación entre el borde interior de la tarjeta y el arranque de la fibra:
+   la fibra nace de la barra de acento, no pegada al texto. */
+const GAP = 12;
+
+/* El amarre es RADIAL respecto a la tarjeta —no un ángulo fijo—, y este
+   pequeño desvío en grados abre el abanico para que las seis fibras no se
+   amontonen en el ecuador. */
+const SPLAY = [9, -9, 0, 0, -9, 9] as const;
+
+/* Tiradores de la cúbica en fracción de la cuerda, acotados: la fibra sale
+   horizontal de la tarjeta y entra perpendicular a la corteza. */
+const BOW = 0.42;
+const BOW_MIN = 26;
+const BOW_MAX = 120;
+
+/* Comba de rescate. Cuando la tangente de salida (horizontal, hacia dentro) y
+   la de entrada (radial) quedan colineales, la cúbica sale RECTA y la fibra
+   parece un cable tendido: le ocurre a la fila central, enfrentada al ecuador.
+   La comba cae con la sexta potencia del alineamiento —las otras cuatro fibras
+   ya se curvan solas y no la notan— y siempre tira hacia arriba, así las dos
+   centrales salen simétricas en vez de descolgarse. */
+const CURL = 0.12;
+const CURL_FOCUS = 6;
+
+/* Apertura del haz en su punto medio: dos filamentos hermanos que nacen y
+   mueren en los mismos extremos leen como fascículo, no como cable. */
+const SPREAD = 0.045;
+const SPREAD_MAX = 7;
+
+/* Arborización terminal: la fibra no choca contra la corteza, se ramifica
+   dentro de ella y se apaga. */
+const ARBOR_ANGLE = 27;
+const ARBOR_LEN = 0.3;
+
+const DEG = Math.PI / 180;
+
+type Point = { x: number; y: number };
+type Rect = Point & { w: number; h: number };
+type Brain = { cx: number; cy: number; size: number };
+
+type Connector = {
+  core: string;
+  strands: string[];
+  arbor: string[];
+  start: Point;
+  end: Point;
+  reach: number;
+  bloom: number;
+};
+
+type StageGeometry = {
+  width: number;
+  height: number;
+  brain: Brain;
+  cards: Rect[];
+};
+
+const px = (n: number) => Math.round(n * 100) / 100;
+
+function cubic(a: Point, b: Point, c: Point, d: Point) {
+  return `M ${px(a.x)} ${px(a.y)} C ${px(b.x)} ${px(b.y)} ${px(c.x)} ${px(c.y)} ${px(d.x)} ${px(d.y)}`;
+}
+
+function buildConnector(card: Rect, brain: Brain, index: number): Connector {
+  const side = index % 2 === 0 ? -1 : 1; // -1: tarjeta a la izquierda
+  const rim = brain.size * LAND;
+
+  const start = {
+    x: side === -1 ? card.x + card.w + GAP : card.x - GAP,
+    y: card.y + card.h / 2,
+  };
+
+  const angle =
+    Math.atan2(start.y - brain.cy, start.x - brain.cx) + SPLAY[index] * DEG;
+  const normal = { x: Math.cos(angle), y: Math.sin(angle) };
+  const end = {
+    x: brain.cx + rim * normal.x,
+    y: brain.cy + rim * normal.y,
+  };
+
+  const chord = Math.hypot(end.x - start.x, end.y - start.y) || 1;
+  const bow = Math.min(BOW_MAX, Math.max(BOW_MIN, chord * BOW));
+  const ux = (end.x - start.x) / chord;
+  const uy = (end.y - start.y) / chord;
+
+  const align = Math.max(0, side * normal.x);
+  const curl = chord * CURL * Math.pow(align, CURL_FOCUS);
+  let curlX = -uy;
+  let curlY = ux;
+  if (curlY > 0) {
+    curlX = -curlX;
+    curlY = -curlY;
+  }
+
+  /* Sale horizontal de la tarjeta —continúa su barra de acento— y entra
+     perpendicular a la corteza: la fibra se enchufa, no se apoya encima. */
+  const h1 = {
+    x: start.x - side * bow + curlX * curl,
+    y: start.y + curlY * curl,
+  };
+  const h2 = {
+    x: end.x + normal.x * bow + curlX * curl,
+    y: end.y + normal.y * bow + curlY * curl,
+  };
+
+  const spread = Math.min(SPREAD_MAX, chord * SPREAD);
+  const strands = [-1, 1].map((sign) =>
+    cubic(
+      start,
+      { x: h1.x - uy * spread * sign, y: h1.y + ux * spread * sign },
+      { x: h2.x - uy * spread * sign, y: h2.y + ux * spread * sign },
+      end,
+    ),
+  );
+
+  const reach = rim * ARBOR_LEN;
+  const arbor = [-1, 0, 1].map((branch) => {
+    const a = angle + Math.PI + branch * ARBOR_ANGLE * DEG;
+    const len = reach * (branch === 0 ? 0.62 : 1);
+    const tip = { x: end.x + len * Math.cos(a), y: end.y + len * Math.sin(a) };
+    const ctrl = {
+      x: end.x - normal.x * len * 0.55,
+      y: end.y - normal.y * len * 0.55,
+    };
+    return `M ${px(end.x)} ${px(end.y)} Q ${px(ctrl.x)} ${px(ctrl.y)} ${px(tip.x)} ${px(tip.y)}`;
+  });
+
+  return {
+    core: cubic(start, h1, h2, end),
+    strands,
+    arbor,
+    start,
+    end,
+    reach,
+    bloom: brain.size * 0.16,
+  };
+}
+
+/* Posición de maquetación, sin transformaciones: las tarjetas llevan `scale` y
+   `x` animados por scroll y getBoundingClientRect los incluiría, así que el
+   amarre temblaría al desplazarse. La cadena de offsetParent no. */
+function offsetWithin(node: HTMLElement, ancestor: HTMLElement): Rect {
+  let x = 0;
+  let y = 0;
+  let current: HTMLElement | null = node;
+  while (current && current !== ancestor) {
+    x += current.offsetLeft;
+    y += current.offsetTop;
+    current = current.offsetParent as HTMLElement | null;
+  }
+  return { x, y, w: node.offsetWidth, h: node.offsetHeight };
+}
+
+function useStageGeometry(
+  stageRef: React.RefObject<HTMLDivElement | null>,
+  brainRef: React.RefObject<HTMLDivElement | null>,
+  cardRefs: React.RefObject<(HTMLElement | null)[]>,
+  total: number,
+) {
+  const [geometry, setGeometry] = useState<StageGeometry | null>(null);
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const brainBox = brainRef.current;
+    if (!stage || !brainBox) return;
+
+    const read = () => {
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      const cards = cardRefs.current;
+      /* En móvil el escenario está oculto (display:none) y todo mide 0. */
+      if (width < 1 || height < 1 || cards.length < total) return;
+
+      /* La caja del cerebro solo lleva una traslación estática, así que su
+         rectángulo sí es fiable —y es la única forma de leer el -translate-y. */
+      const stageBox = stage.getBoundingClientRect();
+      const box = brainBox.getBoundingClientRect();
+      const measured: Rect[] = [];
+      for (let i = 0; i < total; i++) {
+        const node = cards[i];
+        if (!node) return;
+        measured.push(offsetWithin(node, stage));
+      }
+
+      setGeometry((current) => {
+        const next: StageGeometry = {
+          width,
+          height,
+          brain: {
+            cx: box.x - stageBox.x + box.width / 2,
+            cy: box.y - stageBox.y + box.height / 2,
+            size: box.width,
+          },
+          cards: measured,
+        };
+        return JSON.stringify(current) === JSON.stringify(next) ? current : next;
+      });
+    };
+
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(stage);
+    observer.observe(brainBox);
+    cardRefs.current.forEach((node) => node && observer.observe(node));
+    return () => observer.disconnect();
+  }, [brainRef, cardRefs, stageRef, total]);
+
+  return geometry;
+}
 
 type Service = {
   title: string;
@@ -92,95 +321,270 @@ function serviceWindow(index: number, total: number) {
   ];
 }
 
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
 function NeuralConnectorLayer({
+  geometry,
   activeIndex,
   reducedMotion,
 }: {
+  geometry: StageGeometry;
   activeIndex: number;
   reducedMotion: boolean;
 }) {
+  /* Los degradados van en coordenadas de usuario —de la tarjeta a la corteza—,
+     así que el id tiene que ser único por instancia montada. */
+  const uid = useId().replace(/:/g, "");
+  const connectors = useMemo(
+    () =>
+      geometry.cards.map((card, index) =>
+        buildConnector(card, geometry.brain, index),
+      ),
+    [geometry],
+  );
+
   return (
     <svg
       aria-hidden
-      viewBox="0 0 1000 500"
-      preserveAspectRatio="none"
+      viewBox={`0 0 ${px(geometry.width)} ${px(geometry.height)}`}
+      /* Sin mix-blend-mode: el contenedor `relative z-10` de la sección ya
+         aísla el grupo de mezcla, así que un `screen` aquí no llegaría a ver
+         los degradados del fondo y sería puro adorno muerto. El resplandor lo
+         dan tres trazos apilados, que sí se componen igual en cualquier caso. */
       className="pointer-events-none absolute inset-0 z-10 size-full overflow-visible"
     >
       <defs>
-        {ACCENTS.map((accent, index) => (
-          <linearGradient
-            key={accent}
-            id={`service-energy-${index}`}
-            x1={index % 2 === 0 ? "70%" : "30%"}
-            x2={index % 2 === 0 ? "20%" : "80%"}
-          >
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="35%" stopColor={accent} />
-            <stop offset="100%" stopColor={accent} stopOpacity="0.12" />
-          </linearGradient>
-        ))}
-        <filter id="service-energy-glow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="2.4" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+        {connectors.map((conn, index) => {
+          const accent = ACCENTS[index];
+          return (
+            <Fragment key={index}>
+              {/* Blanco al salir de la tarjeta, acento en el trayecto y
+                  disolución al entrar en el tejido: la fibra no termina en un
+                  tope, se apaga dentro de la corteza. */}
+              <linearGradient
+                id={`${uid}-fiber-${index}`}
+                gradientUnits="userSpaceOnUse"
+                x1={conn.start.x}
+                y1={conn.start.y}
+                x2={conn.end.x}
+                y2={conn.end.y}
+              >
+                <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.92" />
+                <stop offset="0.2" stopColor={accent} />
+                <stop offset="0.72" stopColor={accent} stopOpacity="0.6" />
+                <stop offset="1" stopColor={accent} stopOpacity="0" />
+              </linearGradient>
+              <linearGradient
+                id={`${uid}-signal-${index}`}
+                gradientUnits="userSpaceOnUse"
+                x1={conn.start.x}
+                y1={conn.start.y}
+                x2={conn.end.x}
+                y2={conn.end.y}
+              >
+                <stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
+                <stop offset="0.16" stopColor="#FFFFFF" stopOpacity="0.95" />
+                <stop offset="0.74" stopColor="#FFFFFF" stopOpacity="0.8" />
+                <stop offset="1" stopColor={accent} stopOpacity="0" />
+              </linearGradient>
+              <radialGradient
+                id={`${uid}-arbor-${index}`}
+                gradientUnits="userSpaceOnUse"
+                cx={conn.end.x}
+                cy={conn.end.y}
+                r={conn.reach}
+              >
+                <stop offset="0" stopColor={accent} stopOpacity="0.62" />
+                <stop offset="1" stopColor={accent} stopOpacity="0" />
+              </radialGradient>
+              <radialGradient
+                id={`${uid}-bloom-${index}`}
+                gradientUnits="userSpaceOnUse"
+                cx={conn.end.x}
+                cy={conn.end.y}
+                r={conn.bloom}
+              >
+                <stop offset="0" stopColor={accent} stopOpacity="0.42" />
+                <stop offset="0.4" stopColor={accent} stopOpacity="0.12" />
+                <stop offset="1" stopColor={accent} stopOpacity="0" />
+              </radialGradient>
+            </Fragment>
+          );
+        })}
       </defs>
 
-      {CONNECTOR_PATHS.map((path, index) => {
+      {/* Fibras en reposo: el sistema se lee cableado aunque solo una
+          disciplina esté activa. */}
+      {connectors.map((conn, index) => (
+        <path
+          key={`idle-${index}`}
+          d={conn.core}
+          fill="none"
+          stroke={`url(#${uid}-fiber-${index})`}
+          strokeWidth="1"
+          opacity={activeIndex === index ? 0 : 0.16}
+          className="transition-opacity duration-500"
+        />
+      ))}
+
+      {connectors.map((conn, index) => {
         const active = activeIndex === index;
+        const accent = ACCENTS[index];
+        const fiber = `url(#${uid}-fiber-${index})`;
+        const draw = {
+          duration: reducedMotion ? 0 : 0.62,
+          ease: EASE_OUT,
+        };
+
         return (
-          <g key={path}>
-            <path
-              d={path}
+          <motion.g
+            key={`fiber-${index}`}
+            initial={false}
+            animate={{ opacity: active ? 1 : 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.34 }}
+          >
+            {/* La corteza se enciende donde aterriza la fibra. */}
+            <motion.circle
+              cx={conn.end.x}
+              cy={conn.end.y}
+              r={conn.bloom}
+              fill={`url(#${uid}-bloom-${index})`}
+              initial={false}
+              animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.6 }}
+              transition={{ duration: reducedMotion ? 0 : 0.7, ease: EASE_OUT }}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            />
+
+            {/* Arborización: tres ramas que se apagan dentro del tejido. */}
+            {conn.arbor.map((branch, k) => (
+              <motion.path
+                key={k}
+                d={branch}
+                fill="none"
+                stroke={`url(#${uid}-arbor-${index})`}
+                strokeWidth="1.05"
+                strokeLinecap="round"
+                initial={false}
+                animate={{ pathLength: active ? 1 : 0 }}
+                transition={{
+                  ...draw,
+                  delay: reducedMotion || !active ? 0 : 0.3 + k * 0.05,
+                }}
+              />
+            ))}
+
+            {/* Filamentos hermanos: el haz tiene grosor, no es un cable. */}
+            {conn.strands.map((strand, k) => (
+              <motion.path
+                key={k}
+                d={strand}
+                fill="none"
+                stroke={fiber}
+                strokeWidth="0.9"
+                opacity={0.34}
+                initial={false}
+                animate={{ pathLength: active ? 1 : 0 }}
+                transition={{ ...draw, delay: reducedMotion ? 0 : 0.06 }}
+              />
+            ))}
+
+            {/* Halo + núcleo. Tres trazos apilados en vez de un filtro de
+                desenfoque: mismo resplandor, sin coste de rasterizado. */}
+            <motion.path
+              d={conn.core}
               fill="none"
-              stroke={ACCENTS[index]}
-              strokeWidth="0.75"
-              opacity="0.09"
-              vectorEffect="non-scaling-stroke"
+              stroke={fiber}
+              strokeWidth="7"
+              strokeLinecap="round"
+              opacity={0.09}
+              initial={false}
+              animate={{ pathLength: active ? 1 : 0 }}
+              transition={draw}
             />
             <motion.path
-              d={path}
+              d={conn.core}
               fill="none"
-              stroke={`url(#service-energy-${index})`}
-              strokeWidth="1.5"
+              stroke={fiber}
+              strokeWidth="3.2"
               strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              filter="url(#service-energy-glow)"
+              opacity={0.16}
               initial={false}
-              animate={{
-                pathLength: active ? 1 : 0.12,
-                opacity: active ? 0.95 : 0.04,
-              }}
-              transition={{
-                duration: reducedMotion ? 0 : 0.55,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              animate={{ pathLength: active ? 1 : 0 }}
+              transition={draw}
             />
             <motion.path
-              d={path}
+              d={conn.core}
               fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="1.15"
+              stroke={fiber}
+              strokeWidth="1.6"
               strokeLinecap="round"
-              strokeDasharray="1 13"
-              vectorEffect="non-scaling-stroke"
               initial={false}
-              animate={{
-                opacity: active ? 0.85 : 0,
-                strokeDashoffset: active && !reducedMotion ? [0, -56] : 0,
-              }}
-              transition={{
-                opacity: { duration: reducedMotion ? 0 : 0.2 },
-                strokeDashoffset: {
-                  duration: 1.25,
-                  ease: "linear",
-                  repeat: Infinity,
-                },
-              }}
+              animate={{ pathLength: active ? 1 : 0 }}
+              transition={draw}
             />
-          </g>
+
+            {/* Señales viajeras: pathLength=1 normaliza el guion, así el pulso
+                mide lo mismo en una fibra corta que en una larga. */}
+            {[0, 1].map((k) => (
+              <motion.path
+                key={k}
+                d={conn.core}
+                pathLength={1}
+                fill="none"
+                stroke={`url(#${uid}-signal-${index})`}
+                strokeWidth={1.5 - k * 0.35}
+                strokeLinecap="round"
+                strokeDasharray="0.055 0.945"
+                initial={false}
+                animate={{
+                  strokeDashoffset: active && !reducedMotion ? [0, -1] : 0,
+                  opacity: active && !reducedMotion ? 1 : 0,
+                }}
+                transition={{
+                  /* El bucle infinito solo se arma en la fibra activa: si no,
+                     las otras diez seguirían repitiendo una animación hacia su
+                     propio valor para siempre. */
+                  strokeDashoffset:
+                    active && !reducedMotion
+                      ? {
+                          duration: 2.3 + k * 0.7,
+                          ease: "linear",
+                          repeat: Infinity,
+                          delay: k * 1.1,
+                        }
+                      : { duration: 0 },
+                  opacity: { duration: 0.3, delay: active ? 0.25 : 0 },
+                }}
+              />
+            ))}
+
+            {/* Sinapsis en la corteza. */}
+            <motion.g
+              initial={false}
+              animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.4 }}
+              transition={{
+                duration: reducedMotion ? 0 : 0.5,
+                delay: reducedMotion || !active ? 0 : 0.34,
+                ease: EASE_OUT,
+              }}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            >
+              <circle
+                cx={conn.end.x}
+                cy={conn.end.y}
+                r="6"
+                fill="none"
+                stroke={accent}
+                strokeWidth="1.1"
+                opacity="0.8"
+              />
+              <circle cx={conn.end.x} cy={conn.end.y} r="2.4" fill="#FFFFFF" />
+            </motion.g>
+
+            {/* Emisor: continúa la barra de acento de la tarjeta. */}
+            <circle cx={conn.start.x} cy={conn.start.y} r="6.5" fill={accent} opacity="0.16" />
+            <circle cx={conn.start.x} cy={conn.start.y} r="2.1" fill="#FFFFFF" opacity="0.9" />
+          </motion.g>
         );
       })}
     </svg>
@@ -217,6 +621,7 @@ function DesktopServiceNode({
   progress,
   active,
   reducedMotion,
+  nodeRef,
 }: {
   service: Service;
   index: number;
@@ -224,6 +629,7 @@ function DesktopServiceNode({
   progress: MotionValue<number>;
   active: boolean;
   reducedMotion: boolean;
+  nodeRef: (node: HTMLElement | null) => void;
 }) {
   const side = index % 2 === 0 ? "left" : "right";
   const Icon = ICONS[index];
@@ -247,13 +653,15 @@ function DesktopServiceNode({
 
   return (
     <motion.article
+      ref={nodeRef}
       style={{ opacity, scale, x }}
       aria-current={active ? "step" : undefined}
       aria-label={`${String(index + 1).padStart(2, "0")}. ${service.title}`}
+      /* Pegadas al borde del escenario: con el sangrado anterior las tarjetas
+         de la fila central invadían el anillo del cerebro y no quedaba hueco
+         donde dibujar la fibra. */
       className={`absolute z-20 w-[clamp(13.5rem,20vw,17.5rem)] will-change-transform ${
-        side === "left"
-          ? "left-28 text-right 2xl:left-0"
-          : "right-28 text-left 2xl:right-0"
+        side === "left" ? "left-0 text-right" : "right-0 text-left"
       }`}
     >
       <div className="relative isolate overflow-hidden rounded-2xl border border-white/[0.12] bg-[#15061f]/78 p-3.5 backdrop-blur-xl">
@@ -516,11 +924,20 @@ function MobileServiceCarousel({
 
 export default function BrainSection() {
   const ref = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const brainRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const reducedMotion = useReducedMotion() ?? false;
   const isDesktop = useDesktopStage();
   const { t } = useLang();
   const services = t.services.items;
   const [activeIndex, setActiveIndex] = useState(0);
+  const geometry = useStageGeometry(
+    stageRef,
+    brainRef,
+    cardRefs,
+    services.length,
+  );
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -630,13 +1047,19 @@ export default function BrainSection() {
             </p>
           </header>
 
-          <div className="relative mt-5 hidden min-h-0 flex-1 xl:block">
-            <NeuralConnectorLayer
-              activeIndex={activeIndex}
-              reducedMotion={reducedMotion}
-            />
+          <div ref={stageRef} className="relative mt-5 hidden min-h-0 flex-1 xl:block">
+            {geometry && (
+              <NeuralConnectorLayer
+                geometry={geometry}
+                activeIndex={activeIndex}
+                reducedMotion={reducedMotion}
+              />
+            )}
 
-            <div className="absolute inset-x-0 top-1/2 z-10 mx-auto aspect-square h-[min(60svh,36rem)] -translate-y-1/2">
+            <div
+              ref={brainRef}
+              className="absolute inset-x-0 top-1/2 z-10 mx-auto aspect-square h-[min(60svh,36rem)] -translate-y-1/2"
+            >
               <motion.div
                 aria-hidden
                 style={{ rotate: orbitRotation, borderColor: `${ACCENTS[activeIndex]}35` }}
@@ -684,7 +1107,7 @@ export default function BrainSection() {
               </div>
             </div>
 
-            <div className="absolute inset-0 mx-auto max-w-[74rem]">
+            <div className="absolute inset-0">
               {services.map((service, index) => (
                 <div
                   key={service.title}
@@ -698,6 +1121,9 @@ export default function BrainSection() {
                     progress={desktopProgress}
                     active={activeIndex === index}
                     reducedMotion={reducedMotion}
+                    nodeRef={(node) => {
+                      cardRefs.current[index] = node;
+                    }}
                   />
                 </div>
               ))}
