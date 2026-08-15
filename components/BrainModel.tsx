@@ -141,6 +141,7 @@ const fragmentShader = /* glsl */ `
   precision highp float;
 
   uniform float uTime;
+  uniform float uScroll;
   uniform vec2  uDepth;   // distancia a cámara del punto más cercano y del más lejano
   uniform float uOpacity;
 
@@ -172,6 +173,14 @@ const fragmentShader = /* glsl */ `
     float pulse = exp(-a * a);
     col = mix(col, vec3(1.0, 0.94, 1.0), pulse * 0.6);
 
+    /* Cada transición entre servicios lanza un barrido ligado al scroll. La
+       banda atraviesa el volumen cinco veces, una por enlace del sistema, y
+       hace visible que la interfaz y la anatomía pertenecen al mismo gesto. */
+    float scrollPos = fract(uScroll * 5.0001) * 1.5 - 0.25;
+    float scrollDelta = (vNy - scrollPos) / 0.045;
+    float scrollPulse = exp(-scrollDelta * scrollDelta);
+    col = mix(col, vec3(0.93, 0.82, 1.0), scrollPulse * 0.82);
+
     /* Respiración central y luz direccional tomada de los haces: fría en el
        hemisferio de entrada y cálida en el de salida. La mezcla es mínima
        para no teñir la anatomía, pero une cerebro y fibras en un solo volumen. */
@@ -190,7 +199,7 @@ const fragmentShader = /* glsl */ `
        pesar más la cara frontal, el centro visual se desplaza con el giro.
        Medido, con base 0.28 el desplazamiento es de 5.3px y con 0.45 baja a
        3.6px, conservando contraste de profundidad suficiente. */
-    float weight = 0.45 + 0.55 * t + pulse * 0.5;
+    float weight = 0.45 + 0.55 * t + pulse * 0.5 + scrollPulse * 0.38;
 
     gl_FragColor = vec4(col, alpha * weight * uOpacity);
   }
@@ -289,9 +298,11 @@ function hash(i: number) {
 
 function BrainModelInner({
   scrollRotation,
+  scrollProgress,
   reducedMotion,
 }: {
   scrollRotation: MotionValue<number>;
+  scrollProgress: MotionValue<number>;
   reducedMotion: boolean;
 }) {
   const groupRef = useRef<Group>(null);
@@ -557,6 +568,7 @@ function BrainModelInner({
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
+      uScroll: { value: 0 },
       uSize: { value: POINT_SIZE },
       uScale: { value: 600 },
       uYRange: { value: [0, 1] },
@@ -610,6 +622,7 @@ function BrainModelInner({
     const material = materialRef.current;
     if (material) {
       if (!reducedMotion) material.uniforms.uTime.value += dt;
+      material.uniforms.uScroll.value = reducedMotion ? 0 : scrollProgress.get();
       material.uniforms.uScale.value = scalePx;
       material.uniforms.uYRange.value = [fit.yRange[0], fit.yRange[1]];
       material.uniforms.uXRange.value = [fit.xRange[0], fit.xRange[1]];

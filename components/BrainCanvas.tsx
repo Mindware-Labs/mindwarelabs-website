@@ -7,8 +7,10 @@ import { BrainModel, CAMERA } from "./BrainModel";
 
 export default function BrainCanvas({
   scrollRotation,
+  scrollProgress,
 }: {
   scrollRotation: MotionValue<number>;
+  scrollProgress: MotionValue<number>;
 }) {
   /* Solo se monta con ssr:false, así que window ya existe en el primer render
      y frameloop puede decidirse antes de crear el contexto WebGL. */
@@ -37,6 +39,7 @@ export default function BrainCanvas({
       <Suspense fallback={null}>
         <BrainModel
           scrollRotation={scrollRotation}
+          scrollProgress={scrollProgress}
           reducedMotion={reducedMotion}
         />
       </Suspense>
