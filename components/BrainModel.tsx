@@ -6,7 +6,9 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  Color,
   ShaderMaterial,
+  Vector2,
 } from "three";
 import type { MotionValue } from "framer-motion";
 import type { Group } from "three";
@@ -31,6 +33,28 @@ import type { Group } from "three";
    ───────────────────────────────────────────────────────────────────────── */
 
 const POINTS_URL = "/models/brain-points.bin";
+
+/* Las mismas firmas cromáticas que utiliza la interfaz. Se instancian una
+   sola vez: useFrame interpola hacia ellas sin crear objetos en cada frame. */
+const SERVICE_ACCENTS = [
+  new Color("#C6A7FF"),
+  new Color("#65D8FF"),
+  new Color("#748BFF"),
+  new Color("#FF6BD6"),
+  new Color("#8F6BFF"),
+  new Color("#C8F4FF"),
+] as const;
+
+/* Zonas visuales —no etiquetas anatómicas— que reparten la actividad por la
+   nube para que cada disciplina tenga una respuesta espacial reconocible. */
+const SERVICE_FOCUS = [
+  new Vector2(0.34, 0.66),
+  new Vector2(0.66, 0.67),
+  new Vector2(0.28, 0.46),
+  new Vector2(0.72, 0.47),
+  new Vector2(0.4, 0.28),
+  new Vector2(0.62, 0.3),
+] as const;
 
 /* Cámara casi ortográfica: lejos y con un fov estrecho que conserva el mismo
    encuadre que la cámara original (fov 38 a z=5). Con la cámara cerca, la
@@ -142,6 +166,9 @@ const fragmentShader = /* glsl */ `
 
   uniform float uTime;
   uniform float uScroll;
+  uniform vec3  uAccent;
+  uniform vec2  uFocus;
+  uniform float uFocusIntensity;
   uniform vec2  uDepth;   // distancia a cámara del punto más cercano y del más lejano
   uniform float uOpacity;
 
@@ -181,6 +208,14 @@ const fragmentShader = /* glsl */ `
     float scrollPulse = exp(-scrollDelta * scrollDelta);
     col = mix(col, vec3(0.93, 0.82, 1.0), scrollPulse * 0.82);
 
+    /* Foco de servicio. La zona se mueve entre seis posiciones y el color se
+       interpola desde JS; así cada capacidad parece activar una constelación
+       propia sin alterar ni duplicar la geometría. */
+    vec2 focusDelta = vec2(vNx, vNy) - uFocus;
+    float region = exp(-dot(focusDelta, focusDelta) / 0.026) * uFocusIntensity;
+    float accentMix = 0.08 + region * 0.7 + scrollPulse * 0.16;
+    col = mix(col, uAccent, clamp(accentMix, 0.0, 0.82));
+
     /* Respiración central y luz direccional tomada de los haces: fría en el
        hemisferio de entrada y cálida en el de salida. La mezcla es mínima
        para no teñir la anatomía, pero une cerebro y fibras en un solo volumen. */
@@ -199,7 +234,7 @@ const fragmentShader = /* glsl */ `
        pesar más la cara frontal, el centro visual se desplaza con el giro.
        Medido, con base 0.28 el desplazamiento es de 5.3px y con 0.45 baja a
        3.6px, conservando contraste de profundidad suficiente. */
-    float weight = 0.45 + 0.55 * t + pulse * 0.5 + scrollPulse * 0.38;
+    float weight = 0.45 + 0.55 * t + pulse * 0.5 + scrollPulse * 0.38 + region * 0.42;
 
     gl_FragColor = vec4(col, alpha * weight * uOpacity);
   }
@@ -221,6 +256,7 @@ const lineFragmentShader = /* glsl */ `
   precision highp float;
 
   uniform vec2  uDepth;
+  uniform vec3  uAccent;
   uniform float uOpacity;
 
   varying float vViewZ;
@@ -230,6 +266,7 @@ const lineFragmentShader = /* glsl */ `
     vec3 cFar  = vec3(0.322, 0.145, 0.404);
     vec3 cNear = vec3(0.851, 0.722, 0.902);
     vec3 col = mix(cFar, cNear, pow(t, 1.4));
+    col = mix(col, uAccent, 0.36 + 0.24 * t);
     float weight = 0.45 + 0.55 * t;
     /* 0.35 de base: calibrado para que la malla se lea como tejido fino sin
        robarle protagonismo a la anatomía de puntos. */
@@ -267,6 +304,7 @@ const sparkFragmentShader = /* glsl */ `
   precision highp float;
 
   uniform vec2  uDepth;
+  uniform vec3  uAccent;
   uniform float uOpacity;
   uniform float uSparks;  // 0 con movimiento reducido: sin señales congeladas
 
@@ -280,7 +318,8 @@ const sparkFragmentShader = /* glsl */ `
     float weight = 0.45 + 0.55 * t;
     float alpha = 0.9 * vEnvelope * weight * uOpacity * fall * fall * uSparks;
     if (alpha <= 0.002) discard;
-    gl_FragColor = vec4(1.0, 0.95, 1.0, alpha);
+    vec3 sparkColor = mix(uAccent, vec3(1.0), 0.62);
+    gl_FragColor = vec4(sparkColor, alpha);
   }
 `;
 
@@ -569,6 +608,9 @@ function BrainModelInner({
     () => ({
       uTime: { value: 0 },
       uScroll: { value: 0 },
+      uAccent: { value: SERVICE_ACCENTS[0].clone() },
+      uFocus: { value: SERVICE_FOCUS[0].clone() },
+      uFocusIntensity: { value: 1 },
       uSize: { value: POINT_SIZE },
       uScale: { value: 600 },
       uYRange: { value: [0, 1] },
@@ -581,6 +623,7 @@ function BrainModelInner({
   const lineUniforms = useMemo(
     () => ({
       uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
+      uAccent: { value: SERVICE_ACCENTS[0].clone() },
       uOpacity: { value: 0.85 },
     }),
     [],
@@ -591,6 +634,7 @@ function BrainModelInner({
       uSize: { value: SPARK_SIZE },
       uScale: { value: 600 },
       uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
+      uAccent: { value: SERVICE_ACCENTS[0].clone() },
       uOpacity: { value: 0.85 },
       uSparks: { value: 1 },
     }),
@@ -619,10 +663,31 @@ function BrainModelInner({
       fit.width.xx * cos * cos + fit.width.zz * sin * sin + fit.width.xz * sin2;
     const opacity = 0.85 * Math.sqrt(Math.max(varX, 0) / fit.width.max);
 
+    /* Capítulo continuo 0–5. React solo conoce el índice discreto; el shader
+       recibe la posición exacta y hace la interpolación visual por frame. */
+    const storyProgress = Math.min(1, Math.max(0, scrollProgress.get()));
+    const chapter = storyProgress * (SERVICE_ACCENTS.length - 1);
+    const serviceIndex = Math.round(chapter);
+    const focusIntensity = reducedMotion
+      ? 0.35
+      : 1 - Math.min(1, Math.abs(chapter - serviceIndex) * 2);
+    const colorFollow = 1 - Math.exp(-dt * 8);
+    const focusFollow = 1 - Math.exp(-dt * 10);
+
     const material = materialRef.current;
     if (material) {
       if (!reducedMotion) material.uniforms.uTime.value += dt;
-      material.uniforms.uScroll.value = reducedMotion ? 0 : scrollProgress.get();
+      material.uniforms.uScroll.value = reducedMotion ? 0 : storyProgress;
+      material.uniforms.uAccent.value.lerp(
+        SERVICE_ACCENTS[serviceIndex],
+        colorFollow,
+      );
+      material.uniforms.uFocus.value.lerp(
+        SERVICE_FOCUS[serviceIndex],
+        focusFollow,
+      );
+      material.uniforms.uFocusIntensity.value +=
+        (focusIntensity - material.uniforms.uFocusIntensity.value) * focusFollow;
       material.uniforms.uScale.value = scalePx;
       material.uniforms.uYRange.value = [fit.yRange[0], fit.yRange[1]];
       material.uniforms.uXRange.value = [fit.xRange[0], fit.xRange[1]];
@@ -633,6 +698,11 @@ function BrainModelInner({
     const lineMaterial = lineMaterialRef.current;
     if (lineMaterial) {
       lineMaterial.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
+      if (material) {
+        lineMaterial.uniforms.uAccent.value.copy(
+          material.uniforms.uAccent.value,
+        );
+      }
       lineMaterial.uniforms.uOpacity.value = opacity;
     }
 
@@ -642,6 +712,9 @@ function BrainModelInner({
       sparkMaterial.uniforms.uTime.value = material.uniforms.uTime.value;
       sparkMaterial.uniforms.uScale.value = scalePx;
       sparkMaterial.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
+      sparkMaterial.uniforms.uAccent.value.copy(
+        material.uniforms.uAccent.value,
+      );
       sparkMaterial.uniforms.uOpacity.value = opacity;
       sparkMaterial.uniforms.uSparks.value = reducedMotion ? 0 : 1;
     }
@@ -650,11 +723,13 @@ function BrainModelInner({
     if (!group) return;
 
     group.rotation.y = theta;
+    const renderScale = fit.scale * (1 + (reducedMotion ? 0 : focusIntensity * 0.018));
+    group.scale.setScalar(renderScale);
     /* Contra-corrimiento del centro visual: la masa percibida —ponderada por
        el realce de profundidad— queda en el centro exacto a cualquier ángulo. */
     const { gain, x1, x2, y1, y2 } = fit.drift;
-    group.position.x = -fit.scale * gain * (x1 * sin2 + x2 * cos2);
-    group.position.y = -fit.scale * gain * (y1 * sin + y2 * cos);
+    group.position.x = -renderScale * gain * (x1 * sin2 + x2 * cos2);
+    group.position.y = -renderScale * gain * (y1 * sin + y2 * cos);
   });
 
   const centerOffset = [

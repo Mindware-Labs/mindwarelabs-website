@@ -31,7 +31,11 @@ export const en = {
     heading2: "One connected brain.",
     sub: "Scroll to activate each discipline inside one engineering system — from the first idea to a platform ready to scale.",
     scrollHint: "Scroll to activate",
+    mobileHint: "Swipe or select a capability",
     activeLabel: "Active capability",
+    previousLabel: "Previous capability",
+    nextLabel: "Next capability",
+    selectLabel: "Select capability",
     theProblem: "The Problem",
     ourApproach: "Our Approach",
     items: [
@@ -203,7 +207,11 @@ export const es: typeof en = {
     heading2: "Un solo cerebro conectado.",
     sub: "Desplázate para activar cada disciplina dentro de un mismo sistema de ingeniería: desde la primera idea hasta una plataforma lista para escalar.",
     scrollHint: "Desplázate para activar",
+    mobileHint: "Desliza o selecciona una capacidad",
     activeLabel: "Capacidad activa",
+    previousLabel: "Capacidad anterior",
+    nextLabel: "Capacidad siguiente",
+    selectLabel: "Seleccionar capacidad",
     theProblem: "El Problema",
     ourApproach: "Nuestro Enfoque",
     items: [
