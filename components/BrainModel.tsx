@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, use, useMemo, useRef } from "react";
+import { memo, use, useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   AdditiveBlending,
@@ -8,10 +8,10 @@ import {
   BufferGeometry,
   Color,
   ShaderMaterial,
-  Vector3,
 } from "three";
 import type { MotionValue } from "framer-motion";
 import type { Group } from "three";
+import { ACCENTS, LOBE_OF_SLOT, type Slot } from "@/lib/atlas";
 
 /* ─────────────────────────────────────────────────────────────────────────
    El cerebro es una nube de puntos, no una malla.
@@ -30,94 +30,80 @@ import type { Group } from "three";
    el vertex shader). El grafo se construye una vez con una rejilla espacial y
    es determinista; los tres sistemas comparten paleta, realce de profundidad
    y normalización de opacidad, así leen como un único volumen.
+
+   ── El atlas ──────────────────────────────────────────────────────────────
+   El volumen se ABRE en seis lóbulos, uno por capacidad. La partición viene
+   horneada en brain-lobes.bin (§ scripts/build-lobes.mjs) y cada punto, cada
+   arista y cada señal sabe a qué lóbulo pertenece.
+
+   La separación se aplica DESPUÉS de proyectar, en espacio de clip:
+
+       clip.xy += uOffset[k] * uSeparate * clip.w;
+
+   Multiplicar por clip.w cancela la división de perspectiva, así que el
+   desplazamiento es una traslación de PANTALLA pura: la misma en el punto más
+   cercano del lóbulo y en el más lejano. Sumarlo en espacio de vista —que es
+   lo obvio— lo dividiría luego por w, que varía un 5% a lo largo de la nube, y
+   el lóbulo saldría cizallado en profundidad. Y como clip.z no se toca, la
+   rampa de volumen, el realce de profundidad y el orden aparente siguen siendo
+   los de siempre.
+
+   Las aristas que unen dos lóbulos no se borran al abrir: se ESTIRAN. Cada
+   extremo recibe el desplazamiento del suyo y, como la proyección conserva las
+   rectas, el cable sigue siendo la fibra. Las señales viajan por dentro con
+   `mix(uOffset[a], uOffset[b], p)`, que es el mismo lerp que ya las movía a lo
+   largo de la arista.
    ───────────────────────────────────────────────────────────────────────── */
 
 const POINTS_URL = "/models/brain-points.bin";
+const LOBES_URL = "/models/brain-lobes.bin";
 
 /* Las mismas firmas cromáticas que utiliza la interfaz. Se instancian una
    sola vez: useFrame interpola hacia ellas sin crear objetos en cada frame. */
-const SERVICE_ACCENTS = [
-  new Color("#C6A7FF"),
-  new Color("#65D8FF"),
-  new Color("#748BFF"),
-  new Color("#FF6BD6"),
-  new Color("#8F6BFF"),
-  new Color("#C8F4FF"),
-] as const;
+const SERVICE_ACCENTS = ACCENTS.map((hex) => new Color(hex));
+
+/* El acento de cada LÓBULO, en el orden en que el .bin los numera. Es el de su
+   ranura: la permutación vive en lib/atlas.ts porque la decide el reparto de la
+   lámina, no la anatomía. */
+const LOBE_ACCENTS = (() => {
+  const out: Color[] = [];
+  LOBE_OF_SLOT.forEach((lobe, slot) => {
+    out[lobe] = SERVICE_ACCENTS[slot];
+  });
+  return out;
+})();
+
+const SLOT_OF_LOBE = (() => {
+  const out: number[] = [];
+  LOBE_OF_SLOT.forEach((lobe, slot) => {
+    out[lobe] = slot;
+  });
+  return out;
+})();
+
+/* Suelo de brillo de un lóbulo no enfocado. No es un valor de configuración: es
+   la respuesta estructural a por qué se rehízo esta sección. Mientras ninguna
+   pieza pueda bajar de aquí, es imposible que la sección vuelva a leerse «de
+   una en una». */
+const WEIGHT_FLOOR = 0.52;
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Anatomía de las seis disciplinas.
+   Dónde vive cada disciplina.
 
-   Cada capacidad ocupa un SITIO en la corteza —un azimut y una elevación en el
-   espacio del modelo—, no una posición en pantalla. Está pintado en el tejido,
-   así que gira con la nube y se va detrás cuando el cerebro se aparta.
+   Antes cada capacidad era una DIRECCIÓN en el modelo y el shader la encendía
+   con un casquete: una mancha difusa sobre un volumen que además había que
+   girar para enseñarla. Ahora cada capacidad es una PIEZA — un lóbulo entero
+   con sus 1.300-1.600 puntos, sus fibras y su relieve— y no hay nada que
+   encender ni que girar: la pieza está ahí, separada, desde el primer
+   fotograma.
 
-   Antes esto era un par (x, y) normalizado sobre el modelo, que no es un sitio
-   sino una REBANADA: una franja vertical que atravesaba el volumen de lado a
-   lado. Mientras el cerebro no giraba, colaba; en cuanto giraba, la franja se
-   emborronaba por toda la silueta en vez de quedarse donde estaba.
-
-   Los azimuts tampoco son decorativos. Las disciplinas de las tarjetas de la
-   izquierda viven en el flanco izquierdo y las de la derecha en el derecho, y
-   los valores están elegidos para que al presentar cada región hacia SU tarjeta
-   el giro necesario alterne de sentido y no acumule nunca una vuelta: el
-   cerebro mira a un lado y a otro, que es lo que hace un sistema cuando
-   atiende, en vez de dar vueltas sobre sí mismo.
-
-   La elevación reparte las seis regiones en tres alturas, las mismas que
-   ocupan las filas de tarjetas.
+   El reparto se hornea offline (scripts/build-lobes.mjs) por agrupamiento
+   espacial, no por dirección desde el centro. La diferencia no es sutil:
+   repartir por dirección corta CUÑAS, que al separarse enseñan una cara plana
+   y dejan un hueco rectangular en medio; agrupar por posición da lóbulos
+   compactos que siguen leyéndose como anatomía cuando se apartan. Está
+   rasterizado y comparado antes de escribir una línea de esto.
    ───────────────────────────────────────────────────────────────────────── */
-const DEG = Math.PI / 180;
-
-const SERVICE_ANCHOR = [
-  { azimuth: -73, elevation: 26 },
-  { azimuth: 69, elevation: 30 },
-  { azimuth: -53, elevation: 0 },
-  { azimuth: 81, elevation: -6 },
-  { azimuth: -65, elevation: -28 },
-  { azimuth: 57, elevation: -30 },
-] as const;
-
-/* A cuánto del eje de cámara se presenta la región activa. De frente quedaría
-   escorzada contra el centro del volumen, donde la nube es más densa y no se
-   distingue nada; de perfil desaparecería por el borde. 35° la deja entera y
-   claramente del lado de su tarjeta. */
-const PRESENT_AZIMUTH = 35;
-
-/** Dirección unitaria de una disciplina en el espacio del modelo. */
-export function anchorDirection(index: number) {
-  const { azimuth, elevation } = SERVICE_ANCHOR[index];
-  const az = azimuth * DEG;
-  const el = elevation * DEG;
-  return {
-    x: Math.sin(az) * Math.cos(el),
-    y: Math.sin(el),
-    z: Math.cos(az) * Math.cos(el),
-  };
-}
-
-/** Giro que lleva la región de esa disciplina delante de su tarjeta. */
-export function serviceRotation(index: number) {
-  const side = index % 2 === 0 ? -1 : 1;
-  return (side * PRESENT_AZIMUTH - SERVICE_ANCHOR[index].azimuth) * DEG;
-}
-
-/** Dirección de la región YA presentada: el sitio exacto al que mira la fibra. */
-export function presentedDirection(index: number) {
-  const side = index % 2 === 0 ? -1 : 1;
-  const az = side * PRESENT_AZIMUTH * DEG;
-  const el = SERVICE_ANCHOR[index].elevation * DEG;
-  return {
-    x: Math.sin(az) * Math.cos(el),
-    y: Math.sin(el),
-    z: Math.cos(az) * Math.cos(el),
-  };
-}
-
-const ANCHOR_VECTORS = SERVICE_ANCHOR.map((_, i) => {
-  const d = anchorDirection(i);
-  return new Vector3(d.x, d.y, d.z);
-});
 
 /* Cámara casi ortográfica: lejos y con un fov estrecho que conserva el mismo
    encuadre que la cámara original (fov 38 a z=5). Con la cámara cerca, la
@@ -162,10 +148,27 @@ const FILL = 0.96;
    radio, que cabe de sobra en el 4% de margen que deja FILL. */
 const SWEEP_PERCENTILE = 0.999;
 
-/* Diámetro de cada punto en unidades de mundo YA ajustadas. Como fit.scale
-   normaliza la nube a un tamaño fijo, esto no depende del modelo. Sale de
-   querer ~3.2px con un canvas de 563: 3.2·FRAME/563. */
-const POINT_SIZE = 0.0196;
+/* Píxeles de diámetro de un punto por cada píxel de diámetro del volumen. Sale
+   de la calibración original —3.204 px de punto sobre una nube de 540.6 px— y
+   es lo que mantiene la DENSIDAD constante ahora que el volumen ya no ocupa
+   siempre lo mismo: el tamaño del punto se recalcula cada frame a partir del
+   diámetro pedido en vez de ser una constante de mundo.
+
+   Hacía falta porque gl_PointSize no depende de la matriz de modelo: encoger el
+   grupo no encoge los puntos, así que un volumen a la mitad de tamaño tendría
+   el cuádruple de densidad y se quemaría a blanco. */
+const POINT_PX_PER_D = 3.204 / 540.6;
+
+/* Por debajo de esto un punto deja de ser un disco y empieza a parpadear entre
+   píxeles. Cuando el suelo muerde —solo en las piezas pequeñas de móvil— la
+   opacidad baja en la misma proporción de área, que es la conservación exacta
+   del flujo aditivo: la pieza brilla por píxel lo mismo que brillaría si se
+   hubiera podido dibujar a su tamaño real. */
+const POINT_PX_FLOOR = 1.55;
+
+/* Relación entre el diámetro de una señal viajera y el de un punto: se conserva
+   la proporción calibrada originalmente (6.5 px frente a 3.2). */
+const SPARK_RATIO = 0.0398 / 0.0196;
 
 /* ── Red sináptica ──────────────────────────────────────────────────────
    Calibrado offline sobre la nube real (scratchpad/brain-syn.mjs): aristas
@@ -178,49 +181,88 @@ const EDGE_MAX_F = 5.0;
 const EDGE_DEG_CAP = 2;
 const EDGE_MAX = 4500;
 
-/* Diámetro de la señal viajera: ~6.5px en un canvas de 563 (6.5·FRAME/563),
-   el doble que un punto de la nube. Solo el 12% de las aristas lleva señal
-   (~550 a la vez): con más, el cerebro entero se enciende en purpurina
-   blanca. Calibrado visualmente con el simulador offline. */
-const SPARK_SIZE = 0.0398;
+/* Solo el 12% de las aristas lleva señal (~550 a la vez): con más, el cerebro
+   entero se enciende en purpurina blanca. Los haces que sobreviven a la
+   apertura llevan bastantes más, porque son los únicos cables que quedan a la
+   vista y son los que tienen que demostrar que el tejido sigue conectado. */
 const SPARK_FRAC = 0.12;
+const SPARK_FRAC_BUNDLE = 0.55;
+
+/* ── Qué fibras aguantan al abrir ────────────────────────────────────────
+   De las 183 aristas que unen dos lóbulos, dibujarlas TODAS estiradas no da
+   tejido: da la jaula de alambre de una pantalla de lámpara. Comprobado
+   rasterizando las dos versiones (scratchpad/ship-desktop.png).
+
+   Así que de cada par de lóbulos sobreviven sus BUNDLE_PER_PAIR fibras más
+   cortas, y solo si ese par tiene contacto real —por debajo de
+   BUNDLE_MIN_FIBRES son fibras sueltas de la frontera, no un haz—. El resto no
+   se borra: se desgarra a medida que el atlas se abre, que es exactamente lo
+   que hace un tejido cuando lo separas. */
+const BUNDLE_PER_PAIR = 9;
+const BUNDLE_MIN_FIBRES = 10;
 
 /* La carga se cachea a nivel de módulo para que el <Suspense> de arriba la
    resuelva una sola vez aunque el componente se remonte. */
-let pointsPromise: Promise<Float32Array> | null = null;
-function loadPoints() {
-  pointsPromise ??= fetch(POINTS_URL)
-    .then((r) => r.arrayBuffer())
-    .then((b) => new Float32Array(b));
-  return pointsPromise;
+let cloudPromise: Promise<{ points: Float32Array; lobes: Uint8Array }> | null =
+  null;
+function loadCloud() {
+  cloudPromise ??= Promise.all([
+    fetch(POINTS_URL).then((r) => r.arrayBuffer()),
+    fetch(LOBES_URL).then((r) => r.arrayBuffer()),
+  ]).then(([p, l]) => {
+    const points = new Float32Array(p);
+    const lobes = new Uint8Array(l);
+    if (lobes.length !== points.length / 3) {
+      throw new Error(
+        `brain-lobes.bin (${lobes.length}) no cuadra con brain-points.bin (${points.length / 3})`,
+      );
+    }
+    return { points, lobes };
+  });
+  return cloudPromise;
 }
 
+/* Bloque compartido por los tres vertex shaders: la separación del atlas.
+
+   `uOffset` va en NDC y se suma DESPUÉS de proyectar, escalado por clip.w para
+   cancelar la división de perspectiva. Así el lóbulo entero se traslada en
+   pantalla sin cizallarse en profundidad y sin tocar clip.z. */
+const separateChunk = /* glsl */ `
+  uniform vec2  uOffset[6];
+  uniform float uWeight[6];
+  uniform vec3  uAccentOf[6];
+  uniform float uSeparate;
+
+  vec4 atlasClip(vec4 clip, int k) {
+    clip.xy += uOffset[k] * uSeparate * clip.w;
+    return clip;
+  }
+`;
+
 const vertexShader = /* glsl */ `
+  attribute float aLobe;
+
   uniform float uSize;
   uniform float uScale;   // alto del canvas en píxeles · z de cámara / FRAME
   uniform vec2  uYRange;  // mínimo y máximo de Y, para normalizar el pulso
   uniform vec2  uXRange;  // rango horizontal para iluminación direccional
   uniform vec2  uDepth;   // distancia a cámara del punto más cercano y el más lejano
 
-  uniform vec3  uCenter;  // centroide de la nube, en coordenadas del modelo
-  uniform float uSweep;   // radio de barrido: normaliza la profundidad del tejido
+  ${separateChunk}
 
   varying float vViewZ;
   varying float vNy;
   varying float vNx;
-  varying vec3  vDir;     // dirección del punto DENTRO del modelo
-  varying float vRad;     // 0 en el centro, 1 en la superficie
+  varying float vWeight;
+  varying vec3  vAccent;
 
   void main() {
     vNy = (position.y - uYRange.x) / max(uYRange.y - uYRange.x, 0.0001);
     vNx = (position.x - uXRange.x) / max(uXRange.y - uXRange.x, 0.0001);
 
-    /* En el espacio del MODELO, no en el de la vista: así la región de servicio
-       queda pintada en el tejido y viaja con él al girar. */
-    vec3 rel = position - uCenter;
-    float rl = length(rel);
-    vDir = rel / max(rl, 1e-5);
-    vRad = rl / max(uSweep, 1e-5);
+    int k = int(aLobe + 0.5);
+    vWeight = uWeight[k];
+    vAccent = uAccentOf[k];
 
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vViewZ = -mv.z;
@@ -232,7 +274,7 @@ const vertexShader = /* glsl */ `
        cara cercana y la lejana, en vez del ×2 que imponía la cámara cerca. */
     float tz = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
     gl_PointSize = uSize * uScale / max(vViewZ, 0.001) * mix(0.86, 1.14, tz);
-    gl_Position = projectionMatrix * mv;
+    gl_Position = atlasClip(projectionMatrix * mv, k);
   }
 `;
 
@@ -240,19 +282,16 @@ const fragmentShader = /* glsl */ `
   precision highp float;
 
   uniform float uTime;
-  uniform float uScroll;
-  uniform float uTransit;  // 1 mientras el cerebro gira, 0 cuando está quieto
-  uniform vec3  uAccent;
-  uniform vec3  uAnchor;
-  uniform float uFocusIntensity;
+  uniform float uSeparate;
+  uniform float uTransit;  // 1 mientras el atlas se abre, 0 cuando ha asentado
   uniform vec2  uDepth;   // distancia a cámara del punto más cercano y del más lejano
   uniform float uOpacity;
 
   varying float vViewZ;
   varying float vNy;
   varying float vNx;
-  varying vec3  vDir;
-  varying float vRad;
+  varying float vWeight;
+  varying vec3  vAccent;
 
   void main() {
     /* gl_PointCoord va de 0 a 1 dentro del cuadrado del punto. El smoothstep
@@ -278,27 +317,22 @@ const fragmentShader = /* glsl */ `
     float pulse = exp(-a * a);
     col = mix(col, vec3(1.0, 0.94, 1.0), pulse * 0.6);
 
-    /* Barrido de tránsito. Antes iba atado al scroll a secas: la banda subía y
-       bajaba constantemente aunque el cerebro no estuviera haciendo nada, que
-       es la misma clase de movimiento sin causa que el giro perpetuo. Ahora la
-       amplitud la da uTransit, que solo vale 1 MIENTRAS el cerebro gira: la
-       señal recorre el volumen justo cuando la atención cambia de sitio. */
-    float scrollPos = fract(uScroll * 5.0001) * 1.5 - 0.25;
-    float scrollDelta = (vNy - scrollPos) / 0.045;
-    float scrollPulse = exp(-scrollDelta * scrollDelta) * uTransit;
-    col = mix(col, vec3(0.93, 0.82, 1.0), scrollPulse * 0.82);
+    /* Barrido de apertura: una banda de luz sube por el volumen UNA vez,
+       mientras el atlas se separa, y su posición es la propia separación. La
+       amplitud la pone uTransit, que mide la velocidad real del muelle: si
+       nadie está abriendo nada, no hay banda. */
+    float openPos = uSeparate * 1.5 - 0.25;
+    float openDelta = (vNy - openPos) / 0.045;
+    float openPulse = exp(-openDelta * openDelta) * uTransit;
+    col = mix(col, vec3(0.93, 0.82, 1.0), openPulse * 0.82);
 
-    /* Región de servicio: un CASQUETE en la superficie del modelo. Dos
-       condiciones, y las dos hacen falta — el casquete la sitúa en una
-       dirección concreta y la cáscara la deja en la corteza, porque una cuña
-       que llega hasta el centro no es una región, es un relleno. Al vivir en
-       coordenadas de modelo, gira con el cerebro: es un sitio, no una mancha
-       en pantalla. */
-    float cap = smoothstep(0.68, 0.96, dot(vDir, uAnchor));
-    float shell = smoothstep(0.50, 0.92, vRad);
-    float region = cap * shell * uFocusIntensity;
-    float accentMix = 0.08 + region * 0.7 + scrollPulse * 0.16;
-    col = mix(col, uAccent, clamp(accentMix, 0.0, 0.82));
+    /* El color de la disciplina no es una mancha proyectada sobre el volumen:
+       es el color de SU PIEZA, y por eso solo aparece a medida que la pieza se
+       separa. Con el atlas cerrado (uSeparate = 0) el tinte cae a 0.08, que es
+       exactamente el volumen unificado de siempre — invariante de no
+       regresión. */
+    float accentMix = 0.08 + uSeparate * 0.34 + openPulse * 0.16;
+    col = mix(col, vAccent, clamp(accentMix, 0.0, 0.82));
 
     /* Respiración central y luz direccional tomada de los haces: fría en el
        hemisferio de entrada y cálida en el de salida. La mezcla es mínima
@@ -317,22 +351,63 @@ const fragmentShader = /* glsl */ `
        La base es 0.45 y no menos porque este realce también descentra: al
        pesar más la cara frontal, el centro visual se desplaza con el giro.
        Medido, con base 0.28 el desplazamiento es de 5.3px y con 0.45 baja a
-       3.6px, conservando contraste de profundidad suficiente. */
-    float weight = 0.45 + 0.55 * t + pulse * 0.5 + scrollPulse * 0.38 + region * 0.42;
+       3.6px, conservando contraste de profundidad suficiente.
+
+       vWeight es el brillo de la pieza. Con las seis a 1.0 —que es el estado en
+       reposo— la expresión es idéntica a la de siempre. */
+    float weight = (0.45 + 0.55 * t + pulse * 0.5 + openPulse * 0.38) * vWeight;
 
     gl_FragColor = vec4(col, alpha * weight * uOpacity);
   }
 `;
 
 /* Fibra sináptica: misma paleta y mismo realce de profundidad que los puntos,
-   para que la malla se hunda en el volumen en vez de flotar encima. */
+   para que la malla se hunda en el volumen en vez de flotar encima.
+
+   Cada extremo lleva SU lóbulo y el del otro extremo. Con los dos, el vértice
+   puede calcular cuánto se ha estirado la fibra —la distancia entre las dos
+   ranuras— y apagarse en proporción. Es la diferencia entre un tejido que se
+   desgarra y una jaula de cables: con las 516 fibras transfronterizas a plena
+   intensidad, la lámina se convierte en el alambre de una pantalla de lámpara.
+   Comprobado rasterizando las dos versiones. */
 const lineVertexShader = /* glsl */ `
+  attribute float aLobe;
+  attribute float aOther;
+  attribute float aKeep;   // 1 si la fibra es de un haz y aguanta la apertura
+
+  ${separateChunk}
+
+  uniform float uAspect;
+  uniform vec2  uStretch;   // NDC: donde empieza y donde acaba el desvanecido
+
   varying float vViewZ;
+  varying float vWeight;
+  varying float vFade;
+  varying vec3  vAccent;
 
   void main() {
+    int k = int(aLobe + 0.5);
+    int o = int(aOther + 0.5);
+
+    /* Dos causas independientes de que una fibra desaparezca al abrir: que se
+       desgarre (no es de un haz) o que su haz se estire tanto que cruzaría la
+       lámina entera. El cuadrado hace la caída más seca: sin él, medio millar
+       de líneas a media intensidad siguen sumando una malla.
+
+       El estiramiento se mide en medios ANCHOS de caja: dividir por uAspect
+       lleva la componente vertical a las mismas unidades que la horizontal. Si
+       se midiera contra el alto, cambiar la proporción de la caja —que es una
+       decisión de maquetación— apagaría o encendería haces por su cuenta. */
+    vec2 gap = (uOffset[k] - uOffset[o]) * uSeparate;
+    float stretch = length(vec2(gap.x, gap.y / uAspect));
+    float taut = 1.0 - smoothstep(uStretch.x, uStretch.y, stretch);
+    vFade = taut * taut * mix(1.0, aKeep, uSeparate);
+    vWeight = max(uWeight[k], uWeight[o]);
+    vAccent = mix(uAccentOf[k], uAccentOf[o], 0.5);
+
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vViewZ = -mv.z;
-    gl_Position = projectionMatrix * mv;
+    gl_Position = atlasClip(projectionMatrix * mv, k);
   }
 `;
 
@@ -340,47 +415,79 @@ const lineFragmentShader = /* glsl */ `
   precision highp float;
 
   uniform vec2  uDepth;
-  uniform vec3  uAccent;
   uniform float uOpacity;
+  uniform float uSeparate;
 
   varying float vViewZ;
+  varying float vWeight;
+  varying float vFade;
+  varying vec3  vAccent;
 
   void main() {
     float t = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
     vec3 cFar  = vec3(0.322, 0.145, 0.404);
     vec3 cNear = vec3(0.851, 0.722, 0.902);
     vec3 col = mix(cFar, cNear, pow(t, 1.4));
-    col = mix(col, uAccent, 0.36 + 0.24 * t);
+    col = mix(col, vAccent, (0.36 + 0.24 * t) * mix(0.45, 1.0, uSeparate));
     float weight = 0.45 + 0.55 * t;
     /* 0.35 de base: calibrado para que la malla se lea como tejido fino sin
-       robarle protagonismo a la anatomía de puntos. */
-    gl_FragColor = vec4(col, 0.35 * weight * uOpacity);
+       robarle protagonismo a la anatomía de puntos. El haz que sobrevive al
+       estiramiento sube a 0.5: separado es lo único que sostiene la afirmación
+       de que sigue siendo un solo cerebro. */
+    float base = mix(0.35, 0.5, uSeparate * vFade);
+    gl_FragColor = vec4(col, base * weight * uOpacity * vWeight * vFade);
   }
 `;
 
 /* Señal viajera: un sprite por arista activa. El vertex shader lo desplaza a
    lo largo de la arista con el tiempo; el fundido sin(π·p) evita que aparezca
    o desaparezca de golpe en los extremos. */
+/* La señal viaja de un extremo al otro de la arista. Cuando la arista une dos
+   lóbulos separados, el desplazamiento tiene que interpolarse igual que la
+   posición: con un solo offset la señal se despegaría del cable justo en el
+   caso que importa. Como el lerp conmuta con la proyección afín, la señal cae
+   exactamente sobre la fibra estirada. */
 const sparkVertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uScale;
   uniform float uSize;
+  uniform float uAspect;
+  uniform vec2  uStretch;
 
-  attribute vec3 aEnd;
-  attribute vec2 aSeed;   // x: fase, y: sorteo del periodo
+  attribute vec3  aEnd;
+  attribute vec2  aSeed;   // x: fase, y: sorteo del periodo
+  attribute float aLobe;
+  attribute float aOther;
+
+  ${separateChunk}
 
   varying float vViewZ;
   varying float vEnvelope;
+  varying float vWeight;
+  varying float vFade;
+  varying vec3  vAccent;
 
   void main() {
     float period = 3.0 + 2.0 * aSeed.y;   // 3–5 s por trayecto
     float p = fract(uTime / period + aSeed.x);
     vEnvelope = sin(3.14159265 * p);
 
+    int k = int(aLobe + 0.5);
+    int o = int(aOther + 0.5);
+    vWeight = max(uWeight[k], uWeight[o]);
+    vAccent = mix(uAccentOf[k], uAccentOf[o], p);
+
+    vec2 gap = (uOffset[k] - uOffset[o]) * uSeparate;
+    float taut = 1.0 - smoothstep(uStretch.x, uStretch.y, length(vec2(gap.x, gap.y / uAspect)));
+    vFade = taut * taut;
+
     vec4 mv = modelViewMatrix * vec4(mix(position, aEnd, p), 1.0);
     vViewZ = -mv.z;
     gl_PointSize = uSize * uScale / max(vViewZ, 0.001);
-    gl_Position = projectionMatrix * mv;
+
+    vec4 clip = projectionMatrix * mv;
+    clip.xy += mix(uOffset[k], uOffset[o], p) * uSeparate * clip.w;
+    gl_Position = clip;
   }
 `;
 
@@ -388,21 +495,23 @@ const sparkFragmentShader = /* glsl */ `
   precision highp float;
 
   uniform vec2  uDepth;
-  uniform vec3  uAccent;
   uniform float uOpacity;
   uniform float uSparks;  // 0 con movimiento reducido: sin señales congeladas
 
   varying float vViewZ;
   varying float vEnvelope;
+  varying float vWeight;
+  varying float vFade;
+  varying vec3  vAccent;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float fall = clamp((0.5 - d) / 0.38, 0.0, 1.0);
     float t = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
     float weight = 0.45 + 0.55 * t;
-    float alpha = 0.9 * vEnvelope * weight * uOpacity * fall * fall * uSparks;
+    float alpha = 0.9 * vEnvelope * weight * uOpacity * fall * fall * uSparks * vWeight * vFade;
     if (alpha <= 0.002) discard;
-    vec3 sparkColor = mix(uAccent, vec3(1.0), 0.62);
+    vec3 sparkColor = mix(vAccent, vec3(1.0), 0.62);
     gl_FragColor = vec4(sparkColor, alpha);
   }
 `;
@@ -419,21 +528,48 @@ function hash(i: number) {
   return (x >>> 0) / 4294967296;
 }
 
-function BrainModelInner({
-  scrollRotation,
-  scrollProgress,
-  reducedMotion,
-}: {
-  scrollRotation: MotionValue<number>;
-  scrollProgress: MotionValue<number>;
+export type BrainModelProps = {
+  /** 0 = volumen íntegro, 1 = seis lóbulos en sus ranuras. */
+  separate: MotionValue<number>;
+  /** Ranura enfocada, o −1 si no hay ninguna. */
+  focus: MotionValue<number>;
+  /** Destino de cada ranura, en fracciones de la caja (x→derecha, y→abajo). */
+  slots: readonly Slot[];
+  /** Diámetro del volumen íntegro, en fracción del ancho de la caja. */
+  diameter: number;
+  /** Ventana de desvanecido de una fibra estirada, en medios anchos de caja. */
+  stretch: readonly [number, number];
   reducedMotion: boolean;
-}) {
+};
+
+function BrainModelInner({
+  separate,
+  focus,
+  slots,
+  diameter,
+  stretch,
+  reducedMotion,
+}: BrainModelProps) {
   const groupRef = useRef<Group>(null);
   const idle = useRef(0);
-  const lastTheta = useRef(0);
+  const lastSeparate = useRef(0);
   const transit = useRef(0);
-  const positions = use(loadPoints());
-  const { size, viewport } = useThree();
+  const { points: positions, lobes } = use(loadCloud());
+  const { size, viewport, invalidate } = useThree();
+
+  /* Con frameloop="demand" —que es lo que se usa con movimiento reducido— el
+     canvas solo repinta cuando alguien lo pide, y estos dos valores viven
+     fuera de React. Sin esta suscripción el atlas se quedaba congelado en su
+     pose inicial y la sección dejaba de responder justo para quien había
+     pedido menos movimiento. */
+  useEffect(() => {
+    const stop = [
+      separate.on("change", invalidate),
+      focus.on("change", invalidate),
+    ];
+    invalidate();
+    return () => stop.forEach((s) => s());
+  }, [focus, invalidate, separate]);
 
   /* Ajuste y centrado.
 
@@ -505,11 +641,26 @@ function BrainModelInner({
     const bFit = (SAMPLES * stf - st * sf) / (SAMPLES * stt - st * st);
     const aFit = (sf - bFit * st) / SAMPLES;
 
+    /* Centroide de cada lóbulo, relativo al centroide global: es el punto que
+       useFrame lleva hasta el centro de su ranura. Sin restarlo, lo que se
+       colocaría en la ranura sería el centro del cerebro entero y cada pieza
+       caería desviada por lo que su masa esté descentrada — hasta 64 px. */
+    const lobeAcc = Array.from({ length: 6 }, () => [0, 0, 0, 0]);
+    for (let i = 0, k = 0; i < positions.length; i += 3, k++) {
+      const l = lobes[k];
+      lobeAcc[l][0] += positions[i] - cx;
+      lobeAcc[l][1] += positions[i + 1] - cy;
+      lobeAcc[l][2] += positions[i + 2] - cz;
+      lobeAcc[l][3]++;
+    }
+    const lobeCenter = lobeAcc.map(([x, y, z, c]) =>
+      c ? ([x / c, y / c, z / c] as const) : ([0, 0, 0] as const),
+    );
+
     return {
       scale,
-      /* El casquete de servicio necesita saber dónde está el centro y hasta
-         dónde llega el tejido, así que ambos salen de aquí a los uniformes. */
       sweep,
+      lobeCenter,
       center: [cx, cy, cz] as const,
       /* Sin desplazar ni escalar: el shader normaliza sobre `position`, que es
          el atributo crudo, no la posición transformada. */
@@ -538,13 +689,14 @@ function BrainModelInner({
         max: (sxx + szz) / 2 + Math.hypot((sxx - szz) / 2, sxz),
       },
     };
-  }, [positions]);
+  }, [lobes, positions]);
 
   const geometry = useMemo(() => {
     const g = new BufferGeometry();
     g.setAttribute("position", new BufferAttribute(positions, 3));
+    g.setAttribute("aLobe", new BufferAttribute(Float32Array.from(lobes), 1));
     return g;
-  }, [positions]);
+  }, [lobes, positions]);
 
   /* Red sináptica: grafo de vecindad construido una vez con rejilla espacial.
      Las distancias se derivan de la mediana al vecino más cercano, así el
@@ -650,7 +802,35 @@ function BrainModelInner({
       if (edges.length >= EDGE_MAX) break;
     }
 
+    /* Haces: de cada par de lóbulos, las fibras más cortas. */
+    const byPair = new Map<number, { edge: number; d2: number }[]>();
+    edges.forEach(([i, j], e) => {
+      const a = lobes[i];
+      const b = lobes[j];
+      if (a === b) return;
+      const key = Math.min(a, b) * 10 + Math.max(a, b);
+      const dx = positions[i * 3] - positions[j * 3];
+      const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
+      const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
+      const list = byPair.get(key);
+      const entry = { edge: e, d2: dx * dx + dy * dy + dz * dz };
+      if (list) list.push(entry);
+      else byPair.set(key, [entry]);
+    });
+    const bundle = new Set<number>();
+    for (const list of byPair.values()) {
+      if (list.length < BUNDLE_MIN_FIBRES) continue;
+      list.sort((a, b) => a.d2 - b.d2);
+      for (const { edge } of list.slice(0, BUNDLE_PER_PAIR)) bundle.add(edge);
+    }
+
+    /* Cada vértice lleva su lóbulo Y el del otro extremo: con los dos, el
+       vertex shader sabe cuánto se ha estirado la fibra sin necesidad de
+       comunicar nada entre vértices. */
     const linePos = new Float32Array(edges.length * 6);
+    const lineLobe = new Float32Array(edges.length * 2);
+    const lineOther = new Float32Array(edges.length * 2);
+    const lineKeep = new Float32Array(edges.length * 2);
     edges.forEach(([i, j], e) => {
       linePos[e * 6] = positions[i * 3];
       linePos[e * 6 + 1] = positions[i * 3 + 1];
@@ -658,19 +838,37 @@ function BrainModelInner({
       linePos[e * 6 + 3] = positions[j * 3];
       linePos[e * 6 + 4] = positions[j * 3 + 1];
       linePos[e * 6 + 5] = positions[j * 3 + 2];
+      lineLobe[e * 2] = lobes[i];
+      lineLobe[e * 2 + 1] = lobes[j];
+      lineOther[e * 2] = lobes[j];
+      lineOther[e * 2 + 1] = lobes[i];
+      const holds = lobes[i] === lobes[j] || bundle.has(e) ? 1 : 0;
+      lineKeep[e * 2] = holds;
+      lineKeep[e * 2 + 1] = holds;
     });
     const lines = new BufferGeometry();
     lines.setAttribute("position", new BufferAttribute(linePos, 3));
+    lines.setAttribute("aLobe", new BufferAttribute(lineLobe, 1));
+    lines.setAttribute("aOther", new BufferAttribute(lineOther, 1));
+    lines.setAttribute("aKeep", new BufferAttribute(lineKeep, 1));
 
     /* Señales: el sorteo usa el índice de arista, así la selección y las
-       fases no cambian entre cargas. */
+       fases no cambian entre cargas. Las fibras que unen dos lóbulos llevan
+       muchas más porque, con el atlas abierto, son las únicas que quedan a la
+       vista: 4 de cada 5 aristas transfronterizas frente a 1 de cada 8 de las
+       interiores. El presupuesto total apenas se mueve (≈550). */
     const active: number[] = [];
     for (let e = 0; e < edges.length; e++) {
-      if (hash(e + 123457) < SPARK_FRAC) active.push(e);
+      const [i, j] = edges[e];
+      if (lobes[i] !== lobes[j] && !bundle.has(e)) continue;
+      const rate = bundle.has(e) ? SPARK_FRAC_BUNDLE : SPARK_FRAC;
+      if (hash(e + 123457) < rate) active.push(e);
     }
     const start = new Float32Array(active.length * 3);
     const end = new Float32Array(active.length * 3);
     const seed = new Float32Array(active.length * 2);
+    const sparkLobe = new Float32Array(active.length);
+    const sparkOther = new Float32Array(active.length);
     active.forEach((e, m) => {
       const [i, j] = edges[e];
       start[m * 3] = positions[i * 3];
@@ -681,142 +879,183 @@ function BrainModelInner({
       end[m * 3 + 2] = positions[j * 3 + 2];
       seed[m * 2] = hash(e);
       seed[m * 2 + 1] = hash(e + 77777);
+      sparkLobe[m] = lobes[i];
+      sparkOther[m] = lobes[j];
     });
     const sparks = new BufferGeometry();
     sparks.setAttribute("position", new BufferAttribute(start, 3));
     sparks.setAttribute("aEnd", new BufferAttribute(end, 3));
     sparks.setAttribute("aSeed", new BufferAttribute(seed, 2));
+    sparks.setAttribute("aLobe", new BufferAttribute(sparkLobe, 1));
+    sparks.setAttribute("aOther", new BufferAttribute(sparkOther, 1));
 
     return { lines, sparks };
-  }, [positions]);
+  }, [lobes, positions]);
 
   const materialRef = useRef<ShaderMaterial>(null);
   const lineMaterialRef = useRef<ShaderMaterial>(null);
   const sparkMaterialRef = useRef<ShaderMaterial>(null);
+  /* Los tres materiales COMPARTEN los objetos de uniform de la separación: son
+     el mismo estado físico visto por tres sistemas de dibujo, y compartirlos
+     hace imposible que un cable se quede en un sitio y su lóbulo en otro. */
+  const shared = useMemo(
+    () => ({
+      uSeparate: { value: 0 },
+      uOffset: { value: new Float32Array(12) },
+      uWeight: { value: new Float32Array(6).fill(1) },
+      uAccentOf: {
+        value: Float32Array.from(
+          LOBE_ACCENTS.flatMap((c) => [c.r, c.g, c.b]),
+        ),
+      },
+      uAspect: { value: 1 },
+      /* Una fibra que cruza media lámina no es tejido, es alambre. La ventana
+         la decide la maqueta y llega por props (§ lib/atlas.ts), porque las
+         distancias entre ranuras no son las mismas en la lámina que en la
+         espina. */
+      uStretch: { value: [0.5, 0.72] },
+    }),
+    [],
+  );
   const uniforms = useMemo(
     () => ({
+      ...shared,
       uTime: { value: 0 },
-      uScroll: { value: 0 },
       uTransit: { value: 0 },
-      uAccent: { value: SERVICE_ACCENTS[0].clone() },
-      uAnchor: { value: ANCHOR_VECTORS[0].clone() },
-      uCenter: { value: new Vector3() },
-      uSweep: { value: 1 },
-      uFocusIntensity: { value: 1 },
-      uSize: { value: POINT_SIZE },
+      uSize: { value: 0.0196 },
       uScale: { value: 600 },
       uYRange: { value: [0, 1] },
       uXRange: { value: [0, 1] },
       uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
       uOpacity: { value: 0.85 },
     }),
-    [],
+    [shared],
   );
   const lineUniforms = useMemo(
     () => ({
+      ...shared,
       uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
-      uAccent: { value: SERVICE_ACCENTS[0].clone() },
       uOpacity: { value: 0.85 },
     }),
-    [],
+    [shared],
   );
   const sparkUniforms = useMemo(
     () => ({
+      ...shared,
       uTime: { value: 0 },
-      uSize: { value: SPARK_SIZE },
+      uSize: { value: 0.0398 },
       uScale: { value: 600 },
       uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
-      uAccent: { value: SERVICE_ACCENTS[0].clone() },
       uOpacity: { value: 0.85 },
       uSparks: { value: 1 },
     }),
-    [],
+    [shared],
   );
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
 
-    /* El cerebro NO tiene giro propio. Antes acumulaba 0.055 rad/s pasara lo
-       que pasara: daba vueltas sobre sí mismo aunque nadie tocara la página, y
-       eso es exactamente lo que hacía que la rotación no significara nada.
-       Ahora el ángulo lo decide entero quien mira —la disciplina activa— y lo
-       único que queda encima es un balanceo de ±1.1°, por debajo del umbral en
-       que se lee como rotación, para que no parezca una imagen congelada. */
+    /* El volumen no gira. Lo único que se mueve por su cuenta es un balanceo de
+       ±1.1°, por debajo del umbral en que se lee como rotación, para que las
+       piezas respiren y no parezcan una captura de pantalla. Antes el ángulo
+       era la forma de presentar la disciplina activa; ahora la disciplina se
+       presenta separándose, que es una afirmación mucho más clara. */
     if (!reducedMotion) idle.current += dt;
-    const sway = reducedMotion ? 0 : Math.sin(idle.current * 0.21) * 0.019;
-    const theta = scrollRotation.get() + sway;
-
-    /* Cuánto está girando, medido y no supuesto: velocidad angular normalizada
-       contra el ritmo típico de una transición (0.6 rad/s), suavizada para que
-       no parpadee entre frames. De aquí sale el barrido del shader. */
-    const spin = Math.abs(theta - lastTheta.current) / Math.max(dt, 1e-4);
-    lastTheta.current = theta;
-    transit.current +=
-      (Math.min(1, spin / 0.6) - transit.current) * (1 - Math.exp(-dt * 5));
+    const theta = reducedMotion ? 0 : Math.sin(idle.current * 0.21) * 0.019;
     const sin = Math.sin(theta);
     const cos = Math.cos(theta);
     const sin2 = 2 * sin * cos;
     const cos2 = cos * cos - sin * sin;
 
-    /* El tamaño en píxeles depende de la resolución del canvas, así que se
-       recalcula: si no, al redimensionar los puntos cambiarían de grosor
-       aparente. uScale = alto_px/(2·tan(fov/2)) = alto_px·z/FRAME. */
-    const scalePx = (size.height * viewport.dpr * CAMERA_Z) / FRAME;
-    /* Densidad constante durante el giro: la opacidad sigue a la anchura
+    const sep = Math.min(1, Math.max(0, separate.get()));
+
+    /* Velocidad real de apertura, suavizada: de aquí sale la amplitud del
+       barrido. Si el atlas está quieto —abierto o cerrado— no hay barrido. */
+    const speed = Math.abs(sep - lastSeparate.current) / Math.max(dt, 1e-4);
+    lastSeparate.current = sep;
+    transit.current +=
+      (Math.min(1, speed / 1.2) - transit.current) * (1 - Math.exp(-dt * 5));
+
+    /* Escala del volumen: se pide un DIÁMETRO en píxeles y de ahí sale todo.
+       El tamaño del punto va detrás para que la densidad no dependa de lo
+       grande que se dibuje —gl_PointSize no lo hace solo— y la opacidad
+       compensa por área cuando el punto choca con su suelo. */
+    const boxW = size.width;
+    const boxH = size.height || 1;
+    /* Cerrado el volumen llega un 38% más grande y encoge al abrirse. No es un
+       efecto: es que un cerebro íntegro tiene que ocupar el sitio de un cerebro,
+       y las seis piezas necesitan caber en sus ranuras sin invadir el texto.
+       El tamaño del punto y la opacidad van detrás, así que la densidad no
+       cambia con la escala. */
+    const dPx = diameter * boxW * (1 + 0.38 * (1 - sep));
+    const renderScale = (dPx * FRAME) / (2 * fit.sweep * boxH);
+    const idealPx = POINT_PX_PER_D * dPx;
+    const drawPx = Math.max(POINT_PX_FLOOR, idealPx);
+    const flux = (idealPx / drawPx) ** 2;
+    const scalePx = (boxH * viewport.dpr * CAMERA_Z) / FRAME;
+
+    /* Densidad constante durante el balanceo: la opacidad sigue a la anchura
        proyectada para que la vista frontal, más estrecha, no se encienda. */
     const varX =
       fit.width.xx * cos * cos + fit.width.zz * sin * sin + fit.width.xz * sin2;
     const opacity = 0.85 * Math.sqrt(Math.max(varX, 0) / fit.width.max);
+    const depth: [number, number] = [
+      CAMERA_Z - fit.sweep * renderScale,
+      CAMERA_Z + fit.sweep * renderScale,
+    ];
 
-    /* Capítulo continuo 0–5. React solo conoce el índice discreto; el shader
-       recibe la posición exacta y hace la interpolación visual por frame. */
-    const storyProgress = Math.min(1, Math.max(0, scrollProgress.get()));
-    const chapter = storyProgress * (SERVICE_ACCENTS.length - 1);
-    const serviceIndex = Math.round(chapter);
-    const focusIntensity = reducedMotion
-      ? 0.35
-      : 1 - Math.min(1, Math.abs(chapter - serviceIndex) * 2);
-    const colorFollow = 1 - Math.exp(-dt * 8);
-    const focusFollow = 1 - Math.exp(-dt * 10);
+    /* Deriva del centro visual: solo tiene sentido con el volumen íntegro. Ya
+       separado, la composición la fija la lámina. */
+    const { gain, x1, x2, y1, y2 } = fit.drift;
+    const driftX = -renderScale * gain * (x1 * sin2 + x2 * cos2) * (1 - sep);
+    const driftY = -renderScale * gain * (y1 * sin + y2 * cos) * (1 - sep);
+
+    /* Destino de cada pieza. Se resta el centroide del lóbulo YA PROYECTADO
+       —con su división de perspectiva, que varía un 5% entre la pieza de
+       delante y la de detrás— porque lo que tiene que caer en el centro de la
+       ranura es la pieza, no el centro del cerebro. */
+    const aspect = boxW / boxH;
+    const offset = shared.uOffset.value;
+    const weight = shared.uWeight.value;
+    const focused = Math.round(focus.get());
+    const follow = 1 - Math.exp(-dt * 9);
+    for (let lobe = 0; lobe < 6; lobe++) {
+      const c = fit.lobeCenter[lobe];
+      const rx = c[0] * cos + c[2] * sin;
+      const rz = -c[0] * sin + c[2] * cos;
+      const w = CAMERA_Z - renderScale * rz;
+      const projX = (2 * (driftX + renderScale * rx) * CAMERA_Z) / (FRAME * aspect * w);
+      const projY = (2 * (driftY + renderScale * c[1]) * CAMERA_Z) / (FRAME * w);
+      const slot = slots[SLOT_OF_LOBE[lobe]];
+      offset[lobe * 2] = 2 * slot.x - 1 - projX;
+      offset[lobe * 2 + 1] = 1 - 2 * slot.y - projY;
+
+      const target =
+        focused < 0 || SLOT_OF_LOBE[lobe] === focused ? 1 : WEIGHT_FLOOR;
+      weight[lobe] += (target - weight[lobe]) * follow;
+    }
+    shared.uSeparate.value = sep;
+    shared.uAspect.value = aspect;
+    shared.uStretch.value = stretch as unknown as number[];
 
     const material = materialRef.current;
     if (material) {
       if (!reducedMotion) material.uniforms.uTime.value += dt;
-      material.uniforms.uScroll.value = reducedMotion ? 0 : storyProgress;
       material.uniforms.uTransit.value = reducedMotion ? 0 : transit.current;
-      material.uniforms.uAccent.value.lerp(
-        SERVICE_ACCENTS[serviceIndex],
-        colorFollow,
-      );
-      /* Se interpola la DIRECCIÓN y se renormaliza: un lerp crudo entre dos
-         vectores unitarios pasa por dentro del volumen y la región se hundiría
-         hacia el centro a mitad de camino. */
-      material.uniforms.uAnchor.value
-        .lerp(ANCHOR_VECTORS[serviceIndex], focusFollow)
-        .normalize();
-      material.uniforms.uCenter.value.set(
-        fit.center[0],
-        fit.center[1],
-        fit.center[2],
-      );
-      material.uniforms.uSweep.value = fit.sweep;
-      material.uniforms.uFocusIntensity.value +=
-        (focusIntensity - material.uniforms.uFocusIntensity.value) * focusFollow;
+      material.uniforms.uSize.value = (drawPx * FRAME) / boxH;
       material.uniforms.uScale.value = scalePx;
       material.uniforms.uYRange.value = [fit.yRange[0], fit.yRange[1]];
       material.uniforms.uXRange.value = [fit.xRange[0], fit.xRange[1]];
-      material.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
-      material.uniforms.uOpacity.value = opacity;
+      material.uniforms.uDepth.value = depth;
+      material.uniforms.uOpacity.value = opacity * flux;
     }
 
     const lineMaterial = lineMaterialRef.current;
     if (lineMaterial) {
-      lineMaterial.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
-      if (material) {
-        lineMaterial.uniforms.uAccent.value.copy(
-          material.uniforms.uAccent.value,
-        );
-      }
+      lineMaterial.uniforms.uDepth.value = depth;
+      /* Sin compensación de flujo: una línea mide 1 px de ancho pase lo que
+         pase —gl.lineWidth mayor que 1 no existe en WebGL—, así que su densidad
+         no sube cuando el volumen se dibuja pequeño. */
       lineMaterial.uniforms.uOpacity.value = opacity;
     }
 
@@ -824,12 +1063,10 @@ function BrainModelInner({
     if (sparkMaterial && material) {
       /* Mismo reloj que los puntos: las señales se congelan junto al pulso. */
       sparkMaterial.uniforms.uTime.value = material.uniforms.uTime.value;
+      sparkMaterial.uniforms.uSize.value = (drawPx * SPARK_RATIO * FRAME) / boxH;
       sparkMaterial.uniforms.uScale.value = scalePx;
-      sparkMaterial.uniforms.uDepth.value = [fit.depth[0], fit.depth[1]];
-      sparkMaterial.uniforms.uAccent.value.copy(
-        material.uniforms.uAccent.value,
-      );
-      sparkMaterial.uniforms.uOpacity.value = opacity;
+      sparkMaterial.uniforms.uDepth.value = depth;
+      sparkMaterial.uniforms.uOpacity.value = opacity * flux;
       sparkMaterial.uniforms.uSparks.value = reducedMotion ? 0 : 1;
     }
 
@@ -837,13 +1074,9 @@ function BrainModelInner({
     if (!group) return;
 
     group.rotation.y = theta;
-    const renderScale = fit.scale * (1 + (reducedMotion ? 0 : focusIntensity * 0.018));
     group.scale.setScalar(renderScale);
-    /* Contra-corrimiento del centro visual: la masa percibida —ponderada por
-       el realce de profundidad— queda en el centro exacto a cualquier ángulo. */
-    const { gain, x1, x2, y1, y2 } = fit.drift;
-    group.position.x = -renderScale * gain * (x1 * sin2 + x2 * cos2);
-    group.position.y = -renderScale * gain * (y1 * sin + y2 * cos);
+    group.position.x = driftX;
+    group.position.y = driftY;
   });
 
   const centerOffset = [

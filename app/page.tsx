@@ -2,7 +2,7 @@ import MotionProvider from "@/components/MotionProvider";
 import { ChatbotWidget } from "@/components/ChatbotWidget";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-import BrainSection from "@/components/BrainSection";
+import AtlasSection from "@/components/AtlasSection";
 
 /* Rework en curso: la página se reconstruye sección a sección. El hero y la
    plataforma de servicios ya están activos; los componentes anteriores siguen
@@ -14,7 +14,7 @@ export default function Home() {
       <main>
         <Navbar />
         <HeroSection />
-        <BrainSection />
+        <AtlasSection />
       </main>
     </MotionProvider>
   );
