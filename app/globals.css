@@ -226,6 +226,30 @@
   animation: hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Panel del chat.
+
+   La visibilidad se conmuta con CSS y no al terminar una animación de JS. Con
+   framer-motion el `visibility: visible` llegaba en el `transitionEnd`, así que
+   dependía del rAF: con la pestaña en segundo plano en el momento de abrir, el
+   panel se quedaba oculto indefinidamente — reproducido con visibilityState
+   "hidden" y 0 ticks de rAF. Aquí la entrada es inmediata y solo la salida se
+   retrasa, lo justo para que se vea el desvanecido antes de ocultarse.
+
+   Se transicionan `scale` y `translate`, NO `transform`: Tailwind v4 emite las
+   propiedades individuales (comprobado en el navegador: transform resuelve a
+   `none` mientras scale vale 0.95), así que una transición sobre `transform`
+   no se aplicaba a nada y el panel entraba de golpe. */
+.chat-panel {
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 220ms;
+}
+.chat-panel[data-open="true"] {
+  transition-delay: 0s;
+}
+
 /* Motion reducido.
 
    Este bloque va SIN capa y al final del archivo a propósito. Estaba dentro de
@@ -247,5 +271,16 @@
   .hero-fade {
     animation-duration: 0.01ms;
     animation-delay: 0ms;
+  }
+  /* El panel aparece y desaparece sin recorrido, pero conservando el retardo
+     de `visibility`: a 0.01ms el navegador lo ocultaba antes de aplicar el
+     estado y el cierre parpadeaba. */
+  .chat-panel {
+    transition:
+      opacity 0.01ms linear,
+      visibility 0s linear 0.01ms;
+  }
+  .chat-panel[data-open="true"] {
+    transition-delay: 0s;
   }
 }

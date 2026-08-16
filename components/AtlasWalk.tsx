@@ -8,9 +8,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AtlasBackdrop from "@/components/AtlasBackdrop";
 import {
   ACCENTS,
-  WALK_BEATS,
   WALK_DESKTOP,
   WALK_MOBILE,
+  WALK_SPAN,
   WALK_TEXT_TOP,
   WALK_TEXT_TOP_SHORT,
   WALK_TEXT_WIDTH,
@@ -46,18 +46,25 @@ const BrainCanvas = dynamic(() => import("@/components/BrainCanvas"), {
    recorrido.
    ───────────────────────────────────────────────────────────────────────── */
 
-/* Cuánto scroll cuesta un compás. Con ocho compases, la sección mide algo más
-   de seis pantallas: cada paso se cubre con un gesto de rueda o un barrido de
-   dedo, que es la unidad en la que la gente scrollea. */
-const BEAT_VH = 64;
+/* Cuánto scroll cuesta un compás: la sección entera mide 5.3 pantallas. Un
+   paso se cubre con un gesto de rueda o un barrido de dedo, que es la unidad
+   en la que la gente scrollea de verdad. */
+const BEAT_VH = 62;
 
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D9B8E6] focus-visible:rounded-sm";
 
-/* El panel se desplaza despacio mientras dura su compás: es la única pista de
-   que lo que mueve la sección es el scroll y no un temporizador. Acotado, para
-   que el texto no salga de su sitio cuando se cruza un compás de golpe. */
+/* El panel sube despacio mientras dura su compás —42 px de recorrido— y por eso
+   los dos paneles de un relevo se cruzan separados en vertical: uno saliendo
+   por arriba y otro llegando por abajo, no dos textos encimados. Acotado, para
+   que ninguno se vaya de su sitio si se cruzan varios compases de golpe. */
 const DRIFT_PX = 26;
+
+/* Dónde está cada panel «en su sitio», en compases: los seis pasos, en el
+   centro de su compás; la entrada y el cierre, en los extremos del recorrido,
+   que es donde de verdad se quedan quietos. */
+const INTRO_CENTER = beatAt(0);
+const FINALE_CENTER = beatAt(1);
 
 function usePanel(beat: MotionValue<number>, at: (beat: number) => number, center: number) {
   const opacity = useTransform(beat, at);
@@ -149,7 +156,7 @@ function CapabilityPanel({
 }
 
 function IntroPanel({ copy, beat }: { copy: ServiceCopy; beat: MotionValue<number> }) {
-  const { opacity, y, pointerEvents } = usePanel(beat, introAt, -1.5);
+  const { opacity, y, pointerEvents } = usePanel(beat, introAt, INTRO_CENTER);
 
   return (
     /* No es un <article>: lo que contiene es el titular de la sección, no una
@@ -189,7 +196,7 @@ function IntroPanel({ copy, beat }: { copy: ServiceCopy; beat: MotionValue<numbe
 }
 
 function FinalePanel({ copy, beat }: { copy: ServiceCopy; beat: MotionValue<number> }) {
-  const { opacity, y, pointerEvents } = usePanel(beat, finaleAt, 6.2);
+  const { opacity, y, pointerEvents } = usePanel(beat, finaleAt, FINALE_CENTER);
 
   return (
     <motion.div
@@ -224,35 +231,60 @@ function FinalePanel({ copy, beat }: { copy: ServiceCopy; beat: MotionValue<numb
   );
 }
 
+/* ── El carril ───────────────────────────────────────────────────────────
+   Es lo que contesta las tres preguntas que se hace cualquiera dentro de una
+   sección que se ha fijado en pantalla: ¿mi scroll está haciendo algo?, ¿dónde
+   estoy?, ¿cuánto queda?
+
+   Seis segmentos, uno por capacidad, y el del paso en curso se rellena de
+   forma CONTINUA mientras dura su compás. Ésa es la parte que importa: el
+   segmento activo recorre 48 px en escritorio y 50 px en el móvil por cada
+   compás, así que cualquier gesto de scroll —por pequeño que sea— produce
+   movimiento visible en un elemento que está ahí para eso. El texto puede
+   quedarse quieto para poder leerse sin que la sección parezca trabada.
+
+   Y son botones, no adorno: llevan a su paso. */
 function RailStep({
   index,
   beat,
-  label,
+  title,
   active,
   onSelect,
 }: {
   index: number;
   beat: MotionValue<number>;
-  label: string;
+  title: string;
   active: boolean;
   onSelect: (index: number) => void;
 }) {
   const fill = useTransform(beat, (b) => stepFillAt(index, b));
 
   return (
-    <li className="flex-1 lg:flex-none">
+    <li className="flex-1">
       <button
         type="button"
         onClick={() => onSelect(index)}
-        aria-label={label}
+        aria-label={`${index + 1}. ${title}`}
         aria-current={active ? "step" : undefined}
-        /* El trazo mide 3 px de grosor; la zona de pulsación, 35 px de alto en
-           el dedo y 24×28 en el puntero. Con py-2.5 el objetivo táctil medía
-           23 px —un píxel por debajo del mínimo de WCAG 2.5.8—, y el precio de
-           arreglarlo son 12 px que el panel de texto no echa en falta: en el
-           teléfono más corto que se sirve quedan 48 px de sobra. */
-        className={`group flex w-full items-center justify-center py-4 lg:h-7 lg:w-6 lg:py-0 ${FOCUS_RING}`}
+        title={title}
+        /* El trazo mide 3 px de grosor; la zona de pulsación, 53×35 con el dedo
+           y 26×47 con el puntero. Los dos mínimos de WCAG 2.5.8 se han medido y
+           los dos fallaban por poco antes de estar aquí escritos: 23 px de alto
+           en el móvil y 22 px de ancho en escritorio. Como el contenido va
+           pegado a la derecha, el ancho extra crece hacia fuera y no mueve ni
+           el trazo ni el texto. */
+        className={`group flex h-full w-full cursor-pointer items-center justify-center gap-2 py-4 lg:min-w-[26px] lg:justify-end lg:py-0 ${FOCUS_RING}`}
       >
+        {/* El número solo cabe en escritorio, y ahí hace mucho: convierte el
+            carril en un índice —«voy por el 3 de 6»— sin tener que leer nada
+            más. En el móvil ese dato lo lleva el propio panel. */}
+        <span
+          className={`hidden font-mono text-[0.625rem] tabular-nums leading-none transition-colors duration-300 lg:block ${
+            active ? "text-white" : "text-white/50 group-hover:text-white/80"
+          }`}
+        >
+          {String(index + 1).padStart(2, "0")}
+        </span>
         {/* La pista vacía es lo único que dibuja un paso al que aún no has
             llegado, y esos pasos son controles: WCAG 1.4.11 les pide 3:1. Al
             15% de blanco —que es lo que pide el ojo para un carril discreto—
@@ -324,7 +356,7 @@ export default function AtlasWalk({
       ref={trackRef}
       data-walk-track
       className="relative"
-      style={{ height: `calc(100svh + ${WALK_BEATS * BEAT_VH}svh)` }}
+      style={{ height: `calc(100svh + ${WALK_SPAN * BEAT_VH}svh)` }}
     >
       {/* Sin JS no hay compás, así que no hay recorrido: la pista se suelta y
           los ocho paneles se leen uno detrás de otro, que es exactamente el
@@ -368,16 +400,19 @@ export default function AtlasWalk({
             }
           >
             <div className="flex h-full flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+              {/* 20rem de carril —48 px por segmento— en vez de los 28 px que
+                  medía antes: lo que se mueve por compás tiene que verse sin
+                  buscarlo. El `min` lo protege en pantallas bajas. */}
               <ol
                 data-walk-rail
-                className="flex shrink-0 gap-1.5 lg:flex-col lg:gap-2"
+                className="flex shrink-0 gap-1.5 lg:h-[min(20rem,58%)] lg:flex-col lg:gap-2"
               >
                 {copy.items.map((service, i) => (
                   <RailStep
                     key={service.title}
                     index={i}
                     beat={beat}
-                    label={`${i + 1}. ${service.title}`}
+                    title={service.title}
                     active={active === i}
                     onSelect={goToStep}
                   />

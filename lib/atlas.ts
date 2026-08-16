@@ -197,7 +197,12 @@ export type WalkLayout = {
   diameter: number;
   /** Aumento base de la pieza protagonista, antes de igualar tamaños. */
   zoom: number;
-  slot: { x: number; y: number; step: number };
+  /** Dónde se coloca la pieza que ha salido. `drop` es lo que DESCIENDE ese
+   *  punto entre el primer paso y el último, y no se reparte en escalones por
+   *  paso sino de forma continua con el compás: así, mientras el texto de un
+   *  paso está quieto para poder leerse, la pieza sigue moviéndose con el
+   *  scroll y nunca parece que la página se haya trabado. */
+  slot: { x: number; y: number; drop: number };
   /** Pose del volumen íntegro: la de la entrada y la del cierre, que son la
    *  misma. La sección abre y cierra con el mismo plano y lo que cambia entre
    *  ellos es que al final el cerebro ya lleva los seis colores dentro. */
@@ -213,13 +218,16 @@ export type WalkLayout = {
    envolvente convexa de las dos, así que tampoco pueden cruzar el texto. El
    contraste no depende de un velo: es geometría.
 
-   Las «y» bajan 0.028 por paso —112 px en total— para que el recorrido tenga
-   dirección y ningún paso sea idéntico al anterior. */
+   El punto de destino DESCIENDE 0.20 de la caja —160 px— a lo largo de los
+   seis pasos, y lo hace de forma continua: el recorrido tiene dirección, no
+   hay dos pasos con el mismo encuadre, y sobre todo la pieza se mueve durante
+   todo el compás y no solo en los relevos. Los extremos, 0.37 y 0.57, están
+   medidos: la pieza más alta cabe con holgura en los dos. */
 export const WALK_DESKTOP: WalkLayout = {
   body: { x: 0.845, y: 0.45 },
   diameter: 0.27,
   zoom: 1.614,
-  slot: { x: 0.575, y: 0.4, step: 0.028 },
+  slot: { x: 0.575, y: 0.37, drop: 0.2 },
   whole: { body: { x: 0.78, y: 0.45 }, diameter: 0.34 },
 };
 
@@ -227,12 +235,16 @@ export const WALK_DESKTOP: WalkLayout = {
    La misma idea girada: el cerebro ocupa la banda superior —el 42 % de la
    caja— y el texto va debajo. La banda es convexa y contiene las dos piezas,
    así que sigue siendo imposible que una fibra caiga sobre el texto. Medido a
-   350×780: la pieza más ancha deja 119 px hasta la banda de texto. */
+   390×844: la pieza más ancha deja 105 px hasta la banda de texto.
+
+   El descenso es menor que en escritorio porque la banda también lo es: aquí
+   quien lleva el peso de la continuidad es el carril, que ocupa el ancho de la
+   pantalla y avanza un segmento entero por paso. */
 export const WALK_MOBILE: WalkLayout = {
   body: { x: 0.76, y: 0.145 },
   diameter: 0.42,
   zoom: 1.75,
-  slot: { x: 0.28, y: 0.19, step: 0.006 },
+  slot: { x: 0.28, y: 0.17, drop: 0.06 },
   whole: { body: { x: 0.5, y: 0.19 }, diameter: 0.62 },
 };
 
@@ -259,25 +271,36 @@ export const WALK_TEXT_TOP_SHORT = 0.37;
 export const WALK_STRETCH: readonly [number, number] = [1.4, 2.2];
 
 /* ── El compás ───────────────────────────────────────────────────────────
-   Ocho compases: la entrada, seis capacidades y el cierre. La pieza `i` está
-   fuera mientras el compás pasa por `i`, y los relevos ocurren en los medios:
-   al cruzar i+0.5 una pieza vuelve mientras la siguiente sale, y durante ese
-   cruce se ven las dos a medio camino, que es lo que hace que el recorrido
-   parezca un solo movimiento continuo y no seis diapositivas. */
-export const WALK_BEATS = 8;
+   Un compás por capacidad, más lo que ocupan la entrada y el cierre. La pieza
+   `i` está fuera mientras el compás pasa por `i`, y los relevos ocurren en los
+   medios: al cruzar i+0.5 una pieza vuelve mientras la siguiente sale, y
+   durante ese cruce se ven las dos a medio camino, que es lo que hace que el
+   recorrido parezca un solo movimiento continuo y no seis diapositivas.
 
-/* La entrada ocupa el compás −1 y el cierre el 6. Nada de esto es tiempo
-   muerto: en la entrada está el titular de la sección con el cerebro entero, y
-   en el cierre el cerebro recompuesto con los seis acentos ya dentro. */
-const BEAT_FIRST = -1.5;
-const BEAT_LAST = 6.5;
+   Los extremos están recortados a lo que de verdad ocurre algo, y eso es una
+   decisión de usabilidad, no de ritmo. La primera pieza empieza a salir en
+   −0.74: arrancar el recorrido en −0.8 hace que el instante en que la página
+   deja de moverse —porque la sección se fija— coincida con el instante en que
+   la escena empieza a moverse. Ese relevo es justamente donde se pierde la
+   gente en una sección fijada («¿se ha trabado esto?»), y así no hay hueco.
 
-export const beatAt = (progress: number) =>
-  BEAT_FIRST + progress * (BEAT_LAST - BEAT_FIRST);
+   El titular no se pierde por empezar antes: la lámina entera se ve durante
+   toda la pantalla de scroll ANTERIOR al pinchazo, con el cerebro íntegro y el
+   texto quieto, así que para cuando el recorrido arranca ya está leído.
+
+   Por el otro lado, la última pieza termina de volver en 5.74 y el cierre
+   acaba de entrar en 5.62, de modo que soltar el pin en 6.05 deja el remate
+   asentado un cuarto de compás y ni un píxel de scroll vacío después. */
+const BEAT_FIRST = -0.8;
+const BEAT_LAST = 6.05;
+
+/** Compases que dura el recorrido: es lo que mide la pista de scroll. */
+export const WALK_SPAN = BEAT_LAST - BEAT_FIRST;
+
+export const beatAt = (progress: number) => BEAT_FIRST + progress * WALK_SPAN;
 
 /** Progreso de scroll en el que la pieza `index` está en el centro de su compás. */
-export const progressOfStep = (index: number) =>
-  (index - BEAT_FIRST) / (BEAT_LAST - BEAT_FIRST);
+export const progressOfStep = (index: number) => (index - BEAT_FIRST) / WALK_SPAN;
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -286,10 +309,16 @@ const smoothstep = (a: number, b: number, x: number) => {
 
 /* La pieza tarda más en salir y entrar que su texto en aparecer: si los dos
    cruzaran a la vez, el relevo se leería como un corte. Con el texto más seco
-   (0.15) y la pieza más lenta (0.24), el titular ya está fijo cuando la pieza
-   termina de colocarse. */
+   (0.12) y la pieza más lenta (0.24), el titular ya está fijo cuando la pieza
+   termina de colocarse.
+
+   0.12 y no 0.15 porque el relevo del texto es el único momento en el que hay
+   dos párrafos en pantalla, y cuanto más corto sea ese tramo menos posible es
+   pararse justo ahí. No hace falta acortarlo más: los dos paneles se cruzan
+   además separados 42 px en vertical, así que aun al 50 % se leen como uno
+   subiendo y otro llegando, no como dos textos peleándose. */
 const LIFT_EDGE = 0.24;
-const PANEL_EDGE = 0.15;
+const PANEL_EDGE = 0.12;
 
 /** Cuánto está fuera la pieza `index` en este compás. */
 export const liftAt = (index: number, beat: number) =>
@@ -338,6 +367,16 @@ export function stageAt(beat: number, layout: WalkLayout, out: AtlasStage) {
   }
   const whole = Math.min(1, Math.max(0, 1 - traffic));
 
+  /* El destino desciende con el compás, no con el índice del paso. Los dos
+     dan el mismo sitio en el centro de cada compás, pero solo el primero deja
+     a la pieza moviéndose mientras su texto está quieto: sin eso, medio compás
+     de cada dos era una escena congelada mientras el usuario scrolleaba. Y
+     como el relevo lo comparten las dos piezas, la que llega entra por donde
+     la que se va estaba saliendo. */
+  const y =
+    layout.slot.y +
+    ((Math.min(5.5, Math.max(-0.5, beat)) + 0.5) / 6) * layout.slot.drop;
+
   for (let i = 0; i < 6; i++) {
     const lift = out.lift[i];
     out.zoom[i] = 1 + (layout.zoom * PIECE_ZOOM[i] - 1) * lift;
@@ -347,7 +386,7 @@ export function stageAt(beat: number, layout: WalkLayout, out: AtlasStage) {
     out.tint[i] = Math.max(lift, end);
     out.weight[i] = WEIGHT_FLOOR + (1 - WEIGHT_FLOOR) * Math.max(lift, whole);
     out.slots[i].x = layout.slot.x;
-    out.slots[i].y = layout.slot.y + i * layout.slot.step;
+    out.slots[i].y = y;
   }
 
   out.body.x = lerp(layout.body.x, layout.whole.body.x, whole);
