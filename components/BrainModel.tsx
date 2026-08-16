@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, use, useEffect, useMemo, useRef } from "react";
+import { memo, use, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   AdditiveBlending,
@@ -9,9 +9,8 @@ import {
   Color,
   ShaderMaterial,
 } from "three";
-import type { MotionValue } from "framer-motion";
 import type { Group } from "three";
-import { ACCENTS, LOBE_OF_SLOT, type Slot } from "@/lib/atlas";
+import { ACCENTS, LOBE_OF_SLOT, WEIGHT_FLOOR, type AtlasStage } from "@/lib/atlas";
 
 /* ─────────────────────────────────────────────────────────────────────────
    El cerebro es una nube de puntos, no una malla.
@@ -38,21 +37,28 @@ import { ACCENTS, LOBE_OF_SLOT, type Slot } from "@/lib/atlas";
 
    La separación se aplica DESPUÉS de proyectar, en espacio de clip:
 
-       clip.xy += uOffset[k] * uSeparate * clip.w;
+       clip.xy = atlasNdc(clip.xy / clip.w, k) * clip.w;
 
-   Multiplicar por clip.w cancela la división de perspectiva, así que el
-   desplazamiento es una traslación de PANTALLA pura: la misma en el punto más
-   cercano del lóbulo y en el más lejano. Sumarlo en espacio de vista —que es
-   lo obvio— lo dividiría luego por w, que varía un 5% a lo largo de la nube, y
-   el lóbulo saldría cizallado en profundidad. Y como clip.z no se toca, la
-   rampa de volumen, el realce de profundidad y el orden aparente siguen siendo
-   los de siempre.
+   Dividir por clip.w y volver a multiplicar cancela la división de
+   perspectiva, así que el desplazamiento es una traslación de PANTALLA pura:
+   la misma en el punto más cercano del lóbulo y en el más lejano. Sumarlo en
+   espacio de vista —que es lo obvio— lo dividiría luego por w, que varía un 5%
+   a lo largo de la nube, y el lóbulo saldría cizallado en profundidad. Y como
+   clip.z no se toca, la rampa de volumen, el realce de profundidad y el orden
+   aparente siguen siendo los de siempre.
+
+   Sobre ese mismo espacio va el AUMENTO de la pieza protagonista, alrededor de
+   su propio centro (`uAnchor`). Escalar en NDC escala los píxeles por igual en
+   los dos ejes —x mide en mitades de ancho e y en mitades de alto, y ambas se
+   multiplican por el mismo factor—, así que la pieza crece sin deformarse. El
+   tamaño del punto va detrás (`gl_PointSize *= uZoom`), y con eso la densidad
+   por píxel se conserva: la pieza brilla igual de cerca que de lejos.
 
    Las aristas que unen dos lóbulos no se borran al abrir: se ESTIRAN. Cada
    extremo recibe el desplazamiento del suyo y, como la proyección conserva las
-   rectas, el cable sigue siendo la fibra. Las señales viajan por dentro con
-   `mix(uOffset[a], uOffset[b], p)`, que es el mismo lerp que ya las movía a lo
-   largo de la arista.
+   rectas, el cable sigue siendo la fibra. Las señales viajan por dentro
+   interpolando entre los dos extremos YA transformados, así que caen
+   exactamente sobre el cable que se ve.
    ───────────────────────────────────────────────────────────────────────── */
 
 const POINTS_URL = "/models/brain-points.bin";
@@ -80,12 +86,6 @@ const SLOT_OF_LOBE = (() => {
   });
   return out;
 })();
-
-/* Suelo de brillo de un lóbulo no enfocado. No es un valor de configuración: es
-   la respuesta estructural a por qué se rehízo esta sección. Mientras ninguna
-   pieza pueda bajar de aquí, es imposible que la sección vuelva a leerse «de
-   una en una». */
-const WEIGHT_FLOOR = 0.52;
 
 /* ─────────────────────────────────────────────────────────────────────────
    Dónde vive cada disciplina.
@@ -222,19 +222,28 @@ function loadCloud() {
   return cloudPromise;
 }
 
-/* Bloque compartido por los tres vertex shaders: la separación del atlas.
+/* Bloque compartido por los tres vertex shaders: dónde está cada pieza.
 
-   `uOffset` va en NDC y se suma DESPUÉS de proyectar, escalado por clip.w para
-   cancelar la división de perspectiva. Así el lóbulo entero se traslada en
-   pantalla sin cizallarse en profundidad y sin tocar clip.z. */
-const separateChunk = /* glsl */ `
-  uniform vec2  uOffset[6];
-  uniform float uWeight[6];
+   Todo va en NDC y se aplica DESPUÉS de proyectar. `uOffset` traslada la pieza
+   y `uZoom` la agranda alrededor de su propio centro ya trasladado
+   (`uAnchor`), que es el único punto que no se mueve al aumentar. Los tres
+   sistemas de dibujo comparten estos uniformes, así que es imposible que un
+   cable se quede en un sitio y su lóbulo en otro. */
+const atlasChunk = /* glsl */ `
+  uniform vec2  uOffset[6];   // traslación de la pieza, en NDC
+  uniform vec2  uAnchor[6];   // centro de la pieza ya trasladada, en NDC
+  uniform float uZoom[6];     // aumento alrededor de ese centro
+  uniform float uLift[6];     // 0 dentro del volumen, 1 en su destino
+  uniform float uTint[6];     // cuánto acento muestra la pieza
+  uniform float uWeight[6];   // brillo de la pieza
   uniform vec3  uAccentOf[6];
-  uniform float uSeparate;
+
+  vec2 atlasNdc(vec2 ndc, int k) {
+    return uAnchor[k] + (ndc + uOffset[k] - uAnchor[k]) * uZoom[k];
+  }
 
   vec4 atlasClip(vec4 clip, int k) {
-    clip.xy += uOffset[k] * uSeparate * clip.w;
+    clip.xy = atlasNdc(clip.xy / clip.w, k) * clip.w;
     return clip;
   }
 `;
@@ -248,12 +257,14 @@ const vertexShader = /* glsl */ `
   uniform vec2  uXRange;  // rango horizontal para iluminación direccional
   uniform vec2  uDepth;   // distancia a cámara del punto más cercano y el más lejano
 
-  ${separateChunk}
+  ${atlasChunk}
 
   varying float vViewZ;
   varying float vNy;
   varying float vNx;
   varying float vWeight;
+  varying float vLift;
+  varying float vTint;
   varying vec3  vAccent;
 
   void main() {
@@ -262,6 +273,8 @@ const vertexShader = /* glsl */ `
 
     int k = int(aLobe + 0.5);
     vWeight = uWeight[k];
+    vLift = uLift[k];
+    vTint = uTint[k];
     vAccent = uAccentOf[k];
 
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
@@ -273,7 +286,9 @@ const vertexShader = /* glsl */ `
        profundidad se añade explícita y ACOTADA: ±14% de diámetro entre la
        cara cercana y la lejana, en vez del ×2 que imponía la cámara cerca. */
     float tz = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
-    gl_PointSize = uSize * uScale / max(vViewZ, 0.001) * mix(0.86, 1.14, tz);
+    /* El punto crece con la pieza: si no, una pieza al 160% tendría el 39% de
+       su densidad y se apagaría justo cuando es la protagonista. */
+    gl_PointSize = uSize * uScale / max(vViewZ, 0.001) * mix(0.86, 1.14, tz) * uZoom[k];
     gl_Position = atlasClip(projectionMatrix * mv, k);
   }
 `;
@@ -282,8 +297,7 @@ const fragmentShader = /* glsl */ `
   precision highp float;
 
   uniform float uTime;
-  uniform float uSeparate;
-  uniform float uTransit;  // 1 mientras el atlas se abre, 0 cuando ha asentado
+  uniform float uTransit;  // 1 mientras alguna pieza viaja, 0 cuando ha asentado
   uniform vec2  uDepth;   // distancia a cámara del punto más cercano y del más lejano
   uniform float uOpacity;
 
@@ -291,6 +305,8 @@ const fragmentShader = /* glsl */ `
   varying float vNy;
   varying float vNx;
   varying float vWeight;
+  varying float vLift;
+  varying float vTint;
   varying vec3  vAccent;
 
   void main() {
@@ -317,21 +333,22 @@ const fragmentShader = /* glsl */ `
     float pulse = exp(-a * a);
     col = mix(col, vec3(1.0, 0.94, 1.0), pulse * 0.6);
 
-    /* Barrido de apertura: una banda de luz sube por el volumen UNA vez,
-       mientras el atlas se separa, y su posición es la propia separación. La
-       amplitud la pone uTransit, que mide la velocidad real del muelle: si
-       nadie está abriendo nada, no hay banda. */
-    float openPos = uSeparate * 1.5 - 0.25;
+    /* Barrido de separación: una banda de luz recorre la PIEZA mientras viaja,
+       y su posición es la propia separación de esa pieza. Como una pieza en
+       reposo tiene vLift = 0 y una ya colocada vLift = 1, en ambos casos la
+       banda cae fuera del volumen: solo se enciende lo que se está moviendo.
+       La amplitud la pone uTransit, que mide la velocidad real. */
+    float openPos = vLift * 1.5 - 0.25;
     float openDelta = (vNy - openPos) / 0.045;
     float openPulse = exp(-openDelta * openDelta) * uTransit;
     col = mix(col, vec3(0.93, 0.82, 1.0), openPulse * 0.82);
 
     /* El color de la disciplina no es una mancha proyectada sobre el volumen:
-       es el color de SU PIEZA, y por eso solo aparece a medida que la pieza se
-       separa. Con el atlas cerrado (uSeparate = 0) el tinte cae a 0.08, que es
-       exactamente el volumen unificado de siempre — invariante de no
+       es el color de SU PIEZA, y por eso solo aparece cuando la pieza se
+       separa. Con la pieza dentro del volumen (vTint = 0) el tinte cae a 0.08,
+       que es exactamente el volumen unificado de siempre — invariante de no
        regresión. */
-    float accentMix = 0.08 + uSeparate * 0.34 + openPulse * 0.16;
+    float accentMix = 0.08 + vTint * 0.34 + openPulse * 0.16;
     col = mix(col, vAccent, clamp(accentMix, 0.0, 0.82));
 
     /* Respiración central y luz direccional tomada de los haces: fría en el
@@ -375,7 +392,7 @@ const lineVertexShader = /* glsl */ `
   attribute float aOther;
   attribute float aKeep;   // 1 si la fibra es de un haz y aguanta la apertura
 
-  ${separateChunk}
+  ${atlasChunk}
 
   uniform float uAspect;
   uniform vec2  uStretch;   // NDC: donde empieza y donde acaba el desvanecido
@@ -383,6 +400,7 @@ const lineVertexShader = /* glsl */ `
   varying float vViewZ;
   varying float vWeight;
   varying float vFade;
+  varying float vOpen;
   varying vec3  vAccent;
 
   void main() {
@@ -398,10 +416,15 @@ const lineVertexShader = /* glsl */ `
        lleva la componente vertical a las mismas unidades que la horizontal. Si
        se midiera contra el alto, cambiar la proporción de la caja —que es una
        decisión de maquetación— apagaría o encendería haces por su cuenta. */
-    vec2 gap = (uOffset[k] - uOffset[o]) * uSeparate;
+    vec2 gap = uOffset[k] - uOffset[o];
     float stretch = length(vec2(gap.x, gap.y / uAspect));
     float taut = 1.0 - smoothstep(uStretch.x, uStretch.y, stretch);
-    vFade = taut * taut * mix(1.0, aKeep, uSeparate);
+    /* Dos piezas en reposo comparten desplazamiento, así que su tejido interior
+       nunca se estira: solo se desgarra lo que une la pieza que sale con lo que
+       deja atrás. */
+    float open = max(uLift[k], uLift[o]);
+    vFade = taut * taut * mix(1.0, aKeep, open);
+    vOpen = max(uTint[k], uTint[o]);
     vWeight = max(uWeight[k], uWeight[o]);
     vAccent = mix(uAccentOf[k], uAccentOf[o], 0.5);
 
@@ -416,11 +439,11 @@ const lineFragmentShader = /* glsl */ `
 
   uniform vec2  uDepth;
   uniform float uOpacity;
-  uniform float uSeparate;
 
   varying float vViewZ;
   varying float vWeight;
   varying float vFade;
+  varying float vOpen;
   varying vec3  vAccent;
 
   void main() {
@@ -428,13 +451,13 @@ const lineFragmentShader = /* glsl */ `
     vec3 cFar  = vec3(0.322, 0.145, 0.404);
     vec3 cNear = vec3(0.851, 0.722, 0.902);
     vec3 col = mix(cFar, cNear, pow(t, 1.4));
-    col = mix(col, vAccent, (0.36 + 0.24 * t) * mix(0.45, 1.0, uSeparate));
+    col = mix(col, vAccent, (0.36 + 0.24 * t) * mix(0.45, 1.0, vOpen));
     float weight = 0.45 + 0.55 * t;
     /* 0.35 de base: calibrado para que la malla se lea como tejido fino sin
        robarle protagonismo a la anatomía de puntos. El haz que sobrevive al
-       estiramiento sube a 0.5: separado es lo único que sostiene la afirmación
-       de que sigue siendo un solo cerebro. */
-    float base = mix(0.35, 0.5, uSeparate * vFade);
+       estiramiento sube a 0.5: es lo único que sostiene la afirmación de que
+       la pieza que se ha ido sigue siendo parte del mismo cerebro. */
+    float base = mix(0.35, 0.5, vOpen * vFade);
     gl_FragColor = vec4(col, base * weight * uOpacity * vWeight * vFade);
   }
 `;
@@ -443,10 +466,12 @@ const lineFragmentShader = /* glsl */ `
    lo largo de la arista con el tiempo; el fundido sin(π·p) evita que aparezca
    o desaparezca de golpe en los extremos. */
 /* La señal viaja de un extremo al otro de la arista. Cuando la arista une dos
-   lóbulos separados, el desplazamiento tiene que interpolarse igual que la
-   posición: con un solo offset la señal se despegaría del cable justo en el
-   caso que importa. Como el lerp conmuta con la proyección afín, la señal cae
-   exactamente sobre la fibra estirada. */
+   lóbulos separados, hay que transformar los DOS extremos —cada uno con el
+   desplazamiento y el aumento de su pieza— y solo después interpolar entre
+   ellos. Interpolar antes y transformar después funcionaba mientras el único
+   efecto era una traslación; con el aumento deja de funcionar, porque la
+   composición ya no es afín en el parámetro y la señal se despegaría del cable
+   justo en el caso que importa. */
 const sparkVertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uScale;
@@ -459,7 +484,7 @@ const sparkVertexShader = /* glsl */ `
   attribute float aLobe;
   attribute float aOther;
 
-  ${separateChunk}
+  ${atlasChunk}
 
   varying float vViewZ;
   varying float vEnvelope;
@@ -477,17 +502,25 @@ const sparkVertexShader = /* glsl */ `
     vWeight = max(uWeight[k], uWeight[o]);
     vAccent = mix(uAccentOf[k], uAccentOf[o], p);
 
-    vec2 gap = (uOffset[k] - uOffset[o]) * uSeparate;
+    vec2 gap = uOffset[k] - uOffset[o];
     float taut = 1.0 - smoothstep(uStretch.x, uStretch.y, length(vec2(gap.x, gap.y / uAspect)));
     vFade = taut * taut;
 
-    vec4 mv = modelViewMatrix * vec4(mix(position, aEnd, p), 1.0);
-    vViewZ = -mv.z;
-    gl_PointSize = uSize * uScale / max(vViewZ, 0.001);
+    vec4 mvA = modelViewMatrix * vec4(position, 1.0);
+    vec4 mvB = modelViewMatrix * vec4(aEnd, 1.0);
+    vec4 clipA = projectionMatrix * mvA;
+    vec4 clipB = projectionMatrix * mvB;
 
-    vec4 clip = projectionMatrix * mv;
-    clip.xy += mix(uOffset[k], uOffset[o], p) * uSeparate * clip.w;
-    gl_Position = clip;
+    /* Los extremos ya transformados definen el cable tal y como se ve; la señal
+       es un punto de ESE segmento. La profundidad se interpola aparte, sobre el
+       clip original, para que el realce y el orden aparente sigan siendo los
+       de la nube. */
+    vec2 ndc = mix(atlasNdc(clipA.xy / clipA.w, k), atlasNdc(clipB.xy / clipB.w, o), p);
+    vec4 clip = mix(clipA, clipB, p);
+
+    vViewZ = -mix(mvA.z, mvB.z, p);
+    gl_PointSize = uSize * uScale / max(vViewZ, 0.001) * mix(uZoom[k], uZoom[o], p);
+    gl_Position = vec4(ndc * clip.w, clip.z, clip.w);
   }
 `;
 
@@ -528,48 +561,38 @@ function hash(i: number) {
   return (x >>> 0) / 4294967296;
 }
 
+/* Constante de tiempo del seguidor de la escena: ~0.12 s. El estado que llega
+   por props es el DESTINO, no la pose. Perseguirlo en vez de copiarlo hace dos
+   cosas a la vez: le da inercia a la pieza —viaja, no sigue al dedo— y absorbe
+   el scroll a saltos de una rueda de ratón, que llega en escalones de 100 px.
+   Con movimiento reducido no hay persecución: la pose es el destino. */
+const FOLLOW_RATE = 8.5;
+
 export type BrainModelProps = {
-  /** 0 = volumen íntegro, 1 = seis lóbulos en sus ranuras. */
-  separate: MotionValue<number>;
-  /** Ranura enfocada, o −1 si no hay ninguna. */
-  focus: MotionValue<number>;
-  /** Destino de cada ranura, en fracciones de la caja (x→derecha, y→abajo). */
-  slots: readonly Slot[];
-  /** Diámetro del volumen íntegro, en fracción del ancho de la caja. */
-  diameter: number;
-  /** Ventana de desvanecido de una fibra estirada, en medios anchos de caja. */
-  stretch: readonly [number, number];
+  /** Destino de la escena. Se lee en cada frame; no dispara renders de React. */
+  stage: React.RefObject<AtlasStage>;
   reducedMotion: boolean;
 };
 
-function BrainModelInner({
-  separate,
-  focus,
-  slots,
-  diameter,
-  stretch,
-  reducedMotion,
-}: BrainModelProps) {
+function BrainModelInner({ stage, reducedMotion }: BrainModelProps) {
   const groupRef = useRef<Group>(null);
   const idle = useRef(0);
-  const lastSeparate = useRef(0);
+  const lastOpen = useRef(0);
   const transit = useRef(0);
   const { points: positions, lobes } = use(loadCloud());
-  const { size, viewport, invalidate } = useThree();
+  const { size, viewport } = useThree();
 
-  /* Con frameloop="demand" —que es lo que se usa con movimiento reducido— el
-     canvas solo repinta cuando alguien lo pide, y estos dos valores viven
-     fuera de React. Sin esta suscripción el atlas se quedaba congelado en su
-     pose inicial y la sección dejaba de responder justo para quien había
-     pedido menos movimiento. */
-  useEffect(() => {
-    const stop = [
-      separate.on("change", invalidate),
-      focus.on("change", invalidate),
-    ];
-    invalidate();
-    return () => stop.forEach((s) => s());
-  }, [focus, invalidate, separate]);
+  /* Pose actual: persigue al destino que llega en `stage`. Vive en refs porque
+     cambia en cada frame y no tiene por qué pasar por React. */
+  const settled = useRef(false);
+  const pose = useRef({
+    lift: new Float64Array(6),
+    zoom: new Float64Array(6).fill(1),
+    tint: new Float64Array(6),
+    weight: new Float64Array(6).fill(1),
+    body: { x: 0.5, y: 0.5 },
+    diameter: 0,
+  });
 
   /* Ajuste y centrado.
 
@@ -900,8 +923,11 @@ function BrainModelInner({
      hace imposible que un cable se quede en un sitio y su lóbulo en otro. */
   const shared = useMemo(
     () => ({
-      uSeparate: { value: 0 },
       uOffset: { value: new Float32Array(12) },
+      uAnchor: { value: new Float32Array(12) },
+      uZoom: { value: new Float32Array(6).fill(1) },
+      uLift: { value: new Float32Array(6) },
+      uTint: { value: new Float32Array(6) },
       uWeight: { value: new Float32Array(6).fill(1) },
       uAccentOf: {
         value: Float32Array.from(
@@ -910,9 +936,9 @@ function BrainModelInner({
       },
       uAspect: { value: 1 },
       /* Una fibra que cruza media lámina no es tejido, es alambre. La ventana
-         la decide la maqueta y llega por props (§ lib/atlas.ts), porque las
-         distancias entre ranuras no son las mismas en la lámina que en la
-         espina. */
+         la decide la maqueta y llega en la escena (§ lib/atlas.ts), porque las
+         distancias no son las mismas en la lámina, en la espina y en el
+         recorrido. */
       uStretch: { value: [0.5, 0.72] },
     }),
     [],
@@ -967,14 +993,40 @@ function BrainModelInner({
     const sin2 = 2 * sin * cos;
     const cos2 = cos * cos - sin * sin;
 
-    const sep = Math.min(1, Math.max(0, separate.get()));
+    /* La pose persigue al destino. Dos excepciones, y las dos por la misma
+       razón —no hay nada que perseguir todavía—: con movimiento reducido, y en
+       el primer frame, donde la escena tiene que NACER colocada. Sin lo
+       segundo, el cerebro entraba deslizándose desde el centro de la caja
+       porque la pose empieza en su valor por defecto, no en el destino. */
+    const target = stage.current;
+    const p = pose.current;
+    const snap = reducedMotion || !settled.current;
+    const follow = snap ? 1 : 1 - Math.exp(-dt * FOLLOW_RATE);
+    let open = 0;
+    for (let i = 0; i < 6; i++) {
+      p.lift[i] += (target.lift[i] - p.lift[i]) * follow;
+      p.zoom[i] += (target.zoom[i] - p.zoom[i]) * follow;
+      p.tint[i] += (target.tint[i] - p.tint[i]) * follow;
+      p.weight[i] += (target.weight[i] - p.weight[i]) * follow;
+      if (p.lift[i] > open) open = p.lift[i];
+    }
+    p.body.x += (target.body.x - p.body.x) * follow;
+    p.body.y += (target.body.y - p.body.y) * follow;
+    p.diameter += (target.diameter - p.diameter) * follow;
 
-    /* Velocidad real de apertura, suavizada: de aquí sale la amplitud del
-       barrido. Si el atlas está quieto —abierto o cerrado— no hay barrido. */
-    const speed = Math.abs(sep - lastSeparate.current) / Math.max(dt, 1e-4);
-    lastSeparate.current = sep;
-    transit.current +=
-      (Math.min(1, speed / 1.2) - transit.current) * (1 - Math.exp(-dt * 5));
+    /* Velocidad real de separación, suavizada: de aquí sale la amplitud del
+       barrido. Si nada se mueve —dentro o fuera— no hay barrido, y colocarse
+       de golpe en el primer frame no es moverse. */
+    if (snap) {
+      lastOpen.current = open;
+      transit.current = 0;
+    } else {
+      const speed = Math.abs(open - lastOpen.current) / Math.max(dt, 1e-4);
+      lastOpen.current = open;
+      transit.current +=
+        (Math.min(1, speed / 1.2) - transit.current) * (1 - Math.exp(-dt * 5));
+    }
+    settled.current = true;
 
     /* Escala del volumen: se pide un DIÁMETRO en píxeles y de ahí sale todo.
        El tamaño del punto va detrás para que la densidad no dependa de lo
@@ -982,12 +1034,7 @@ function BrainModelInner({
        compensa por área cuando el punto choca con su suelo. */
     const boxW = size.width;
     const boxH = size.height || 1;
-    /* Cerrado el volumen llega un 38% más grande y encoge al abrirse. No es un
-       efecto: es que un cerebro íntegro tiene que ocupar el sitio de un cerebro,
-       y las seis piezas necesitan caber en sus ranuras sin invadir el texto.
-       El tamaño del punto y la opacidad van detrás, así que la densidad no
-       cambia con la escala. */
-    const dPx = diameter * boxW * (1 + 0.38 * (1 - sep));
+    const dPx = p.diameter * boxW;
     const renderScale = (dPx * FRAME) / (2 * fit.sweep * boxH);
     const idealPx = POINT_PX_PER_D * dPx;
     const drawPx = Math.max(POINT_PX_FLOOR, idealPx);
@@ -1004,21 +1051,31 @@ function BrainModelInner({
       CAMERA_Z + fit.sweep * renderScale,
     ];
 
-    /* Deriva del centro visual: solo tiene sentido con el volumen íntegro. Ya
-       separado, la composición la fija la lámina. */
+    /* Deriva del centro visual: solo tiene sentido con el volumen íntegro. Con
+       una pieza fuera, la composición la fija la maqueta. */
     const { gain, x1, x2, y1, y2 } = fit.drift;
-    const driftX = -renderScale * gain * (x1 * sin2 + x2 * cos2) * (1 - sep);
-    const driftY = -renderScale * gain * (y1 * sin + y2 * cos) * (1 - sep);
+    const driftX = -renderScale * gain * (x1 * sin2 + x2 * cos2) * (1 - open);
+    const driftY = -renderScale * gain * (y1 * sin + y2 * cos) * (1 - open);
 
-    /* Destino de cada pieza. Se resta el centroide del lóbulo YA PROYECTADO
-       —con su división de perspectiva, que varía un 5% entre la pieza de
-       delante y la de detrás— porque lo que tiene que caer en el centro de la
-       ranura es la pieza, no el centro del cerebro. */
+    /* Dónde va cada pieza. Se resta el centroide del lóbulo YA PROYECTADO —con
+       su división de perspectiva, que varía un 5% entre la pieza de delante y
+       la de detrás— porque lo que tiene que caer en el destino es la pieza, no
+       el centro del cerebro.
+
+       En reposo todas comparten el mismo desplazamiento, el del cuerpo: por eso
+       el volumen se lee íntegro y su tejido interior no se estira. Al levantar
+       una, su desplazamiento se interpola hacia el destino, y como la diferencia
+       entre dos desplazamientos es exactamente lo que se ha estirado el tejido
+       que las une, las fibras saben solas cuánto ceder. */
     const aspect = boxW / boxH;
     const offset = shared.uOffset.value;
+    const anchor = shared.uAnchor.value;
+    const zoom = shared.uZoom.value;
+    const lift = shared.uLift.value;
+    const tint = shared.uTint.value;
     const weight = shared.uWeight.value;
-    const focused = Math.round(focus.get());
-    const follow = 1 - Math.exp(-dt * 9);
+    const bodyX = 2 * p.body.x - 1;
+    const bodyY = 1 - 2 * p.body.y;
     for (let lobe = 0; lobe < 6; lobe++) {
       const c = fit.lobeCenter[lobe];
       const rx = c[0] * cos + c[2] * sin;
@@ -1026,17 +1083,25 @@ function BrainModelInner({
       const w = CAMERA_Z - renderScale * rz;
       const projX = (2 * (driftX + renderScale * rx) * CAMERA_Z) / (FRAME * aspect * w);
       const projY = (2 * (driftY + renderScale * c[1]) * CAMERA_Z) / (FRAME * w);
-      const slot = slots[SLOT_OF_LOBE[lobe]];
-      offset[lobe * 2] = 2 * slot.x - 1 - projX;
-      offset[lobe * 2 + 1] = 1 - 2 * slot.y - projY;
 
-      const target =
-        focused < 0 || SLOT_OF_LOBE[lobe] === focused ? 1 : WEIGHT_FLOOR;
-      weight[lobe] += (target - weight[lobe]) * follow;
+      const s = SLOT_OF_LOBE[lobe];
+      const slot = target.slots[s];
+      const l = p.lift[s];
+      const ox = bodyX + (2 * slot.x - 1 - projX - bodyX) * l;
+      const oy = bodyY + (1 - 2 * slot.y - projY - bodyY) * l;
+      offset[lobe * 2] = ox;
+      offset[lobe * 2 + 1] = oy;
+      anchor[lobe * 2] = projX + ox;
+      anchor[lobe * 2 + 1] = projY + oy;
+      zoom[lobe] = p.zoom[s];
+      lift[lobe] = l;
+      tint[lobe] = p.tint[s];
+      /* El suelo se impone aquí y no en quien conduce: es una invariante del
+         render, no una preferencia de la sección. */
+      weight[lobe] = Math.max(WEIGHT_FLOOR, Math.min(1, p.weight[s]));
     }
-    shared.uSeparate.value = sep;
     shared.uAspect.value = aspect;
-    shared.uStretch.value = stretch as unknown as number[];
+    shared.uStretch.value = target.stretch as unknown as number[];
 
     const material = materialRef.current;
     if (material) {

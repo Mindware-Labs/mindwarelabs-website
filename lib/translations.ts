@@ -1,3 +1,10 @@
+/* La forma del copy la fija el propio diccionario: los componentes tipan sus
+   props contra estos alias en vez de redeclarar la estructura, que es lo que
+   se desincroniza en cuanto alguien añade un campo. */
+export type Translations = typeof en;
+export type ServiceCopy = Translations["services"];
+export type Service = ServiceCopy["items"][number];
+
 export const en = {
   nav: {
     links: ["Services", "Process", "Projects"],

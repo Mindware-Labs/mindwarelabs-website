@@ -122,3 +122,237 @@ export const DESKTOP_ASPECT_XL = 0.51;
 /* En móvil la sección es casi todo texto —seis rótulos de ~200 px—, así que no
    hay aire que quitar: la caja mide 1.417 px para 1.260 px de contenido. */
 export const MOBILE_ASPECT = 4.05;
+
+/* ─────────────────────────────────────────────────────────────────────────
+   EL RECORRIDO
+
+   La lámina de arriba enseña las seis piezas y sus seis textos a la vez. Es
+   correcta y es demasiada información de golpe: seis títulos, seis soluciones
+   y seis problemas compiten por la misma mirada.
+
+   El recorrido cuenta lo mismo de otra manera. El cerebro se queda ÍNTEGRO y,
+   paso a paso, UNA pieza se separa del volumen, viaja hasta el corredor, se
+   agranda, toma su color y presenta su capacidad. Al terminar vuelve a su
+   sitio y sale la siguiente. Lo que sostiene la afirmación de que sigue siendo
+   un solo cerebro no es un texto: son los haces de fibras que se estiran entre
+   la pieza y el cuerpo y que nunca se sueltan.
+
+   Al final las seis vuelven a la vez y el volumen se recompone, ya con los
+   seis acentos encendidos: «un solo cerebro conectado» dicho con geometría.
+
+   Todo el estado de la escena es función de UNA cantidad: el compás (beat).
+   ───────────────────────────────────────────────────────────────────────── */
+
+/** Estado completo de la escena en un instante. Lo escribe quien conduce
+ *  (AtlasWalk o AtlasStatic) y lo lee el modelo en cada frame. */
+export type AtlasStage = {
+  /** Centro del volumen íntegro, en fracciones de la caja (x→derecha, y→abajo). */
+  body: { x: number; y: number };
+  /** Diámetro del volumen íntegro, en fracción del ANCHO de la caja. */
+  diameter: number;
+  /** Destino de cada pieza, en fracciones de la caja. */
+  slots: { x: number; y: number }[];
+  /** Por pieza: 0 = dentro del volumen, 1 = en su destino. */
+  lift: number[];
+  /** Por pieza: aumento sobre su tamaño natural (1 = ninguno). */
+  zoom: number[];
+  /** Por pieza: cuánto de su acento muestra [0..1]. */
+  tint: number[];
+  /** Por pieza: brillo [0..1]. El modelo lo acota por abajo con WEIGHT_FLOOR. */
+  weight: number[];
+  /** Ventana de desvanecido de una fibra estirada, en medios anchos de caja. */
+  stretch: [number, number];
+};
+
+export function emptyStage(): AtlasStage {
+  return {
+    body: { x: 0.5, y: 0.5 },
+    diameter: 0.3,
+    slots: Array.from({ length: 6 }, () => ({ x: 0.5, y: 0.5 })),
+    lift: new Array(6).fill(0),
+    zoom: new Array(6).fill(1),
+    tint: new Array(6).fill(0),
+    weight: new Array(6).fill(1),
+    stretch: [...DESKTOP_STRETCH] as [number, number],
+  };
+}
+
+/* Suelo de brillo de una pieza que no es la protagonista. No es un valor de
+   configuración: es la respuesta estructural a por qué se rehízo esta sección.
+   Mientras ninguna pieza pueda bajar de aquí, es imposible que el conjunto
+   vuelva a leerse «de una en una» por apagones. */
+export const WEIGHT_FLOOR = 0.52;
+
+/* ── Cuánto se agranda cada pieza ────────────────────────────────────────
+   Los seis lóbulos no miden lo mismo: proyectados, el más ancho es 1.7× el más
+   estrecho y el más plano tiene la mitad de alto que el más redondo. Con un
+   aumento único, unos pasos pesarían visiblemente más que otros sin que eso
+   dijera nada de la capacidad. Estos factores igualan la RAÍZ DEL ÁREA
+   proyectada de las seis piezas, medidos rasterizando la nube real. */
+const PIECE_ZOOM = [1.013, 0.935, 1.065, 0.921, 0.958, 1.152] as const;
+
+export type WalkLayout = {
+  /** Dónde se retira el cuerpo mientras una pieza está fuera. */
+  body: { x: number; y: number };
+  diameter: number;
+  /** Aumento base de la pieza protagonista, antes de igualar tamaños. */
+  zoom: number;
+  slot: { x: number; y: number; step: number };
+  /** Pose del volumen íntegro: la de la entrada y la del cierre, que son la
+   *  misma. La sección abre y cierra con el mismo plano y lo que cambia entre
+   *  ellos es que al final el cerebro ya lleva los seis colores dentro. */
+  whole: { body: { x: number; y: number }; diameter: number };
+};
+
+/* ── Escritorio ──────────────────────────────────────────────────────────
+   El cuerpo se retira a la derecha y la pieza viaja al corredor central. La
+   columna de texto ocupa el 40 % izquierdo de la caja y el corredor empieza
+   después: medido sobre la nube real a 1152×800, la pieza más ancha —la 1, de
+   318 px— deja 42 px de aire hasta el texto y 37 px hasta el cuerpo. Como
+   TODAS las fibras unen puntos de las piezas, ninguna puede salir de la
+   envolvente convexa de las dos, así que tampoco pueden cruzar el texto. El
+   contraste no depende de un velo: es geometría.
+
+   Las «y» bajan 0.028 por paso —112 px en total— para que el recorrido tenga
+   dirección y ningún paso sea idéntico al anterior. */
+export const WALK_DESKTOP: WalkLayout = {
+  body: { x: 0.845, y: 0.45 },
+  diameter: 0.27,
+  zoom: 1.614,
+  slot: { x: 0.575, y: 0.4, step: 0.028 },
+  whole: { body: { x: 0.78, y: 0.45 }, diameter: 0.34 },
+};
+
+/* ── Móvil ───────────────────────────────────────────────────────────────
+   La misma idea girada: el cerebro ocupa la banda superior —el 42 % de la
+   caja— y el texto va debajo. La banda es convexa y contiene las dos piezas,
+   así que sigue siendo imposible que una fibra caiga sobre el texto. Medido a
+   350×780: la pieza más ancha deja 119 px hasta la banda de texto. */
+export const WALK_MOBILE: WalkLayout = {
+  body: { x: 0.76, y: 0.145 },
+  diameter: 0.42,
+  zoom: 1.75,
+  slot: { x: 0.28, y: 0.19, step: 0.006 },
+  whole: { body: { x: 0.5, y: 0.19 }, diameter: 0.62 },
+};
+
+/** Fracción de la caja que ocupa el texto: a la izquierda en escritorio, abajo
+ *  en móvil. Vive aquí porque es el otro lado de la misma frontera. */
+export const WALK_TEXT_WIDTH = 0.4;
+export const WALK_TEXT_TOP = 0.42;
+
+/* En un teléfono corto —360×640 sigue siendo un tamaño real— el panel más alto
+   se queda a 24 px de tocar el borde de la banda, y basta una traducción algo
+   más larga para que lo toque. La frontera no tiene por qué estar en el mismo
+   sitio: lo único que la geometría exige es que quede por debajo de las piezas,
+   y el punto más bajo que alcanza cualquiera de ellas está en 0.315 de la caja
+   —medido—, así que 0.37 sigue dejando aire y devuelve 32 px al texto. */
+export const WALK_TEXT_TOP_SHORT = 0.37;
+
+/* En el recorrido solo hay UNA pieza fuera, así que todo cable estirado une la
+   protagonista con el cuerpo, y ése es justamente el cable que hay que ver: es
+   lo único que sostiene que la pieza sigue siendo parte del mismo cerebro. La
+   ventana se abre por encima de cualquier viaje posible —el más largo mide
+   1.15 medios anchos, en móvil, medido sobre la nube real— para que ningún haz
+   se apague por distancia. Lo que sí se desgarra son las fibras que no
+   pertenecen a un haz, y de eso se encarga `aKeep`. */
+export const WALK_STRETCH: readonly [number, number] = [1.4, 2.2];
+
+/* ── El compás ───────────────────────────────────────────────────────────
+   Ocho compases: la entrada, seis capacidades y el cierre. La pieza `i` está
+   fuera mientras el compás pasa por `i`, y los relevos ocurren en los medios:
+   al cruzar i+0.5 una pieza vuelve mientras la siguiente sale, y durante ese
+   cruce se ven las dos a medio camino, que es lo que hace que el recorrido
+   parezca un solo movimiento continuo y no seis diapositivas. */
+export const WALK_BEATS = 8;
+
+/* La entrada ocupa el compás −1 y el cierre el 6. Nada de esto es tiempo
+   muerto: en la entrada está el titular de la sección con el cerebro entero, y
+   en el cierre el cerebro recompuesto con los seis acentos ya dentro. */
+const BEAT_FIRST = -1.5;
+const BEAT_LAST = 6.5;
+
+export const beatAt = (progress: number) =>
+  BEAT_FIRST + progress * (BEAT_LAST - BEAT_FIRST);
+
+/** Progreso de scroll en el que la pieza `index` está en el centro de su compás. */
+export const progressOfStep = (index: number) =>
+  (index - BEAT_FIRST) / (BEAT_LAST - BEAT_FIRST);
+
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/* La pieza tarda más en salir y entrar que su texto en aparecer: si los dos
+   cruzaran a la vez, el relevo se leería como un corte. Con el texto más seco
+   (0.15) y la pieza más lenta (0.24), el titular ya está fijo cuando la pieza
+   termina de colocarse. */
+const LIFT_EDGE = 0.24;
+const PANEL_EDGE = 0.15;
+
+/** Cuánto está fuera la pieza `index` en este compás. */
+export const liftAt = (index: number, beat: number) =>
+  smoothstep(index - 0.5 - LIFT_EDGE, index - 0.5 + LIFT_EDGE, beat) -
+  smoothstep(index + 0.5 - LIFT_EDGE, index + 0.5 + LIFT_EDGE, beat);
+
+/** Opacidad del panel de la capacidad `index`. */
+export const panelAt = (index: number, beat: number) =>
+  smoothstep(index - 0.5 - PANEL_EDGE, index - 0.5 + PANEL_EDGE, beat) -
+  smoothstep(index + 0.5 - PANEL_EDGE, index + 0.5 + PANEL_EDGE, beat);
+
+/* Entrada y cierre relevan con la MISMA curva que los seis pasos, y por eso
+   son exactamente complementarios del panel vecino: en cualquier punto del
+   scroll, las opacidades de los ocho paneles suman uno. Con una curva propia
+   —más lenta, que era lo intuitivo— quedaba un tramo con el titular ya casi
+   ido y la primera capacidad aún sin llegar. */
+export const introAt = (beat: number) =>
+  1 - smoothstep(-0.5 - PANEL_EDGE, -0.5 + PANEL_EDGE, beat);
+
+/* El cierre releva al sexto panel con la misma regla que los demás relevos.
+   Empezarlo más tarde —para «no solapar textos»— dejaba 0.3 compases con el
+   panel anterior ya ido y el cierre aún sin llegar: 19 vh de scroll sin nada
+   que leer, medido. Un relevo simétrico no solapa: cruza. */
+export const finaleAt = (beat: number) =>
+  smoothstep(5.5 - PANEL_EDGE, 5.5 + PANEL_EDGE, beat);
+
+/** Cuánto ha avanzado el recorrido por la pieza `index`, para la barra de pasos. */
+export const stepFillAt = (index: number, beat: number) =>
+  Math.min(1, Math.max(0, beat - (index - 0.5)));
+
+/** Escribe en `out` la escena que corresponde a este compás. */
+export function stageAt(beat: number, layout: WalkLayout, out: AtlasStage) {
+  const end = finaleAt(beat);
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  /* Cuánto manda el volumen íntegro. No es una rampa aparte sino lo que sobra
+     de la suma de los seis levantamientos, y eso lo hace EXACTO: como dos
+     piezas vecinas se relevan con la misma curva complementaria, la suma vale
+     1 durante todo el recorrido y solo baja a 0 cuando de verdad no hay nada
+     fuera —al principio y al final—. Con una rampa propia, el cuerpo se movía
+     a destiempo respecto a la pieza que todavía estaba volviendo. */
+  let traffic = 0;
+  for (let i = 0; i < 6; i++) {
+    out.lift[i] = liftAt(i, beat);
+    traffic += out.lift[i];
+  }
+  const whole = Math.min(1, Math.max(0, 1 - traffic));
+
+  for (let i = 0; i < 6; i++) {
+    const lift = out.lift[i];
+    out.zoom[i] = 1 + (layout.zoom * PIECE_ZOOM[i] - 1) * lift;
+    /* El color solo lo tiene la pieza que ha salido; en la entrada el cerebro
+       es tejido neutro y en el cierre lo llevan las seis a la vez. Ese es el
+       arco entero de la sección dicho en una línea. */
+    out.tint[i] = Math.max(lift, end);
+    out.weight[i] = WEIGHT_FLOOR + (1 - WEIGHT_FLOOR) * Math.max(lift, whole);
+    out.slots[i].x = layout.slot.x;
+    out.slots[i].y = layout.slot.y + i * layout.slot.step;
+  }
+
+  out.body.x = lerp(layout.body.x, layout.whole.body.x, whole);
+  out.body.y = lerp(layout.body.y, layout.whole.body.y, whole);
+  out.diameter = lerp(layout.diameter, layout.whole.diameter, whole);
+  out.stretch[0] = WALK_STRETCH[0];
+  out.stretch[1] = WALK_STRETCH[1];
+}

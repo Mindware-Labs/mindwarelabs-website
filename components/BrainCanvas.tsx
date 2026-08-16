@@ -2,24 +2,19 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import type { MotionValue } from "framer-motion";
 import { BrainModel, CAMERA } from "./BrainModel";
-import type { Slot } from "@/lib/atlas";
+import type { AtlasStage } from "@/lib/atlas";
 
 export default function BrainCanvas({
-  separate,
-  focus,
-  slots,
-  diameter,
-  stretch,
+  stage,
+  invalidateRef,
 }: {
-  /** 0 = volumen íntegro, 1 = seis lóbulos separados. */
-  separate: MotionValue<number>;
-  /** Ranura enfocada, o −1. */
-  focus: MotionValue<number>;
-  slots: readonly Slot[];
-  diameter: number;
-  stretch: readonly [number, number];
+  /** Destino de la escena. El modelo lo lee en cada frame. */
+  stage: React.RefObject<AtlasStage>;
+  /** Se rellena con la función que pide un repintado. Solo hace falta con
+   *  movimiento reducido, donde el bucle corre bajo demanda: quien cambia la
+   *  escena es quien tiene que pedir el frame. */
+  invalidateRef?: React.RefObject<(() => void) | null>;
 }) {
   /* Solo se monta con ssr:false, así que window ya existe en el primer render
      y frameloop puede decidirse antes de crear el contexto WebGL. */
@@ -34,14 +29,14 @@ export default function BrainCanvas({
      plano, indefinidamente. Es la clase de coste que no se nota en el
      escritorio de quien lo programa y se lleva la batería de un teléfono. */
   const hostRef = useRef<HTMLDivElement>(null);
-  const invalidateRef = useRef<(() => void) | null>(null);
+  const localInvalidate = useRef<(() => void) | null>(null);
   const [awake, setAwake] = useState(false);
 
   /* Al volver de "never" hay que pedir un fotograma a mano: nadie lo hace por
      ti, y con movimiento reducido —que corre en "demand"— la sección se
      quedaría en negro hasta que algo más disparase un repintado. */
   useEffect(() => {
-    if (awake) invalidateRef.current?.();
+    if (awake) localInvalidate.current?.();
   }, [awake]);
 
   useEffect(() => {
@@ -84,22 +79,16 @@ export default function BrainCanvas({
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         style={{ background: "transparent" }}
         /* Con movimiento reducido no hay reloj que animar, así que solo se
-           repinta cuando algo cambia; BrainModel llama a invalidate() al mover
-           la separación o el foco. Sin eso el atlas se quedaba congelado. */
+           repinta cuando algo cambia y quien cambia la escena pide el frame
+           por `invalidateRef`. Sin eso el atlas se quedaba congelado. */
         frameloop={!awake ? "never" : reducedMotion ? "demand" : "always"}
         onCreated={({ invalidate }) => {
-          invalidateRef.current = invalidate;
+          localInvalidate.current = invalidate;
+          if (invalidateRef) invalidateRef.current = invalidate;
         }}
       >
         <Suspense fallback={null}>
-          <BrainModel
-            separate={separate}
-            focus={focus}
-            slots={slots}
-            diameter={diameter}
-            stretch={stretch}
-            reducedMotion={reducedMotion}
-          />
+          <BrainModel stage={stage} reducedMotion={reducedMotion} />
         </Suspense>
       </Canvas>
     </div>
