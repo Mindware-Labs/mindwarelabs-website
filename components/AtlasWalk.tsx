@@ -89,12 +89,10 @@ function CapabilityPanel({
   service,
   index,
   beat,
-  problemLabel,
 }: {
   service: Service;
   index: number;
   beat: MotionValue<number>;
-  problemLabel: string;
 }) {
   const accent = ACCENTS[index];
   const { opacity, y, pointerEvents } = usePanel(
@@ -117,21 +115,15 @@ function CapabilityPanel({
           {String(index + 1).padStart(2, "0")}
           <span className="text-white/50"> / 06</span>
         </span>
+        {/* El trazo se alarga al quedarse solo. Era el enlace del numeral al
+            kicker; sin kicker es lo único que lleva el acento de la pieza en la
+            cabecera, así que necesita cuerpo suficiente para leerse como el
+            color de esta capacidad y no como un guion suelto. */}
         <span
           aria-hidden
-          className="h-px w-7"
+          className="h-px w-16"
           style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }}
         />
-        {/* El acento va a plena opacidad: medido sobre el fondo de la sección,
-            el más flojo de los seis (#8F6BFF) da 4.54:1 y el más brillante
-            9.6:1. Rebajarlo un 30%, como haría cualquier «tono sutil», tira
-            los seis por debajo de AA. */}
-        <span
-          className="text-[0.6875rem] font-semibold uppercase leading-[1.3] tracking-[0.14em]"
-          style={{ color: accent }}
-        >
-          {service.kicker}
-        </span>
       </div>
 
       <h3 className="mt-4 text-[clamp(1.375rem,2.6vw,2.25rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-white lg:mt-5">
@@ -142,13 +134,14 @@ function CapabilityPanel({
         {service.solution}
       </p>
 
-      <p className="mt-5 max-w-[32rem] border-l border-white/[0.14] pl-4 text-[0.75rem] leading-[1.55] text-white/60 lg:mt-6 lg:text-[0.8125rem]">
-        <span
-          className="mr-1.5 font-semibold uppercase tracking-[0.1em]"
-          style={{ color: accent }}
-        >
-          {problemLabel}
-        </span>
+      {/* El problema ya no se anuncia con un rótulo: lo marca el filete de la
+          izquierda, que ahora lleva el acento de la pieza en vez de un blanco
+          al 14%. La jerarquía la sostienen el sangrado y el cuerpo más
+          pequeño, que es lo que la sostenía de verdad. */}
+      <p
+        className="mt-5 max-w-[32rem] border-l pl-4 text-[0.75rem] leading-[1.55] text-white/60 lg:mt-6 lg:text-[0.8125rem]"
+        style={{ borderColor: `${accent}59` }}
+      >
         {service.problem}
       </p>
     </motion.article>
@@ -166,12 +159,19 @@ function IntroPanel({ copy, beat }: { copy: ServiceCopy; beat: MotionValue<numbe
       style={{ opacity, y, pointerEvents }}
       className={PANEL_CLASS}
     >
-      {/* 75% y no 60%: al 60 se queda en 4.57:1, que pasa por los pelos y deja
-          de pasar en cuanto el degradado del fondo lo alcanza. */}
-      <p className="font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-[#D9B8E6]/75">
-        {copy.eyebrow}
-      </p>
-      <h2 className="mt-4 text-[clamp(1.75rem,3.6vw,2.85rem)] font-semibold leading-[1.0] tracking-[-0.045em] text-white">
+      {/* El rótulo de disciplina es la primera línea del titular, no una
+          etiqueta encima de él: mismo tamaño de cuerpo, caja baja y sin
+          letterspacing. Iba en versalitas monoespaciadas, que es el gesto que
+          usa todo el mundo para decir «esto es una sección» y que aquí no hacía
+          falta —el titular ya lo dice—.
+
+          Va en un tono por debajo del resto para que el orden de lectura siga
+          siendo el mismo: primero la afirmación grande, después de dónde
+          viene. */}
+      <h2 className="text-[clamp(1.75rem,3.6vw,2.85rem)] font-semibold leading-[1.0] tracking-[-0.045em] text-white">
+        <span className="mb-3 block text-[clamp(0.9375rem,1.5vw,1.125rem)] font-medium leading-[1.35] tracking-[-0.01em] text-white/55">
+          {copy.eyebrow}
+        </span>
         <span className="block">{copy.heading1}</span>
         <span className="block bg-gradient-to-r from-[#D9B8E6] via-[#AD74C3] to-[#C8F4FF] bg-clip-text text-transparent">
           {copy.heading2}
@@ -430,7 +430,6 @@ export default function AtlasWalk({
                     service={service}
                     index={i}
                     beat={beat}
-                    problemLabel={copy.theProblem}
                   />
                 ))}
                 <FinalePanel copy={copy} beat={beat} />

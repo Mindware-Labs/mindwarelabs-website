@@ -64,13 +64,11 @@ function CapabilityPlate({
   index,
   focused,
   onEnter,
-  problemLabel,
 }: {
   service: Service;
   index: number;
   focused: boolean;
   onEnter: (index: number) => void;
-  problemLabel: string;
 }) {
   const accent = ACCENTS[index];
   const right = index % 2 === 1;
@@ -85,23 +83,16 @@ function CapabilityPlate({
       }`}
     >
       {/* Ninguna de estas piezas atenúa su color para marcar el reposo. Medido
-          sobre #0d0214: el kicker al 66% del acento se queda en 2.95:1 con
-          #8F6BFF y en 3.39:1 con #748BFF, y el numeral al 32% de blanco en
-          2.74:1 — por debajo de AA los tres. La diferencia entre reposo y foco
-          la llevan la guía, el título y el propio lóbulo, que es donde puede
-          costar contraste sin que nadie pierda una palabra. */}
+          sobre #0d0214, el numeral al 32% de blanco se queda en 2.74:1, por
+          debajo de AA. La diferencia entre reposo y foco la llevan la guía, el
+          título y el propio lóbulo, que es donde puede costar contraste sin que
+          nadie pierda una palabra. */}
       <div className={`flex items-center gap-2.5 ${right ? "lg:flex-row-reverse" : ""}`}>
         <span
           className="font-mono text-[0.6875rem] tabular-nums tracking-[0.14em] transition-colors duration-500"
           style={{ color: focused ? "#FFFFFF" : "rgba(255,255,255,0.55)" }}
         >
           {String(index + 1).padStart(2, "0")}
-        </span>
-        <span
-          className="text-[0.6875rem] font-semibold uppercase leading-[1.3] tracking-[0.13em]"
-          style={{ color: accent }}
-        >
-          {service.kicker}
         </span>
         {/* Guía: el trazo corto que en una lámina anatómica va del rótulo a la
             pieza. Apunta al corredor, y por eso cambia de lado con la columna. */}
@@ -136,17 +127,15 @@ function CapabilityPlate({
         {service.solution}
       </p>
 
+      {/* Sin rótulo delante: lo que separa el problema de la solución es el
+          filete con el acento de la pieza y el cuerpo más pequeño. En la lámina
+          el filete cambia de lado con la columna, igual que la guía. */}
       <p
         className={`mt-2 text-[0.71875rem] leading-[1.42] transition-colors duration-500 lg:text-[0.75rem] ${
-          focused ? "text-white/72" : "text-white/56"
-        }`}
+          right ? "lg:border-l-0 lg:border-r lg:pl-0 lg:pr-3" : ""
+        } border-l pl-3 ${focused ? "text-white/72" : "text-white/56"}`}
+        style={{ borderColor: `${accent}${focused ? "6b" : "40"}` }}
       >
-        <span
-          className="mr-1.5 font-semibold uppercase tracking-[0.1em]"
-          style={{ color: accent }}
-        >
-          {problemLabel}
-        </span>
         {service.problem}
       </p>
     </article>
@@ -240,7 +229,6 @@ export default function AtlasStatic({
             index={index}
             focused={focusedIndex === index}
             onEnter={setFocused}
-            problemLabel={copy.theProblem}
           />
         ))}
       </div>

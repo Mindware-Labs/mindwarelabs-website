@@ -33,7 +33,7 @@ export const en = {
     builtWith: "Built with",
   },
   services: {
-    eyebrow: "Software Engineering, End to End",
+    eyebrow: "Software engineering, end to end.",
     heading1: "Six capabilities.",
     heading2: "One connected brain.",
     sub: "One engineering practice, opened up. Six disciplines that share the same tissue — from the first idea to a platform ready to scale.",
@@ -203,7 +203,7 @@ export const es: typeof en = {
     builtWith: "Construido con",
   },
   services: {
-    eyebrow: "Ingeniería de Software, de Punta a Punta",
+    eyebrow: "Ingeniería de software, de punta a punta.",
     heading1: "Seis capacidades.",
     heading2: "Un solo cerebro conectado.",
     sub: "Una sola práctica de ingeniería, abierta. Seis disciplinas que comparten el mismo tejido: desde la primera idea hasta una plataforma lista para escalar.",

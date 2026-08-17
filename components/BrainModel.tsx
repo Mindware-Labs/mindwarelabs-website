@@ -549,6 +549,114 @@ const sparkFragmentShader = /* glsl */ `
   }
 `;
 
+/* ─────────────────────────────────────────────────────────────────────────
+   La huella: dónde estaba la pieza que se ha ido.
+
+   El lóbulo se va de verdad —sus puntos se trasladan— así que el hueco en el
+   cuerpo existe desde siempre. El problema es que con mezcla ADITIVA un hueco
+   es solo ausencia de luz: no se puede dibujar oscuridad, y sobre un cuerpo que
+   además se encoge y baja a WEIGHT_FLOOR mientras la pieza está fuera, esa
+   ausencia no se lee como «falta esta parte» sino como un cerebro algo más
+   pequeño.
+
+   Así que el vacío se marca con lo único que la mezcla aditiva permite: luz. La
+   pieza que viaja se dibuja UNA SEGUNDA VEZ en su posición de origen, tenue y
+   con su acento, y aparece a medida que se separa. Es el volumen íntegro
+   transparentándose por detrás con esa parte señalada — y como los haces ya
+   viajan del cuerpo a la pieza, el ojo ata los tres: el hueco, el cable y el
+   lóbulo que está fuera.
+
+   Va en su propia pasada y no dentro de los puntos porque la misma partícula
+   tiene que aparecer en dos sitios a la vez, en su destino y en su origen, y un
+   vértice solo puede ocupar una posición por dibujado. */
+const ghostVertexShader = /* glsl */ `
+  attribute float aLobe;
+
+  uniform float uSize;
+  uniform float uScale;
+  uniform vec2  uDepth;
+
+  ${atlasChunk}
+
+  uniform vec2 uHome;   // desplazamiento del cuerpo: donde la pieza estaba
+
+  varying float vViewZ;
+  varying float vGhost;
+  varying vec3  vAccent;
+
+  void main() {
+    int k = int(aLobe + 0.5);
+    vGhost = uLift[k];
+    vAccent = uAccentOf[k];
+
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vViewZ = -mv.z;
+    vec4 clip = projectionMatrix * mv;
+
+    /* Las cinco piezas que siguen dentro no dejan huella: ya están ahí. Se
+       descartan en el vértice —fuera del volumen de recorte y con tamaño
+       cero— en vez de en el fragmento, que es donde costaría. */
+    if (vGhost <= 0.002) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      gl_PointSize = 0.0;
+      return;
+    }
+
+    float tz = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
+    /* Sin uZoom: la huella conserva el tamaño que la pieza tenía DENTRO del
+       volumen. Es el hueco que dejó, no una copia de la pieza aumentada. */
+    gl_PointSize = uSize * uScale / max(vViewZ, 0.001) * mix(0.86, 1.14, tz);
+
+    /* En reposo todas las piezas comparten el desplazamiento del cuerpo y no
+       hay aumento, así que atlasNdc con lift 0 se reduce a esta suma: es
+       exactamente la posición que ocupaba la pieza antes de salir. */
+    vec2 ndc = clip.xy / clip.w + uHome;
+    gl_Position = vec4(ndc * clip.w, clip.z, clip.w);
+  }
+`;
+
+const ghostFragmentShader = /* glsl */ `
+  precision highp float;
+
+  uniform vec2  uDepth;
+  uniform float uOpacity;
+
+  varying float vViewZ;
+  varying float vGhost;
+  varying vec3  vAccent;
+
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float alpha = smoothstep(0.5, 0.14, d);
+    if (alpha <= 0.001) discard;
+
+    float t = clamp((uDepth.y - vViewZ) / max(uDepth.y - uDepth.x, 0.0001), 0.0, 1.0);
+    vec3 cFar  = vec3(0.322, 0.145, 0.404);
+    vec3 cNear = vec3(0.851, 0.722, 0.902);
+    vec3 col = mix(cFar, cNear, pow(t, 1.4));
+    /* Más acento que el tejido en reposo: la huella tiene que decir DE QUIÉN es
+       el hueco, y el único vínculo con la pieza que está lejos es el color. */
+    col = mix(col, vAccent, 0.5);
+
+    float weight = 0.45 + 0.55 * t;
+    gl_FragColor = vec4(col, alpha * weight * uOpacity * vGhost);
+  }
+`;
+
+/* Qué fracción del brillo normal tiene la huella. Calibrado rasterizando la
+   nube real, y el margen es estrecho por los dos lados:
+
+     0.17  invisible — indistinguible de no tenerla
+     0.25  el hueco se lee: la silueta original vuelve entera y esa zona queda
+           a la mitad de brillo que el tejido de al lado
+     0.45  se pasa de rosca — rellena el hueco y el cerebro parece MÁS completo,
+           que es exactamente lo contrario de lo que hay que contar
+
+   La referencia es WEIGHT_FLOOR (0.52), que es lo que vale el tejido que se
+   queda mientras hay una pieza fuera: la huella tiene que quedar claramente por
+   debajo de eso o deja de leerse como vacío. */
+const GHOST_ALPHA = 0.25;
+
 /* Hash determinista por índice: el grafo y las fases de las señales son
    idénticos en cada carga, sin Math.random. Desplazamientos SIN signo (>>>)
    e imul: con >> aritmético el XOR final cancelaba siempre el bit alto y el
@@ -918,6 +1026,7 @@ function BrainModelInner({ stage, reducedMotion }: BrainModelProps) {
   const materialRef = useRef<ShaderMaterial>(null);
   const lineMaterialRef = useRef<ShaderMaterial>(null);
   const sparkMaterialRef = useRef<ShaderMaterial>(null);
+  const ghostMaterialRef = useRef<ShaderMaterial>(null);
   /* Los tres materiales COMPARTEN los objetos de uniform de la separación: son
      el mismo estado físico visto por tres sistemas de dibujo, y compartirlos
      hace imposible que un cable se quede en un sitio y su lóbulo en otro. */
@@ -934,6 +1043,9 @@ function BrainModelInner({ stage, reducedMotion }: BrainModelProps) {
           LOBE_ACCENTS.flatMap((c) => [c.r, c.g, c.b]),
         ),
       },
+      /* Desplazamiento del cuerpo. Lo usa la huella para volver a dibujar la
+         pieza que se ha ido en el sitio que ocupaba. */
+      uHome: { value: new Float32Array(2) },
       uAspect: { value: 1 },
       /* Una fibra que cruza media lámina no es tejido, es alambre. La ventana
          la decide la maqueta y llega en la escena (§ lib/atlas.ts), porque las
@@ -962,6 +1074,16 @@ function BrainModelInner({ stage, reducedMotion }: BrainModelProps) {
       ...shared,
       uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
       uOpacity: { value: 0.85 },
+    }),
+    [shared],
+  );
+  const ghostUniforms = useMemo(
+    () => ({
+      ...shared,
+      uSize: { value: 0.0196 },
+      uScale: { value: 600 },
+      uDepth: { value: [CAMERA_Z - 1, CAMERA_Z + 1] },
+      uOpacity: { value: 0 },
     }),
     [shared],
   );
@@ -1100,6 +1222,8 @@ function BrainModelInner({ stage, reducedMotion }: BrainModelProps) {
          render, no una preferencia de la sección. */
       weight[lobe] = Math.max(WEIGHT_FLOOR, Math.min(1, p.weight[s]));
     }
+    shared.uHome.value[0] = bodyX;
+    shared.uHome.value[1] = bodyY;
     shared.uAspect.value = aspect;
     shared.uStretch.value = target.stretch as unknown as number[];
 
@@ -1122,6 +1246,14 @@ function BrainModelInner({ stage, reducedMotion }: BrainModelProps) {
          pase —gl.lineWidth mayor que 1 no existe en WebGL—, así que su densidad
          no sube cuando el volumen se dibuja pequeño. */
       lineMaterial.uniforms.uOpacity.value = opacity;
+    }
+
+    const ghostMaterial = ghostMaterialRef.current;
+    if (ghostMaterial) {
+      ghostMaterial.uniforms.uSize.value = (drawPx * FRAME) / boxH;
+      ghostMaterial.uniforms.uScale.value = scalePx;
+      ghostMaterial.uniforms.uDepth.value = depth;
+      ghostMaterial.uniforms.uOpacity.value = opacity * flux * GHOST_ALPHA;
     }
 
     const sparkMaterial = sparkMaterialRef.current;
@@ -1152,6 +1284,21 @@ function BrainModelInner({ stage, reducedMotion }: BrainModelProps) {
 
   return (
     <group ref={groupRef} scale={fit.scale}>
+      {/* La huella va primera: es lo que se queda detrás. Con mezcla aditiva el
+          orden no cambia el color —la suma es conmutativa y ninguna pasada
+          escribe profundidad—, pero el que lee esto tiene que encontrarla donde
+          está en la escena. */}
+      <points geometry={geometry} frustumCulled={false} position={centerOffset}>
+        <shaderMaterial
+          ref={ghostMaterialRef}
+          uniforms={ghostUniforms}
+          vertexShader={ghostVertexShader}
+          fragmentShader={ghostFragmentShader}
+          transparent
+          depthWrite={false}
+          blending={AdditiveBlending}
+        />
+      </points>
       <points geometry={geometry} frustumCulled={false} position={centerOffset}>
         <shaderMaterial
           ref={materialRef}

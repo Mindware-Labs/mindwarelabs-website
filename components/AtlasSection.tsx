@@ -61,12 +61,13 @@ export default function AtlasSection() {
                 cualquier sitio. */}
             <header className="lg:grid lg:grid-cols-12 lg:items-end lg:gap-8">
               <div className="lg:col-span-7">
-                {/* 75% y no 60%: al 60 se queda en 4.57:1, que pasa por los
-                    pelos y deja de pasar en cuanto el degradado lo alcanza. */}
-                <p className="font-mono text-[0.6875rem] uppercase tracking-[0.22em] text-[#D9B8E6]/75">
-                  {copy.eyebrow}
-                </p>
-                <h2 className="mt-3 text-[clamp(1.85rem,4vw,3rem)] font-semibold leading-[0.99] tracking-[-0.045em] text-white">
+                {/* Mismo tratamiento que en el recorrido: el rótulo de
+                    disciplina es la primera línea del titular y no una etiqueta
+                    en versalitas encima de él. */}
+                <h2 className="text-[clamp(1.85rem,4vw,3rem)] font-semibold leading-[0.99] tracking-[-0.045em] text-white">
+                  <span className="mb-3 block text-[clamp(0.9375rem,1.5vw,1.125rem)] font-medium leading-[1.35] tracking-[-0.01em] text-white/55">
+                    {copy.eyebrow}
+                  </span>
                   <span className="block">{copy.heading1}</span>
                   <span className="block bg-gradient-to-r from-[#D9B8E6] via-[#AD74C3] to-[#C8F4FF] bg-clip-text text-transparent">
                     {copy.heading2}
