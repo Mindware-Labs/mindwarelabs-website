@@ -9,6 +9,12 @@ export async function POST(request: NextRequest) {
   if (process.env.NODE_ENV === "production") {
     return new Response("Not found", { status: 404 });
   }
+  /* Solo desde el propio banco: así otra página abierta en el navegador (o
+     alguien en la red local, porque `next dev` escucha en todas las
+     interfaces) no puede sobrescribir los videos del hero. */
+  if (request.headers.get("sec-fetch-site") !== "same-origin") {
+    return Response.json({ error: "forbidden" }, { status: 403 });
+  }
   const name = request.nextUrl.searchParams.get("name") ?? "";
   if (!/^(frames\/)?[a-z0-9-]+\.(mp4|webp|png|jpg)$/.test(name)) {
     return Response.json({ error: "bad name" }, { status: 400 });

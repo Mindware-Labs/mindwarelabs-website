@@ -36,13 +36,15 @@
 /* ── Entrada del texto ────────────────────────────────────────────────── */
 
 /* El titular sube palabra a palabra desde detrás de una máscara. El relleno
-   vertical deja sitio a los descendentes (interlineado 1.0). La estructura es
-   la misma con y sin animación, así que quitarla no mueve nada. */
+   deja sitio a los descendentes (interlineado 1.0) y, a los lados, a la última
+   letra, que con el tracking negativo se sale de la caja de la palabra; el
+   margen negativo lo compensa. La estructura es la misma con y sin animación,
+   así que quitarla no mueve nada. */
 .mask {
   display: inline-block;
   overflow: clip;
-  padding-block: 0.08em 0.12em;
-  margin-block: -0.08em -0.12em;
+  padding: 0.08em 0.1em 0.12em;
+  margin: -0.08em -0.1em -0.12em;
   vertical-align: top;
 }
 
@@ -51,18 +53,20 @@
 }
 
 /* Solo la primera entrada anima; un cambio de idioma cambia el texto en su
-   sitio. Retraso = el del bloque (el texto sigue a la escena) + el propio. */
+   sitio. Duraciones dentro del tope de DESIGN.md (500 ms para entradas). */
 .text[data-animate] .word {
-  animation: word-in 640ms var(--ease-out) calc(var(--base, 0ms) + var(--d, 0ms)) both;
+  animation: word-in 500ms var(--ease-out) var(--d, 0ms) both;
 }
 
 .text[data-animate] .rise {
-  animation: rise-in 560ms var(--ease-out) calc(var(--base, 0ms) + var(--d, 0ms)) both;
+  animation: rise-in 450ms var(--ease-out) var(--d, 0ms) both;
 }
 
+/* 120 %: desde 108 % las tildes (operación) asomaban bajo la máscara antes de
+   que la palabra empezara a subir. */
 @keyframes word-in {
   from {
-    transform: translateY(108%);
+    transform: translateY(120%);
   }
 }
 
@@ -83,6 +87,6 @@
 @media (prefers-reduced-motion: reduce) {
   .text[data-animate] .word,
   .text[data-animate] .rise {
-    animation: fade-in 200ms ease-out both;
+    animation: fade-in 200ms var(--ease-out) both;
   }
 }

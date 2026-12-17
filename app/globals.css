@@ -2,6 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Tailwind escanea todo el proyecto. La documentación de las skills no es
+   código del sitio: cada palabra suya que coincide con una utilidad (como
+   `shimmer`, texto con degradado) acabaría en el CSS publicado. */
+@source not "../.claude";
+
 /* Sistema de diseño de Mindware Labs.
 
    La fuente de verdad es DESIGN.md: este archivo implementa sus tokens y nada
@@ -20,6 +25,21 @@
    lleva la clase. El sitio es claro; `.dark` marca secciones invertidas, no un
    modo oscuro global. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Respaldo de Schibsted Grotesk mientras carga (lo enlaza app/layout.tsx). Los
+   titulares van a 600–650: Arial Bold escalada al 101.92 % queda a ±4 % del
+   ancho de cada palabra (Arial normal con negrita sintética quedaba hasta un
+   14 % más estrecha). Ascenso y descenso, los de Schibsted divididos por ese
+   factor, para que la línea base no se mueva. Medido en el navegador. */
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 100 900;
+  size-adjust: 101.92%;
+  ascent-override: 95.82%;
+  descent-override: 25.29%;
+  line-gap-override: 0%;
+}
 
 /* Fuera la paleta por defecto de Tailwind: `bg-gray-500` o `text-purple-600`
    dejan de existir, y el único color disponible es el del sistema. */

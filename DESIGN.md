@@ -325,6 +325,8 @@ Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en te
 
 Ambas se cargan con `next/font/google` en `app/layout.tsx` y llegan como `--font-inter` y `--font-schibsted`, expuestas en Tailwind como `font-sans` y `font-display`.
 
+Mientras llega Schibsted Grotesk, los titulares se pintan con **Schibsted Grotesk Fallback** (`app/globals.css`): Arial Bold local con `size-adjust` y métricas ajustadas a Schibsted en sus pesos 600–650, para que las palabras no salten al cambiar la fuente en conexiones lentas. No es una tipografía de diseño: no se usa por su nombre en ningún componente. Inter usa el respaldo automático de `next/font`.
+
 ### Hierarchy
 
 Cada rol es una utilidad (`text-display`, `text-body`…) que fija tamaño, interlineado, tracking y peso a la vez. Los roles display, headline y title van con `font-display`; los `h1`–`h3` ya la heredan.

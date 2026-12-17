@@ -193,7 +193,9 @@ export const es: typeof en = {
     mailSubject: "Llamada de descubrimiento",
   },
   hero: {
-    headline: "Software a la medida de tu operación.",
+    /* Espacio duro en «a la»: en español una línea no termina en una palabra
+       de una letra. El hero parte el titular por espacios normales. */
+    headline: "Software a la medida de tu operación.",
     lead: "Aplicaciones web, herramientas internas e integraciones diseñadas alrededor de tus procesos. Desde la primera llamada hablas con un fundador.",
     cta: "Agendar una llamada",
     video:

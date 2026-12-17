@@ -45,6 +45,27 @@ const useReducedMotion = () =>
     () => false,
   );
 
+/* Ahorro de datos del navegador (Chrome, Android): no se descarga el video. */
+type Connection = EventTarget & { saveData?: boolean };
+const connection = () =>
+  (navigator as Navigator & { connection?: Connection }).connection;
+const saveDataNow = () => connection()?.saveData === true;
+const subscribeSaveData = (onChange: () => void) => {
+  const c = connection();
+  c?.addEventListener("change", onChange);
+  return () => c?.removeEventListener("change", onChange);
+};
+const useSaveData = () => useSyncExternalStore(subscribeSaveData, saveDataNow, () => false);
+
+/* Si en este tiempo el video no ha empezado, la red está atascada: se cancela
+   la descarga y queda el póster. Con Slow 4G arranca a los ~3 s, así que una
+   red lenta pero viva aún ve la animación. */
+const STALL_MS = 4000;
+
+/* Una pausa (de la persona, del observador o del desmontaje) también rechaza la
+   promesa de `play()`: eso no es un fallo de reproducción. */
+const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
+
 /* Video de una sola pasada que reposa en su último fotograma. `sources` debe
    ser estable (una constante de módulo): elegir la fuente depende de él. */
 export function HeroVideo({
@@ -64,11 +85,13 @@ export function HeroVideo({
      tableta tras terminar): se tapa con el póster, que cambia solo. */
   const [stale, setStale] = useState(false);
   const reduced = useReducedMotion();
-  /* Con movimiento reducido no hay reproducción automática: se queda en el
-     póster hasta que la persona pulse reproducir. */
-  const state: State = reduced && played === "idle" ? "poster" : played;
+  const saveData = useSaveData();
+  /* Con movimiento reducido o ahorro de datos no hay reproducción automática:
+     se queda en el póster hasta que la persona pulse reproducir. */
+  const state: State = (reduced || saveData) && played === "idle" ? "poster" : played;
   const userPaused = useRef(false);
   const autoPaused = useRef(false);
+  const stall = useRef<number | undefined>(undefined);
 
   /* La fuente que toca al ancho actual. */
   const current = useCallback(
@@ -86,10 +109,20 @@ export function HeroVideo({
       if (!v.src.endsWith(mp4)) v.src = mp4;
       if (fromStart) v.currentTime = 0;
       userPaused.current = false;
-      /* Si el navegador no deja reproducir, queda el póster. Una pausa de la
-         persona antes de arrancar también rechaza la promesa: eso no cuenta. */
-      v.play().catch(() => {
-        if (!userPaused.current) setPlayed("poster");
+      window.clearTimeout(stall.current);
+      stall.current = window.setTimeout(() => {
+        /* Pausado fuera de pantalla no es un atasco: se reanuda al volver. */
+        if (autoPaused.current || userPaused.current) return;
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        setPlayed("poster");
+      }, STALL_MS);
+      /* Si el navegador no deja reproducir, queda el póster. */
+      v.play().catch((e: unknown) => {
+        if (isAbort(e)) return;
+        window.clearTimeout(stall.current);
+        setPlayed("poster");
       });
     },
     [current],
@@ -100,6 +133,7 @@ export function HeroVideo({
     if (!v) return;
     const isStale = () => Boolean(v.currentSrc) && !v.currentSrc.endsWith(current().mp4);
     const onPlaying = () => {
+      window.clearTimeout(stall.current);
       setPlayed("playing");
       setStale(false);
     };
@@ -116,17 +150,20 @@ export function HeroVideo({
     v.addEventListener("playing", onPlaying);
     v.addEventListener("ended", onEnded);
 
-    /* Se lee aquí y no del hook: al hidratar, el hook aún da el valor del
-       servidor y el video arrancaría aunque se pida menos movimiento. */
-    if (!window.matchMedia(REDUCE).matches) start(true);
+    /* Se lee aquí y no de los hooks: al hidratar, aún dan el valor del servidor
+       y el video arrancaría aunque se pida menos movimiento o ahorro de datos. */
+    if (!window.matchMedia(REDUCE).matches && !saveDataNow()) start(true);
 
-    /* Fuera de pantalla no gasta batería; vuelve donde estaba al regresar. */
+    /* Fuera de pantalla (menos del 15 % a la vista) no gasta batería; vuelve
+       donde estaba al regresar. `isIntersecting` es cierto con un solo píxel,
+       así que se mira la proporción. */
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting && !v.paused && !v.ended) {
+        const visible = entry.intersectionRatio >= 0.15;
+        if (!visible && !v.paused && !v.ended) {
           autoPaused.current = true;
           v.pause();
-        } else if (entry.isIntersecting && autoPaused.current && !userPaused.current) {
+        } else if (visible && autoPaused.current && !userPaused.current) {
           autoPaused.current = false;
           v.play().catch(() => {});
         }
@@ -136,6 +173,7 @@ export function HeroVideo({
     if (frame.current) io.observe(frame.current);
 
     return () => {
+      window.clearTimeout(stall.current);
       io.disconnect();
       queries.forEach((q) => q.removeEventListener("change", onMedia));
       v.removeEventListener("playing", onPlaying);
@@ -150,9 +188,13 @@ export function HeroVideo({
     if (state === "playing" || state === "idle") {
       userPaused.current = true;
       autoPaused.current = false;
+      window.clearTimeout(stall.current);
       v.pause();
       setPlayed("paused");
     } else {
+      /* El botón responde al pulsar, no cuando llega el primer fotograma: así
+         se puede volver a pausar mientras el video aún carga. */
+      setPlayed("playing");
       start(state !== "paused");
     }
   };
@@ -205,9 +247,10 @@ export function HeroVideo({
           disableRemotePlayback
           aria-hidden="true"
         />
-        {/* Sin JavaScript no hay video: se queda el último fotograma. */}
+        {/* Sin JavaScript no hay video: se queda el último fotograma y el
+            control, que no haría nada, no se muestra. */}
         <noscript>
-          <style>{`.${styles.poster}{opacity:1}.${styles.video}{display:none}`}</style>
+          <style>{`.${styles.poster}{opacity:1}.${styles.video}{display:none}.${styles.toggle}{display:none}`}</style>
         </noscript>
       </div>
       <Button

@@ -14,9 +14,15 @@ const inter = Inter({
   axes: ["opsz"],
 });
 
+/* Respaldo propio (globals.css): el automático parte de Arial normal con
+   negrita sintética y queda un 5 % más estrecho que los titulares (600–650), así
+   que las palabras saltaban al llegar la fuente en conexiones lentas. */
 const schibsted = Schibsted_Grotesk({
   variable: "--font-schibsted",
   subsets: ["latin", "latin-ext"],
+  adjustFontFallback: false,
+  /* Con comillas simples: next/font lo inserta tal cual en una cadena JS. */
+  fallback: ["'Schibsted Grotesk Fallback'"],
 });
 
 const SITE_URL = "https://mindwarelabs.net";

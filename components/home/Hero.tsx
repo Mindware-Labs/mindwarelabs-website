@@ -36,8 +36,9 @@ const SOURCES: readonly VideoSource[] = [
   },
 ];
 
-/* La escena manda: el texto llega 350 ms después de que empiece. */
-const TEXT_DELAY = 350;
+/* El texto entra con la primera pintura, sin esperar a la escena: el video solo
+   puede arrancar tras hidratar y descargar, así que encadenarlos dejaba un
+   hueco muerto (en Slow 4G la escena llega ~3 s después del titular). */
 
 /* Retrasos que se acortan palabra a palabra: se lee como una ola, no como un
    metrónomo. */
@@ -58,15 +59,18 @@ export function Hero() {
 
   return (
     <section className="pb-section">
-      <div className="relative">
+      <div className="xl:grid">
         {/* Un solo bloque de texto: encima del video hasta xl; desde xl, dentro
-            de la escena, en su mitad izquierda. La capa deja pasar el puntero
-            para que el control del video siga respondiendo. */}
-        <div className="page-container pt-6 xl:pointer-events-none xl:absolute xl:inset-0 xl:z-10 xl:flex xl:items-center xl:pt-0">
+            de la escena, en su mitad izquierda. Comparten la misma celda de la
+            rejilla, así que si el texto crece (tamaño de letra del navegador)
+            la escena crece con él y nunca tapa la cabecera. La capa deja pasar
+            el puntero para que el control del video siga respondiendo. El
+            relleno vertical solo cuenta si el texto es más alto que la escena:
+            entonces evita que el titular quede pegado a la cabecera. */}
+        <div className="page-container pt-6 xl:pointer-events-none xl:z-10 xl:col-start-1 xl:row-start-1 xl:flex xl:items-center xl:py-8">
           <div
             className={cn(styles.text, "flex flex-col items-start xl:pointer-events-auto xl:w-1/2")}
             data-animate={entrance.live || undefined}
-            style={{ "--base": `${TEXT_DELAY}ms` } as CSSProperties}
           >
             <h1 className="text-display text-foreground">
               <span className="sr-only">{hero.headline}</span>
@@ -84,7 +88,7 @@ export function Hero() {
               </span>
             </h1>
             <p
-              className={cn(styles.rise, "mt-6 max-w-text text-lead text-muted-foreground xl:max-w-md")}
+              className={cn(styles.rise, "mt-6 max-w-text text-lead text-muted-foreground xl:max-w-lg")}
               style={delay(Math.round(lastWord * 0.55))}
             >
               {hero.lead}
@@ -101,7 +105,7 @@ export function Hero() {
         </div>
         {/* El encuadre ya trae aire blanco encima del objeto: el margen es
             pequeño para que el objeto no quede lejos del botón. */}
-        <div className="page-container-wide mt-2 md:mt-6 xl:mt-0">
+        <div className="page-container-wide mt-2 md:mt-6 xl:col-start-1 xl:row-start-1 xl:mt-0 xl:self-center">
           <HeroVideo
             sources={SOURCES}
             labels={{

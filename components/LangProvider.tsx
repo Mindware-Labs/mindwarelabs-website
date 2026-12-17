@@ -14,17 +14,23 @@ interface LangContextValue {
 
 const LangContext = createContext<LangContextValue | null>(null);
 
+const MESSAGES: Record<Lang, Translations> = { en, es };
+
 export function LangProvider({
   children,
   initialLang = "en",
+  messages = MESSAGES,
 }: {
   children: React.ReactNode;
   /* Idioma resuelto en el servidor: cookie de preferencia si existe, si no el
      del navegador (Accept-Language). */
   initialLang?: Lang;
+  /* Solo para vistas de prueba (app/dev): otro diccionario con la misma forma,
+     p. ej. el de textos largos de /dev/hero-stress. */
+  messages?: Record<Lang, Translations>;
 }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
-  const t = lang === "en" ? en : es;
+  const t = messages[lang];
 
   /* Cambiar de idioma persiste la elección un año, para que el servidor la
      respete en las siguientes visitas en lugar de volver al del navegador. */
