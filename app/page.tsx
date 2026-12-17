@@ -1,21 +1,10 @@
-import MotionProvider from "@/components/MotionProvider";
-import { ChatbotWidget } from "@/components/ChatbotWidget";
-import Navbar from "@/components/Navbar";
-import HeroSection from "@/components/HeroSection";
-import AtlasSection from "@/components/AtlasSection";
-
-/* Rework en curso: la página se reconstruye sección a sección. El hero y la
-   plataforma de servicios ya están activos; los componentes anteriores siguen
-   en components/ para reaprovecharlos o rehacerlos uno a uno. */
+/* Lienzo en blanco del rediseño. El copy (lib/translations.ts), el idioma
+   (LangProvider) y el SEO (layout.tsx) se conservan; el diseño se construye
+   desde aquí. El diseño anterior sigue en la rama `refactor`. */
 export default function Home() {
   return (
-    <MotionProvider>
-      <ChatbotWidget />
-      <main>
-        <Navbar />
-        <HeroSection />
-        <AtlasSection />
-      </main>
-    </MotionProvider>
+    <main className="grid min-h-dvh place-items-center px-6">
+      <h1 className="text-2xl font-semibold text-brand-700">Mindware Labs</h1>
+    </main>
   );
 }

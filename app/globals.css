@@ -166,66 +166,6 @@
   }
 }
 
-/* Marquee infinito — la pista se duplica y desplaza un 50% para loop perfecto */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.animate-marquee {
-  animation: marquee 30s linear infinite;
-}
-
-/* Brillo que recorre los textos con degradado (requiere un gradiente cuyo
-   primer y último color coincidan para que el loop sea continuo) */
-@keyframes shimmer {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 200% 50%;
-  }
-}
-.text-shimmer {
-  background-size: 200% auto;
-  animation: shimmer 6s linear infinite;
-}
-
-/* Entrada del hero.
-
-   Va en CSS y no en framer-motion porque el estado inicial de framer es lo que
-   se sirve en el HTML: el titular —elemento LCP— no aparecía hasta que el
-   bundle hidrataba, y con JS desactivado no aparecía nunca. Estos keyframes
-   arrancan en el primer pintado. */
-@keyframes hero-rise {
-  from {
-    transform: translateY(115%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-.hero-word {
-  animation: hero-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes hero-fade {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.hero-fade {
-  animation: hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 /* Panel del chat.
 
    La visibilidad se conmuta con CSS y no al terminar una animación de JS. Con
@@ -260,17 +200,8 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee,
-  .text-shimmer,
   .animate-ping {
     animation: none;
-  }
-  /* La entrada no se elimina, se resuelve al instante: quitarla dejaría el
-     contenido en su estado inicial, es decir, invisible. */
-  .hero-word,
-  .hero-fade {
-    animation-duration: 0.01ms;
-    animation-delay: 0ms;
   }
   /* El panel aparece y desaparece sin recorrido, pero conservando el retardo
      de `visibility`: a 0.01ms el navegador lo ocultaba antes de aplicar el
