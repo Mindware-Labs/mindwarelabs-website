@@ -31,7 +31,7 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0a0a0a",
+          background: "#1e1b22",
           gap: 24,
         }}
       >
@@ -39,7 +39,7 @@ export default async function Image() {
         <img src={logoSrc} alt="" width={420} style={{ width: 420 }} />
         <div
           style={{
-            color: "#a3a3a3",
+            color: "#c4c0ca",
             fontSize: 32,
             letterSpacing: 1,
           }}

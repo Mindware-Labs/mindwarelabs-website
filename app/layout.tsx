@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
-import { Sora, Inter } from "next/font/google";
+import { Inter, Schibsted_Grotesk } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
 import { LangProvider } from "@/components/LangProvider";
 import { LANG_COOKIE, resolveLang } from "@/lib/detect-lang";
 
-const sora = Sora({
-  variable: "--font-heading",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+/* Tipografías del sistema (ver DESIGN.md › Typography). Ambas variables, con
+   latin-ext para el español. Inter carga además el eje óptico (opsz): ajusta el
+   dibujo al tamaño, más compacto en grande y más abierto en pequeño. */
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "latin-ext"],
+  axes: ["opsz"],
 });
 
-const inter = Inter({
-  variable: "--font-body",
-  subsets: ["latin"],
+const schibsted = Schibsted_Grotesk({
+  variable: "--font-schibsted",
+  subsets: ["latin", "latin-ext"],
 });
 
 const SITE_URL = "https://mindwarelabs.net";
@@ -126,7 +129,7 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${sora.variable} ${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${schibsted.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <script

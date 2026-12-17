@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T16:49:02.647Z",
+  "title": "Design System: Mindware Labs",
+  "extensions": {
+    "colorMeta": {
+      "foreground": {
+        "role": "text",
+        "displayName": "Tinta",
+        "canonical": "oklch(22.9% 0.014 304.7)",
+        "tonalRamp": [
+          "#100E13",
+          "#1E1B22",
+          "#302C35",
+          "#443E4B",
+          "#5B5563",
+          "#716C79",
+          "#C4C0CA",
+          "#F5F4F7"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Tinta",
+        "canonical": "oklch(22.9% 0.014 304.7)",
+        "tonalRamp": [
+          "#100E13",
+          "#1E1B22",
+          "#302C35",
+          "#443E4B",
+          "#5B5563",
+          "#716C79",
+          "#C4C0CA",
+          "#F5F4F7"
+        ]
+      },
+      "muted-foreground": {
+        "role": "text-secondary",
+        "displayName": "Pizarra",
+        "canonical": "#5B5563",
+        "tonalRamp": [
+          "#100E13",
+          "#1E1B22",
+          "#302C35",
+          "#443E4B",
+          "#5B5563",
+          "#716C79",
+          "#C4C0CA",
+          "#F5F4F7"
+        ]
+      },
+      "muted": {
+        "role": "surface",
+        "displayName": "Papel hundido",
+        "canonical": "#F5F4F7",
+        "tonalRamp": [
+          "#100E13",
+          "#1E1B22",
+          "#302C35",
+          "#443E4B",
+          "#5B5563",
+          "#716C79",
+          "#C4C0CA",
+          "#F5F4F7"
+        ]
+      },
+      "border": {
+        "role": "border",
+        "displayName": "Línea",
+        "canonical": "#DDDAE1",
+        "tonalRamp": [
+          "#100E13",
+          "#1E1B22",
+          "#302C35",
+          "#443E4B",
+          "#5B5563",
+          "#716C79",
+          "#C4C0CA",
+          "#F5F4F7"
+        ]
+      },
+      "accent": {
+        "role": "accent",
+        "displayName": "Amatista",
+        "canonical": "#7A3A8E",
+        "tonalRamp": [
+          "#3D1A4E",
+          "#522566",
+          "#7A3A8E",
+          "#AD74C3",
+          "#C190D5",
+          "#D9B8E6",
+          "#EADFF0",
+          "#F8EDFB"
+        ]
+      },
+      "accent-hover": {
+        "role": "accent",
+        "displayName": "Morado Mindware",
+        "canonical": "#522566",
+        "tonalRamp": [
+          "#3D1A4E",
+          "#522566",
+          "#7A3A8E",
+          "#AD74C3",
+          "#C190D5",
+          "#D9B8E6",
+          "#EADFF0",
+          "#F8EDFB"
+        ]
+      },
+      "accent-soft": {
+        "role": "accent-surface",
+        "displayName": "Niebla",
+        "canonical": "#F8EDFB",
+        "tonalRamp": [
+          "#3D1A4E",
+          "#522566",
+          "#7A3A8E",
+          "#AD74C3",
+          "#C190D5",
+          "#D9B8E6",
+          "#EADFF0",
+          "#F8EDFB"
+        ]
+      },
+      "success": {
+        "role": "success",
+        "displayName": "Éxito",
+        "canonical": "oklch(53.1% 0.095 161.9)",
+        "tonalRamp": [
+          "#001308",
+          "#00301C",
+          "#005132",
+          "#227452",
+          "#4F9775",
+          "#82B99D",
+          "#B9DAC8",
+          "#E5F2EB"
+        ]
+      },
+      "warning": {
+        "role": "warning",
+        "displayName": "Alerta",
+        "canonical": "oklch(50.1% 0.100 70.3)",
+        "tonalRamp": [
+          "#190900",
+          "#3B1F00",
+          "#633600",
+          "#875813",
+          "#AB7C42",
+          "#CAA376",
+          "#E5CDB2",
+          "#F7EDE2"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Error",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#240000",
+          "#500000",
+          "#830000",
+          "#AC3228",
+          "#D25C4F",
+          "#ED8C7F",
+          "#FDC0B6",
+          "#FFE8E4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "El titular del hero. Uno por página, en el h1."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título de sección (h2)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de bloque y tarjeta (h3)."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Párrafo de entrada bajo un titular."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido; por defecto en body."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Texto secundario denso y notas de tarjeta."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Botones, navegación y etiquetas de campo."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Metadatos, pies y letra pequeña."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 1px 2px oklch(22.9% 0.014 304.7 / 0.06), 0 12px 32px -8px oklch(22.9% 0.014 304.7 / 0.18)",
+        "purpose": "Solo para lo que flota: menús, popovers y diálogos. Las tarjetas no llevan sombra."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Curva por defecto para entradas, hover y pulsación."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Movimiento de algo que ya está en pantalla."
+      },
+      {
+        "name": "duration-press",
+        "value": "150ms",
+        "purpose": "Hover y pulsación."
+      },
+      {
+        "name": "duration-small",
+        "value": "200ms",
+        "purpose": "Popover y tooltip."
+      },
+      {
+        "name": "duration-panel",
+        "value": "300ms",
+        "purpose": "Paneles y hojas."
+      },
+      {
+        "name": "duration-entrance",
+        "value": "500ms",
+        "purpose": "Tope para entradas."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La acción principal de la vista, en tinta. Una por vista.",
+      "html": "<button class=\"ds-btn-primary\">Agendar llamada</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), translate 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#1E1B22; color:#FFFFFF; } .ds-btn-primary:hover { background:#302C35; } .ds-btn-primary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-primary:active { translate:0 1px; }"
+    },
+    {
+      "name": "Accent Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "Acción que el diseño quiere señalar aparte. Como mucho una por vista; nunca sustituye al primario.",
+      "html": "<button class=\"ds-btn-accent\">Ver el proceso</button>",
+      "css": ".ds-btn-accent { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), translate 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#7A3A8E; color:#FFFFFF; } .ds-btn-accent:hover { background:#522566; } .ds-btn-accent:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-accent:active { translate:0 1px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acción secundaria sobre superficie hundida.",
+      "html": "<button class=\"ds-btn-secondary\">Saber más</button>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), translate 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#F5F4F7; color:#1E1B22; } .ds-btn-secondary:hover { background:#EBE9EE; } .ds-btn-secondary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-secondary:active { translate:0 1px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Acción terciaria con contorno, para barras de acciones.",
+      "html": "<button class=\"ds-btn-outline\">Contactar</button>",
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), translate 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#FFFFFF; color:#1E1B22; border-color:#C4C0CA; } .ds-btn-outline:hover { background:#F5F4F7; } .ds-btn-outline:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-outline:active { translate:0 1px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto de 44px con borde de 3:1 y foco en el acento.",
+      "html": "<input class=\"ds-input\" type=\"email\" placeholder=\"nombre@empresa.com\" aria-label=\"Correo\" />",
+      "css": ".ds-input { box-sizing:border-box; width:100%; max-width:320px; height:44px; padding:0 14px; border-radius:8px; border:1px solid #958F9C; background:#FFFFFF; color:#1E1B22; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:16px; line-height:1.625; outline:none; transition:border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-input::placeholder { color:#716C79; } .ds-input:hover { border-color:#5B5563; } .ds-input:focus-visible { border-color:#7A3A8E; box-shadow:0 0 0 3px rgba(122, 58, 142, 0.5); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Contenedor con borde, radio de 12px y sin sombra.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">Integración de APIs y sistemas</h3><p class=\"ds-card-body\">Conectamos tus herramientas para que los datos fluyan sin trabajo manual.</p></article>",
+      "css": ".ds-card { box-sizing:border-box; max-width:360px; padding:24px; border-radius:12px; border:1px solid #DDDAE1; background:#FFFFFF; color:#1E1B22; } .ds-card-title { margin:0; font-family:'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; font-size:22px; font-weight:600; line-height:1.2; letter-spacing:-0.02em; } .ds-card-body { margin:8px 0 0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:#5B5563; }"
+    },
+    {
+      "name": "Inline Link",
+      "kind": "custom",
+      "refersTo": "link",
+      "description": "Enlace en texto corrido: tinta con subrayado de acento.",
+      "html": "<p class=\"ds-prose\">Lee cómo trabajamos en <a class=\"ds-link\" href=\"#\">nuestro proceso</a> antes de la llamada.</p>",
+      "css": ".ds-prose { margin:0; max-width:42rem; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:16px; line-height:1.625; color:#1E1B22; } .ds-link { color:inherit; text-decoration:underline; text-decoration-color:#7A3A8E; text-decoration-thickness:1px; text-underline-offset:0.2em; transition:color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-link:hover { color:#7A3A8E; } .ds-link:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; border-radius:2px; }"
+    },
+    {
+      "name": "Status Message",
+      "kind": "custom",
+      "refersTo": "status-success",
+      "description": "Mensaje de estado: fondo suave, borde y título en el color del estado.",
+      "html": "<div class=\"ds-status\" role=\"status\"><p class=\"ds-status-title\">Mensaje enviado</p><p class=\"ds-status-body\">Te responderemos en menos de un día hábil.</p></div>",
+      "css": ".ds-status { box-sizing:border-box; max-width:360px; padding:16px 20px; border-radius:12px; border:1px solid #BBE2CD; background:#E7F8EF; } .ds-status-title { margin:0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; color:#2E7D5B; } .ds-status-body { margin:4px 0 0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:#1E1B22; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La especificación anotada",
+    "overview": "Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y los botones hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la marca del revisor: aparece solo donde hay algo que señalar, como el foco, la selección, un enlace o la única acción que merece destacar sobre las demás. Como es escaso, se ve.\n\nLa claridad manda sobre la impresión. El sitio le habla a quien decide comprar software a medida, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.\n\nSe rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal.",
+    "keyCharacteristics": [
+      "Tinta casi negra (#1E1B22) como color principal: texto, acción principal y tramos oscuros.",
+      "Morado solo como acento, dosificado y con funciones concretas.",
+      "Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.",
+      "Schibsted Grotesk en los titulares, Inter en todo lo demás.",
+      "Plano: bordes y capas tonales; una única sombra, reservada para lo que flota.",
+      "Contraste WCAG AA verificado en cada par de colores, en claro y en oscuro."
+    ],
+    "rules": [
+      {
+        "name": "La regla de la tinta",
+        "body": "Todo lo estructural es tinta: texto, botón principal, iconos, bordes y tramos oscuros. Si un elemento no está señalando nada, no es morado.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla del revisor",
+        "body": "El morado marca, no rellena. Usos permitidos: anillo de foco, selección de texto, subrayado y hover de enlaces, el botón `accent` (como mucho uno por vista, y nunca en lugar del principal), estados activos o seleccionados, el estado de información, marcadores pequeños y el logo. Prohibido: fondos de sección morados, el botón principal en morado, degradados y texto morado en párrafos. Prueba rápida: en cualquier pantalla, el morado no debería ocupar más de una fracción pequeña de la superficie.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de la paleta cerrada",
+        "body": "La paleta por defecto de Tailwind está desactivada (`--color-*: initial`): `bg-gray-500` o `text-purple-600` no existen. Los componentes usan roles (`bg-primary`, `text-muted-foreground`) y nunca hex ni valores arbitrarios de color. Las primitivas (`ink-*`, `plum-*`) solo aparecen en `app/globals.css` y en casos sin rol equivalente.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de la medida",
+        "body": "El texto corrido no pasa de `max-w-text` (42rem, unos 70 caracteres). Los titulares llevan `text-wrap: balance` y los párrafos `text-wrap: pretty`, ya aplicados en la base.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de los dos idiomas",
+        "body": "Cada titular se prueba en inglés y en español en todos los anchos: el español ocupa entre un 20 y un 30% más. Si una línea solo funciona en un idioma, el diseño está mal.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla sin antetítulos",
+        "body": "No hay etiquetas pequeñas en mayúsculas encima de los titulares, ni números de sección decorativos (01 / 02 / 03). La jerarquía la hacen el tamaño y el espacio.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla del borde completo",
+        "body": "Nunca una barra de color en un solo lado de una caja (borde lateral, sombra interior o pseudoelemento). Para destacar, borde completo, tinte de fondo o un icono.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usar siempre roles semánticos (`bg-background`, `text-muted-foreground`, `bg-primary`, `border-border`) en componentes y páginas.",
+      "**Do** usar las utilidades de rol tipográfico (`text-display`, `text-headline`, `text-title`, `text-lead`, `text-body`, `text-body-sm`, `text-label`, `text-caption`) en todo código nuevo.",
+      "**Do** maquetar con `page-container`, `page-grid`, `py-section`, `px-gutter` y `gap-grid`.",
+      "**Do** marcar los tramos oscuros con `className=\"dark\"` y dejar que los roles se remapeen solos.",
+      "**Do** mantener una sola acción principal (`primary`) por vista.",
+      "**Do** comprobar el contraste de cualquier par nuevo (4.5:1 en texto y 3:1 en bordes de campo y foco) antes de añadirlo.",
+      "**Do** probar cada pantalla en inglés y en español, a 375px y en escritorio.",
+      "**Do** cambiar a la vez `app/globals.css`, `lib/utils.ts` (la lista de tokens de tailwind-merge), este archivo y `.impeccable/design.json` cuando cambie un token."
+    ],
+    "donts": [
+      "**Don't** escribir hex, `rgb()` ni colores arbitrarios (`bg-[#...]`) en componentes.",
+      "**Don't** usar el morado como fondo de sección, en el botón principal ni en párrafos.",
+      "**Don't** usar degradados de color ni texto con degradado.",
+      "**Don't** poner etiquetas o antetítulos encima de los titulares, ni números de sección decorativos.",
+      "**Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.",
+      "**Don't** poner barras de color en un solo lado de una caja.",
+      "**Don't** añadir familias tipográficas ni pesos fuera de la lista (Inter 400/500/600, Schibsted Grotesk 600/620/650).",
+      "**Don't** usar los tamaños genéricos de Tailwind (`text-sm`, `text-xl`…) en código nuevo; existen solo por compatibilidad con `components/ui`.",
+      "**Don't** usar monoespaciada como adorno \"técnico\"; solo para código, datos o medidas.",
+      "**Don't** usar emoji ni caracteres Unicode como iconos; los iconos salen de `lucide-react`, con un solo grosor de trazo.",
+      "**Don't** publicar cifras, testimonios ni clientes sin verificar (ver PRODUCT.md › Evidence on Hand)."
+    ]
+  }
+}

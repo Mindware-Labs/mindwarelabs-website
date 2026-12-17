@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Custom software studio — web applications, internal systems, and integrations built around your business.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0a",
-    theme_color: "#0a0a0a",
+    background_color: "#ffffff",
+    theme_color: "#1e1b22",
     icons: [
       {
         src: "/images/icons/logo_size_invert.jpg",

@@ -2,167 +2,376 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Sistema de diseño de Mindware Labs.
 
-/* Rampa de marca.
+   La fuente de verdad es DESIGN.md: este archivo implementa sus tokens y nada
+   más. Cambiar un valor aquí sin cambiarlo allí (o al revés) rompe el sistema.
 
-   Vivía en tailwind.config.ts, que en Tailwind v4 no se carga solo: hace falta
-   una directiva @config y no había ninguna, así que aquel archivo no generaba
-   nada — `bg-primary` pintaba el gris casi negro de shadcn, no el ciruela.
+   Tres capas:
+   1. Primitivas (@theme static): las rampas de color, las fuentes, la escala
+      tipográfica, el espaciado y los contenedores. `static` para que las
+      variables se emitan siempre, las use o no una utilidad.
+   2. Semánticas (:root y .dark): el rol de cada color. Los componentes usan
+      SOLO estas (bg-background, text-muted-foreground, bg-accent…), nunca las
+      primitivas, para que un tramo oscuro las remapee sin tocar el marcado.
+   3. Base: estilos de elemento y superficies del navegador. */
 
-   Bloque propio y `static`: v4 elimina por defecto las variables de tema que
-   ninguna utilidad usa, así que sin `static` la rampa se definía y luego
-   desaparecía del CSS servido — comprobado, las variables salían vacías. Con
-   `static` se emiten siempre, y el mismo color sirve para utilidades
-   (`bg-brand-700`), para valores arbitrarios y para pasarlo a los shaders
-   desde JS.
+/* `dark:` aplica dentro de un tramo oscuro y también en el propio elemento que
+   lleva la clase. El sitio es claro; `.dark` marca secciones invertidas, no un
+   modo oscuro global. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-   Namespace `brand-` a propósito, para no chocar con los tokens semánticos de
-   shadcn (--primary, --accent), que son otra cosa. */
-@theme static {
-  --color-brand-50: #f8edfb;
-  --color-brand-100: #eadff0;
-  --color-brand-200: #d9b8e6;
-  --color-brand-400: #ad74c3;
-  --color-brand-500: #7a3a8e;
-  --color-brand-700: #522566;
-  --color-brand-900: #3d1a4e;
-  --color-brand-plum: #2a0e3f;
-  --color-brand-deep: #1e0a2e;
-  --color-brand-ink: #1b0b2e;
+/* Fuera la paleta por defecto de Tailwind: `bg-gray-500` o `text-purple-600`
+   dejan de existir, y el único color disponible es el del sistema. */
+@theme {
+  --color-*: initial;
 }
 
+@theme static {
+  --color-white: #ffffff;
+
+  /* Tinta: neutros con el tono de la tinta de marca (oklch, matiz 305).
+     ink-600 es el SLATE de marca e ink-900 el INK de marca. ink-350 existe
+     para el texto tenue de los tramos oscuros: ink-400 no llega a 4.5:1 sobre
+     una tarjeta oscura (ink-800). */
+  --color-ink-25: #fafafc;
+  --color-ink-50: #f5f4f7;
+  --color-ink-100: #ebe9ee;
+  --color-ink-200: #dddae1;
+  --color-ink-300: #c4c0ca;
+  --color-ink-350: #a19ca8;
+  --color-ink-400: #958f9c;
+  --color-ink-500: #716c79;
+  --color-ink-600: #5b5563;
+  --color-ink-700: #443e4b;
+  --color-ink-800: #302c35;
+  --color-ink-900: #1e1b22;
+  --color-ink-950: #100e13;
+
+  /* Ciruela: el morado de marca, solo como acento. 50 MIST, 100 LAVENDER,
+     400 ORCHID, 500 AMETHYST, 700 PURPLE; 200, 300 y 900 son tintes. */
+  --color-plum-50: #f8edfb;
+  --color-plum-100: #eadff0;
+  --color-plum-200: #d9b8e6;
+  --color-plum-300: #c190d5;
+  --color-plum-400: #ad74c3;
+  --color-plum-500: #7a3a8e;
+  --color-plum-700: #522566;
+  --color-plum-900: #3d1a4e;
+
+  /* Fuentes. Las variables --font-inter y --font-schibsted las declara
+     next/font en <html> (app/layout.tsx). */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+
+  /* Escala tipográfica por rol. Cada utilidad (`text-display`, `text-body`…)
+     fija tamaño, interlineado, tracking y peso a la vez. Los roles display,
+     headline y title van con `font-display` (los h1–h3 ya la heredan). */
+  --text-display: clamp(2.75rem, 1.55rem + 4.8vw, 5.5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 650;
+
+  --text-headline: clamp(2rem, 1.45rem + 2.2vw, 3.5rem);
+  --text-headline--line-height: 1.06;
+  --text-headline--letter-spacing: -0.03em;
+  --text-headline--font-weight: 620;
+
+  --text-title: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 600;
+
+  --text-lead: clamp(1.125rem, 1.04rem + 0.36vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+  --text-lead--letter-spacing: -0.011em;
+  --text-lead--font-weight: 400;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.625;
+  --text-body--letter-spacing: -0.006em;
+  --text-body--font-weight: 400;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.57;
+  --text-body-sm--letter-spacing: 0em;
+  --text-body-sm--font-weight: 400;
+
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.25;
+  --text-label--letter-spacing: -0.006em;
+  --text-label--font-weight: 500;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+  --text-caption--letter-spacing: 0.004em;
+  --text-caption--font-weight: 400;
+
+  /* Espaciado. La base es la de Tailwind (--spacing: 4px; p-4 = 16px). Estos
+     cuatro tokens son fluidos y dan utilidades como `px-gutter`, `gap-grid`,
+     `py-section` y `gap-section-head`. */
+  --spacing-gutter: clamp(1.25rem, 0.55rem + 3vw, 3rem);
+  --spacing-grid: clamp(1rem, 0.7rem + 1.25vw, 2rem);
+  --spacing-section: clamp(4.5rem, 2.9rem + 6.6vw, 9rem);
+  --spacing-section-head: clamp(2.5rem, 1.95rem + 2.3vw, 4rem);
+
+  /* Contenedores: `max-w-page`, `max-w-wide`, `max-w-text`. */
+  --container-page: 76rem;
+  --container-wide: 90rem;
+  --container-text: 42rem;
+
+  /* Elevación: una sola sombra, para lo que flota (menús, diálogos). */
+  --shadow-overlay:
+    0 1px 2px oklch(22.9% 0.014 304.7 / 0.06),
+    0 12px 32px -8px oklch(22.9% 0.014 304.7 / 0.18);
+
+  /* Curvas. `ease-out` sustituye la de Tailwind por una salida más decidida. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Roles. Los nombres siguen el contrato de shadcn (components/ui) y suman los
+   que el sistema necesita. Ojo: aquí `accent` ES el morado de acento. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
-  --font-mono: monospace;
-  --font-heading: var(--font-heading);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-accent-border: var(--accent-border);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-error-border: var(--error-border);
+  --color-destructive: var(--error);
+  --color-info: var(--accent);
+  --color-info-soft: var(--accent-soft);
+  --color-info-border: var(--accent-border);
 }
 
+/* Claro: el sitio por defecto. Contraste comprobado (WCAG AA) en DESIGN.md. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+
+  --background: var(--color-white);
+  --foreground: var(--color-ink-900);
+  --card: var(--color-white);
+  --card-foreground: var(--color-ink-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-ink-900);
+
+  --primary: var(--color-ink-900);
+  --primary-hover: var(--color-ink-800);
+  --primary-foreground: var(--color-white);
+  --secondary: var(--color-ink-50);
+  --secondary-hover: var(--color-ink-100);
+  --secondary-foreground: var(--color-ink-900);
+
+  --muted: var(--color-ink-50);
+  --muted-foreground: var(--color-ink-600);
+  --subtle-foreground: var(--color-ink-500);
+
+  --accent: var(--color-plum-500);
+  --accent-hover: var(--color-plum-700);
+  --accent-foreground: var(--color-white);
+  --accent-soft: var(--color-plum-50);
+  --accent-soft-foreground: var(--color-plum-700);
+  --accent-border: var(--color-plum-100);
+
+  --border: var(--color-ink-200);
+  --border-strong: var(--color-ink-300);
+  --input: var(--color-ink-400);
+  --ring: var(--color-plum-500);
+
+  --success: #2e7d5b;
+  --success-soft: #e7f8ef;
+  --success-border: #bbe2cd;
+  /* Variante accesible del WARNING de marca (#B7791F), que como texto sobre
+     blanco se queda en 3.6:1. */
+  --warning: #875814;
+  --warning-soft: #fff2df;
+  --warning-border: #f6d0a6;
+  --error: #b3261e;
+  --error-soft: #ffefed;
+  --error-border: #f7ccc5;
+
+  --selection: var(--color-plum-200);
+  --selection-foreground: var(--color-ink-900);
 }
 
+/* Tramo oscuro: `<section className="dark">`. Remapea los roles, así que el
+   contenido de dentro no cambia de clases. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--color-ink-900);
+  --foreground: var(--color-ink-25);
+  --card: var(--color-ink-800);
+  --card-foreground: var(--color-ink-25);
+  --popover: var(--color-ink-800);
+  --popover-foreground: var(--color-ink-25);
+
+  --primary: var(--color-ink-25);
+  --primary-hover: var(--color-ink-100);
+  --primary-foreground: var(--color-ink-900);
+  --secondary: var(--color-ink-800);
+  --secondary-hover: var(--color-ink-700);
+  --secondary-foreground: var(--color-ink-25);
+
+  --muted: var(--color-ink-800);
+  --muted-foreground: var(--color-ink-300);
+  --subtle-foreground: var(--color-ink-350);
+
+  --accent: var(--color-plum-300);
+  --accent-hover: var(--color-plum-200);
+  --accent-foreground: var(--color-ink-900);
+  --accent-soft: var(--color-plum-900);
+  --accent-soft-foreground: var(--color-plum-200);
+  --accent-border: var(--color-plum-700);
+
+  --border: var(--color-ink-700);
+  --border-strong: var(--color-ink-600);
+  --input: var(--color-ink-500);
+  --ring: var(--color-plum-200);
+
+  --success: #79cca4;
+  --success-soft: #1a3428;
+  --success-border: #2c5743;
+  --warning: #f2b772;
+  --warning-soft: #3b2a17;
+  --warning-border: #6e4e27;
+  --error: #ef8070;
+  --error-soft: #44241f;
+  --error-border: #804037;
+
+  --selection: var(--color-plum-700);
+  --selection-foreground: var(--color-white);
+}
+
+/* Contenedor de página: ancho máximo de contenido más el margen lateral. */
+@utility page-container {
+  width: 100%;
+  max-width: calc(var(--container-page) + var(--spacing-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+@utility page-container-wide {
+  width: 100%;
+  max-width: calc(var(--container-wide) + var(--spacing-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Rejilla de página: 4 columnas en móvil, 8 desde md y 12 desde lg. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--spacing-grid);
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
-    font-family: var(--font-body), system-ui, sans-serif;
-  }
+
   html {
-    @apply font-sans;
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-ink-300) transparent;
   }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
+    caret-color: var(--accent);
+    accent-color: var(--accent);
+  }
+
+  .dark {
+    color-scheme: dark;
+    background-color: var(--background);
+    color: var(--foreground);
+    scrollbar-color: var(--color-ink-600) transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
   ::selection {
-    background: #ad74c3;
-    color: #fff;
+    background-color: var(--selection);
+    color: var(--selection-foreground);
   }
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading), system-ui, sans-serif;
+
+  /* Foco por defecto para todo lo que no traiga el suyo (los componentes de
+     components/ui definen su propio anillo). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
@@ -181,9 +390,9 @@
    no se aplicaba a nada y el panel entraba de golpe. */
 .chat-panel {
   transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    scale 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms var(--ease-out),
+    scale 220ms var(--ease-out),
+    translate 220ms var(--ease-out),
     visibility 0s linear 220ms;
 }
 .chat-panel[data-open="true"] {
@@ -192,10 +401,9 @@
 
 /* Motion reducido.
 
-   Este bloque va SIN capa y al final del archivo a propósito. Estaba dentro de
-   @layer base, y el CSS sin capa gana a cualquier capa: la regla .text-shimmer
-   de arriba lo anulaba y el brillo seguía corriendo para quien había pedido
-   menos movimiento. Comprobado en el navegador antes de moverlo. */
+   Este bloque va SIN capa y al final del archivo a propósito: el CSS sin capa
+   gana a cualquier capa, así que una regla de animación sin capa anularía una
+   excepción metida en @layer base. Comprobado en el navegador. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
