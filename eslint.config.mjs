@@ -12,10 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Skills de terceros instaladas en el proyecto: no es código nuestro y su
-    // ruido tapaba los avisos reales.
-    ".agents/**",
-    ".claude/skills/**",
   ]),
 ]);
 
