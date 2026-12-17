@@ -1,11 +1,15 @@
-/* Lienzo en blanco del rediseño. El copy (lib/translations.ts), el idioma
-   (LangProvider) y el SEO (layout.tsx) se conservan; el diseño se construye
-   desde aquí con los tokens de DESIGN.md. El diseño anterior sigue en la rama
-   `refactor`. */
+import { Hero } from "@/components/home/Hero";
+import { SiteHeader } from "@/components/site/SiteHeader";
+
+/* Home del rediseño. Por ahora: cabecera mínima y hero. El copy sale de
+   lib/translations.ts y el idioma de LangProvider. */
 export default function Home() {
   return (
-    <main className="page-container grid min-h-dvh place-items-center">
-      <h1 className="text-headline">Mindware Labs</h1>
-    </main>
+    <>
+      <SiteHeader />
+      <main>
+        <Hero />
+      </main>
+    </>
   );
 }

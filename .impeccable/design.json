@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T16:49:02.647Z",
+  "generatedAt": "2026-12-17T17:14:05.243Z",
   "title": "Design System: Mindware Labs",
   "extensions": {
     "colorMeta": {
@@ -81,13 +81,13 @@
       },
       "accent": {
         "role": "accent",
-        "displayName": "Amatista",
+        "displayName": "Amatista (línea, texto y foco)",
         "canonical": "#7A3A8E",
         "tonalRamp": [
           "#3D1A4E",
           "#522566",
           "#7A3A8E",
-          "#AD74C3",
+          "#9451AA",
           "#C190D5",
           "#D9B8E6",
           "#EADFF0",
@@ -102,26 +102,86 @@
           "#3D1A4E",
           "#522566",
           "#7A3A8E",
-          "#AD74C3",
+          "#9451AA",
           "#C190D5",
           "#D9B8E6",
           "#EADFF0",
           "#F8EDFB"
         ]
       },
-      "accent-soft": {
-        "role": "accent-surface",
-        "displayName": "Niebla",
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Amatista (secundario)",
+        "canonical": "#7A3A8E",
+        "tonalRamp": [
+          "#3D1A4E",
+          "#522566",
+          "#7A3A8E",
+          "#9451AA",
+          "#C190D5",
+          "#D9B8E6",
+          "#EADFF0",
+          "#F8EDFB"
+        ]
+      },
+      "secondary-hover": {
+        "role": "secondary",
+        "displayName": "Morado Mindware",
+        "canonical": "#522566",
+        "tonalRamp": [
+          "#3D1A4E",
+          "#522566",
+          "#7A3A8E",
+          "#9451AA",
+          "#C190D5",
+          "#D9B8E6",
+          "#EADFF0",
+          "#F8EDFB"
+        ]
+      },
+      "secondary-soft": {
+        "role": "secondary-surface",
+        "displayName": "Niebla (botón soft)",
         "canonical": "#F8EDFB",
         "tonalRamp": [
           "#3D1A4E",
           "#522566",
           "#7A3A8E",
-          "#AD74C3",
+          "#9451AA",
           "#C190D5",
           "#D9B8E6",
           "#EADFF0",
           "#F8EDFB"
+        ]
+      },
+      "info": {
+        "role": "info",
+        "displayName": "Información (icono)",
+        "canonical": "#7A3A8E",
+        "tonalRamp": [
+          "#3D1A4E",
+          "#522566",
+          "#7A3A8E",
+          "#9451AA",
+          "#C190D5",
+          "#D9B8E6",
+          "#EADFF0",
+          "#F8EDFB"
+        ]
+      },
+      "info-soft": {
+        "role": "info-surface",
+        "displayName": "Información (fondo neutro)",
+        "canonical": "#F5F4F7",
+        "tonalRamp": [
+          "#100E13",
+          "#1E1B22",
+          "#302C35",
+          "#443E4B",
+          "#5B5563",
+          "#716C79",
+          "#C4C0CA",
+          "#F5F4F7"
         ]
       },
       "success": {
@@ -273,31 +333,39 @@
       "refersTo": "button-primary",
       "description": "La acción principal de la vista, en tinta. Una por vista.",
       "html": "<button class=\"ds-btn-primary\">Agendar llamada</button>",
-      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), translate 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#1E1B22; color:#FFFFFF; } .ds-btn-primary:hover { background:#302C35; } .ds-btn-primary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-primary:active { translate:0 1px; }"
-    },
-    {
-      "name": "Accent Button",
-      "kind": "button",
-      "refersTo": "button-accent",
-      "description": "Acción que el diseño quiere señalar aparte. Como mucho una por vista; nunca sustituye al primario.",
-      "html": "<button class=\"ds-btn-accent\">Ver el proceso</button>",
-      "css": ".ds-btn-accent { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), translate 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#7A3A8E; color:#FFFFFF; } .ds-btn-accent:hover { background:#522566; } .ds-btn-accent:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-accent:active { translate:0 1px; }"
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#1E1B22; color:#FFFFFF; } .ds-btn-primary:hover { background:#302C35; } .ds-btn-primary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-primary:active { scale:0.97; } .ds-btn-primary:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Acción secundaria sobre superficie hundida.",
-      "html": "<button class=\"ds-btn-secondary\">Saber más</button>",
-      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), translate 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#F5F4F7; color:#1E1B22; } .ds-btn-secondary:hover { background:#EBE9EE; } .ds-btn-secondary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-secondary:active { translate:0 1px; }"
+      "description": "La segunda acción, en el morado de marca. Como mucho una por grupo de acciones.",
+      "html": "<button class=\"ds-btn-secondary\">Ver el proceso</button>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#7A3A8E; color:#FFFFFF; } .ds-btn-secondary:hover { background:#522566; } .ds-btn-secondary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-secondary:active { scale:0.97; } .ds-btn-secondary:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
+    },
+    {
+      "name": "Soft Button",
+      "kind": "button",
+      "refersTo": "button-soft",
+      "description": "Secundario de menos peso: tinte morado, texto morado y borde suave.",
+      "html": "<button class=\"ds-btn-soft\">Saber más</button>",
+      "css": ".ds-btn-soft { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#F8EDFB; color:#522566; border-color:#EADFF0; } .ds-btn-soft:hover { background:#EADFF0; border-color:#D9B8E6; } .ds-btn-soft:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-soft:active { scale:0.97; } .ds-btn-soft:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Outline Button",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "Acción terciaria con contorno, para barras de acciones.",
+      "description": "Acción terciaria con contorno; hover con tinta al 6%.",
       "html": "<button class=\"ds-btn-outline\">Contactar</button>",
-      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), translate 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#FFFFFF; color:#1E1B22; border-color:#C4C0CA; } .ds-btn-outline:hover { background:#F5F4F7; } .ds-btn-outline:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-outline:active { translate:0 1px; }"
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); color:#1E1B22; border-color:#C4C0CA; } .ds-btn-outline:hover { background:rgba(30, 27, 34, 0.06); } .ds-btn-outline:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-outline:active { scale:0.97; } .ds-btn-outline:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Acción irreversible: texto y borde de error sobre fondo transparente.",
+      "html": "<button class=\"ds-btn-destructive\">Eliminar</button>",
+      "css": ".ds-btn-destructive { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); color:#B3261E; border-color:#F9CDC7; } .ds-btn-destructive:hover { background:rgba(179, 38, 30, 0.08); } .ds-btn-destructive:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-destructive:active { scale:0.97; } .ds-btn-destructive:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Text Input",
@@ -324,20 +392,28 @@
       "css": ".ds-prose { margin:0; max-width:42rem; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:16px; line-height:1.625; color:#1E1B22; } .ds-link { color:inherit; text-decoration:underline; text-decoration-color:#7A3A8E; text-decoration-thickness:1px; text-underline-offset:0.2em; transition:color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-link:hover { color:#7A3A8E; } .ds-link:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; border-radius:2px; }"
     },
     {
-      "name": "Status Message",
+      "name": "Success Alert",
       "kind": "custom",
-      "refersTo": "status-success",
-      "description": "Mensaje de estado: fondo suave, borde y título en el color del estado.",
-      "html": "<div class=\"ds-status\" role=\"status\"><p class=\"ds-status-title\">Mensaje enviado</p><p class=\"ds-status-body\">Te responderemos en menos de un día hábil.</p></div>",
-      "css": ".ds-status { box-sizing:border-box; max-width:360px; padding:16px 20px; border-radius:12px; border:1px solid #BBE2CD; background:#E7F8EF; } .ds-status-title { margin:0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; color:#2E7D5B; } .ds-status-body { margin:4px 0 0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:#1E1B22; }"
+      "refersTo": "alert-success",
+      "description": "Aviso de éxito: fondo apenas teñido, borde suave y el verde solo en el icono.",
+      "html": "<div class=\"ds-alert-success\" role=\"status\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2E7D5B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg><p class=\"ds-alert-success-title\">Mensaje enviado</p><p class=\"ds-alert-success-body\">Recibimos tu mensaje. Te escribiremos al correo que indicaste.</p></div>",
+      "css": ".ds-alert-success { box-sizing:border-box; display:grid; grid-template-columns:20px minmax(0,1fr); column-gap:12px; max-width:380px; padding:16px; border-radius:12px; border:1px solid #BDE4CF; background:#EFFBF4; } .ds-alert-success svg { grid-row:span 2; } .ds-alert-success-title { margin:0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:600; line-height:20px; color:#1E1B22; } .ds-alert-success-body { grid-column:2; margin:4px 0 0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:rgba(30, 27, 34, 0.8); }"
+    },
+    {
+      "name": "Info Alert",
+      "kind": "custom",
+      "refersTo": "alert-info",
+      "description": "Aviso informativo neutro: el morado solo llega al icono.",
+      "html": "<div class=\"ds-alert-info\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#7A3A8E\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg><p class=\"ds-alert-info-title\">Llamada de descubrimiento</p><p class=\"ds-alert-info-body\">30 minutos · Gratis · Sin compromiso.</p></div>",
+      "css": ".ds-alert-info { box-sizing:border-box; display:grid; grid-template-columns:20px minmax(0,1fr); column-gap:12px; max-width:380px; padding:16px; border-radius:12px; border:1px solid #DDDAE1; background:#F5F4F7; } .ds-alert-info svg { grid-row:span 2; } .ds-alert-info-title { margin:0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:600; line-height:20px; color:#1E1B22; } .ds-alert-info-body { grid-column:2; margin:4px 0 0; font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:rgba(30, 27, 34, 0.8); }"
     }
   ],
   "narrative": {
     "northStar": "La especificación anotada",
-    "overview": "Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y los botones hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la marca del revisor: aparece solo donde hay algo que señalar, como el foco, la selección, un enlace o la única acción que merece destacar sobre las demás. Como es escaso, se ve.\n\nLa claridad manda sobre la impresión. El sitio le habla a quien decide comprar software a medida, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.\n\nSe rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal.",
+    "overview": "Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y la acción principal hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor: es el color secundario de la marca y aparece en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. Acompaña a la tinta y nunca ocupa el fondo.\n\nLa claridad manda sobre la impresión. El sitio le habla a quien decide comprar software a medida, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.\n\nSe rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal y del fondo, y pasa a ser el secundario (decisión del 2026-12-17).",
     "keyCharacteristics": [
       "Tinta casi negra (#1E1B22) como color principal: texto, acción principal y tramos oscuros.",
-      "Morado solo como acento, dosificado y con funciones concretas.",
+      "Morado de marca como color secundario: botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.",
       "Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.",
       "Schibsted Grotesk en los titulares, Inter en todo lo demás.",
       "Plano: bordes y capas tonales; una única sombra, reservada para lo que flota.",
@@ -346,12 +422,12 @@
     "rules": [
       {
         "name": "La regla de la tinta",
-        "body": "Todo lo estructural es tinta: texto, botón principal, iconos, bordes y tramos oscuros. Si un elemento no está señalando nada, no es morado.",
+        "body": "Todo lo estructural es tinta: texto, botón principal, iconos, bordes y tramos oscuros. El morado aparece cuando algo es secundario, está seleccionado o señala; si no, es tinta.",
         "section": "colors"
       },
       {
-        "name": "La regla del revisor",
-        "body": "El morado marca, no rellena. Usos permitidos: anillo de foco, selección de texto, subrayado y hover de enlaces, el botón `accent` (como mucho uno por vista, y nunca en lugar del principal), estados activos o seleccionados, el estado de información, marcadores pequeños y el logo. Prohibido: fondos de sección morados, el botón principal en morado, degradados y texto morado en párrafos. Prueba rápida: en cualquier pantalla, el morado no debería ocupar más de una fracción pequeña de la superficie.",
+        "name": "La regla del secundario",
+        "body": "El morado es el color secundario: acompaña a la tinta y nunca la sustituye. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. Prohibido: fondos de sección morados, el botón principal en morado, degradados y párrafos en morado. En un grupo de acciones hay como mucho un primario y un secundario sólido; el resto va en `soft`, contorno, fantasma o enlace.",
         "section": "colors"
       },
       {
@@ -385,7 +461,8 @@
       "**Do** usar las utilidades de rol tipográfico (`text-display`, `text-headline`, `text-title`, `text-lead`, `text-body`, `text-body-sm`, `text-label`, `text-caption`) en todo código nuevo.",
       "**Do** maquetar con `page-container`, `page-grid`, `py-section`, `px-gutter` y `gap-grid`.",
       "**Do** marcar los tramos oscuros con `className=\"dark\"` y dejar que los roles se remapeen solos.",
-      "**Do** mantener una sola acción principal (`primary`) por vista.",
+      "**Do** mantener una sola acción principal (`primary`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.",
+      "**Do** usar `Button` y `Alert` de `components/ui` para acciones y avisos, en lugar de recrear sus estilos a mano.",
       "**Do** comprobar el contraste de cualquier par nuevo (4.5:1 en texto y 3:1 en bordes de campo y foco) antes de añadirlo.",
       "**Do** probar cada pantalla en inglés y en español, a 375px y en escritorio.",
       "**Do** cambiar a la vez `app/globals.css`, `lib/utils.ts` (la lista de tokens de tailwind-merge), este archivo y `.impeccable/design.json` cuando cambie un token."
@@ -397,6 +474,7 @@
       "**Don't** poner etiquetas o antetítulos encima de los titulares, ni números de sección decorativos.",
       "**Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.",
       "**Don't** poner barras de color en un solo lado de una caja.",
+      "**Don't** atenuar con opacidad un control deshabilitado ni poner el morado en el botón principal.",
       "**Don't** añadir familias tipográficas ni pesos fuera de la lista (Inter 400/500/600, Schibsted Grotesk 600/620/650).",
       "**Don't** usar los tamaños genéricos de Tailwind (`text-sm`, `text-xl`…) en código nuevo; existen solo por compatibilidad con `components/ui`.",
       "**Don't** usar monoespaciada como adorno \"técnico\"; solo para código, datos o medidas.",

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Schibsted_Grotesk } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
@@ -79,6 +79,12 @@ export const metadata: Metadata = {
     },
   },
   category: "technology",
+};
+
+/* La barra del navegador toma el color de lo que hay arriba de la página: la
+   cabecera, sobre `background`. No hay modo oscuro global, así que basta uno. */
+export const viewport: Viewport = {
+  themeColor: "white",
 };
 
 const jsonLd = {

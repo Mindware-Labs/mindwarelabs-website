@@ -40,7 +40,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 
 - Nombre: "Mindware Labs", dos palabras con M y L mayúsculas, sin sufijo legal. Descriptor: estudio de software a medida.
 - Logo: archivos en `public/images/logos/`. Solo en morado, blanco o negro; sin recolorear, estirar ni recortar.
-- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. En la web el morado pasa a ser acento y la tinta toma el rol principal (decisión del equipo, 2026-12-17; detalle en DESIGN.md).
+- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. En la web la tinta toma el rol principal y el morado pasa a ser el color secundario: botones secundarios, seleccionados, enlaces y foco, nunca fondos (decisión del equipo, 2026-12-17; detalle en DESIGN.md).
 - Inter es la tipografía de texto de la marca.
 - Voz: clara, directa, técnica pero humana; sin palabras de moda ni exageraciones.
 

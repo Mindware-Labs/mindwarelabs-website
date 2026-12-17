@@ -45,16 +45,19 @@
   --color-ink-600: #5b5563;
   --color-ink-700: #443e4b;
   --color-ink-800: #302c35;
+  --color-ink-850: #26232a;
   --color-ink-900: #1e1b22;
   --color-ink-950: #100e13;
 
-  /* Ciruela: el morado de marca, solo como acento. 50 MIST, 100 LAVENDER,
-     400 ORCHID, 500 AMETHYST, 700 PURPLE; 200, 300 y 900 son tintes. */
+  /* Ciruela: el morado de marca, color secundario del sistema. 50 MIST,
+     100 LAVENDER, 400 ORCHID, 500 AMETHYST, 700 PURPLE; 200, 300, 450 y 900
+     son tintes. */
   --color-plum-50: #f8edfb;
   --color-plum-100: #eadff0;
   --color-plum-200: #d9b8e6;
   --color-plum-300: #c190d5;
   --color-plum-400: #ad74c3;
+  --color-plum-450: #9451aa;
   --color-plum-500: #7a3a8e;
   --color-plum-700: #522566;
   --color-plum-900: #3d1a4e;
@@ -131,7 +134,9 @@
 }
 
 /* Roles. Los nombres siguen el contrato de shadcn (components/ui) y suman los
-   que el sistema necesita. Ojo: aquí `accent` ES el morado de acento. */
+   que el sistema necesita. Primario = tinta. Secundario = morado (rellenos:
+   botones, chips, seleccionados). `accent` = morado para texto, foco y
+   marcas finas (en oscuro, un tono más claro para que se lea). */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -146,6 +151,11 @@
   --color-secondary: var(--secondary);
   --color-secondary-hover: var(--secondary-hover);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-soft-hover: var(--secondary-soft-hover);
+  --color-secondary-soft-foreground: var(--secondary-soft-foreground);
+  --color-secondary-border: var(--secondary-border);
+  --color-secondary-border-hover: var(--secondary-border-hover);
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -154,9 +164,6 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-soft-foreground: var(--accent-soft-foreground);
-  --color-accent-border: var(--accent-border);
 
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
@@ -173,9 +180,9 @@
   --color-error-soft: var(--error-soft);
   --color-error-border: var(--error-border);
   --color-destructive: var(--error);
-  --color-info: var(--accent);
-  --color-info-soft: var(--accent-soft);
-  --color-info-border: var(--accent-border);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-border: var(--info-border);
 }
 
 /* Claro: el sitio por defecto. Contraste comprobado (WCAG AA) en DESIGN.md. */
@@ -192,9 +199,16 @@
   --primary: var(--color-ink-900);
   --primary-hover: var(--color-ink-800);
   --primary-foreground: var(--color-white);
-  --secondary: var(--color-ink-50);
-  --secondary-hover: var(--color-ink-100);
-  --secondary-foreground: var(--color-ink-900);
+  /* Secundario: el morado de marca. Sólido (botón secondary) y suave (tinte
+     para el botón soft, chips y estados seleccionados). */
+  --secondary: var(--color-plum-500);
+  --secondary-hover: var(--color-plum-700);
+  --secondary-foreground: var(--color-white);
+  --secondary-soft: var(--color-plum-50);
+  --secondary-soft-hover: var(--color-plum-100);
+  --secondary-soft-foreground: var(--color-plum-700);
+  --secondary-border: var(--color-plum-100);
+  --secondary-border-hover: var(--color-plum-200);
 
   --muted: var(--color-ink-50);
   --muted-foreground: var(--color-ink-600);
@@ -203,26 +217,29 @@
   --accent: var(--color-plum-500);
   --accent-hover: var(--color-plum-700);
   --accent-foreground: var(--color-white);
-  --accent-soft: var(--color-plum-50);
-  --accent-soft-foreground: var(--color-plum-700);
-  --accent-border: var(--color-plum-100);
 
   --border: var(--color-ink-200);
   --border-strong: var(--color-ink-300);
   --input: var(--color-ink-400);
   --ring: var(--color-plum-500);
 
+  /* Estados: color del texto y del icono, fondo apenas teñido (L 97.7%) y
+     borde suave (L 88.5%), los tres con el mismo matiz. */
   --success: #2e7d5b;
-  --success-soft: #e7f8ef;
-  --success-border: #bbe2cd;
+  --success-soft: #effbf4;
+  --success-border: #bde4cf;
   /* Variante accesible del WARNING de marca (#B7791F), que como texto sobre
      blanco se queda en 3.6:1. */
   --warning: #875814;
-  --warning-soft: #fff2df;
-  --warning-border: #f6d0a6;
+  --warning-soft: #fff6ec;
+  --warning-border: #efd4b6;
   --error: #b3261e;
-  --error-soft: #ffefed;
-  --error-border: #f7ccc5;
+  --error-soft: #fff4f1;
+  --error-border: #f9cdc7;
+  /* Información es neutra: el morado solo llega al icono. */
+  --info: var(--color-plum-500);
+  --info-soft: var(--color-ink-50);
+  --info-border: var(--color-ink-200);
 
   --selection: var(--color-plum-200);
   --selection-foreground: var(--color-ink-900);
@@ -241,9 +258,18 @@
   --primary: var(--color-ink-25);
   --primary-hover: var(--color-ink-100);
   --primary-foreground: var(--color-ink-900);
-  --secondary: var(--color-ink-800);
-  --secondary-hover: var(--color-ink-700);
-  --secondary-foreground: var(--color-ink-25);
+  /* plum-450 y no plum-500: sobre la tinta, plum-500 se queda en 2.3:1.
+     El hover baja a plum-500, igual que el primario oscuro baja de tono. */
+  --secondary: var(--color-plum-450);
+  --secondary-hover: var(--color-plum-500);
+  --secondary-foreground: var(--color-white);
+  /* Tonos del secundario suave con croma contenido (oklch 27-48%, C 0.05-0.10):
+     plum-900 saturaba demasiado sobre la tinta. */
+  --secondary-soft: #321f38;
+  --secondary-soft-hover: #3e2745;
+  --secondary-soft-foreground: var(--color-plum-200);
+  --secondary-border: #5f3c69;
+  --secondary-border-hover: #754a82;
 
   --muted: var(--color-ink-800);
   --muted-foreground: var(--color-ink-300);
@@ -252,24 +278,26 @@
   --accent: var(--color-plum-300);
   --accent-hover: var(--color-plum-200);
   --accent-foreground: var(--color-ink-900);
-  --accent-soft: var(--color-plum-900);
-  --accent-soft-foreground: var(--color-plum-200);
-  --accent-border: var(--color-plum-700);
 
   --border: var(--color-ink-700);
   --border-strong: var(--color-ink-600);
   --input: var(--color-ink-500);
   --ring: var(--color-plum-200);
 
+  /* Estados en oscuro: fondo a L 25% (dos puntos sobre la tinta) y borde a
+     L 37%, con croma 0.022 / 0.055 para que no pesen como bloques. */
   --success: #79cca4;
-  --success-soft: #1a3428;
-  --success-border: #2c5743;
+  --success-soft: #18251e;
+  --success-border: #224937;
   --warning: #f2b772;
-  --warning-soft: #3b2a17;
-  --warning-border: #6e4e27;
+  --warning-soft: #282016;
+  --warning-border: #523a1d;
   --error: #ef8070;
-  --error-soft: #44241f;
-  --error-border: #804037;
+  --error-soft: #2b1e1c;
+  --error-border: #59342f;
+  --info: var(--color-plum-300);
+  --info-soft: var(--color-ink-850);
+  --info-border: var(--color-ink-700);
 
   --selection: var(--color-plum-700);
   --selection-foreground: var(--color-white);
@@ -314,6 +342,17 @@
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     scrollbar-color: var(--color-ink-300) transparent;
+    /* Sin el destello gris del navegador al tocar: los controles ya tienen
+       su propio estado pulsado. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Sin la espera del doble toque: el clic llega en cuanto se levanta el dedo. */
+  a,
+  button,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
   }
 
   body {

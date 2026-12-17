@@ -8,16 +8,23 @@ export type Service = ServiceCopy["items"][number];
 export const en = {
   nav: {
     links: ["Services", "Process", "Projects"],
-    cta: "Book a Call",
+    cta: "Book a call",
+    home: "Mindware Labs, home",
+    switchLang: "Español",
+  },
+  /* Hoy la llamada se agenda por correo; este es el asunto que llega. */
+  contact: {
+    mailSubject: "Discovery call",
   },
   hero: {
-    line1: "Software Built Around",
-    line2: "Your Business.",
-    line3: "Not Off-the-Shelf",
-    line4: "Compromises.",
-    sub: "We design and build custom web applications, internal tools, and integrations — engineered from scratch to fit your exact workflows, team, and growth stage.",
-    ctaPrimary: "Book a Discovery Call",
-    ctaSecondary: "See What We Build",
+    headline: "Software built around your operation.",
+    lead: "Web apps, internal tools and integrations designed around your workflows. From the first call, you talk to a founder.",
+    cta: "Book a discovery call",
+    video:
+      "Animation: ink spreads into the shape of an operation, a standard rectangle fails to fit it, and a piece cut to that exact shape settles into place with its interface running.",
+    pauseVideo: "Pause animation",
+    playVideo: "Play animation",
+    replayVideo: "Replay animation",
   },
   trust: {
     eyebrow: "Proven results across projects & industries",
@@ -179,15 +186,21 @@ export const es: typeof en = {
   nav: {
     links: ["Servicios", "Proceso", "Proyectos"],
     cta: "Agendar llamada",
+    home: "Mindware Labs, inicio",
+    switchLang: "English",
+  },
+  contact: {
+    mailSubject: "Llamada de descubrimiento",
   },
   hero: {
-    line1: "Software Diseñado para",
-    line2: "Tu Negocio.",
-    line3: "Sin Soluciones",
-    line4: "Genéricas.",
-    sub: "Diseñamos y desarrollamos aplicaciones web, herramientas internas e integraciones — construidas desde cero para adaptarse exactamente a tus flujos de trabajo, equipo y etapa de crecimiento.",
-    ctaPrimary: "Agendar una Llamada",
-    ctaSecondary: "Ver qué construimos",
+    headline: "Software a la medida de tu operación.",
+    lead: "Aplicaciones web, herramientas internas e integraciones diseñadas alrededor de tus procesos. Desde la primera llamada hablas con un fundador.",
+    cta: "Agendar una llamada",
+    video:
+      "Animación: la tinta se extiende con la forma de una operación, un rectángulo estándar no encaja y una pieza cortada a esa forma exacta encaja en su sitio con su interfaz funcionando.",
+    pauseVideo: "Pausar animación",
+    playVideo: "Reproducir animación",
+    replayVideo: "Repetir animación",
   },
   trust: {
     eyebrow: "Resultados comprobados en proyectos e industrias",

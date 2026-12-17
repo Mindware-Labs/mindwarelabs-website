@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArrowRight, Trash2 } from "lucide-react";
+import { Alert, AlertActions, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { en, es } from "@/lib/translations";
@@ -24,34 +26,89 @@ const SURFACES = [
   { token: "muted", swatch: "bg-muted", note: "Superficie hundida, secciones alternas" },
   { token: "primary", swatch: "bg-primary", note: "Acción principal" },
   { token: "primary-hover", swatch: "bg-primary-hover", note: "Hover de la acción principal" },
-  { token: "accent", swatch: "bg-accent", note: "Acento morado" },
-  { token: "accent-hover", swatch: "bg-accent-hover", note: "Hover del acento" },
-  { token: "accent-soft", swatch: "bg-accent-soft", note: "Tinte de acento" },
+  { token: "secondary", swatch: "bg-secondary", note: "Acción secundaria (morado)" },
+  { token: "secondary-hover", swatch: "bg-secondary-hover", note: "Hover del secundario" },
+  { token: "secondary-soft", swatch: "bg-secondary-soft", note: "Secundario suave, seleccionados" },
+  { token: "accent", swatch: "bg-accent", note: "Morado de texto y marcas finas" },
   { token: "border", swatch: "bg-border", note: "Borde por defecto" },
   { token: "border-strong", swatch: "bg-border-strong", note: "Borde con más peso" },
   { token: "input", swatch: "bg-input", note: "Borde de campos (≥3:1)" },
-  { token: "ring", swatch: "bg-ring", note: "Anillo de foco" },
 ];
 
 const TEXTS = [
   { token: "foreground", cls: "text-foreground", note: "Texto principal" },
   { token: "muted-foreground", cls: "text-muted-foreground", note: "Texto secundario" },
   { token: "subtle-foreground", cls: "text-subtle-foreground", note: "Placeholder y notas" },
-  { token: "accent", cls: "text-accent", note: "Texto de acento, enlaces en hover" },
+  { token: "accent", cls: "text-accent", note: "Texto morado, enlaces en hover" },
 ];
 
+/* Copy de ejemplo para el muestrario: mensajes del flujo de contacto, sin
+   cifras ni promesas que no estén en lib/translations.ts. */
 const STATES = [
-  { name: "Éxito", box: "border-success-border bg-success-soft", title: "text-success", token: "success" },
-  { name: "Alerta", box: "border-warning-border bg-warning-soft", title: "text-warning", token: "warning" },
-  { name: "Error", box: "border-error-border bg-error-soft", title: "text-error", token: "error" },
-  { name: "Información", box: "border-info-border bg-info-soft", title: "text-info", token: "info" },
-];
+  {
+    variant: "success",
+    name: "Éxito",
+    title: "Mensaje enviado",
+    body: "Recibimos tu mensaje. Te escribiremos al correo que indicaste.",
+  },
+  {
+    variant: "warning",
+    name: "Alerta",
+    title: "Falta un dato",
+    body: "Indica el tamaño aproximado de tu equipo para preparar mejor la llamada.",
+  },
+  {
+    variant: "error",
+    name: "Error",
+    title: "No se pudo enviar el mensaje",
+    body: "Revisa tu conexión e inténtalo de nuevo.",
+  },
+  {
+    variant: "info",
+    name: "Información",
+    title: "Llamada de descubrimiento",
+    body: `${es.cta.fine}.`,
+  },
+] as const;
+
+const BUTTON_ROWS = [
+  { variant: "default", name: "Primario", label: es.nav.cta },
+  { variant: "secondary", name: "Secundario", label: "Ver el proceso" },
+  { variant: "soft", name: "Secundario suave", label: "Saber más" },
+  { variant: "outline", name: "Contorno", label: "Contactar" },
+  { variant: "ghost", name: "Fantasma", label: "Cancelar" },
+  { variant: "destructive", name: "Destructivo", label: "Eliminar" },
+  { variant: "link", name: "Enlace", label: "Ver detalles" },
+] as const;
+
+const BUTTON_SIZES = [
+  { size: "sm", name: "Pequeño · 36px" },
+  { size: "default", name: "Por defecto · 44px" },
+  { size: "lg", name: "Grande · 52px" },
+] as const;
+
+/* Estados de interacción forzados con clases, para verlos sin pasar el ratón.
+   Las clases repiten las de components/ui/button.tsx. */
+const FORCED = {
+  hover: {
+    default: "bg-primary-hover",
+    secondary: "bg-secondary-hover",
+    outline: "bg-foreground/6",
+  },
+  focus: "outline-2 outline-offset-2 outline-solid outline-ring",
+  pressed: "scale-[0.97]",
+} as const;
+const STATE_ROWS = [
+  { variant: "default", name: "Primario" },
+  { variant: "secondary", name: "Secundario" },
+  { variant: "outline", name: "Contorno" },
+] as const;
 
 const TYPE_ROLES = [
-  { role: "display", cls: "font-display text-display", spec: "Schibsted Grotesk 650 · 44→88px · 1.0 · −0.035em", sample: `${es.hero.line1} ${es.hero.line2}` },
+  { role: "display", cls: "font-display text-display", spec: "Schibsted Grotesk 650 · 44→88px · 1.0 · −0.035em", sample: es.hero.headline },
   { role: "headline", cls: "font-display text-headline", spec: "Schibsted Grotesk 620 · 32→56px · 1.06 · −0.03em", sample: `${en.services.heading1} ${en.services.heading2}` },
   { role: "title", cls: "font-display text-title", spec: "Schibsted Grotesk 600 · 22→30px · 1.2 · −0.02em", sample: es.services.items[2].title },
-  { role: "lead", cls: "text-lead", spec: "Inter 400 · 18→21px · 1.55 · −0.011em", sample: es.hero.sub },
+  { role: "lead", cls: "text-lead", spec: "Inter 400 · 18→21px · 1.55 · −0.011em", sample: es.hero.lead },
   { role: "body", cls: "text-body", spec: "Inter 400 · 16px · 1.625 · −0.006em", sample: en.process.steps[0].description },
   { role: "body-sm", cls: "text-body-sm", spec: "Inter 400 · 14px · 1.57", sample: es.process.steps[1].description },
   { role: "label", cls: "text-label", spec: "Inter 500 · 15px · 1.25", sample: `${en.nav.cta} · ${es.nav.cta}` },
@@ -117,7 +174,7 @@ function Ramp({ name, steps }: { name: string; steps: string[] }) {
    cambia de colores porque solo usa roles. */
 function RoleBoard() {
   return (
-    <div className="grid gap-12 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
       <div>
         <h3 className="text-title">Superficies y acción</h3>
         <ul className="mt-6 grid grid-cols-2 gap-x-grid gap-y-6 sm:grid-cols-3">
@@ -151,37 +208,165 @@ function RoleBoard() {
 
       <div className="lg:col-span-2">
         <h3 className="text-title">Estados</h3>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <p className="mt-2 max-w-text text-body-sm text-muted-foreground">
+          Fondo apenas teñido, borde del mismo matiz y el color pleno solo en el icono. Cada estado
+          tiene su forma de icono; información es neutra.
+        </p>
+        <div className="mt-6 grid gap-grid sm:grid-cols-2">
           {STATES.map((s) => (
-            <div key={s.token} className={`rounded-xl border p-5 ${s.box}`}>
-              <p className={`text-label ${s.title}`}>{s.name}</p>
-              <p className="mt-1 text-body-sm text-foreground">
-                Mensaje de ejemplo con el texto principal.
+            <div key={s.variant}>
+              <p className="mb-2 flex items-baseline gap-2 text-caption">
+                <span className="font-medium text-foreground">{s.name}</span>
+                <code className="text-subtle-foreground">variant=&quot;{s.variant}&quot;</code>
               </p>
-              <code className="mt-2 block text-caption text-muted-foreground">{s.token}</code>
+              <Alert variant={s.variant}>
+                <AlertTitle>{s.title}</AlertTitle>
+                <AlertDescription>{s.body}</AlertDescription>
+              </Alert>
             </div>
           ))}
         </div>
+        <p className="mt-8 mb-2 text-caption font-medium text-foreground">Con acciones</p>
+        <Alert variant="error" className="max-w-2xl">
+          <AlertTitle>No se pudo enviar el mensaje</AlertTitle>
+          <AlertDescription>Revisa tu conexión e inténtalo de nuevo.</AlertDescription>
+          <AlertActions>
+            <Button size="sm">Reintentar</Button>
+            <Button size="sm" variant="ghost">
+              Cancelar
+            </Button>
+          </AlertActions>
+        </Alert>
       </div>
 
       <div className="lg:col-span-2">
         <h3 className="text-title">Controles</h3>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Button>{en.hero.ctaPrimary}</Button>
-          <Button variant="accent">Acento</Button>
-          <Button variant="secondary">Secundario</Button>
-          <Button variant="outline">Contorno</Button>
-          <Button variant="ghost">Fantasma</Button>
-          <Button variant="destructive">Eliminar</Button>
-          <Button variant="link">Enlace</Button>
-          <Button disabled>Deshabilitado</Button>
+        <p className="mt-2 max-w-text text-body-sm text-muted-foreground">
+          Primario en tinta, secundario en morado. Mismo radio, mismo borde de 1px y relleno
+          proporcional al alto en los tres tamaños.
+        </p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="-mx-3 border-separate border-spacing-x-3 border-spacing-y-3 text-left">
+            <thead>
+              <tr>
+                <th scope="col" className="text-caption font-normal text-subtle-foreground">
+                  Variante
+                </th>
+                {BUTTON_SIZES.map((z) => (
+                  <th key={z.size} scope="col" className="text-caption font-normal text-subtle-foreground">
+                    {z.name}
+                  </th>
+                ))}
+                <th scope="col" className="text-caption font-normal text-subtle-foreground">
+                  Deshabilitado
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {BUTTON_ROWS.map((r) => (
+                <tr key={r.variant}>
+                  <th scope="row" className="pr-4 text-caption font-medium text-foreground">
+                    {r.name}
+                  </th>
+                  {BUTTON_SIZES.map((z) => (
+                    <td key={z.size}>
+                      <Button variant={r.variant} size={z.size}>
+                        {r.label}
+                      </Button>
+                    </td>
+                  ))}
+                  <td>
+                    <Button variant={r.variant} disabled>
+                      {r.label}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+
+        <h4 className="mt-10 text-label">Interacción</h4>
+        <div className="mt-4 overflow-x-auto">
+          <table className="-mx-3 border-separate border-spacing-x-3 border-spacing-y-3 text-left">
+            <thead>
+              <tr>
+                <th scope="col" className="text-caption font-normal text-subtle-foreground">
+                  Variante
+                </th>
+                {["Reposo", "Hover", "Foco", "Pulsado", "Cargando"].map((h) => (
+                  <th key={h} scope="col" className="text-caption font-normal text-subtle-foreground">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {STATE_ROWS.map((r) => (
+                <tr key={r.variant}>
+                  <th scope="row" className="pr-4 text-caption font-medium text-foreground">
+                    {r.name}
+                  </th>
+                  <td>
+                    <Button variant={r.variant}>{en.nav.cta}</Button>
+                  </td>
+                  <td>
+                    <Button variant={r.variant} className={FORCED.hover[r.variant]}>
+                      {en.nav.cta}
+                    </Button>
+                  </td>
+                  <td>
+                    <Button variant={r.variant} className={FORCED.focus}>
+                      {en.nav.cta}
+                    </Button>
+                  </td>
+                  <td>
+                    <Button variant={r.variant} className={FORCED.pressed}>
+                      {en.nav.cta}
+                    </Button>
+                  </td>
+                  <td>
+                    <Button variant={r.variant} loading>
+                      {en.nav.cta}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h4 className="mt-10 text-label">Con icono</h4>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button size="sm">Pequeño · 36px</Button>
-          <Button>Por defecto · 44px</Button>
-          <Button size="lg">Grande · 52px</Button>
+          <Button>
+            {en.hero.cta}
+            <ArrowRight data-icon="inline-end" aria-hidden="true" />
+          </Button>
+          <Button variant="secondary">
+            Ver el proceso
+            <ArrowRight data-icon="inline-end" aria-hidden="true" />
+          </Button>
+          <Button variant="destructive">
+            <Trash2 data-icon="inline-start" aria-hidden="true" />
+            Eliminar
+          </Button>
+          <Button variant="outline" size="icon-sm" aria-label="Siguiente">
+            <ArrowRight aria-hidden="true" />
+          </Button>
+          <Button variant="outline" size="icon" aria-label="Siguiente">
+            <ArrowRight aria-hidden="true" />
+          </Button>
+          <Button variant="outline" size="icon-lg" aria-label="Siguiente">
+            <ArrowRight aria-hidden="true" />
+          </Button>
+          <Button variant="link">
+            Ver el proceso
+            <ArrowRight data-icon="inline-end" aria-hidden="true" />
+          </Button>
         </div>
-        <div className="mt-6 grid max-w-xl gap-3 sm:grid-cols-2">
+
+        <h4 className="mt-10 text-label">Campos y enlaces</h4>
+        <div className="mt-4 grid max-w-xl gap-3 sm:grid-cols-2">
           <Input placeholder="nombre@empresa.com" aria-label="Correo de ejemplo" />
           <Input placeholder="Campo con error" aria-label="Campo con error" aria-invalid />
         </div>
@@ -212,7 +397,7 @@ export default function DesignSystemPage() {
 
       <section className="page-container pb-section">
         <SectionHead title="Color">
-          Tinta para todo lo estructural; el morado solo como acento.
+          Tinta como color principal; morado de marca como secundario. Los fondos nunca son morados.
         </SectionHead>
         <div className="grid gap-12">
           <Ramp name="ink" steps={INK_STEPS} />
@@ -272,7 +457,7 @@ export default function DesignSystemPage() {
             {Array.from({ length: 12 }, (_, i) => (
               <div
                 key={i}
-                className={`h-24 rounded-md bg-accent-soft ${i >= 8 ? "hidden lg:block" : i >= 4 ? "hidden md:block" : ""}`}
+                className={`h-24 rounded-md bg-secondary-soft ${i >= 8 ? "hidden lg:block" : i >= 4 ? "hidden md:block" : ""}`}
               />
             ))}
           </div>

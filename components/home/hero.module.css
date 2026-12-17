@@ -1,0 +1,88 @@
+/* Hero de la home («Escenario»). La escena es un video horneado de la escena
+   3D (app/dev/hero-render) y su fondo es exactamente el de la página, así que
+   el borde del video no se ve: el texto vive dentro del mismo espacio. */
+
+/* ── Video ─────────────────────────────────────────────────────────────── */
+
+/* El póster es el último fotograma. Con movimiento permitido no se ve mientras
+   el video arranca (su primer fotograma es blanco, igual que la página); con
+   movimiento reducido se ve desde el HTML inicial, sin esperar a JavaScript. */
+.poster {
+  opacity: 0;
+}
+.frame[data-state="poster"] .poster,
+.frame[data-stale] .poster {
+  opacity: 1;
+}
+.frame[data-state="poster"] .video,
+.frame[data-stale] .video {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-state="idle"] .poster {
+    opacity: 1;
+  }
+  .frame[data-state="idle"] .video {
+    opacity: 0;
+  }
+}
+
+/* El video ocupa el contenedor ancho, pero su fondo no se ve: el control se
+   alinea con el borde derecho del contenedor de página, como la cabecera. */
+.toggle {
+  right: max(0px, calc((100% - var(--container-page)) / 2));
+}
+
+/* ── Entrada del texto ────────────────────────────────────────────────── */
+
+/* El titular sube palabra a palabra desde detrás de una máscara. El relleno
+   vertical deja sitio a los descendentes (interlineado 1.0). La estructura es
+   la misma con y sin animación, así que quitarla no mueve nada. */
+.mask {
+  display: inline-block;
+  overflow: clip;
+  padding-block: 0.08em 0.12em;
+  margin-block: -0.08em -0.12em;
+  vertical-align: top;
+}
+
+.word {
+  display: inline-block;
+}
+
+/* Solo la primera entrada anima; un cambio de idioma cambia el texto en su
+   sitio. Retraso = el del bloque (el texto sigue a la escena) + el propio. */
+.text[data-animate] .word {
+  animation: word-in 640ms var(--ease-out) calc(var(--base, 0ms) + var(--d, 0ms)) both;
+}
+
+.text[data-animate] .rise {
+  animation: rise-in 560ms var(--ease-out) calc(var(--base, 0ms) + var(--d, 0ms)) both;
+}
+
+@keyframes word-in {
+  from {
+    transform: translateY(108%);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Movimiento reducido: todo aparece a la vez, solo con opacidad. */
+@media (prefers-reduced-motion: reduce) {
+  .text[data-animate] .word,
+  .text[data-animate] .rise {
+    animation: fade-in 200ms ease-out both;
+  }
+}

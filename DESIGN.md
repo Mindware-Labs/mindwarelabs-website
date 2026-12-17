@@ -1,6 +1,6 @@
 ---
 name: Mindware Labs
-description: Sitio del estudio de software a medida Mindware Labs. Tinta sobre fondo claro; el morado de marca, solo como acento.
+description: Sitio del estudio de software a medida Mindware Labs. Tinta como color principal y el morado de marca como secundario, sobre fondo claro.
 colors:
   background: "#FFFFFF"
   foreground: "#1E1B22"
@@ -8,31 +8,37 @@ colors:
   primary: "#1E1B22"
   primary-hover: "#302C35"
   primary-foreground: "#FFFFFF"
-  secondary: "#F5F4F7"
-  secondary-hover: "#EBE9EE"
+  secondary: "#7A3A8E"
+  secondary-hover: "#522566"
+  secondary-foreground: "#FFFFFF"
+  secondary-soft: "#F8EDFB"
+  secondary-soft-hover: "#EADFF0"
+  secondary-soft-foreground: "#522566"
+  secondary-border: "#EADFF0"
+  secondary-border-hover: "#D9B8E6"
   muted: "#F5F4F7"
   muted-foreground: "#5B5563"
   subtle-foreground: "#716C79"
   accent: "#7A3A8E"
   accent-hover: "#522566"
   accent-foreground: "#FFFFFF"
-  accent-soft: "#F8EDFB"
-  accent-soft-foreground: "#522566"
-  accent-border: "#EADFF0"
   border: "#DDDAE1"
   border-strong: "#C4C0CA"
   input: "#958F9C"
   ring: "#7A3A8E"
   selection: "#D9B8E6"
   success: "#2E7D5B"
-  success-soft: "#E7F8EF"
-  success-border: "#BBE2CD"
+  success-soft: "#EFFBF4"
+  success-border: "#BDE4CF"
   warning: "#875814"
-  warning-soft: "#FFF2DF"
-  warning-border: "#F6D0A6"
+  warning-soft: "#FFF6EC"
+  warning-border: "#EFD4B6"
   error: "#B3261E"
-  error-soft: "#FFEFED"
-  error-border: "#F7CCC5"
+  error-soft: "#FFF4F1"
+  error-border: "#F9CDC7"
+  info: "#7A3A8E"
+  info-soft: "#F5F4F7"
+  info-border: "#DDDAE1"
 typography:
   display:
     fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
@@ -110,27 +116,78 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.lg}"
     height: "44px"
-    padding: "0 20px"
+    padding: "0 18px"
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
-  button-accent:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-foreground}"
+  button-primary-disabled:
+    backgroundColor: "{colors.muted}"
+    textColor: "{colors.subtle-foreground}"
+  button-secondary:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.secondary-foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.lg}"
     height: "44px"
-    padding: "0 20px"
-  button-accent-hover:
-    backgroundColor: "{colors.accent-hover}"
-  button-secondary:
-    backgroundColor: "{colors.secondary}"
+    padding: "0 18px"
+  button-secondary-hover:
+    backgroundColor: "{colors.secondary-hover}"
+  button-soft:
+    backgroundColor: "{colors.secondary-soft}"
+    textColor: "{colors.secondary-soft-foreground}"
+    typography: "{typography.label}"
+    rounded: "{rounded.lg}"
+    height: "44px"
+    padding: "0 18px"
+  button-soft-hover:
+    backgroundColor: "{colors.secondary-soft-hover}"
+  button-outline:
+    backgroundColor: "transparent"
     textColor: "{colors.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.lg}"
     height: "44px"
-    padding: "0 20px"
-  button-secondary-hover:
-    backgroundColor: "{colors.secondary-hover}"
+    padding: "0 18px"
+  button-destructive:
+    backgroundColor: "transparent"
+    textColor: "{colors.error}"
+    typography: "{typography.label}"
+    rounded: "{rounded.lg}"
+    height: "44px"
+    padding: "0 18px"
+  button-sm:
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.lg}"
+    height: "36px"
+    padding: "0 14px"
+  button-lg:
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
+    height: "52px"
+    padding: "0 22px"
+  alert-success:
+    backgroundColor: "{colors.success-soft}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.xl}"
+    padding: "16px"
+  alert-warning:
+    backgroundColor: "{colors.warning-soft}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.xl}"
+    padding: "16px"
+  alert-error:
+    backgroundColor: "{colors.error-soft}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.xl}"
+    padding: "16px"
+  alert-info:
+    backgroundColor: "{colors.info-soft}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.xl}"
+    padding: "16px"
   input:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
@@ -155,15 +212,15 @@ Este documento fija los fundamentos: color, tipografía, espaciado, rejilla, for
 
 **Creative North Star: "La especificación anotada"**
 
-Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y los botones hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la marca del revisor: aparece solo donde hay algo que señalar, como el foco, la selección, un enlace o la única acción que merece destacar sobre las demás. Como es escaso, se ve.
+Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y la acción principal hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor: es el color secundario de la marca y aparece en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. Acompaña a la tinta y nunca ocupa el fondo.
 
 La claridad manda sobre la impresión. El sitio le habla a quien decide comprar software a medida, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.
 
-Se rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal.
+Se rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal y del fondo, y pasa a ser el secundario (decisión del 2026-12-17).
 
 **Key Characteristics:**
 - Tinta casi negra (#1E1B22) como color principal: texto, acción principal y tramos oscuros.
-- Morado solo como acento, dosificado y con funciones concretas.
+- Morado de marca como color secundario: botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.
 - Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.
 - Schibsted Grotesk en los titulares, Inter en todo lo demás.
 - Plano: bordes y capas tonales; una única sombra, reservada para lo que flota.
@@ -171,7 +228,7 @@ Se rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y au
 
 ## Colors
 
-Estrategia contenida: neutros teñidos con el tono de la tinta de marca más un único acento, el morado.
+Dos tintas: los neutros teñidos con el tono de la tinta de marca hacen el trabajo principal y el morado de marca es el color secundario. Los estados (éxito, alerta, error) son la única otra familia de color.
 
 ### Primary
 
@@ -180,13 +237,14 @@ Estrategia contenida: neutros teñidos con el tono de la tinta de marca más un 
 
 ### Secondary
 
-El morado de marca, siempre como acento:
+El morado de marca es el color secundario. Tiene dos familias de roles: `secondary` para los rellenos (botón secundario sólido, botón `soft`, chips y estados seleccionados) y `accent` para el morado de línea (texto morado, subrayado de enlaces, foco y marcadores finos).
 
-- **Amatista** (#7A3A8E, `plum-500`, el AMETHYST de marca): `accent` y `ring`. Botón de acento, anillo de foco, texto de acento y subrayado de enlaces.
-- **Morado Mindware** (#522566, `plum-700`, el PURPLE de marca): `accent-hover` y `accent-soft-foreground`.
-- **Niebla** (#F8EDFB, `plum-50`, MIST): `accent-soft`, tinte de fondo para estados de selección o información.
-- **Lavanda** (#EADFF0, `plum-100`, LAVENDER): `accent-border`.
-- **Lila** (#D9B8E6, `plum-200`): selección de texto (`selection`).
+- **Amatista** (#7A3A8E, `plum-500`, el AMETHYST de marca): `secondary` (relleno del botón secundario, con texto blanco), `accent`, `ring` e `info`.
+- **Morado Mindware** (#522566, `plum-700`, el PURPLE de marca): `secondary-hover`, `secondary-soft-foreground` y `accent-hover`.
+- **Niebla** (#F8EDFB, `plum-50`, MIST): `secondary-soft`, fondo del botón `soft` y de lo seleccionado.
+- **Lavanda** (#EADFF0, `plum-100`, LAVENDER): `secondary-border` y `secondary-soft-hover`.
+- **Lila** (#D9B8E6, `plum-200`): `secondary-border-hover` y selección de texto (`selection`).
+- **Amatista clara** (#9451AA, `plum-450`): `secondary` en los tramos oscuros, donde `plum-500` se queda en 2.3:1 sobre la tinta.
 
 ### Neutral
 
@@ -195,35 +253,38 @@ Rampa `ink`, con el matiz 305 de la tinta de marca y croma que se apaga hacia lo
 | Paso | Hex | Rol principal |
 |---|---|---|
 | ink-25 | #FAFAFC | Texto principal en tramos oscuros |
-| ink-50 | #F5F4F7 | `muted` y `secondary`: superficie hundida, secciones alternas |
-| ink-100 | #EBE9EE | `secondary-hover` |
-| ink-200 | #DDDAE1 | `border` |
+| ink-50 | #F5F4F7 | `muted` e `info-soft`: superficie hundida, secciones alternas |
+| ink-100 | #EBE9EE | `primary-hover` en oscuro |
+| ink-200 | #DDDAE1 | `border` e `info-border` |
 | ink-300 | #C4C0CA | `border-strong`; texto secundario en oscuro |
 | ink-350 | #A19CA8 | Texto tenue en oscuro |
 | ink-400 | #958F9C | `input`: borde de campos (3.14:1) |
 | ink-500 | #716C79 | `subtle-foreground`: placeholder y notas |
-| ink-600 | #5B5563 | `muted-foreground`: texto secundario (el SLATE de marca) |
-| ink-700 | #443E4B | Bordes en oscuro |
-| ink-800 | #302C35 | `primary-hover`; tarjetas en oscuro |
+| ink-600 | #5B5563 | `muted-foreground`: texto secundario (el SLATE de marca); `border-strong` en oscuro |
+| ink-700 | #443E4B | `border` e `info-border` en oscuro |
+| ink-800 | #302C35 | `primary-hover`; tarjetas y `muted` en oscuro |
+| ink-850 | #26232A | `info-soft` en oscuro |
 | ink-900 | #1E1B22 | `foreground`, `primary`, fondo oscuro (el INK de marca) |
 | ink-950 | #100E13 | Velo de los diálogos |
 
-Rampa `plum`: 50 #F8EDFB · 100 #EADFF0 · 200 #D9B8E6 · 300 #C190D5 · 400 #AD74C3 · 500 #7A3A8E · 700 #522566 · 900 #3D1A4E. Los pasos 50, 100, 400, 500 y 700 son la paleta oficial; 200, 300 y 900 son tintes de ella.
+Rampa `plum`: 50 #F8EDFB · 100 #EADFF0 · 200 #D9B8E6 · 300 #C190D5 · 400 #AD74C3 · 450 #9451AA · 500 #7A3A8E · 700 #522566 · 900 #3D1A4E. Los pasos 50, 100, 400, 500 y 700 son la paleta oficial; 200, 300, 450 y 900 son tintes de ella. El secundario suave en oscuro usa tonos propios de croma contenido (ver Tramos oscuros).
 
 ### Estados
 
 | Estado | Texto / icono | Fondo suave | Borde | En oscuro (texto · fondo · borde) |
 |---|---|---|---|---|
-| Éxito (`success`) | #2E7D5B | #E7F8EF | #BBE2CD | #79CCA4 · #1A3428 · #2C5743 |
-| Alerta (`warning`) | #875814 | #FFF2DF | #F6D0A6 | #F2B772 · #3B2A17 · #6E4E27 |
-| Error (`error`, alias `destructive`) | #B3261E | #FFEFED | #F7CCC5 | #EF8070 · #44241F · #804037 |
-| Información (`info`) | = `accent` | = `accent-soft` | = `accent-border` | = acento en oscuro |
+| Éxito (`success`) | #2E7D5B | #EFFBF4 | #BDE4CF | #79CCA4 · #18251E · #224937 |
+| Alerta (`warning`) | #875814 | #FFF6EC | #EFD4B6 | #F2B772 · #282016 · #523A1D |
+| Error (`error`, alias `destructive`) | #B3261E | #FFF4F1 | #F9CDC7 | #EF8070 · #2B1E1C · #59342F |
+| Información (`info`) | #7A3A8E (`plum-500`) | #F5F4F7 (`ink-50`) | #DDDAE1 (`ink-200`) | #C190D5 · #26232A · #443E4B |
+
+Construcción: el fondo suave está a L 97.7% y el borde a L 88.5% en oklch, con el matiz del estado y croma bajo; en oscuro, a L 25% y L 37% (croma 0.022 y 0.055), dos puntos sobre la tinta. Así se leen como avisos teñidos y no como bloques de color. Información es neutra: el morado solo llega a su icono, para no convertir el acento en un estado más.
 
 El WARNING de la guía de marca (#B7791F) no se usa en la web: como texto sobre blanco se queda en 3.6:1. #875814 es su variante accesible.
 
 ### Tramos oscuros
 
-Una sección con `className="dark"` remapea todos los roles; el marcado de dentro no cambia. Valores en oscuro: `background` ink-900 · `card` y `muted` ink-800 · `foreground` ink-25 · `muted-foreground` ink-300 · `subtle-foreground` ink-350 · `primary` ink-25 con texto ink-900 y hover ink-100 · `accent` plum-300 con texto ink-900 y hover plum-200 · `accent-soft` plum-900 · `border` ink-700 · `border-strong` ink-600 · `input` ink-500 · `ring` plum-200 · `selection` plum-700 con texto blanco.
+Una sección con `className="dark"` remapea todos los roles; el marcado de dentro no cambia. Valores en oscuro: `background` ink-900 · `card` y `muted` ink-800 · `foreground` ink-25 · `muted-foreground` ink-300 · `subtle-foreground` ink-350 · `primary` ink-25 con texto ink-900 y hover ink-100 · `secondary` plum-450 con texto blanco y hover plum-500 · `secondary-soft` #321F38 con hover #3E2745, texto plum-200 y borde #5F3C69 (hover #754A82) · `accent` plum-300 con texto ink-900 y hover plum-200 · `info-soft` ink-850 · `border` ink-700 · `border-strong` ink-600 · `input` ink-500 · `ring` plum-200 · `selection` plum-700 con texto blanco.
 
 ### Contraste verificado
 
@@ -237,17 +298,22 @@ Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en te
 | `accent` como texto sobre `background` / `muted` | 7.4 / 6.8 | 6.7 / 5.4 |
 | `primary-foreground` sobre `primary` / `primary-hover` | 17.0 / 13.7 | 16.3 / 14.1 |
 | `accent-foreground` sobre `accent` / `accent-hover` | 7.4 / 11.6 | 6.7 / 9.7 |
-| `accent-soft-foreground` sobre `accent-soft` | 10.2 | 8.2 |
+| `secondary-foreground` sobre `secondary` / `secondary-hover` (botón secundario) | 7.4 / 11.6 | 5.2 / 7.4 |
+| `secondary` (relleno) sobre `background` | 7.4 | 3.3 |
+| `secondary-soft-foreground` sobre `secondary-soft` / `secondary-soft-hover` (botón `soft`) | 10.2 / 9.0 | 8.6 / 7.6 |
+| Deshabilitado: `subtle-foreground` sobre `muted` | 4.7 | 5.1 |
+| Destructivo en hover: `error` sobre `error` al 8% | 5.8 | 5.7 |
 | `input` (borde) sobre `background` | 3.1 | 3.3 |
 | `ring` sobre `background` | 7.4 | 9.7 |
-| Estados: texto sobre blanco / sobre su fondo suave | éxito 5.0 / 4.5 · alerta 6.1 / 5.5 · error 6.5 / 5.9 | éxito 8.9 / 7.0 · alerta 9.6 / 7.7 · error 6.5 / 5.3 |
+| Estados: texto sobre el fondo de página / sobre su fondo suave | éxito 5.0 / 4.7 · alerta 6.1 / 5.7 · error 6.5 / 6.1 | éxito 8.9 / 8.3 · alerta 9.6 / 9.0 · error 6.5 / 6.1 |
+| Cuerpo de alerta (tinta al 80%) sobre cualquier fondo de estado | 8.5–8.6 | 10.0–10.3 |
 | Texto sobre `selection` | 9.7 | 11.6 |
 
 ### Named Rules
 
-**La regla de la tinta.** Todo lo estructural es tinta: texto, botón principal, iconos, bordes y tramos oscuros. Si un elemento no está señalando nada, no es morado.
+**La regla de la tinta.** Todo lo estructural es tinta: texto, botón principal, iconos, bordes y tramos oscuros. El morado aparece cuando algo es secundario, está seleccionado o señala; si no, es tinta.
 
-**La regla del revisor.** El morado marca, no rellena. Usos permitidos: anillo de foco, selección de texto, subrayado y hover de enlaces, el botón `accent` (como mucho uno por vista, y nunca en lugar del principal), estados activos o seleccionados, el estado de información, marcadores pequeños y el logo. Prohibido: fondos de sección morados, el botón principal en morado, degradados y texto morado en párrafos. Prueba rápida: en cualquier pantalla, el morado no debería ocupar más de una fracción pequeña de la superficie.
+**La regla del secundario.** El morado es el color secundario: acompaña a la tinta y nunca la sustituye. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. Prohibido: fondos de sección morados, el botón principal en morado, degradados y párrafos en morado. En un grupo de acciones hay como mucho un primario y un secundario sólido; el resto va en `soft`, contorno, fantasma o enlace.
 
 **La regla de la paleta cerrada.** La paleta por defecto de Tailwind está desactivada (`--color-*: initial`): `bg-gray-500` o `text-purple-600` no existen. Los componentes usan roles (`bg-primary`, `text-muted-foreground`) y nunca hex ni valores arbitrarios de color. Las primitivas (`ink-*`, `plum-*`) solo aparecen en `app/globals.css` y en casos sin rol equivalente.
 
@@ -310,7 +376,7 @@ Plano, con capas tonales y bordes. Una superficie se separa por color (`backgrou
 **Shadow Vocabulary**
 - **overlay** (`shadow-overlay`: `0 1px 2px oklch(22.9% 0.014 304.7 / 0.06), 0 12px 32px -8px oklch(22.9% 0.014 304.7 / 0.18)`): solo para lo que flota sobre la página, como menús, popovers y diálogos. Las tarjetas no llevan sombra.
 
-**Movimiento** (tokens de apoyo): curva de salida `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)` y `ease-in-out` = `cubic-bezier(0.77, 0, 0.175, 1)`. Duraciones: 150ms para hover y pulsación, 200ms para piezas pequeñas (popover, tooltip), 300ms para paneles y hasta 500ms para entradas. Toda animación respeta `prefers-reduced-motion`.
+**Movimiento** (tokens de apoyo): curva de salida `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)` y `ease-in-out` = `cubic-bezier(0.77, 0, 0.175, 1)`. Duraciones: 150ms para hover y pulsación, 200ms para piezas pequeñas (popover, tooltip), 300ms para paneles y hasta 500ms para entradas. Pulsación: `scale(0.97)`. Toda animación respeta `prefers-reduced-motion`.
 
 ## Shapes
 
@@ -322,17 +388,42 @@ Esquinas suavemente redondeadas, en eco de los nodos circulares del logo. Escala
 
 ### Buttons
 
-Firmes y rectangulares, con 8px de radio, `text-label` (Inter 500) y 44px de alto por defecto. Implementados en `components/ui/button.tsx`.
+Implementados en `components/ui/button.tsx`. Firmes, con 8px de radio y anatomía compartida: todas las variantes llevan un borde de 1px (transparente cuando no se ve), así que a igual tamaño miden exactamente lo mismo, y el peso es siempre Inter 500.
 
-- **Primario** (`variant="default"`): `primary` (tinta) con texto blanco; hover `primary-hover`. La acción principal de la vista.
-- **Acento** (`variant="accent"`): `accent` con texto `accent-foreground`; hover `accent-hover`. Como mucho uno por vista, para una acción que el diseño quiera señalar aparte. Nunca sustituye al primario.
-- **Secundario** (`variant="secondary"`): `secondary` con texto `foreground`; hover `secondary-hover`.
-- **Contorno** (`variant="outline"`): fondo `background`, borde `border-strong`; hover `muted`.
-- **Fantasma** (`variant="ghost"`): sin fondo; hover `muted`.
-- **Destructivo** (`variant="destructive"`): `error-soft` con texto `error` y borde `error-border`; hover con borde `error`.
-- **Enlace** (`variant="link"`): texto `foreground` subrayado en `accent`; hover a texto `accent`.
-- **Tamaños:** `sm` 36px · `default` 44px · `lg` 52px · `icon` 44 × 44px.
-- **Estados:** foco con contorno de 2px en `ring` y 2px de separación; pulsado baja 1px; deshabilitado al 50% de opacidad y sin eventos; `aria-invalid` con borde `error`.
+**Tamaños**
+
+| Tamaño | Alto | Relleno horizontal | Del lado del icono | Texto | Icono | Separación | Radio |
+|---|---|---|---|---|---|---|---|
+| `xs` | 28px | 10px | 8px | `text-caption` 13px | 14px | 4px | 6px |
+| `sm` | 36px | 14px | 10px | `text-body-sm` 14px | 14px | 6px | 8px |
+| `default` | 44px | 18px | 14px | `text-label` 15px | 16px | 8px | 8px |
+| `lg` | 52px | 22px | 18px | `text-body` 16px | 18px | 10px | 8px |
+| `icon-sm` · `icon` · `icon-lg` | 36 · 44 · 52px, cuadrados | — | — | — | 16 · 16 · 18px | — | 8px |
+
+El relleno horizontal es ~0.4 × el alto. Del lado de un icono se recortan 4px (marca el icono con `data-icon="inline-start"` o `"inline-end"`) para compensar el hueco óptico. `xs` e `icon-xs` (28px) quedan por debajo del objetivo táctil: solo en zonas densas de escritorio.
+
+**Variantes**
+
+| Variante | Reposo | Hover | Uso |
+|---|---|---|---|
+| `default` (primario) | `primary`, texto `primary-foreground` | `primary-hover` | La acción principal. Una por vista |
+| `secondary` | `secondary` (morado de marca), texto `secondary-foreground` | `secondary-hover` | La segunda acción, junto al primario. Como mucho una por grupo de acciones |
+| `soft` | `secondary-soft`, texto `secondary-soft-foreground`, borde `secondary-border` | `secondary-soft-hover`, borde `secondary-border-hover` | Acciones secundarias repetidas o de menos peso (en tarjetas, listas, filtros) |
+| `outline` | Transparente, borde `border-strong` | Tinta al 6% (`bg-foreground/6`) | Acciones terciarias y barras de herramientas |
+| `ghost` | Transparente | Tinta al 6% | Cancelar; acciones dentro de otros componentes |
+| `destructive` | Transparente, texto `error`, borde `error-border` | `error` al 8% | Acciones irreversibles, siempre con confirmación |
+| `link` | Texto `foreground` con subrayado `accent` de 1px, sin alto ni relleno | Texto `accent` | Acciones que se leen como enlace |
+
+El primario es tinta y el secundario es el morado de marca: así el morado tiene un papel fijo en la jerarquía sin competir con la acción principal. `soft` es la versión de menos peso del secundario. Los hovers con tinta al 6% funcionan sobre cualquier superficie (`background`, `muted`, `card` y tramos oscuros).
+
+**Estados**
+
+- **Foco (teclado):** contorno sólido de 2px en `ring` con 2px de separación. No se quita sin un sustituto igual de visible.
+- **Pulsado:** `scale(0.97)` en 150ms con `ease-out`, solo sin `prefers-reduced-motion`. El enlace no escala.
+- **Deshabilitado:** sin opacidad, con tonos propios. Las variantes rellenas pasan a fondo `muted` y texto `subtle-foreground`; contorno y destructivo, a borde `border` y texto `subtle-foreground`; fantasma y enlace, a texto `subtle-foreground`. Sin eventos de puntero. Igual con `disabled` que con `aria-disabled` (enlaces con `asChild`).
+- **Cargando** (`loading`): conserva el ancho y el color de la variante, oculta la etiqueta, centra un `LoaderCircle` girando, deshabilita el botón y marca `aria-busy`. No aplica con `asChild`.
+- **Inválido** (`aria-invalid`): borde `error` y halo `error` al 20%.
+- **Micro-interacción:** un icono final (`data-icon="inline-end"`) avanza 2px en hover. Color, borde y escala transicionan en 150ms. El hover solo existe con puntero fino (`@media (hover: hover)`, el comportamiento de `hover:` en Tailwind v4).
 
 ### Inputs
 
@@ -346,9 +437,25 @@ Fondo `card`, borde `border`, `rounded-xl` y relleno de 24px (`p-6`). Sin sombra
 
 En texto corrido, el enlace mantiene el color del texto con subrayado de 1px en `accent` y separación de 0.2em; en hover, el texto pasa a `accent`.
 
-### Status messages
+### Alerts
 
-Fondo suave del estado, borde del estado y radio `rounded-xl`. El título va en el color del estado y el cuerpo en `foreground`. El color nunca va solo: siempre lo acompaña un texto o un icono que nombre el estado.
+Implementadas en `components/ui/alert.tsx`: `Alert` (`variant`: `info` por defecto, `success`, `warning` o `error`), `AlertTitle`, `AlertDescription` y `AlertActions`.
+
+**Anatomía.** Rejilla con un icono de 20px y el texto, separados 12px; relleno de 16px, `rounded-xl` y borde de 1px. Título en `text-label` con peso 600, `foreground` e interlineado de 20px, centrado con el icono. Cuerpo en `text-body-sm` con la tinta al 80% (`text-foreground/80`), 4px bajo el título: así toma el matiz del fondo y no queda un gris ajeno. Acciones con botones `sm`, 12px bajo el cuerpo.
+
+| Variante | Icono (lucide) | Fondo | Borde | Icono en |
+|---|---|---|---|---|
+| `success` | `CircleCheck` | `success-soft` | `success-border` | `success` |
+| `warning` | `TriangleAlert` | `warning-soft` | `warning-border` | `warning` |
+| `error` | `OctagonAlert` | `error-soft` | `error-border` | `error` |
+| `info` | `Info` | `info-soft` (neutro) | `info-border` (neutro) | `info` (morado) |
+
+**Reglas.**
+- El color pleno solo va en el icono; título y cuerpo van en tinta. Cada estado tiene una forma de icono distinta (círculo con check, triángulo, octógono, círculo con i), así que el estado no depende solo del color.
+- `info` es neutra: el morado se queda en el icono y no se convierte en un estado más.
+- Sin `role` por defecto. Usa `role="alert"` para un error que aparece tras una acción y `role="status"` para una confirmación; un aviso estático no lleva rol.
+- `icon={null}` quita el icono; cualquier otro nodo lo sustituye.
+- Nunca una barra de color en un lateral (ver La regla del borde completo).
 
 ### Focus, selection and browser surfaces
 
@@ -356,7 +463,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Pendientes
 
-`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La navegación y el pie de página todavía no existen.
+`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. Hay una cabecera mínima (logo, idioma y botón en contorno) en `components/site/SiteHeader.tsx`; la navegación completa y el pie de página todavía no existen.
 
 ## Do's and Don'ts
 
@@ -365,7 +472,8 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 - **Do** usar las utilidades de rol tipográfico (`text-display`, `text-headline`, `text-title`, `text-lead`, `text-body`, `text-body-sm`, `text-label`, `text-caption`) en todo código nuevo.
 - **Do** maquetar con `page-container`, `page-grid`, `py-section`, `px-gutter` y `gap-grid`.
 - **Do** marcar los tramos oscuros con `className="dark"` y dejar que los roles se remapeen solos.
-- **Do** mantener una sola acción principal (`primary`) por vista.
+- **Do** mantener una sola acción principal (`primary`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.
+- **Do** usar `Button` y `Alert` de `components/ui` para acciones y avisos, en lugar de recrear sus estilos a mano.
 - **Do** comprobar el contraste de cualquier par nuevo (4.5:1 en texto y 3:1 en bordes de campo y foco) antes de añadirlo.
 - **Do** probar cada pantalla en inglés y en español, a 375px y en escritorio.
 - **Do** cambiar a la vez `app/globals.css`, `lib/utils.ts` (la lista de tokens de tailwind-merge), este archivo y `.impeccable/design.json` cuando cambie un token.
@@ -377,6 +485,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 - **Don't** poner etiquetas o antetítulos encima de los titulares, ni números de sección decorativos.
 - **Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.
 - **Don't** poner barras de color en un solo lado de una caja.
+- **Don't** atenuar con opacidad un control deshabilitado ni poner el morado en el botón principal.
 - **Don't** añadir familias tipográficas ni pesos fuera de la lista (Inter 400/500/600, Schibsted Grotesk 600/620/650).
 - **Don't** usar los tamaños genéricos de Tailwind (`text-sm`, `text-xl`…) en código nuevo; existen solo por compatibilidad con `components/ui`.
 - **Don't** usar monoespaciada como adorno "técnico"; solo para código, datos o medidas.
