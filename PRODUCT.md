@@ -10,17 +10,19 @@ web
 
 ## Users
 
-Quien decide la compra de software en una empresa —dueños, gerentes de operaciones, responsables de tecnología— que necesita un sistema hecho a medida y está evaluando proveedores. Llega desde un enlace, una recomendación o una búsqueda, normalmente en horario laboral, en portátil o en el móvil entre reuniones.
+Quien decide la compra de software en una empresa —dueños, gerentes de operaciones, responsables de tecnología— que necesita ingeniería de software (un producto, una integración, una plataforma en la nube, datos o IA) y está evaluando proveedores. Llega desde un enlace, una recomendación o una búsqueda, normalmente en horario laboral, en portátil o en el móvil entre reuniones.
 
 El sitio habla por igual a empresas de Estados Unidos (en inglés) y de República Dominicana y Latinoamérica (en español). Ningún idioma tiene prioridad: el idioma inicial lo decide la cookie de preferencia y, si no existe, el navegador (confirmado con el equipo, 2026-12-17).
 
+En esta versión la URL va primero y no hay botón de idioma: `?lang=es` o `?lang=en` decide el idioma de esa carga y no escribe la cookie. Si el parámetro falta o no es válido, se aplica la cookie y después el navegador. Es provisional: la app final tendrá su propio selector de idioma y este mecanismo se retirará (decisión del equipo, 2026-12-17; detalle en HERO.md › 5.1).
+
 ## Product Purpose
 
-Presentar a Mindware Labs, un estudio de software a medida, y convertir el interés en una llamada de descubrimiento. El éxito es que la persona entienda qué construye el estudio, crea que puede hacerlo para su operación y agende la llamada.
+Presentar a Mindware Labs, un estudio de ingeniería de software, y convertir el interés en una llamada de descubrimiento. El éxito es que la persona entienda qué construye el estudio, crea que puede hacerlo para su operación y agende la llamada.
 
 ## Positioning
 
-Software construido alrededor de la operación real del cliente, no adaptado desde una plantilla. La llamada de descubrimiento la atiende directamente un fundador, no un vendedor. Estudio latinoamericano, bilingüe, que trabaja con clientes de Estados Unidos y de la región.
+Ingeniería de software y todo lo que la rodea (producto, integraciones, cloud, datos e IA), de principio a fin. El sitio deja de presentarse como "software a la medida": el desarrollo a medida es uno de los seis servicios, no el posicionamiento (decisión del equipo, 2026-12-17). La llamada de descubrimiento la atiende directamente un fundador, no un vendedor. Estudio latinoamericano, bilingüe, que trabaja con clientes de Estados Unidos y de la región.
 
 ## Operating Context
 
@@ -38,9 +40,9 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 
 ## Brand Commitments
 
-- Nombre: "Mindware Labs", dos palabras con M y L mayúsculas, sin sufijo legal. Descriptor: estudio de software a medida.
+- Nombre: "Mindware Labs", dos palabras con M y L mayúsculas, sin sufijo legal. Descriptor: estudio de ingeniería de software; en inglés, "software engineering studio" (decisión del equipo, 2026-12-17).
 - Logo: archivos en `public/images/logos/`. Solo en morado, blanco o negro; sin recolorear, estirar ni recortar.
-- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. En la web la tinta toma el rol principal y el morado pasa a ser el color secundario: botones secundarios, seleccionados, enlaces y foco, nunca fondos (decisión del equipo, 2026-12-17; detalle en DESIGN.md).
+- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. En la web la tinta toma el rol principal y el morado pasa a ser el color secundario: la acción de conversión (agendar la llamada, en morado sólido), botones secundarios, seleccionados, enlaces y foco; nunca fondos, titulares ni párrafos (decisiones del equipo, 2026-12-17; detalle en DESIGN.md).
 - Tipografía de la web: Space Grotesk para todo y Space Mono solo para datos, medidas y código (decisión del equipo, 2026-12-17; detalle en DESIGN.md › Typography).
 - Voz: clara, directa, técnica pero humana; sin palabras de moda ni exageraciones.
 
@@ -56,7 +58,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 1. La prueba antes que la promesa: cada afirmación se respalda con algo que la persona pueda ver.
 2. Claridad sobre impresión: si un detalle no ayuda a entender o a decidir, sobra.
 3. Igual de bueno en inglés y en español: ningún texto se diseña para un solo idioma.
-4. Una sola acción principal por pantalla, siempre fácil de encontrar.
+4. Una sola acción principal por pantalla, siempre fácil de encontrar. Cuando es agendar la llamada, va en morado sólido y es la única acción sólida de la pantalla (DESIGN.md › Buttons).
 
 ## Accessibility & Inclusion
 

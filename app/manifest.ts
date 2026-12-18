@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Mindware Labs",
     short_name: "Mindware Labs",
     description:
-      "Custom software studio — web applications, internal systems, and integrations built around your business.",
+      "Software engineering studio — product, integrations, cloud, data and AI, end to end.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

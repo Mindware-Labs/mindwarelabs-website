@@ -1,6 +1,6 @@
 # Mindware Labs · sitio web
 
-Sitio de [Mindware Labs](https://mindwarelabs.net), estudio de software a medida. Bilingüe (inglés y español, con la misma prioridad).
+Sitio de [Mindware Labs](https://mindwarelabs.net), estudio de ingeniería de software. Bilingüe (inglés y español, con la misma prioridad).
 
 ## Desarrollo
 
@@ -20,6 +20,7 @@ Next.js 16 (App Router), React 19, Tailwind CSS v4 y componentes shadcn en `comp
 | [DESIGN.md](DESIGN.md) | Sistema de diseño: color, tipografía, espaciado, rejilla, forma, componentes y reglas. Es la fuente de verdad visual. |
 | [PRODUCT.md](PRODUCT.md) | Público, propósito, posicionamiento, voz y qué datos están verificados. |
 | [AGENTS.md](AGENTS.md) | Reglas obligatorias para quien trabaje en el código, personas o agentes. `CLAUDE.md` lo importa junto con los dos anteriores. |
+| [HERO.md](HERO.md) | Contrato del hero de la home: decisiones, copy, imagen, maquetación, verificación y registro. |
 
 Los tokens de diseño están en `app/globals.css`. Con `npm run dev`, la ruta `/design-system` muestra el sistema completo en claro y en oscuro; en producción responde 404.
 
@@ -28,5 +29,6 @@ Los tokens de diseño están en `app/globals.css`. Con `npm run dev`, la ruta `/
 - `app/`: rutas, layout, SEO (`sitemap.ts`, `robots.ts`, `manifest.ts`, `opengraph-image.tsx`) y tokens (`globals.css`).
 - `components/ui/`: componentes base (shadcn) alineados con DESIGN.md.
 - `components/`: proveedores de idioma (`LangProvider`) y movimiento (`MotionProvider`); `ChatbotWidget`, pendiente de rediseño.
-- `lib/translations.ts`: todo el copy en inglés y español. `lib/detect-lang.ts`: elige el idioma por cookie y `Accept-Language`.
+- `lib/translations.ts`: todo el copy en inglés y español. `lib/detect-lang.ts`: elige el idioma por la URL (`?lang=es` o `?lang=en`, provisional), la cookie y `Accept-Language`, en ese orden.
+- `proxy.ts`: lee `?lang` y lo pasa al layout en una cabecera interna de la petición (provisional, HERO.md › 5.1).
 - `.claude/skills/`: skills de diseño de terceros instaladas para este proyecto (registradas en `skills-lock.json`).

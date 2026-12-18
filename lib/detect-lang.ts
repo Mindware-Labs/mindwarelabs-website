@@ -3,21 +3,41 @@ export type Lang = "en" | "es";
 const SUPPORTED: readonly Lang[] = ["en", "es"];
 const FALLBACK: Lang = "en";
 
-/* Cookie donde se guarda la elección manual del toggle EN/ES. */
+/* Cookie donde se guarda la elección manual de idioma. Hoy no hay selector en
+   la página (HERO.md › 5.1), pero la cookie se respeta y la app final la
+   escribirá con `setLang` (components/LangProvider.tsx). */
 export const LANG_COOKIE = "mwl-lang";
 export const LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+/* Idioma por la URL, provisional (HERO.md › 5.1): `?lang=es` o `?lang=en`.
+   El layout no recibe los parámetros de la URL, así que proxy.ts lee el
+   parámetro y lo pasa en esta cabecera interna de petición. El proxy la borra
+   siempre de la petición entrante antes de ponerla, para que un cliente no
+   pueda inyectarla. El parámetro nunca escribe la cookie: decide solo esa
+   carga. */
+export const LANG_PARAM = "lang";
+export const LANG_HEADER = "x-mwl-lang";
 
 export function isLang(value: string | null | undefined): value is Lang {
   return value === "en" || value === "es";
 }
 
-/* La preferencia guardada manda sobre el idioma del navegador: si alguien
-   eligió ES a mano, no queremos devolverlo a EN en la siguiente visita. */
-export function resolveLang(
-  cookieValue: string | null | undefined,
-  acceptLanguage: string | null | undefined,
-): Lang {
-  return isLang(cookieValue) ? cookieValue : detectLang(acceptLanguage);
+/* Precedencia: la URL, después la preferencia guardada y, si no hay, el idioma
+   del navegador. Un valor no válido o ausente se ignora y decide el siguiente.
+   La cookie manda sobre el navegador: si alguien eligió ES a mano, no queremos
+   devolverlo a EN en la siguiente visita. */
+export function resolveLang({
+  url,
+  cookie,
+  acceptLanguage,
+}: {
+  url?: string | null;
+  cookie?: string | null;
+  acceptLanguage?: string | null;
+}): Lang {
+  if (isLang(url)) return url;
+  if (isLang(cookie)) return cookie;
+  return detectLang(acceptLanguage);
 }
 
 /* Elige el primer idioma soportado del header Accept-Language respetando los

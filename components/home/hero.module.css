@@ -1,3 +1,47 @@
+/* Valores ajustables del hero, todos aquí. Son objetivos de diseño, no cifras
+   verificadas: se afinan midiendo en el navegador con la imagen definitiva
+   (HERO.md › 9.3). Todos salvo el último actúan solo desde lg (1024 px). */
+.hero {
+  /* Columna del titular (desde lg), en em del propio titular para que escale
+     con el tamaño fluido de `text-display`. Tiene que partir el español en
+     cuatro líneas («Ingeniería / de software, / de principio / a fin.») y el
+     inglés en tres («Software / engineering, / end to end.») y no pasar del
+     30 % del ancho de la ventana. Medido en Space Grotesk 500 con el tracking
+     de display: el tramo más ancho que no se puede partir es «de software,»
+     (5.59em) y el español se queda en tres líneas desde «de principio a fin.»
+     (7.63em). A 1024 px, 6em son 301 px (29.4 % del ancho). */
+  --hero-title-width: 6em;
+
+  /* Anclaje horizontal del centro de la imagen ancha, en porcentaje del ancho
+     de la sección; desde xl, centrada. Entre lg y xl se corre unos puntos a
+     la derecha: la columna del titular ocupa más que la frase y el botón, y a
+     1024 px el punto medio entre los dos cae hacia el 55 % del ancho. */
+  --hero-art-x: 54.5%;
+
+  /* Ancho máximo del bloque de frase y botón (desde lg). Con el copy real no
+     actúa: el botón mide unos 207 px en los dos idiomas. Con textos más largos
+     (/dev/hero-stress?data=worst) la frase y la etiqueta del botón parten
+     línea en vez de crecer hacia el objeto. */
+  --hero-aside-width: 14rem;
+
+  /* Tope de alto de la imagen ancha, en vw. La imagen ocupa todo el alto de
+     la sección; el tope solo actúa en ventanas casi cuadradas o en vertical a
+     partir de 1024 px (p. ej. 1024 × 1366), donde a toda la altura el objeto
+     sería más ancho que el hueco entre titular y botón. No actúa en ningún
+     tamaño de la matriz de HERO.md › 9.2. */
+  --hero-art-max-h: 70vw;
+
+  /* Ancho máximo del encuadre vertical (por debajo de lg), en svh para que
+     imagen y texto quepan juntos en la primera pantalla del móvil. */
+  --hero-art-tall-max-w: 44.8svh;
+}
+
+@media (min-width: 80rem) {
+  .hero {
+    --hero-art-x: 50%;
+  }
+}
+
 /* Entrada del hero: solo opacidad, una vez, por debajo de 1,2 s. La imagen no
    necesita más: su fondo es el de la sección, así que al llegar no hay borde que
    salte. Con movimiento reducido todo está quieto desde la primera pintura. */

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "fs/promises";
 import { join } from "path";
 
-export const alt = "Mindware Labs — Custom Software Development";
+export const alt = "Mindware Labs — Software Engineering Studio";
 export const size = {
   width: 1200,
   height: 630,
@@ -44,7 +44,7 @@ export default async function Image() {
             letterSpacing: 1,
           }}
         >
-          Custom Software Development
+          Software Engineering Studio
         </div>
       </div>
     ),

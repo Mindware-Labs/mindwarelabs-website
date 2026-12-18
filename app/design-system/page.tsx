@@ -24,9 +24,9 @@ const SURFACES = [
   { token: "background", swatch: "bg-background", note: "Fondo de página" },
   { token: "card", swatch: "bg-card", note: "Tarjetas y paneles" },
   { token: "muted", swatch: "bg-muted", note: "Superficie hundida, secciones alternas" },
-  { token: "primary", swatch: "bg-primary", note: "Acción principal" },
-  { token: "primary-hover", swatch: "bg-primary-hover", note: "Hover de la acción principal" },
-  { token: "secondary", swatch: "bg-secondary", note: "Acción secundaria (morado)" },
+  { token: "primary", swatch: "bg-primary", note: "Botón principal (vistas sin la llamada)" },
+  { token: "primary-hover", swatch: "bg-primary-hover", note: "Hover del botón principal" },
+  { token: "secondary", swatch: "bg-secondary", note: "Agendar la llamada y secundarias (morado)" },
   { token: "secondary-hover", swatch: "bg-secondary-hover", note: "Hover del secundario" },
   { token: "secondary-soft", swatch: "bg-secondary-soft", note: "Secundario suave, seleccionados" },
   { token: "accent", swatch: "bg-accent", note: "Morado de texto y marcas finas" },
@@ -71,9 +71,11 @@ const STATES = [
   },
 ] as const;
 
+/* La etiqueta de agendar va en el secundario: la acción de conversión es el
+   morado sólido (HERO.md › 6.1). El primario lleva una etiqueta neutra. */
 const BUTTON_ROWS = [
-  { variant: "default", name: "Primario", label: es.nav.cta },
-  { variant: "secondary", name: "Secundario", label: "Ver el proceso" },
+  { variant: "default", name: "Primario", label: "Continuar" },
+  { variant: "secondary", name: "Secundario", label: es.nav.cta },
   { variant: "soft", name: "Secundario suave", label: "Saber más" },
   { variant: "outline", name: "Contorno", label: "Contactar" },
   { variant: "ghost", name: "Fantasma", label: "Cancelar" },
@@ -99,9 +101,9 @@ const FORCED = {
   pressed: "scale-[0.97]",
 } as const;
 const STATE_ROWS = [
-  { variant: "default", name: "Primario" },
-  { variant: "secondary", name: "Secundario" },
-  { variant: "outline", name: "Contorno" },
+  { variant: "default", name: "Primario", label: "Continue" },
+  { variant: "secondary", name: "Secundario", label: en.nav.cta },
+  { variant: "outline", name: "Contorno", label: "Contact" },
 ] as const;
 
 const TYPE_ROLES = [
@@ -244,8 +246,10 @@ function RoleBoard() {
       <div className="lg:col-span-2">
         <h3 className="text-title">Controles</h3>
         <p className="mt-2 max-w-text text-body-sm text-muted-foreground">
-          Primario en tinta, secundario en morado. Mismo radio, mismo borde de 1px y relleno
-          proporcional al alto en los tres tamaños.
+          Agendar la llamada, la acción de conversión, va en el secundario (el morado sólido) y es la
+          única acción sólida de su vista. En las vistas sin esa acción, el primario en tinta es el
+          botón principal. Mismo radio, mismo borde de 1px y relleno proporcional al alto en los tres
+          tamaños.
         </p>
         <div className="mt-6 overflow-x-auto">
           <table className="-mx-3 border-separate border-spacing-x-3 border-spacing-y-3 text-left">
@@ -310,26 +314,26 @@ function RoleBoard() {
                     {r.name}
                   </th>
                   <td>
-                    <Button variant={r.variant}>{en.nav.cta}</Button>
+                    <Button variant={r.variant}>{r.label}</Button>
                   </td>
                   <td>
                     <Button variant={r.variant} className={FORCED.hover[r.variant]}>
-                      {en.nav.cta}
+                      {r.label}
                     </Button>
                   </td>
                   <td>
                     <Button variant={r.variant} className={FORCED.focus}>
-                      {en.nav.cta}
+                      {r.label}
                     </Button>
                   </td>
                   <td>
                     <Button variant={r.variant} className={FORCED.pressed}>
-                      {en.nav.cta}
+                      {r.label}
                     </Button>
                   </td>
                   <td>
                     <Button variant={r.variant} loading>
-                      {en.nav.cta}
+                      {r.label}
                     </Button>
                   </td>
                 </tr>
@@ -341,11 +345,11 @@ function RoleBoard() {
         <h4 className="mt-10 text-label">Con icono</h4>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button>
-            {en.hero.cta}
+            Continuar
             <ArrowRight data-icon="inline-end" aria-hidden="true" />
           </Button>
           <Button variant="secondary">
-            Ver el proceso
+            {en.hero.cta}
             <ArrowRight data-icon="inline-end" aria-hidden="true" />
           </Button>
           <Button variant="destructive">
@@ -399,7 +403,8 @@ export default function DesignSystemPage() {
 
       <section className="page-container pb-section">
         <SectionHead title="Color">
-          Tinta como color principal; morado de marca como secundario. Los fondos nunca son morados.
+          Tinta como color principal; morado de marca como secundario y en la acción de agendar la
+          llamada. Los fondos nunca son morados.
         </SectionHead>
         <div className="grid gap-12">
           <Ramp name="ink" steps={INK_STEPS} />

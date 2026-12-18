@@ -3,7 +3,7 @@ import { Space_Grotesk, Space_Mono } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
 import { LangProvider } from "@/components/LangProvider";
-import { LANG_COOKIE, resolveLang } from "@/lib/detect-lang";
+import { LANG_COOKIE, LANG_HEADER, resolveLang } from "@/lib/detect-lang";
 
 /* Tipografías del sistema (ver DESIGN.md › Typography). next/font las
    autoaloja en el build (ninguna petición a Google en producción) y genera un
@@ -26,13 +26,14 @@ const spaceMono = Space_Mono({
 
 const SITE_URL = "https://mindwarelabs.net";
 const SITE_NAME = "Mindware Labs";
+const SITE_TITLE = "Mindware Labs — Software Engineering Studio";
 const SITE_DESCRIPTION =
-  "Mindware Labs is a custom software studio based in Latin America. We design and build custom web applications, internal systems, and integrations — engineered to fit your exact workflows, team, and growth stage.";
+  "Mindware Labs is a software engineering studio based in Latin America. We engineer software end to end: web and mobile products, API and systems integrations, workflow automation, cloud platforms, and AI and data solutions. From the first call, you talk to a founder.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Mindware Labs — Custom Software Development",
+    default: SITE_TITLE,
     template: "%s | Mindware Labs",
   },
   description: SITE_DESCRIPTION,
@@ -41,16 +42,21 @@ export const metadata: Metadata = {
     "Mindware Labs",
     "MindwareLabs",
     "mindwarelabs",
-    "custom software development",
-    "software studio",
-    "web application development",
-    "internal systems",
-    "software integrations",
-    "desarrollo de software a medida",
-    "aplicaciones web",
-    "estudio de software",
+    "software engineering",
+    "software engineering studio",
+    "end-to-end software engineering",
+    "product engineering",
+    "web and mobile development",
+    "API and systems integration",
+    "cloud engineering",
+    "AI and data engineering",
+    "ingeniería de software",
+    "estudio de ingeniería de software",
+    "ingeniería de software de principio a fin",
+    "desarrollo de productos web y móviles",
+    "integración de sistemas",
     "software para empresas",
-    "Latin America software development",
+    "Latin America software engineering",
   ],
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
@@ -62,14 +68,14 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "Mindware Labs — Custom Software Development",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: "en_US",
     alternateLocale: ["es_ES"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mindware Labs — Custom Software Development",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
   robots: {
@@ -86,8 +92,6 @@ export const metadata: Metadata = {
   category: "technology",
 };
 
-/* La barra del navegador toma el color de lo que hay arriba de la página: la
-   cabecera, sobre `background`. No hay modo oscuro global, así que basta uno. */
 /* El color de la barra del navegador es el de la cabecera y el hero (`muted`,
    ink-50). Es un valor de metadatos, no puede leer el token. */
 export const viewport: Viewport = {
@@ -108,10 +112,12 @@ const jsonLd = {
       description: SITE_DESCRIPTION,
       areaServed: "Worldwide",
       knowsAbout: [
-        "Custom software development",
-        "Web application development",
-        "Internal business systems",
-        "Software integrations",
+        "Software engineering",
+        "Web and mobile product development",
+        "API and systems integration",
+        "Workflow automation",
+        "Cloud and platform engineering",
+        "AI and data engineering",
       ],
     },
     {
@@ -130,14 +136,17 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  /* El idioma sale de la cookie de preferencia y, si no hay, del navegador.
-     Resolverlo en el servidor evita el parpadeo de ver inglés y que salte a
-     español tras hidratar. */
+  /* Precedencia: la URL (`?lang`, que proxy.ts pasa en una cabecera interna;
+     provisional, HERO.md › 5.1), la cookie de preferencia y, si no hay, el
+     idioma del navegador. Resolverlo en el servidor deja `<html lang>` y el
+     texto correctos en el HTML inicial, sin parpadeo de un idioma a otro tras
+     hidratar. */
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
-  const lang = resolveLang(
-    cookieStore.get(LANG_COOKIE)?.value,
-    headerStore.get("accept-language"),
-  );
+  const lang = resolveLang({
+    url: headerStore.get(LANG_HEADER),
+    cookie: cookieStore.get(LANG_COOKIE)?.value,
+    acceptLanguage: headerStore.get("accept-language"),
+  });
 
   return (
     <html

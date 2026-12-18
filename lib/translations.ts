@@ -17,10 +17,14 @@ export const en = {
     mailSubject: "Discovery call",
   },
   hero: {
-    /* El titular va en dos tonos: `headline` en tinta y `headlineRest` en gris. */
-    headline: "Software",
-    headlineRest: "built to fit.",
-    lead: "Web apps, internal tools and integrations designed around your workflows. From the first call, you talk to a founder.",
+    /* El titular va en dos tonos y en dos bloques: `headline` en tinta y
+       `headlineRest` en gris. Los espacios de no separación (\u00A0) evitan
+       que «de», «a» y «to» queden solos al final de una línea. `lead` no se
+       pinta en el hero: es el texto de muestra de `text-lead` en
+       /design-system. */
+    headline: "Software engineering,",
+    headlineRest: "end to\u00A0end.",
+    lead: "Product, integrations, cloud, data and AI, engineered by one team. From the first call, you talk to a founder.",
     founder: "You talk to a founder",
     cta: "Book a discovery call",
   },
@@ -175,7 +179,7 @@ export const en = {
     emailCta: "Write to us",
     copy: "Copy",
     copied: "Copied",
-    tagline: "Custom Software Studio · Latin America",
+    tagline: "Software Engineering Studio · Latin America",
     status: "Launching soon",
   },
 };
@@ -191,9 +195,9 @@ export const es: typeof en = {
     mailSubject: "Llamada de descubrimiento",
   },
   hero: {
-    headline: "Software",
-    headlineRest: "a\u00A0la medida.",
-    lead: "Aplicaciones web, herramientas internas e integraciones diseñadas alrededor de tus procesos. Desde la primera llamada hablas con un fundador.",
+    headline: "Ingeniería de\u00A0software,",
+    headlineRest: "de\u00A0principio a\u00A0fin.",
+    lead: "Producto, integraciones, cloud, datos e IA, con un solo equipo de ingeniería. Desde la primera llamada hablas con un fundador.",
     founder: "Hablas con un fundador",
     cta: "Agendar una llamada",
   },
@@ -348,7 +352,7 @@ export const es: typeof en = {
     emailCta: "Escríbenos",
     copy: "Copiar",
     copied: "Copiado",
-    tagline: "Estudio de Software a Medida · Latinoamérica",
+    tagline: "Estudio de Ingeniería de Software · Latinoamérica",
     status: "Muy pronto",
   },
 };

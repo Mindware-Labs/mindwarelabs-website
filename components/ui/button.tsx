@@ -6,9 +6,12 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 /* Alineado con DESIGN.md › Components › Buttons.
-   - Primario en tinta: la acción principal, una por vista.
+   - Primario en tinta: la acción principal de las vistas sin acción de
+     conversión, una por vista.
    - Secundario en morado de marca: sólido (`secondary`) o suave (`soft`,
-     tinte morado con texto morado). El morado nunca va en el primario.
+     tinte morado con texto morado). La acción de conversión (agendar la
+     llamada) va en `secondary` y es la única acción sólida de su vista. El
+     morado nunca va en el primario.
    - Todas las variantes llevan un borde de 1px (transparente si no se ve),
      así que a igual tamaño miden lo mismo.
    - Tamaños: el relleno horizontal es ~0.4 × el alto y se recorta 4px del

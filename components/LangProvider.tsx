@@ -22,8 +22,11 @@ export function LangProvider({
   messages = MESSAGES,
 }: {
   children: React.ReactNode;
-  /* Idioma resuelto en el servidor: cookie de preferencia si existe, si no el
-     del navegador (Accept-Language). */
+  /* Idioma resuelto en el servidor (lib/detect-lang.ts › resolveLang): el de
+     la URL (`?lang`, provisional; HERO.md › 5.1), si no la cookie de
+     preferencia y, si no hay, el del navegador (Accept-Language). Hoy no hay
+     selector en la página; `setLang` y la cookie se quedan para el de la app
+     final. */
   initialLang?: Lang;
   /* Solo para vistas de prueba (app/dev): otro diccionario con la misma forma,
      p. ej. el de textos largos de /dev/hero-stress. */

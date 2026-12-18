@@ -1,6 +1,6 @@
 ---
 name: Mindware Labs
-description: Sitio del estudio de software a medida Mindware Labs. Tinta como color principal y el morado de marca como secundario, sobre fondo claro.
+description: Sitio del estudio de ingeniería de software Mindware Labs. Tinta como color principal y el morado de marca como secundario, sobre fondo claro.
 colors:
   background: "#FFFFFF"
   foreground: "#1E1B22"
@@ -218,15 +218,15 @@ Este documento fija los fundamentos: color, tipografía, espaciado, rejilla, for
 
 **Creative North Star: "La especificación anotada"**
 
-Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y la acción principal hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor: es el color secundario de la marca y aparece en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. Acompaña a la tinta y nunca ocupa el fondo.
+Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y los titulares hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor, que marca dónde actuar: es el color secundario de la marca y aparece en la acción de conversión (agendar la llamada), en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. Acompaña a la tinta y nunca ocupa el fondo.
 
-La claridad manda sobre la impresión. El sitio le habla a quien decide comprar software a medida, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.
+La claridad manda sobre la impresión. El sitio le habla a quien decide la compra de software en su empresa, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.
 
 Se rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal y del fondo, y pasa a ser el secundario (decisión del 2026-12-17).
 
 **Key Characteristics:**
-- Tinta casi negra (#1E1B22) como color principal: texto, acción principal y tramos oscuros.
-- Morado de marca como color secundario: botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.
+- Tinta casi negra (#1E1B22) como color principal: texto, titulares, botón principal (`default`) y tramos oscuros.
+- Morado de marca como color secundario: la acción de conversión (agendar la llamada), botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.
 - Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.
 - Space Grotesk en todo (titulares, texto, botones y navegación); Space Mono solo para datos, medidas y código.
 - Plano: bordes y capas tonales; una única sombra, reservada para lo que flota.
@@ -243,9 +243,9 @@ Dos tintas: los neutros teñidos con el tono de la tinta de marca hacen el traba
 
 ### Secondary
 
-El morado de marca es el color secundario. Tiene dos familias de roles: `secondary` para los rellenos (botón secundario sólido, botón `soft`, chips y estados seleccionados) y `accent` para el morado de línea (texto morado, subrayado de enlaces, foco y marcadores finos).
+El morado de marca es el color secundario. Tiene dos familias de roles: `secondary` para los rellenos (botón de conversión y secundario sólido, botón `soft`, chips y estados seleccionados) y `accent` para el morado de línea (texto morado, subrayado de enlaces, foco y marcadores finos).
 
-- **Amatista** (#7A3A8E, `plum-500`, el AMETHYST de marca): `secondary` (relleno del botón secundario, con texto blanco), `accent`, `ring` e `info`.
+- **Amatista** (#7A3A8E, `plum-500`, el AMETHYST de marca): `secondary` (relleno del botón `secondary`, el de la acción de conversión, con texto blanco), `accent`, `ring` e `info`.
 - **Morado Mindware** (#522566, `plum-700`, el PURPLE de marca): `secondary-hover`, `secondary-soft-foreground` y `accent-hover`.
 - **Niebla** (#F8EDFB, `plum-50`, MIST): `secondary-soft`, fondo del botón `soft` y de lo seleccionado.
 - **Lavanda** (#EADFF0, `plum-100`, LAVENDER): `secondary-border` y `secondary-soft-hover`.
@@ -292,6 +292,22 @@ El WARNING de la guía de marca (#B7791F) no se usa en la web: como texto sobre 
 
 Una sección con `className="dark"` remapea todos los roles; el marcado de dentro no cambia. Valores en oscuro: `background` ink-900 · `card` y `muted` ink-800 · `foreground` ink-25 · `muted-foreground` ink-300 · `subtle-foreground` ink-350 · `primary` ink-25 con texto ink-900 y hover ink-100 · `secondary` plum-450 con texto blanco y hover plum-500 · `secondary-soft` #321F38 con hover #3E2745, texto plum-200 y borde #5F3C69 (hover #754A82) · `accent` plum-300 con texto ink-900 y hover plum-200 · `info-soft` ink-850 · `border` ink-700 · `border-strong` ink-600 · `input` ink-500 · `ring` plum-200 · `selection` plum-700 con texto blanco.
 
+### Sistema de tres colores del hero
+
+Decisión del equipo (2026-12-17; detalle en [HERO.md](HERO.md) › 1.1). El hero de la home se construye con tres colores y nada más: uno de fondo, uno de estructura y un solo acento. El acento señala porque todo lo demás es neutro; si aparece en muchos sitios, deja de señalar. No se crea ningún token: los tres salen de roles que ya existen.
+
+| Papel | Color | Rol | Peso aproximado | Dónde va |
+|---|---|---|---|---|
+| Fondo | Papel #F5F4F7 | `muted` (`ink-50`) | 60% | Fondo de la sección y de la imagen |
+| Estructura | Tinta #1E1B22 | `foreground` (`ink-900`) | 30% | Titular, frase de prueba y placas oscuras del objeto |
+| Acento | Amatista #7A3A8E | `secondary` / `accent` (`plum-500`) | 10% | Solo en dos puntos: la placa amatista del objeto y el botón de la llamada |
+
+- **El acento va en la acción.** Así el ojo va del objeto al botón por el mismo color. El botón es `Button` `secondary`, tamaño `lg`. En ningún otro punto del hero hay morado; el contorno de foco es morado por sistema y no cuenta.
+- **El titular no lleva morado.** Primera línea en `foreground` y segunda en `muted-foreground`.
+- **No cuentan como colores** el blanco (placa de cerámica y texto sobre el acento) y el gris #5B5563 (`muted-foreground`): son tonos del papel y de la tinta. El logo usa el tono oscuro del mismo morado (#522566), que es también el hover del acento.
+
+Contraste calculado (WCAG 2.2): blanco sobre amatista (botón en reposo), 7.4:1; blanco sobre #522566 (botón en hover), 11.6:1; amatista sobre el papel, 6.8:1; tinta sobre el papel, 15.5:1; gris sobre el papel (segunda línea del titular), 6.6:1.
+
 ### Contraste verificado
 
 Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en texto, 3:1 en texto grande, bordes de campos e indicadores de foco.
@@ -304,7 +320,7 @@ Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en te
 | `accent` como texto sobre `background` / `muted` | 7.4 / 6.8 | 6.7 / 5.4 |
 | `primary-foreground` sobre `primary` / `primary-hover` | 17.0 / 13.7 | 16.3 / 14.1 |
 | `accent-foreground` sobre `accent` / `accent-hover` | 7.4 / 11.6 | 6.7 / 9.7 |
-| `secondary-foreground` sobre `secondary` / `secondary-hover` (botón secundario) | 7.4 / 11.6 | 5.2 / 7.4 |
+| `secondary-foreground` sobre `secondary` / `secondary-hover` (botón `secondary`) | 7.4 / 11.6 | 5.2 / 7.4 |
 | `secondary` (relleno) sobre `background` | 7.4 | 3.3 |
 | `secondary-soft-foreground` sobre `secondary-soft` / `secondary-soft-hover` (botón `soft`) | 10.2 / 9.0 | 8.6 / 7.6 |
 | Deshabilitado: `subtle-foreground` sobre `muted` | 4.7 | 5.1 |
@@ -317,9 +333,9 @@ Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en te
 
 ### Named Rules
 
-**La regla de la tinta.** Todo lo estructural es tinta: texto, botón principal, iconos, bordes y tramos oscuros. El morado aparece cuando algo es secundario, está seleccionado o señala; si no, es tinta.
+**La regla de la tinta.** Todo lo estructural es tinta: texto, titulares, botón principal (`default`), iconos, bordes y tramos oscuros. El morado aparece cuando algo convierte, es secundario, está seleccionado o señala; si no, es tinta.
 
-**La regla del secundario.** El morado es el color secundario: acompaña a la tinta y nunca la sustituye. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. Prohibido: fondos de sección morados, el botón principal en morado, degradados y párrafos en morado. En un grupo de acciones hay como mucho un primario y un secundario sólido; el resto va en `soft`, contorno, fantasma o enlace.
+**La regla del secundario.** El morado es el color secundario: acompaña a la tinta y nunca la sustituye en lo estructural. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. La acción de conversión del sitio (agendar la llamada) va en `secondary` y es la única acción sólida de su vista: el resto de acciones de esa vista va en `soft`, contorno, fantasma o enlace (decisión del 2026-12-17). En las vistas sin esa acción, `default` (tinta) es el botón principal y hay como mucho un primario y un secundario sólido por grupo de acciones. Prohibido: fondos de sección morados, titulares y párrafos en morado, y degradados.
 
 **La regla de la paleta cerrada.** La paleta por defecto de Tailwind está desactivada (`--color-*: initial`): `bg-gray-500` o `text-purple-600` no existen. Los componentes usan roles (`bg-primary`, `text-muted-foreground`) y nunca hex ni valores arbitrarios de color. Las primitivas (`ink-*`, `plum-*`) solo aparecen en `app/globals.css` y en casos sin rol equivalente.
 
@@ -415,15 +431,15 @@ El relleno horizontal es ~0.4 × el alto. Del lado de un icono se recortan 4px (
 
 | Variante | Reposo | Hover | Uso |
 |---|---|---|---|
-| `default` (primario) | `primary`, texto `primary-foreground` | `primary-hover` | La acción principal. Una por vista |
-| `secondary` | `secondary` (morado de marca), texto `secondary-foreground` | `secondary-hover` | La segunda acción, junto al primario. Como mucho una por grupo de acciones |
+| `default` (primario) | `primary`, texto `primary-foreground` | `primary-hover` | La acción principal de las vistas sin acción de conversión. Una por vista; ninguna en la vista que tiene la acción de conversión |
+| `secondary` | `secondary` (morado de marca), texto `secondary-foreground` | `secondary-hover` | La acción de conversión (agendar la llamada), sola como acción sólida de su vista. En las vistas sin ella, la segunda acción junto al primario, como mucho una por grupo de acciones |
 | `soft` | `secondary-soft`, texto `secondary-soft-foreground`, borde `secondary-border` | `secondary-soft-hover`, borde `secondary-border-hover` | Acciones secundarias repetidas o de menos peso (en tarjetas, listas, filtros) |
 | `outline` | Transparente, borde `border-strong` | Tinta al 6% (`bg-foreground/6`) | Acciones terciarias y barras de herramientas |
 | `ghost` | Transparente | Tinta al 6% | Cancelar; acciones dentro de otros componentes |
 | `destructive` | Transparente, texto `error`, borde `error-border` | `error` al 8% | Acciones irreversibles, siempre con confirmación |
 | `link` | Texto `foreground` con subrayado `accent` de 1px, sin alto ni relleno | Texto `accent` | Acciones que se leen como enlace |
 
-El primario es tinta y el secundario es el morado de marca: así el morado tiene un papel fijo en la jerarquía sin competir con la acción principal. `soft` es la versión de menos peso del secundario. Los hovers con tinta al 6% funcionan sobre cualquier superficie (`background`, `muted`, `card` y tramos oscuros).
+La acción de conversión va en morado sólido y es la única acción sólida de su vista: así la acción que más le importa al sitio es la primera que se ve y el ojo la encuentra sin buscar (decisión del 2026-12-17). En las vistas sin esa acción manda la tinta: `default` es la acción principal y el morado la acompaña como secundario, sin competir con ella. `soft` es la versión de menos peso del secundario. Los hovers con tinta al 6% funcionan sobre cualquier superficie (`background`, `muted`, `card` y tramos oscuros).
 
 **Estados**
 
@@ -472,7 +488,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Pendientes
 
-`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. Hay una cabecera discreta (logo e idioma, sin botón: la acción de la vista es la del hero) en `components/site/SiteHeader.tsx`; la navegación completa y el pie de página todavía no existen.
+`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. Hay una cabecera discreta, solo con el logo (sin botón de idioma ni de acción: la acción de la vista es la del hero), en `components/site/SiteHeader.tsx`. En esta versión el idioma se elige por la URL (`?lang=es` o `?lang=en`); es provisional y la app final tendrá su propio selector (decisión del 2026-12-17; ver PRODUCT.md › Users). La navegación completa y el pie de página todavía no existen.
 
 ## Do's and Don'ts
 
@@ -481,7 +497,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 - **Do** usar las utilidades de rol tipográfico (`text-display`, `text-headline`, `text-title`, `text-lead`, `text-body`, `text-body-sm`, `text-label`, `text-caption`, `text-data`) en todo código nuevo.
 - **Do** maquetar con `page-container`, `page-grid`, `py-section`, `px-gutter` y `gap-grid`.
 - **Do** marcar los tramos oscuros con `className="dark"` y dejar que los roles se remapeen solos.
-- **Do** mantener una sola acción principal (`primary`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.
+- **Do** poner la acción de conversión (agendar la llamada) en `Button` `secondary` y dejarla como única acción sólida de su vista. En las vistas sin ella, mantener una sola acción principal (`default`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.
 - **Do** usar `Button` y `Alert` de `components/ui` para acciones y avisos, en lugar de recrear sus estilos a mano.
 - **Do** comprobar el contraste de cualquier par nuevo (4.5:1 en texto y 3:1 en bordes de campo y foco) antes de añadirlo.
 - **Do** probar cada pantalla en inglés y en español, a 375px y en escritorio.
@@ -489,12 +505,13 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Don't:
 - **Don't** escribir hex, `rgb()` ni colores arbitrarios (`bg-[#...]`) en componentes.
-- **Don't** usar el morado como fondo de sección, en el botón principal ni en párrafos.
+- **Don't** usar el morado como fondo de sección, en titulares ni en párrafos.
 - **Don't** usar degradados de color ni texto con degradado.
 - **Don't** poner etiquetas o antetítulos encima de los titulares, ni números de sección decorativos.
 - **Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.
 - **Don't** poner barras de color en un solo lado de una caja.
-- **Don't** atenuar con opacidad un control deshabilitado ni poner el morado en el botón principal.
+- **Don't** atenuar con opacidad un control deshabilitado.
+- **Don't** poner la acción de conversión en tinta ni acompañarla de otra acción sólida (`default` u otro `secondary`) en la misma vista.
 - **Don't** añadir familias tipográficas ni pesos fuera de la lista (Space Grotesk 400/500 y 600 en `AlertTitle`, Space Mono 400).
 - **Don't** usar los tamaños genéricos de Tailwind (`text-sm`, `text-xl`…) en código nuevo; existen solo por compatibilidad con `components/ui`.
 - **Don't** usar Space Mono como adorno "técnico" (etiquetas, antetítulos, titulares, botones); solo para datos, medidas y código, y sin inventar cifras para usarla.

@@ -331,16 +331,16 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "La acción principal de la vista, en tinta. Una por vista.",
-      "html": "<button class=\"ds-btn-primary\">Agendar llamada</button>",
+      "description": "La acción principal de las vistas sin acción de conversión, en tinta. Una por vista; ninguna en la vista que tiene la acción de conversión.",
+      "html": "<button class=\"ds-btn-primary\">Ver el proceso</button>",
       "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#1E1B22; color:#FFFFFF; } .ds-btn-primary:hover { background:#302C35; } .ds-btn-primary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-primary:active { scale:0.97; } .ds-btn-primary:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "La segunda acción, en el morado de marca. Como mucho una por grupo de acciones.",
-      "html": "<button class=\"ds-btn-secondary\">Ver el proceso</button>",
+      "description": "La acción de conversión (agendar la llamada), en el morado de marca, sola como acción sólida de su vista. En las vistas sin ella, la segunda acción junto al primario, como mucho una por grupo de acciones.",
+      "html": "<button class=\"ds-btn-secondary\">Agendar llamada</button>",
       "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#7A3A8E; color:#FFFFFF; } .ds-btn-secondary:hover { background:#522566; } .ds-btn-secondary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-secondary:active { scale:0.97; } .ds-btn-secondary:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
@@ -410,10 +410,10 @@
   ],
   "narrative": {
     "northStar": "La especificación anotada",
-    "overview": "Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y la acción principal hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor: es el color secundario de la marca y aparece en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. Acompaña a la tinta y nunca ocupa el fondo.\n\nLa claridad manda sobre la impresión. El sitio le habla a quien decide comprar software a medida, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.\n\nSe rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal y del fondo, y pasa a ser el secundario (decisión del 2026-12-17).",
+    "overview": "Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y los titulares hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor, que marca dónde actuar: es el color secundario de la marca y aparece en la acción de conversión (agendar la llamada), en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. Acompaña a la tinta y nunca ocupa el fondo.\n\nLa claridad manda sobre la impresión. El sitio le habla a quien decide la compra de software en su empresa, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.\n\nSe rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal y del fondo, y pasa a ser el secundario (decisión del 2026-12-17).",
     "keyCharacteristics": [
-      "Tinta casi negra (#1E1B22) como color principal: texto, acción principal y tramos oscuros.",
-      "Morado de marca como color secundario: botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.",
+      "Tinta casi negra (#1E1B22) como color principal: texto, titulares, botón principal (`default`) y tramos oscuros.",
+      "Morado de marca como color secundario: la acción de conversión (agendar la llamada), botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.",
       "Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.",
       "Space Grotesk en todo (titulares, texto, botones y navegación); Space Mono solo para datos, medidas y código.",
       "Plano: bordes y capas tonales; una única sombra, reservada para lo que flota.",
@@ -422,12 +422,12 @@
     "rules": [
       {
         "name": "La regla de la tinta",
-        "body": "Todo lo estructural es tinta: texto, botón principal, iconos, bordes y tramos oscuros. El morado aparece cuando algo es secundario, está seleccionado o señala; si no, es tinta.",
+        "body": "Todo lo estructural es tinta: texto, titulares, botón principal (`default`), iconos, bordes y tramos oscuros. El morado aparece cuando algo convierte, es secundario, está seleccionado o señala; si no, es tinta.",
         "section": "colors"
       },
       {
         "name": "La regla del secundario",
-        "body": "El morado es el color secundario: acompaña a la tinta y nunca la sustituye. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. Prohibido: fondos de sección morados, el botón principal en morado, degradados y párrafos en morado. En un grupo de acciones hay como mucho un primario y un secundario sólido; el resto va en `soft`, contorno, fantasma o enlace.",
+        "body": "El morado es el color secundario: acompaña a la tinta y nunca la sustituye en lo estructural. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. La acción de conversión del sitio (agendar la llamada) va en `secondary` y es la única acción sólida de su vista: el resto de acciones de esa vista va en `soft`, contorno, fantasma o enlace (decisión del 2026-12-17). En las vistas sin esa acción, `default` (tinta) es el botón principal y hay como mucho un primario y un secundario sólido por grupo de acciones. Prohibido: fondos de sección morados, titulares y párrafos en morado, y degradados.",
         "section": "colors"
       },
       {
@@ -461,7 +461,7 @@
       "**Do** usar las utilidades de rol tipográfico (`text-display`, `text-headline`, `text-title`, `text-lead`, `text-body`, `text-body-sm`, `text-label`, `text-caption`, `text-data`) en todo código nuevo.",
       "**Do** maquetar con `page-container`, `page-grid`, `py-section`, `px-gutter` y `gap-grid`.",
       "**Do** marcar los tramos oscuros con `className=\"dark\"` y dejar que los roles se remapeen solos.",
-      "**Do** mantener una sola acción principal (`primary`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.",
+      "**Do** poner la acción de conversión (agendar la llamada) en `Button` `secondary` y dejarla como única acción sólida de su vista. En las vistas sin ella, mantener una sola acción principal (`default`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.",
       "**Do** usar `Button` y `Alert` de `components/ui` para acciones y avisos, en lugar de recrear sus estilos a mano.",
       "**Do** comprobar el contraste de cualquier par nuevo (4.5:1 en texto y 3:1 en bordes de campo y foco) antes de añadirlo.",
       "**Do** probar cada pantalla en inglés y en español, a 375px y en escritorio.",
@@ -469,12 +469,13 @@
     ],
     "donts": [
       "**Don't** escribir hex, `rgb()` ni colores arbitrarios (`bg-[#...]`) en componentes.",
-      "**Don't** usar el morado como fondo de sección, en el botón principal ni en párrafos.",
+      "**Don't** usar el morado como fondo de sección, en titulares ni en párrafos.",
       "**Don't** usar degradados de color ni texto con degradado.",
       "**Don't** poner etiquetas o antetítulos encima de los titulares, ni números de sección decorativos.",
       "**Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.",
       "**Don't** poner barras de color en un solo lado de una caja.",
-      "**Don't** atenuar con opacidad un control deshabilitado ni poner el morado en el botón principal.",
+      "**Don't** atenuar con opacidad un control deshabilitado.",
+      "**Don't** poner la acción de conversión en tinta ni acompañarla de otra acción sólida (`default` u otro `secondary`) en la misma vista.",
       "**Don't** añadir familias tipográficas ni pesos fuera de la lista (Space Grotesk 400/500 y 600 en `AlertTitle`, Space Mono 400).",
       "**Don't** usar los tamaños genéricos de Tailwind (`text-sm`, `text-xl`…) en código nuevo; existen solo por compatibilidad con `components/ui`.",
       "**Don't** usar Space Mono como adorno \"técnico\" (etiquetas, antetítulos, titulares, botones); solo para datos, medidas y código, y sin inventar cifras para usarla.",
