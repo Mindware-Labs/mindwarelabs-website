@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLang, LANG_HEADER, LANG_PARAM } from "@/lib/detect-lang";
 
-/* Idioma por la URL, provisional (HERO.md › 5.1). Un layout no recibe los
+/* Idioma por la URL, provisional. Un layout no recibe los
    parámetros de la URL, así que aquí se lee `?lang` y se pasa al layout como
    cabecera de la petición; app/layout.tsx la resuelve con la precedencia URL →
    cookie → Accept-Language y pinta ya el idioma correcto en el HTML inicial.
@@ -27,16 +27,14 @@ export function proxy(request: NextRequest) {
    ignora variables):
    1. Las páginas. Fuera quedan los estáticos de Next (_next/static,
       _next/image), cualquier ruta con extensión (imágenes, favicon, media,
-      manifest, robots.txt, sitemap.xml), la imagen de Open Graph (ruta de
-      metadatos sin extensión) y el POST de desarrollo /dev/hero-render/save:
-      cuando el proxy casa, Next copia el cuerpo de la petición con un tope de
-      10 MB y lo truncaría.
+      manifest, robots.txt, sitemap.xml) y la imagen de Open Graph (ruta de
+      metadatos sin extensión).
    2. Cualquier ruta que llegue con la cabecera interna, para borrarla también
       donde la entrada 1 no llega (por ejemplo, el 404 de una ruta con punto).
       La clave tiene que coincidir con LANG_HEADER. */
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|opengraph-image|dev/hero-render/save|.*\\..*).*)",
+    "/((?!_next/static|_next/image|opengraph-image|.*\\..*).*)",
     { source: "/:path*", has: [{ type: "header", key: "x-mwl-lang" }] },
   ],
 };

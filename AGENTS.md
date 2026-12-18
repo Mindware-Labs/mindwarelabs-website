@@ -14,7 +14,7 @@ Antes de crear o tocar cualquier interfaz, lee:
 
 - [DESIGN.md](DESIGN.md): la fuente de verdad visual (color, tipografía, espaciado, rejilla, forma, elevación, componentes y reglas). Si algo de aquí choca con DESIGN.md, manda DESIGN.md.
 - [PRODUCT.md](PRODUCT.md): público, propósito, voz y qué datos están verificados.
-- [HERO.md](HERO.md): solo si tocas el hero de la home. Brief, especificación, criterios y prompts de imagen; marca qué está aprobado y qué sigue pendiente.
+- [PROMPTS.md](PROMPTS.md): solo si produces imagen (heroes, secciones, texturas) o rehaces botones y avisos. Prompts curados, parámetros y posproducción; no aprueba ninguna imagen.
 
 Los tokens viven en `app/globals.css`. El muestrario vivo está en `/design-system` (solo con `next dev`; en producción responde 404). `.impeccable/design.json` es el archivo complementario de DESIGN.md para la skill `impeccable` y se regenera con él.
 

@@ -14,7 +14,7 @@ Quien decide la compra de software en una empresa —dueños, gerentes de operac
 
 El sitio habla por igual a empresas de Estados Unidos (en inglés) y de República Dominicana y Latinoamérica (en español). Ningún idioma tiene prioridad: el idioma inicial lo decide la cookie de preferencia y, si no existe, el navegador (confirmado con el equipo, 2026-12-17).
 
-En esta versión la URL va primero y no hay botón de idioma: `?lang=es` o `?lang=en` decide el idioma de esa carga y no escribe la cookie. Si el parámetro falta o no es válido, se aplica la cookie y después el navegador. Es provisional: la app final tendrá su propio selector de idioma y este mecanismo se retirará (decisión del equipo, 2026-12-17; detalle en HERO.md › 5.1).
+En esta versión la URL va primero y no hay botón de idioma: `?lang=es` o `?lang=en` decide el idioma de esa carga y no escribe la cookie. Si el parámetro falta o no es válido, se aplica la cookie y después el navegador. Es provisional: la app final tendrá su propio selector de idioma y este mecanismo se retirará (decisión del equipo, 2026-12-17).
 
 ## Product Purpose
 

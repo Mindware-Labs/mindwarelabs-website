@@ -11,6 +11,11 @@ export const en = {
     cta: "Book a call",
     home: "Mindware Labs, home",
     switchLang: "Español",
+    /* Navegación del hero. Las tres opciones son de relleno: todavía no
+       enlazan a nada. */
+    label: "Main",
+    menu: "Menu",
+    placeholders: ["Option 1", "Option 2", "Option 3"],
   },
   /* Hoy la llamada se agenda por correo; este es el asunto que llega. */
   contact: {
@@ -19,14 +24,21 @@ export const en = {
   hero: {
     /* El titular va en dos tonos y en dos bloques: `headline` en tinta y
        `headlineRest` en gris. Los espacios de no separación (\u00A0) evitan
-       que «de», «a» y «to» queden solos al final de una línea. `lead` no se
-       pinta en el hero: es el texto de muestra de `text-lead` en
-       /design-system. */
+       que «de», «a» y «to» queden solos al final de una línea. `lead` es la
+       línea de apoyo bajo el titular (y la muestra de `text-lead` en
+       /design-system). `cards` es la variante con tarjetas de servicio, hoy
+       sin pintar; su texto es un borrador sacado de la lista de servicios. */
     headline: "Software engineering,",
     headlineRest: "end to\u00A0end.",
-    lead: "Product, integrations, cloud, data and AI, engineered by one team. From the first call, you talk to a founder.",
+    lead: "We design and build web and mobile products, integrations, cloud platforms, and data and\u00A0AI solutions.",
     founder: "You talk to a founder",
     cta: "Book a discovery call",
+    servicesLabel: "Services",
+    cards: [
+      { title: "Web and mobile products", body: "Apps and internal tools." },
+      { title: "Integrations and automation", body: "APIs, systems and workflows, connected." },
+      { title: "Cloud, data and\u00A0AI", body: "Platforms, data and models in production." },
+    ],
   },
   trust: {
     eyebrow: "Proven results across projects & industries",
@@ -190,6 +202,9 @@ export const es: typeof en = {
     cta: "Agendar llamada",
     home: "Mindware Labs, inicio",
     switchLang: "English",
+    label: "Principal",
+    menu: "Menú",
+    placeholders: ["Opción 1", "Opción 2", "Opción 3"],
   },
   contact: {
     mailSubject: "Llamada de descubrimiento",
@@ -197,9 +212,15 @@ export const es: typeof en = {
   hero: {
     headline: "Ingeniería de\u00A0software,",
     headlineRest: "de\u00A0principio a\u00A0fin.",
-    lead: "Producto, integraciones, cloud, datos e IA, con un solo equipo de ingeniería. Desde la primera llamada hablas con un fundador.",
+    lead: "Diseñamos y construimos producto web y\u00A0móvil, integraciones, plataformas cloud y soluciones de datos e\u00A0IA.",
     founder: "Hablas con un fundador",
     cta: "Agendar una llamada",
+    servicesLabel: "Servicios",
+    cards: [
+      { title: "Producto web y\u00A0móvil", body: "Aplicaciones y herramientas internas." },
+      { title: "Integraciones y\u00A0automatización", body: "APIs, sistemas y procesos conectados." },
+      { title: "Cloud, datos e\u00A0IA", body: "Plataformas, datos y modelos en producción." },
+    ],
   },
   trust: {
     eyebrow: "Resultados comprobados en proyectos e industrias",

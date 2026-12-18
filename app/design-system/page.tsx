@@ -72,7 +72,7 @@ const STATES = [
 ] as const;
 
 /* La etiqueta de agendar va en el secundario: la acción de conversión es el
-   morado sólido (HERO.md › 6.1). El primario lleva una etiqueta neutra. */
+   morado sólido (DESIGN.md › Buttons). El primario lleva una etiqueta neutra. */
 const BUTTON_ROWS = [
   { variant: "default", name: "Primario", label: "Continuar" },
   { variant: "secondary", name: "Secundario", label: es.nav.cta },

@@ -292,22 +292,6 @@ El WARNING de la guía de marca (#B7791F) no se usa en la web: como texto sobre 
 
 Una sección con `className="dark"` remapea todos los roles; el marcado de dentro no cambia. Valores en oscuro: `background` ink-900 · `card` y `muted` ink-800 · `foreground` ink-25 · `muted-foreground` ink-300 · `subtle-foreground` ink-350 · `primary` ink-25 con texto ink-900 y hover ink-100 · `secondary` plum-450 con texto blanco y hover plum-500 · `secondary-soft` #321F38 con hover #3E2745, texto plum-200 y borde #5F3C69 (hover #754A82) · `accent` plum-300 con texto ink-900 y hover plum-200 · `info-soft` ink-850 · `border` ink-700 · `border-strong` ink-600 · `input` ink-500 · `ring` plum-200 · `selection` plum-700 con texto blanco.
 
-### Sistema de tres colores del hero
-
-Decisión del equipo (2026-12-17; detalle en [HERO.md](HERO.md) › 1.1). El hero de la home se construye con tres colores y nada más: uno de fondo, uno de estructura y un solo acento. El acento señala porque todo lo demás es neutro; si aparece en muchos sitios, deja de señalar. No se crea ningún token: los tres salen de roles que ya existen.
-
-| Papel | Color | Rol | Peso aproximado | Dónde va |
-|---|---|---|---|---|
-| Fondo | Papel #F5F4F7 | `muted` (`ink-50`) | 60% | Fondo de la sección y de la imagen |
-| Estructura | Tinta #1E1B22 | `foreground` (`ink-900`) | 30% | Titular, frase de prueba y placas oscuras del objeto |
-| Acento | Amatista #7A3A8E | `secondary` / `accent` (`plum-500`) | 10% | Solo en dos puntos: la placa amatista del objeto y el botón de la llamada |
-
-- **El acento va en la acción.** Así el ojo va del objeto al botón por el mismo color. El botón es `Button` `secondary`, tamaño `lg`. En ningún otro punto del hero hay morado; el contorno de foco es morado por sistema y no cuenta.
-- **El titular no lleva morado.** Primera línea en `foreground` y segunda en `muted-foreground`.
-- **No cuentan como colores** el blanco (placa de cerámica y texto sobre el acento) y el gris #5B5563 (`muted-foreground`): son tonos del papel y de la tinta. El logo usa el tono oscuro del mismo morado (#522566), que es también el hover del acento.
-
-Contraste calculado (WCAG 2.2): blanco sobre amatista (botón en reposo), 7.4:1; blanco sobre #522566 (botón en hover), 11.6:1; amatista sobre el papel, 6.8:1; tinta sobre el papel, 15.5:1; gris sobre el papel (segunda línea del titular), 6.6:1.
-
 ### Contraste verificado
 
 Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en texto, 3:1 en texto grande, bordes de campos e indicadores de foco.
@@ -488,7 +472,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Pendientes
 
-`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. Hay una cabecera discreta, solo con el logo (sin botón de idioma ni de acción: la acción de la vista es la del hero), en `components/site/SiteHeader.tsx`. En esta versión el idioma se elige por la URL (`?lang=es` o `?lang=en`); es provisional y la app final tendrá su propio selector (decisión del 2026-12-17; ver PRODUCT.md › Users). La navegación completa y el pie de página todavía no existen.
+`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La cabecera vive dentro del hero de la home (`components/home/Hero.tsx`), en el mismo tramo oscuro: logo blanco, tres opciones de navegación de relleno (`nav.placeholders`) y menú en móvil; sin botón de idioma ni de acción, porque la acción de la vista es la del hero. La imagen del hero (`public/media/hero/draft-*.webp`) es un borrador. En esta versión el idioma se elige por la URL (`?lang=es` o `?lang=en`); es provisional y la app final tendrá su propio selector (decisión del 2026-12-17; ver PRODUCT.md › Users). La navegación real y el pie de página todavía no existen.
 
 ## Do's and Don'ts
 

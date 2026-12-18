@@ -1,105 +1,152 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/components/LangProvider";
 import { mailtoHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import styles from "./hero.module.css";
 
-/* La imagen es el hero: un objeto de ingeniería, cinco placas de un mismo
-   sistema en despiece vertical (HERO.md › 4). Se renderiza fuera del repo
-   (Blender, Cycles) con el fondo de la sección (`muted`, #F5F4F7) y el fundido
-   inferior ya horneados, así que no tiene bordes visibles y puede quedarse
-   anclada abajo a cualquier tamaño. Dos encuadres con el mismo objeto: ancho
-   (1.6:1) desde lg, con el objeto centrado y estrecho para que titular y botón
-   caigan sobre fondo limpio a los lados, y vertical (4:5) por debajo, encima
-   del texto. Se sirven tal cual (AVIF con WebP de respaldo) para no tocar el
-   color del fondo.
-
-   Desde lg la imagen ocupa todo el alto de la sección y su ancho sale de la
-   proporción, así que a 1024 px puede ser más ancha que la ventana. El
-   <picture> recorta ese desborde: el recorte vive en la capa de la imagen y no
-   en la sección, así que nunca corta el contorno de foco del botón.
-
-   Los valores que se afinan con la imagen definitiva (columna del titular,
-   anclaje horizontal y topes de la imagen) están juntos en hero.module.css. */
+/* Hero de la home, oscuro. Cabecera y hero comparten un mismo tramo `.dark` y
+   la imagen los llena de borde a borde: el símbolo de Mindware construido como
+   pieza, todavía en borrador (Blender, fuera del repo). El oscurecido va en la
+   propia imagen; aquí no hay velos ni degradados.
+   Dos encuadres: ancho (16:10) desde lg, con el símbolo a la derecha para que
+   el texto caiga sobre la placa, y vertical (9:16) por debajo, con el símbolo
+   arriba y el texto abajo. `withCards` añade la fila de tarjetas de servicio
+   (variante en estudio; la home no la pinta). */
 const ART = {
-  wide: { avif: "/media/hero/hero-wide.avif", webp: "/media/hero/hero-wide.webp", width: 2400, height: 1500 },
-  tall: { avif: "/media/hero/hero-tall.avif", webp: "/media/hero/hero-tall.webp", width: 900, height: 1125 },
+  wide: "/media/hero/draft-wide.webp",
+  tall: "/media/hero/draft-tall.webp",
 } as const;
-const WIDE = "(min-width: 1024px)";
 
-export function Hero() {
+export function Hero({ withCards = false }: { withCards?: boolean }) {
   const { t } = useLang();
-  const hero = t.hero;
+  const [open, setOpen] = useState(false);
 
   return (
-    <section
-      aria-labelledby="hero-title"
-      className={cn(
-        styles.hero,
-        /* Por debajo de lg la sección llega como mínimo al borde inferior de
-           la ventana (la cabecera mide h-18, 4.5rem): sin franja blanca debajo. */
-        "relative isolate min-h-[calc(100svh-4.5rem)] bg-muted pb-12",
-        "lg:h-[calc(100svh-4.5rem)] lg:min-h-[36rem] lg:pb-0",
-      )}
-    >
-      <picture className="block lg:absolute lg:inset-0 lg:overflow-hidden">
-        <source media={WIDE} type="image/avif" srcSet={ART.wide.avif} width={ART.wide.width} height={ART.wide.height} />
-        <source media={WIDE} type="image/webp" srcSet={ART.wide.webp} width={ART.wide.width} height={ART.wide.height} />
-        <source type="image/avif" srcSet={ART.tall.avif} width={ART.tall.width} height={ART.tall.height} />
+    <div className="dark relative isolate flex min-h-svh flex-col bg-background text-foreground lg:h-svh lg:min-h-160">
+      <picture className="absolute inset-0 -z-10 overflow-hidden">
+        <source media="(min-width: 1024px)" srcSet={ART.wide} width={2400} height={1500} />
         {/* Decorativa: el mensaje está en el titular. */}
         <img
-          src={ART.tall.webp}
-          width={ART.tall.width}
-          height={ART.tall.height}
+          src={ART.tall}
+          width={1080}
+          height={1920}
           alt=""
           fetchPriority="high"
           decoding="async"
-          className={cn(
-            styles.art,
-            "mx-auto block h-auto w-full max-w-(--hero-art-tall-max-w)",
-            "lg:absolute lg:bottom-0 lg:left-(--hero-art-x) lg:h-full lg:max-h-(--hero-art-max-h) lg:w-auto lg:max-w-none lg:-translate-x-1/2",
-          )}
+          className="size-full object-cover object-top lg:object-[62%_45%]"
         />
       </picture>
 
-      {/* Un solo eje a media altura de la pantalla (el relleno inferior
-          compensa la cabecera): el titular a la izquierda, en una columna
-          estrecha, y la frase y el botón a la derecha; el objeto queda entre
-          los dos. Por debajo de lg, todo en una columna bajo la imagen. */}
-      <div
-        className={cn(
-          styles.copy,
-          "relative z-10 px-gutter pt-4",
-          "lg:pointer-events-none lg:absolute lg:inset-0 lg:flex lg:items-center lg:justify-between lg:gap-grid lg:pt-0 lg:pb-18",
-        )}
-      >
-        {/* La columna estrecha la fija el tope de ancho; `min-w-min` deja que
-            la caja crezca hasta la palabra más larga si una no cabe (solo pasa
-            con textos más largos que el real), en vez de que el texto se salga
-            de la caja. */}
-        <h1 id="hero-title" className="text-display lg:pointer-events-auto lg:max-w-(--hero-title-width) lg:min-w-min">
-          <span className="block text-foreground">{hero.headline}</span>{" "}
-          <span className="block text-muted-foreground">{hero.headlineRest}</span>
-        </h1>
-        <div className="mt-8 flex flex-col items-start gap-4 lg:pointer-events-auto lg:mt-0 lg:max-w-(--hero-aside-width) lg:items-end lg:text-right">
-          <p className="text-body text-foreground">{hero.founder}</p>
-          {/* La única acción de la vista, en el morado sólido: la acción de
-              conversión va en `secondary` (HERO.md › 6.1). A todo el ancho por
-              debajo de sm. Desde lg la etiqueta puede partir línea si no cabe
-              en el bloque (solo con textos más largos que el real): el alto
-              pasa a mínimo, con los mismos 52 px del tamaño lg en una línea. */}
+      <header className="relative z-20">
+        <div className="flex h-18 items-center justify-between px-gutter">
+          <Link href="/" aria-label={t.nav.home} className="-mx-2 inline-flex h-11 items-center rounded-lg px-2">
+            <Image
+              src="/images/logos/white_logo_transparent_background.png"
+              alt=""
+              width={81}
+              height={28}
+              loading="eager"
+              className="h-7 w-auto"
+            />
+          </Link>
+
+          {/* Las tres opciones son de relleno: todavía no enlazan a nada. */}
+          <nav aria-label={t.nav.label} className="-mr-3 hidden md:block">
+            <ul className="flex items-center gap-2">
+              {t.nav.placeholders.map((label) => (
+                <li key={label}>
+                  <a
+                    href="#"
+                    className="inline-flex h-11 items-center rounded-lg px-3 text-label text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <Button
-            asChild
-            variant="secondary"
-            size="lg"
-            className="max-sm:w-full lg:h-auto lg:min-h-13 lg:py-3 lg:text-center lg:text-balance lg:whitespace-normal"
+            variant="ghost"
+            size="icon"
+            className="-mr-2.5 md:hidden"
+            aria-label={t.nav.menu}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpen((v) => !v)}
           >
-            <a href={mailtoHref(t.contact.mailSubject)}>{hero.cta}</a>
+            {open ? <X /> : <Menu />}
           </Button>
         </div>
-      </div>
-    </section>
+
+        {open ? (
+          <nav
+            id="site-menu"
+            aria-label={t.nav.label}
+            className="absolute inset-x-gutter top-full rounded-xl bg-card p-2 shadow-overlay md:hidden"
+          >
+            <ul>
+              {t.nav.placeholders.map((label) => (
+                <li key={label}>
+                  <a href="#" className="flex h-11 items-center rounded-lg px-3 text-label text-foreground">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </header>
+
+      <main className="relative z-10 flex flex-1 flex-col">
+        <section
+          aria-labelledby="hero-title"
+          className={cn(
+            "flex flex-1 flex-col justify-end px-gutter pb-10",
+            "lg:justify-center lg:pb-18",
+            withCards && "lg:pb-0",
+          )}
+        >
+          <div className="max-w-124 lg:max-w-[34%] lg:min-w-104">
+            <h1 id="hero-title" className="text-display">
+              <span className="block text-foreground">{t.hero.headline}</span>{" "}
+              <span className="block text-muted-foreground">{t.hero.headlineRest}</span>
+            </h1>
+            <p className="mt-6 text-lead text-muted-foreground">{t.hero.lead}</p>
+            <Button asChild variant="secondary" size="lg" className="mt-8 max-sm:w-full">
+              <a href={mailtoHref(t.contact.mailSubject)}>
+                {t.hero.cta}
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </a>
+            </Button>
+          </div>
+        </section>
+
+        {withCards ? (
+          <ul
+            aria-label={t.hero.servicesLabel}
+            className="grid gap-3 px-gutter pb-10 sm:grid-cols-3 lg:max-w-240 lg:gap-4 lg:pb-12"
+          >
+            {t.hero.cards.map((card) => (
+              <li
+                key={card.title}
+                className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 lg:p-5"
+              >
+                <div>
+                  <p className="text-label text-foreground">{card.title}</p>
+                  <p className="mt-1 text-caption text-muted-foreground">{card.body}</p>
+                </div>
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </main>
+    </div>
   );
 }

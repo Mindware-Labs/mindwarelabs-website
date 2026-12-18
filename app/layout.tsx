@@ -137,7 +137,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   /* Precedencia: la URL (`?lang`, que proxy.ts pasa en una cabecera interna;
-     provisional, HERO.md › 5.1), la cookie de preferencia y, si no hay, el
+     provisional), la cookie de preferencia y, si no hay, el
      idioma del navegador. Resolverlo en el servidor deja `<html lang>` y el
      texto correctos en el HTML inicial, sin parpadeo de un idioma a otro tras
      hidratar. */
