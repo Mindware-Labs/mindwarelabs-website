@@ -17,14 +17,12 @@ export const en = {
     mailSubject: "Discovery call",
   },
   hero: {
-    headline: "Software built around your operation.",
+    /* El titular va en dos tonos: `headline` en tinta y `headlineRest` en gris. */
+    headline: "Software",
+    headlineRest: "built to fit.",
     lead: "Web apps, internal tools and integrations designed around your workflows. From the first call, you talk to a founder.",
+    founder: "You talk to a founder",
     cta: "Book a discovery call",
-    video:
-      "Animation: ink spreads into the shape of an operation, a standard rectangle fails to fit it, and a piece cut to that exact shape settles into place with its interface running.",
-    pauseVideo: "Pause animation",
-    playVideo: "Play animation",
-    replayVideo: "Replay animation",
   },
   trust: {
     eyebrow: "Proven results across projects & industries",
@@ -193,16 +191,11 @@ export const es: typeof en = {
     mailSubject: "Llamada de descubrimiento",
   },
   hero: {
-    /* Espacio duro en «a la»: en español una línea no termina en una palabra
-       de una letra. El hero parte el titular por espacios normales. */
-    headline: "Software a la medida de tu operación.",
+    headline: "Software",
+    headlineRest: "a\u00A0la medida.",
     lead: "Aplicaciones web, herramientas internas e integraciones diseñadas alrededor de tus procesos. Desde la primera llamada hablas con un fundador.",
+    founder: "Hablas con un fundador",
     cta: "Agendar una llamada",
-    video:
-      "Animación: la tinta se extiende con la forma de una operación, un rectángulo estándar no encaja y una pieza cortada a esa forma exacta encaja en su sitio con su interfaz funcionando.",
-    pauseVideo: "Pausar animación",
-    playVideo: "Reproducir animación",
-    replayVideo: "Repetir animación",
   },
   trust: {
     eyebrow: "Resultados comprobados en proyectos e industrias",

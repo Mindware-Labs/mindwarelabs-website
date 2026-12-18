@@ -32,7 +32,7 @@ export default async function Page({
 
   return (
     <LangProvider initialLang={lang} messages={current === "worst" ? worst : demo}>
-      <SiteHeader />
+      <SiteHeader className="bg-muted" />
       <main>
         <Hero />
       </main>

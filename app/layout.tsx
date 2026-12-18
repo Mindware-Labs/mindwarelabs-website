@@ -1,28 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Schibsted_Grotesk } from "next/font/google";
+import { Space_Grotesk, Space_Mono } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
 import { LangProvider } from "@/components/LangProvider";
 import { LANG_COOKIE, resolveLang } from "@/lib/detect-lang";
 
-/* Tipografías del sistema (ver DESIGN.md › Typography). Ambas variables, con
-   latin-ext para el español. Inter carga además el eje óptico (opsz): ajusta el
-   dibujo al tamaño, más compacto en grande y más abierto en pequeño. */
-const inter = Inter({
-  variable: "--font-inter",
+/* Tipografías del sistema (ver DESIGN.md › Typography). next/font las
+   autoaloja en el build (ninguna petición a Google en producción) y genera un
+   respaldo con las métricas ajustadas para que el texto no salte al llegar.
+   Space Grotesk, variable (300–700) con latin-ext para el español: titulares,
+   texto, botones y navegación. */
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin", "latin-ext"],
-  axes: ["opsz"],
 });
 
-/* Respaldo propio (globals.css): el automático parte de Arial normal con
-   negrita sintética y queda un 5 % más estrecho que los titulares (600–650), así
-   que las palabras saltaban al llegar la fuente en conexiones lentas. */
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+/* Space Mono solo para datos, medidas y código. No se precarga: casi ninguna
+   página la usa y en una conexión lenta competiría con la imagen del hero. */
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
   subsets: ["latin", "latin-ext"],
-  adjustFontFallback: false,
-  /* Con comillas simples: next/font lo inserta tal cual en una cadena JS. */
-  fallback: ["'Schibsted Grotesk Fallback'"],
+  weight: "400",
+  preload: false,
 });
 
 const SITE_URL = "https://mindwarelabs.net";
@@ -89,8 +88,10 @@ export const metadata: Metadata = {
 
 /* La barra del navegador toma el color de lo que hay arriba de la página: la
    cabecera, sobre `background`. No hay modo oscuro global, así que basta uno. */
+/* El color de la barra del navegador es el de la cabecera y el hero (`muted`,
+   ink-50). Es un valor de metadatos, no puede leer el token. */
 export const viewport: Viewport = {
-  themeColor: "white",
+  themeColor: "#F5F4F7",
 };
 
 const jsonLd = {
@@ -141,7 +142,7 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${inter.variable} ${schibsted.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${spaceMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <script

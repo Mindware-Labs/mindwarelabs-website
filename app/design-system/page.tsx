@@ -105,14 +105,16 @@ const STATE_ROWS = [
 ] as const;
 
 const TYPE_ROLES = [
-  { role: "display", cls: "font-display text-display", spec: "Schibsted Grotesk 650 · 44→88px · 1.0 · −0.035em", sample: es.hero.headline },
-  { role: "headline", cls: "font-display text-headline", spec: "Schibsted Grotesk 620 · 32→56px · 1.06 · −0.03em", sample: `${en.services.heading1} ${en.services.heading2}` },
-  { role: "title", cls: "font-display text-title", spec: "Schibsted Grotesk 600 · 22→30px · 1.2 · −0.02em", sample: es.services.items[2].title },
-  { role: "lead", cls: "text-lead", spec: "Inter 400 · 18→21px · 1.55 · −0.011em", sample: es.hero.lead },
-  { role: "body", cls: "text-body", spec: "Inter 400 · 16px · 1.625 · −0.006em", sample: en.process.steps[0].description },
-  { role: "body-sm", cls: "text-body-sm", spec: "Inter 400 · 14px · 1.57", sample: es.process.steps[1].description },
-  { role: "label", cls: "text-label", spec: "Inter 500 · 15px · 1.25", sample: `${en.nav.cta} · ${es.nav.cta}` },
-  { role: "caption", cls: "text-caption text-muted-foreground", spec: "Inter 400 · 13px · 1.45", sample: es.cta.fine },
+  { role: "display", cls: "font-display text-display", spec: "Space Grotesk 500 · 40→60px (tope 64) · 1.02 · −0.04em", sample: `${es.hero.headline} ${es.hero.headlineRest}` },
+  { role: "headline", cls: "font-display text-headline", spec: "Space Grotesk 500 · 30→52px · 1.08 · −0.03em", sample: `${en.services.heading1} ${en.services.heading2}` },
+  { role: "title", cls: "font-display text-title", spec: "Space Grotesk 500 · 21→28px · 1.22 · −0.02em", sample: es.services.items[2].title },
+  { role: "lead", cls: "text-lead", spec: "Space Grotesk 400 · 18→21px · 1.5 · −0.01em", sample: es.hero.lead },
+  { role: "body", cls: "text-body", spec: "Space Grotesk 400 · 16px · 1.6 · −0.005em", sample: en.process.steps[0].description },
+  { role: "body-sm", cls: "text-body-sm", spec: "Space Grotesk 400 · 14px · 1.55", sample: es.process.steps[1].description },
+  { role: "label", cls: "text-label", spec: "Space Grotesk 500 · 15px · 1.25", sample: `${en.nav.cta} · ${es.nav.cta}` },
+  { role: "caption", cls: "text-caption text-muted-foreground", spec: "Space Grotesk 400 · 13px · 1.45", sample: es.cta.fine },
+  /* Datos reales: los contrastes medidos de DESIGN.md › Contraste verificado. */
+  { role: "data", cls: "text-data", spec: "Space Mono 400 · 14px · 1.5 · cifras tabulares", sample: "foreground 17.0:1 · muted-foreground 7.2:1 · subtle-foreground 5.1:1 · input 3.1:1" },
 ];
 
 const SPACE_STEPS = [
@@ -420,7 +422,8 @@ export default function DesignSystemPage() {
 
       <section className="page-container py-section">
         <SectionHead title="Tipografía">
-          Schibsted Grotesk para display, headline y title; Inter para todo lo demás.
+          Space Grotesk para todo: titulares, texto, botones y navegación. Space Mono solo para datos,
+          medidas y código.
         </SectionHead>
         <ul className="grid gap-10">
           {TYPE_ROLES.map((t) => (

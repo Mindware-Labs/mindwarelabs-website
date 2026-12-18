@@ -1,121 +1,76 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/components/LangProvider";
 import { mailtoHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { HeroVideo, type VideoSource } from "./HeroVideo";
 import styles from "./hero.module.css";
 
-/* Encuadres horneados por app/dev/hero-render. Constante de módulo: el video
-   elige su fuente a partir de esta lista y no debe cambiar entre renders. */
-const MEDIA = "/media/hero";
-const SOURCES: readonly VideoSource[] = [
-  /* Desde xl: escena 2:1 con el objeto a la derecha y la mitad izquierda en
-     blanco para el texto. */
-  {
-    media: "(min-width: 1280px)",
-    mp4: `${MEDIA}/hero-stage.mp4`,
-    poster: `${MEDIA}/hero-stage.webp`,
-    width: 1920,
-    height: 960,
-  },
-  {
-    media: "(min-width: 768px)",
-    mp4: `${MEDIA}/hero-wide.mp4`,
-    poster: `${MEDIA}/hero-wide.webp`,
-    width: 1600,
-    height: 1000,
-  },
-  {
-    mp4: `${MEDIA}/hero-square.mp4`,
-    poster: `${MEDIA}/hero-square.webp`,
-    width: 720,
-    height: 720,
-  },
-];
-
-/* El texto entra con la primera pintura, sin esperar a la escena: el video solo
-   puede arrancar tras hidratar y descargar, así que encadenarlos dejaba un
-   hueco muerto (en Slow 4G la escena llega ~3 s después del titular). */
-
-/* Retrasos que se acortan palabra a palabra: se lee como una ola, no como un
-   metrónomo. */
-const wordDelay = (i: number) => Math.round((70 * (1 - 0.82 ** i)) / (1 - 0.82));
-const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+/* La imagen es el hero. Se renderiza fuera del repo (Blender, Cycles) con el
+   fondo de la sección (`muted`, #F5F4F7) y el fundido inferior ya horneados, así
+   que sus bordes no se ven y puede quedarse anclada abajo a cualquier tamaño sin
+   recortar las piezas. Dos encuadres: ancho desde lg y vertical en móvil. Se
+   sirven tal cual (AVIF con WebP de respaldo) para no tocar el color del fondo.
+   El encuadre ancho (1.6:1) deja el objeto en la franja central (del 25 al 80%
+   del ancho), así que titular y botón caen sobre fondo limpio. Entre lg y xl la
+   imagen baja a 44vw y se corre un poco a la derecha: a 1024 px el titular en
+   español llega a ~305 px y el botón empieza en ~779, y el objeto queda a la
+   misma distancia de los dos sin tocar la cara lateral en sombra. */
+const ART = {
+  wide: { avif: "/media/hero/hero-wide.avif", webp: "/media/hero/hero-wide.webp", width: 2400, height: 1500 },
+  tall: { avif: "/media/hero/hero-tall.avif", webp: "/media/hero/hero-tall.webp", width: 900, height: 1125 },
+} as const;
+const WIDE = "(min-width: 1024px)";
 
 export function Hero() {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const hero = t.hero;
 
-  /* La entrada se ve una vez por visita. Si la persona cambia de idioma, el
-     texto nuevo aparece en su sitio sin volver a animarse. */
-  const [entrance, setEntrance] = useState({ lang, live: true });
-  if (entrance.live && lang !== entrance.lang) setEntrance({ lang, live: false });
-
-  const words = hero.headline.split(" ");
-  const lastWord = wordDelay(words.length - 1);
-
   return (
-    <section className="pb-section">
-      <div className="xl:grid">
-        {/* Un solo bloque de texto: encima del video hasta xl; desde xl, dentro
-            de la escena, en su mitad izquierda. Comparten la misma celda de la
-            rejilla, así que si el texto crece (tamaño de letra del navegador)
-            la escena crece con él y nunca tapa la cabecera. La capa deja pasar
-            el puntero para que el control del video siga respondiendo. El
-            relleno vertical solo cuenta si el texto es más alto que la escena:
-            entonces evita que el titular quede pegado a la cabecera. */}
-        <div className="page-container pt-6 xl:pointer-events-none xl:z-10 xl:col-start-1 xl:row-start-1 xl:flex xl:items-center xl:py-8">
-          <div
-            className={cn(styles.text, "flex flex-col items-start xl:pointer-events-auto xl:w-1/2")}
-            data-animate={entrance.live || undefined}
-          >
-            <h1 className="text-display text-foreground">
-              <span className="sr-only">{hero.headline}</span>
-              <span aria-hidden="true">
-                {words.map((word, i) => (
-                  <span key={`${lang}-${i}`}>
-                    <span className={styles.mask}>
-                      <span className={styles.word} style={delay(wordDelay(i))}>
-                        {word}
-                      </span>
-                    </span>
-                    {i < words.length - 1 ? " " : null}
-                  </span>
-                ))}
-              </span>
-            </h1>
-            <p
-              className={cn(styles.rise, "mt-6 max-w-text text-lead text-muted-foreground xl:max-w-lg")}
-              style={delay(Math.round(lastWord * 0.55))}
-            >
-              {hero.lead}
-            </p>
-            <div
-              className={cn(styles.rise, "mt-8 max-sm:self-stretch")}
-              style={delay(Math.round(lastWord * 0.85))}
-            >
-              <Button asChild size="lg" className="max-sm:w-full">
-                <a href={mailtoHref(t.contact.mailSubject)}>{hero.cta}</a>
-              </Button>
-            </div>
-          </div>
-        </div>
-        {/* El encuadre ya trae aire blanco encima del objeto: el margen es
-            pequeño para que el objeto no quede lejos del botón. */}
-        <div className="page-container-wide mt-2 md:mt-6 xl:col-start-1 xl:row-start-1 xl:mt-0 xl:self-center">
-          <HeroVideo
-            sources={SOURCES}
-            labels={{
-              video: hero.video,
-              pause: hero.pauseVideo,
-              play: hero.playVideo,
-              replay: hero.replayVideo,
-            }}
-            className="aspect-square md:aspect-16/10 xl:aspect-2/1"
-          />
+    <section
+      aria-labelledby="hero-title"
+      className="relative isolate bg-muted pb-12 lg:h-[calc(100svh-4.5rem)] lg:min-h-[36rem] lg:pb-0"
+    >
+      <picture>
+        <source media={WIDE} type="image/avif" srcSet={ART.wide.avif} width={ART.wide.width} height={ART.wide.height} />
+        <source media={WIDE} type="image/webp" srcSet={ART.wide.webp} width={ART.wide.width} height={ART.wide.height} />
+        <source type="image/avif" srcSet={ART.tall.avif} width={ART.tall.width} height={ART.tall.height} />
+        {/* Decorativa: el mensaje está en el titular. */}
+        <img
+          src={ART.tall.webp}
+          width={ART.tall.width}
+          height={ART.tall.height}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className={cn(
+            styles.art,
+            "mx-auto block h-auto w-full max-w-[44.8svh]",
+            "lg:absolute lg:bottom-0 lg:left-[51.5%] lg:h-[min(100%,44vw)] lg:w-auto lg:max-w-none lg:-translate-x-1/2 xl:left-1/2 xl:h-[min(100%,60vw)]",
+          )}
+        />
+      </picture>
+
+      {/* Un solo eje a media altura de la pantalla (el relleno inferior
+          compensa la cabecera): titular a la izquierda, la frase y el botón a la
+          derecha, apilados para no pisar las piezas en portátiles. En móvil,
+          todo debajo de la imagen. */}
+      <div
+        className={cn(
+          styles.copy,
+          "relative z-10 px-gutter pt-4",
+          "lg:pointer-events-none lg:absolute lg:inset-0 lg:flex lg:items-center lg:justify-between lg:gap-grid lg:pt-0 lg:pb-18",
+        )}
+      >
+        <h1 id="hero-title" className="text-display lg:pointer-events-auto">
+          <span className="block text-foreground">{hero.headline}</span>{" "}
+          <span className="block text-muted-foreground">{hero.headlineRest}</span>
+        </h1>
+        <div className="mt-8 flex flex-col items-start gap-4 lg:pointer-events-auto lg:mt-0 lg:items-end">
+          <p className="text-body text-foreground">{hero.founder}</p>
+          <Button asChild size="lg" className="max-sm:w-full">
+            <a href={mailtoHref(t.contact.mailSubject)}>{hero.cta}</a>
+          </Button>
         </div>
       </div>
     </section>

@@ -41,53 +41,59 @@ colors:
   info-border: "#DDDAE1"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.75rem, 1.55rem + 4.8vw, 5.5rem)"
-    fontWeight: 650
-    lineHeight: 1
-    letterSpacing: "-0.035em"
+    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.5rem, 1.6rem + 2.4vw, 4rem)"
+    fontWeight: 500
+    lineHeight: 1.02
+    letterSpacing: "-0.04em"
   headline:
-    fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2rem, 1.45rem + 2.2vw, 3.5rem)"
-    fontWeight: 620
-    lineHeight: 1.06
+    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.875rem, 1.4rem + 2vw, 3.25rem)"
+    fontWeight: 500
+    lineHeight: 1.08
     letterSpacing: "-0.03em"
   title:
-    fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem)"
-    fontWeight: 600
-    lineHeight: 1.2
+    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.3125rem, 1.15rem + 0.7vw, 1.75rem)"
+    fontWeight: 500
+    lineHeight: 1.22
     letterSpacing: "-0.02em"
   lead:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(1.125rem, 1.04rem + 0.36vw, 1.3125rem)"
     fontWeight: 400
-    lineHeight: 1.55
-    letterSpacing: "-0.011em"
+    lineHeight: 1.5
+    letterSpacing: "-0.01em"
   body:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.625
-    letterSpacing: "-0.006em"
+    lineHeight: 1.6
+    letterSpacing: "-0.005em"
   body-sm:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.57
+    lineHeight: 1.55
     letterSpacing: "0em"
   label:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 500
     lineHeight: 1.25
-    letterSpacing: "-0.006em"
+    letterSpacing: "0em"
   caption:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.45
-    letterSpacing: "0.004em"
+    letterSpacing: "0.005em"
+  data:
+    fontFamily: "Space Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "0em"
 rounded:
   md: "6px"
   lg: "8px"
@@ -222,7 +228,7 @@ Se rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y au
 - Tinta casi negra (#1E1B22) como color principal: texto, acción principal y tramos oscuros.
 - Morado de marca como color secundario: botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.
 - Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.
-- Schibsted Grotesk en los titulares, Inter en todo lo demás.
+- Space Grotesk en todo (titulares, texto, botones y navegación); Space Mono solo para datos, medidas y código.
 - Plano: bordes y capas tonales; una única sombra, reservada para lo que flota.
 - Contraste WCAG AA verificado en cada par de colores, en claro y en oscuro.
 
@@ -319,30 +325,31 @@ Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en te
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk (variable 400–900, con `latin-ext`; respaldo ui-sans-serif, system-ui). Grotesca robusta, de carácter periodístico y directa. A tamaño grande se distingue de Inter sin desentonar, y es la voz de los titulares.
+**Fuente única de texto y titulares:** Space Grotesk (Google Fonts, licencia OFL; variable 300–700, con `latin-ext`; respaldo ui-sans-serif, system-ui). Grotesca geométrica, ancha y de x alta, con un punto técnico que encaja con un estudio de software sin caer en el disfraz. Hace todo el trabajo: titulares (display, headline, title), texto corrido, botones, etiquetas y navegación. Los titulares van a 500: a 600 o más se empasta.
 
-**Body Font:** Inter (variable, con eje óptico `opsz` y `latin-ext`; respaldo ui-sans-serif, system-ui). Es la tipografía de texto de la guía de marca: legible, neutra y con muy buen español. El detector de `impeccable` la marca como "fuente sobreusada"; se mantiene por ser compromiso de marca.
+**Fuente de datos:** Space Mono (Google Fonts, OFL; 400). Solo para datos, medidas y código: cifras, dimensiones, valores de tokens y fragmentos de código, siempre con `tabular-nums` (lo pone la utilidad `text-data`). También es la familia de `code`, `kbd` y `pre`. No es un adorno: nunca en etiquetas, antetítulos ni titulares, y no se inventan cifras para usarla.
 
-Ambas se cargan con `next/font/google` en `app/layout.tsx` y llegan como `--font-inter` y `--font-schibsted`, expuestas en Tailwind como `font-sans` y `font-display`.
+Decisión del equipo (2026-12-17): Space Grotesk y Space Mono sustituyen a la pareja tipográfica anterior.
 
-Mientras llega Schibsted Grotesk, los titulares se pintan con **Schibsted Grotesk Fallback** (`app/globals.css`): Arial Bold local con `size-adjust` y métricas ajustadas a Schibsted en sus pesos 600–650, para que las palabras no salten al cambiar la fuente en conexiones lentas. No es una tipografía de diseño: no se usa por su nombre en ningún componente. Inter usa el respaldo automático de `next/font`.
+Las dos se cargan con `next/font/google` en `app/layout.tsx`, que las autoaloja en el build (ninguna petición a Google en producción), y llegan como `--font-space-grotesk` y `--font-space-mono`, expuestas en Tailwind como `font-sans` y `font-display` (Space Grotesk) y `font-mono` (Space Mono). Space Mono no se precarga: casi ninguna página la usa. Mientras llegan, `next/font` pinta un respaldo automático con las métricas ajustadas a cada fuente (`Space Grotesk Fallback`, `Space Mono Fallback`), para que el texto no salte; no se escriben respaldos a mano.
 
 ### Hierarchy
 
-Cada rol es una utilidad (`text-display`, `text-body`…) que fija tamaño, interlineado, tracking y peso a la vez. Los roles display, headline y title van con `font-display`; los `h1`–`h3` ya la heredan.
+Cada rol es una utilidad (`text-display`, `text-body`…) que fija tamaño, interlineado, tracking y peso a la vez. Los roles display, headline y title van con `font-display`; los `h1`–`h3` ya la heredan. `text-data` añade además la familia (Space Mono) y las cifras tabulares.
 
 | Rol | Utilidad | Fuente y peso | Tamaño 375px → 1440px | Interlineado | Tracking | Uso |
 |---|---|---|---|---|---|---|
-| **Display** | `text-display` | Schibsted 650 | 44 → 88px | 1.0 | −0.035em | El titular del hero. Uno por página, en el `h1` |
-| **Headline** | `text-headline` | Schibsted 620 | 32 → 55px (tope 56) | 1.06 | −0.03em | Título de sección (`h2`) |
-| **Title** | `text-title` | Schibsted 600 | 22 → 30px | 1.2 | −0.02em | Títulos de bloque y tarjeta (`h3`) |
-| **Lead** | `text-lead` | Inter 400 | 18 → 21px | 1.55 | −0.011em | Párrafo de entrada bajo un titular |
-| **Body** | `text-body` | Inter 400 | 16px | 1.625 | −0.006em | Texto corrido (por defecto en `body`) |
-| **Body sm** | `text-body-sm` | Inter 400 | 14px | 1.57 | 0 | Texto secundario denso, notas de tarjeta |
-| **Label** | `text-label` | Inter 500 | 15px | 1.25 | −0.006em | Botones, navegación, etiquetas de campo |
-| **Caption** | `text-caption` | Inter 400 | 13px | 1.45 | 0.004em | Metadatos, pies, letra pequeña (en `muted-foreground`) |
+| **Display** | `text-display` | Space Grotesk 500 | 40 → 60px (tope 64) | 1.02 | −0.04em | El titular del hero. Uno por página, en el `h1`. Contenido a propósito: en el hero manda la imagen |
+| **Headline** | `text-headline` | Space Grotesk 500 | 30 → 52px | 1.08 | −0.03em | Título de sección (`h2`) |
+| **Title** | `text-title` | Space Grotesk 500 | 21 → 28px | 1.22 | −0.02em | Títulos de bloque y tarjeta (`h3`) |
+| **Lead** | `text-lead` | Space Grotesk 400 | 18 → 21px | 1.5 | −0.01em | Párrafo de entrada bajo un titular |
+| **Body** | `text-body` | Space Grotesk 400 | 16px | 1.6 | −0.005em | Texto corrido (por defecto en `body`) |
+| **Body sm** | `text-body-sm` | Space Grotesk 400 | 14px | 1.55 | 0 | Texto secundario denso, notas de tarjeta |
+| **Label** | `text-label` | Space Grotesk 500 | 15px | 1.25 | 0 | Botones, navegación, etiquetas de campo |
+| **Caption** | `text-caption` | Space Grotesk 400 | 13px | 1.45 | 0.005em | Metadatos, pies, letra pequeña (en `muted-foreground`) |
+| **Data** | `text-data` | Space Mono 400 | 14px | 1.5 | 0 | Cifras, medidas, valores de tokens y código, con `tabular-nums` |
 
-Pesos permitidos: Inter 400, 500 y 600; Schibsted Grotesk 600, 620 y 650. Mayúsculas y minúsculas de frase en titulares; nada en mayúsculas sostenidas.
+Pesos permitidos: Space Grotesk 400 y 500, y 600 solo en el título de los avisos (`AlertTitle`); Space Mono 400. Mayúsculas y minúsculas de frase en titulares; nada en mayúsculas sostenidas.
 
 ### Named Rules
 
@@ -390,7 +397,7 @@ Esquinas suavemente redondeadas, en eco de los nodos circulares del logo. Escala
 
 ### Buttons
 
-Implementados en `components/ui/button.tsx`. Firmes, con 8px de radio y anatomía compartida: todas las variantes llevan un borde de 1px (transparente cuando no se ve), así que a igual tamaño miden exactamente lo mismo, y el peso es siempre Inter 500.
+Implementados en `components/ui/button.tsx`. Firmes, con 8px de radio y anatomía compartida: todas las variantes llevan un borde de 1px (transparente cuando no se ve), así que a igual tamaño miden exactamente lo mismo, y el peso es siempre Space Grotesk 500.
 
 **Tamaños**
 
@@ -465,13 +472,13 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Pendientes
 
-`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. Hay una cabecera mínima (logo, idioma y botón en contorno) en `components/site/SiteHeader.tsx`; la navegación completa y el pie de página todavía no existen.
+`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. Hay una cabecera discreta (logo e idioma, sin botón: la acción de la vista es la del hero) en `components/site/SiteHeader.tsx`; la navegación completa y el pie de página todavía no existen.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** usar siempre roles semánticos (`bg-background`, `text-muted-foreground`, `bg-primary`, `border-border`) en componentes y páginas.
-- **Do** usar las utilidades de rol tipográfico (`text-display`, `text-headline`, `text-title`, `text-lead`, `text-body`, `text-body-sm`, `text-label`, `text-caption`) en todo código nuevo.
+- **Do** usar las utilidades de rol tipográfico (`text-display`, `text-headline`, `text-title`, `text-lead`, `text-body`, `text-body-sm`, `text-label`, `text-caption`, `text-data`) en todo código nuevo.
 - **Do** maquetar con `page-container`, `page-grid`, `py-section`, `px-gutter` y `gap-grid`.
 - **Do** marcar los tramos oscuros con `className="dark"` y dejar que los roles se remapeen solos.
 - **Do** mantener una sola acción principal (`primary`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.
@@ -488,8 +495,8 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 - **Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.
 - **Don't** poner barras de color en un solo lado de una caja.
 - **Don't** atenuar con opacidad un control deshabilitado ni poner el morado en el botón principal.
-- **Don't** añadir familias tipográficas ni pesos fuera de la lista (Inter 400/500/600, Schibsted Grotesk 600/620/650).
+- **Don't** añadir familias tipográficas ni pesos fuera de la lista (Space Grotesk 400/500 y 600 en `AlertTitle`, Space Mono 400).
 - **Don't** usar los tamaños genéricos de Tailwind (`text-sm`, `text-xl`…) en código nuevo; existen solo por compatibilidad con `components/ui`.
-- **Don't** usar monoespaciada como adorno "técnico"; solo para código, datos o medidas.
+- **Don't** usar Space Mono como adorno "técnico" (etiquetas, antetítulos, titulares, botones); solo para datos, medidas y código, y sin inventar cifras para usarla.
 - **Don't** usar emoji ni caracteres Unicode como iconos; los iconos salen de `lucide-react`, con un solo grosor de trazo.
 - **Don't** publicar cifras, testimonios ni clientes sin verificar (ver PRODUCT.md › Evidence on Hand).

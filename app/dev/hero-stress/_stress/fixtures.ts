@@ -10,7 +10,9 @@ export const worst: Record<"en" | "es", Translations> = {
     nav: { ...en.nav, cta: en.cta.cta },
     hero: {
       ...en.hero,
-      headline: "Software built around your business, not off-the-shelf compromises.",
+      headline: "Software built around your business,",
+      headlineRest: "not off-the-shelf compromises.",
+      founder: "From the first call, you talk to a founder",
       lead: `${en.services.sub} ${en.cta.body}`,
       cta: en.cta.cta,
     },
@@ -20,7 +22,9 @@ export const worst: Record<"en" | "es", Translations> = {
     nav: { ...es.nav, cta: es.cta.cta },
     hero: {
       ...es.hero,
-      headline: "Software diseñado para tu negocio, sin soluciones genéricas.",
+      headline: "Software diseñado para tu negocio,",
+      headlineRest: "sin soluciones genéricas.",
+      founder: "Desde la primera llamada hablas con un fundador",
       lead: `${es.services.sub} ${es.cta.body}`,
       cta: es.cta.cta,
     },

@@ -1,92 +1,22 @@
-/* Hero de la home («Escenario»). La escena es un video horneado de la escena
-   3D (app/dev/hero-render) y su fondo es exactamente el de la página, así que
-   el borde del video no se ve: el texto vive dentro del mismo espacio. */
+/* Entrada del hero: solo opacidad, una vez, por debajo de 1,2 s. La imagen no
+   necesita más: su fondo es el de la sección, así que al llegar no hay borde que
+   salte. Con movimiento reducido todo está quieto desde la primera pintura. */
+.art {
+  animation: hero-in 1000ms var(--ease-out) both;
+}
+.copy {
+  animation: hero-in 700ms var(--ease-out) 120ms both;
+}
 
-/* ── Video ─────────────────────────────────────────────────────────────── */
-
-/* El póster es el último fotograma. Con movimiento permitido no se ve mientras
-   el video arranca (su primer fotograma es blanco, igual que la página); con
-   movimiento reducido se ve desde el HTML inicial, sin esperar a JavaScript. */
-.poster {
-  opacity: 0;
-}
-.frame[data-state="poster"] .poster,
-.frame[data-stale] .poster {
-  opacity: 1;
-}
-.frame[data-state="poster"] .video,
-.frame[data-stale] .video {
-  opacity: 0;
-}
 @media (prefers-reduced-motion: reduce) {
-  .frame[data-state="idle"] .poster {
-    opacity: 1;
-  }
-  .frame[data-state="idle"] .video {
-    opacity: 0;
+  .art,
+  .copy {
+    animation: none;
   }
 }
 
-/* El video ocupa el contenedor ancho, pero su fondo no se ve: el control se
-   alinea con el borde derecho del contenedor de página, como la cabecera. */
-.toggle {
-  right: max(0px, calc((100% - var(--container-page)) / 2));
-}
-
-/* ── Entrada del texto ────────────────────────────────────────────────── */
-
-/* El titular sube palabra a palabra desde detrás de una máscara. El relleno
-   deja sitio a los descendentes (interlineado 1.0) y, a los lados, a la última
-   letra, que con el tracking negativo se sale de la caja de la palabra; el
-   margen negativo lo compensa. La estructura es la misma con y sin animación,
-   así que quitarla no mueve nada. */
-.mask {
-  display: inline-block;
-  overflow: clip;
-  padding: 0.08em 0.1em 0.12em;
-  margin: -0.08em -0.1em -0.12em;
-  vertical-align: top;
-}
-
-.word {
-  display: inline-block;
-}
-
-/* Solo la primera entrada anima; un cambio de idioma cambia el texto en su
-   sitio. Duraciones dentro del tope de DESIGN.md (500 ms para entradas). */
-.text[data-animate] .word {
-  animation: word-in 500ms var(--ease-out) var(--d, 0ms) both;
-}
-
-.text[data-animate] .rise {
-  animation: rise-in 450ms var(--ease-out) var(--d, 0ms) both;
-}
-
-/* 120 %: desde 108 % las tildes (operación) asomaban bajo la máscara antes de
-   que la palabra empezara a subir. */
-@keyframes word-in {
-  from {
-    transform: translateY(120%);
-  }
-}
-
-@keyframes rise-in {
+@keyframes hero-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Movimiento reducido: todo aparece a la vez, solo con opacidad. */
-@media (prefers-reduced-motion: reduce) {
-  .text[data-animate] .word,
-  .text[data-animate] .rise {
-    animation: fade-in 200ms var(--ease-out) both;
   }
 }
