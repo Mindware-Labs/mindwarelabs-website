@@ -39,6 +39,14 @@ colors:
   info: "#7A3A8E"
   info-soft: "#F5F4F7"
   info-border: "#DDDAE1"
+  hero-background: "#292044"
+  hero-foreground: "#EFF0E8"
+  hero-muted-foreground: "#B8B4C6"
+  hero-subtle-foreground: "#A9A4BA"
+  hero-card: "#352B55"
+  hero-secondary: "#D9EF45"
+  hero-secondary-hover: "#E5F57A"
+  hero-border: "#4D4370"
 typography:
   display:
     fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
@@ -218,7 +226,7 @@ Este documento fija los fundamentos: color, tipografía, espaciado, rejilla, for
 
 **Creative North Star: "La especificación anotada"**
 
-Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y los titulares hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor, que marca dónde actuar: es el color secundario de la marca y aparece en la acción de conversión (agendar la llamada), en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. Acompaña a la tinta y nunca ocupa el fondo.
+Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y los titulares hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor, que marca dónde actuar: es el color secundario de la marca y aparece en la acción de conversión (agendar la llamada), en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. La cabecera y el hero de portada tienen una excepción local con fondo morado noche y acción lima.
 
 La claridad manda sobre la impresión. El sitio le habla a quien decide la compra de software en su empresa, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.
 
@@ -226,7 +234,7 @@ Se rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y au
 
 **Key Characteristics:**
 - Tinta casi negra (#1E1B22) como color principal: texto, titulares, botón principal (`default`) y tramos oscuros.
-- Morado de marca como color secundario: la acción de conversión (agendar la llamada), botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.
+- Morado de marca como color secundario: la acción de conversión (agendar la llamada), botones secundarios, seleccionados, enlaces y foco. La portada usa la excepción descrita en «Hero de portada».
 - Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.
 - Space Grotesk en todo (titulares, texto, botones y navegación); Space Mono solo para datos, medidas y código.
 - Plano: bordes y capas tonales; una única sombra, reservada para lo que flota.
@@ -292,6 +300,19 @@ El WARNING de la guía de marca (#B7791F) no se usa en la web: como texto sobre 
 
 Una sección con `className="dark"` remapea todos los roles; el marcado de dentro no cambia. Valores en oscuro: `background` ink-900 · `card` y `muted` ink-800 · `foreground` ink-25 · `muted-foreground` ink-300 · `subtle-foreground` ink-350 · `primary` ink-25 con texto ink-900 y hover ink-100 · `secondary` plum-450 con texto blanco y hover plum-500 · `secondary-soft` #321F38 con hover #3E2745, texto plum-200 y borde #5F3C69 (hover #754A82) · `accent` plum-300 con texto ink-900 y hover plum-200 · `info-soft` ink-850 · `border` ink-700 · `border-strong` ink-600 · `input` ink-500 · `ring` plum-200 · `selection` plum-700 con texto blanco.
 
+### Hero de portada
+
+La cabecera y el hero comparten `.dark.home-hero`. Es el único tramo con fondo morado noche liso (#292044). La imagen conserva la sombra de contacto del render. El resto de tramos oscuros mantiene la paleta de tinta.
+
+| Roles | Valor | Contraste sobre el fondo |
+|---|---|---|
+| `foreground` | #EFF0E8 | 13,2∶1 |
+| `muted-foreground` | #B8B4C6 | 7,5∶1 |
+| `secondary`, `accent`, `ring`, `selection` | #D9EF45 | 11,8∶1 |
+| `secondary-hover`, `accent-hover` | #E5F57A | 12,8∶1 |
+
+El botón y la selección usan el color de fondo para el texto. El menú usa #352B55 para `card`, `popover` y `muted`, con texto #EFF0E8. El borde es #4D4370 y el texto tenue es #A9A4BA.
+
 ### Contraste verificado
 
 Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en texto, 3:1 en texto grande, bordes de campos e indicadores de foco.
@@ -319,7 +340,7 @@ Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en te
 
 **La regla de la tinta.** Todo lo estructural es tinta: texto, titulares, botón principal (`default`), iconos, bordes y tramos oscuros. El morado aparece cuando algo convierte, es secundario, está seleccionado o señala; si no, es tinta.
 
-**La regla del secundario.** El morado es el color secundario: acompaña a la tinta y nunca la sustituye en lo estructural. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. La acción de conversión del sitio (agendar la llamada) va en `secondary` y es la única acción sólida de su vista: el resto de acciones de esa vista va en `soft`, contorno, fantasma o enlace (decisión del 2026-12-17). En las vistas sin esa acción, `default` (tinta) es el botón principal y hay como mucho un primario y un secundario sólido por grupo de acciones. Prohibido: fondos de sección morados, titulares y párrafos en morado, y degradados.
+**La regla del secundario.** El morado es el color secundario: acompaña a la tinta y nunca la sustituye en lo estructural. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. La acción de conversión del sitio (agendar la llamada) va en `secondary` y es la única acción sólida de su vista: el resto de acciones de esa vista va en `soft`, contorno, fantasma o enlace (decisión del 2026-12-17). En las vistas sin esa acción, `default` (tinta) es el botón principal y hay como mucho un primario y un secundario sólido por grupo de acciones. Solo la portada admite el fondo morado noche bajo su cabecera y hero. Los titulares, párrafos y degradados conservan las reglas generales.
 
 **La regla de la paleta cerrada.** La paleta por defecto de Tailwind está desactivada (`--color-*: initial`): `bg-gray-500` o `text-purple-600` no existen. Los componentes usan roles (`bg-primary`, `text-muted-foreground`) y nunca hex ni valores arbitrarios de color. Las primitivas (`ink-*`, `plum-*`) solo aparecen en `app/globals.css` y en casos sin rol equivalente.
 
@@ -423,7 +444,7 @@ El relleno horizontal es ~0.4 × el alto. Del lado de un icono se recortan 4px (
 | `destructive` | Transparente, texto `error`, borde `error-border` | `error` al 8% | Acciones irreversibles, siempre con confirmación |
 | `link` | Texto `foreground` con subrayado `accent` de 1px, sin alto ni relleno | Texto `accent` | Acciones que se leen como enlace |
 
-La acción de conversión va en morado sólido y es la única acción sólida de su vista: así la acción que más le importa al sitio es la primera que se ve y el ojo la encuentra sin buscar (decisión del 2026-12-17). En las vistas sin esa acción manda la tinta: `default` es la acción principal y el morado la acompaña como secundario, sin competir con ella. `soft` es la versión de menos peso del secundario. Los hovers con tinta al 6% funcionan sobre cualquier superficie (`background`, `muted`, `card` y tramos oscuros).
+La acción de conversión va en lima en el hero y en morado sólido en el resto del sitio y es la única acción sólida de su vista: así la acción que más le importa al sitio es la primera que se ve y el ojo la encuentra sin buscar (decisión del 2026-12-17). En las vistas sin esa acción manda la tinta: `default` es la acción principal y el morado la acompaña como secundario, sin competir con ella. `soft` es la versión de menos peso del secundario. Los hovers con tinta al 6% funcionan sobre cualquier superficie (`background`, `muted`, `card` y tramos oscuros).
 
 **Estados**
 
@@ -472,7 +493,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Pendientes
 
-`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La cabecera vive dentro del hero de la home (`components/home/Hero.tsx`), en el mismo tramo oscuro: logo blanco, tres opciones de navegación de relleno (`nav.placeholders`) y menú en móvil; sin botón de idioma ni de acción, porque la acción de la vista es la del hero. La imagen del hero (`public/media/hero/draft-*.webp`) es un borrador que se sustituye: diagnóstico y dirección nueva en [HERO-DIRECTION.md](HERO-DIRECTION.md). En esta versión el idioma se elige por la URL (`?lang=es` o `?lang=en`); es provisional y la app final tendrá su propio selector (decisión del 2026-12-17; ver PRODUCT.md › Users). La navegación real y el pie de página todavía no existen.
+`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La cabecera está en `components/home/SiteHeader.tsx`. Mantiene tres opciones de relleno y un menú móvil. El idioma se elige provisionalmente por URL (`?lang=es` o `?lang=en`). La navegación real y el pie de página todavía no existen.
 
 ## Do's and Don'ts
 
@@ -489,7 +510,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Don't:
 - **Don't** escribir hex, `rgb()` ni colores arbitrarios (`bg-[#...]`) en componentes.
-- **Don't** usar el morado como fondo de sección, en titulares ni en párrafos.
+- **Don't** usar fondos morados fuera del hero y su cabecera ni aplicar morado a titulares o párrafos.
 - **Don't** usar degradados de color ni texto con degradado.
 - **Don't** poner etiquetas o antetítulos encima de los titulares, ni números de sección decorativos.
 - **Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.

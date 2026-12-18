@@ -20,7 +20,7 @@ Next.js 16 (App Router), React 19, Tailwind CSS v4 y componentes shadcn en `comp
 | [DESIGN.md](DESIGN.md) | Sistema de diseño: color, tipografía, espaciado, rejilla, forma, componentes y reglas. Es la fuente de verdad visual. |
 | [PRODUCT.md](PRODUCT.md) | Público, propósito, posicionamiento, voz y qué datos están verificados. |
 | [AGENTS.md](AGENTS.md) | Reglas obligatorias para quien trabaje en el código, personas o agentes. `CLAUDE.md` lo importa junto con los dos anteriores. |
-| [HERO-DIRECTION.md](HERO-DIRECTION.md) | Dirección del hero de la home: diagnóstico, pieza 3D sobre fondo liso, composición y decisiones pendientes. |
+| [HERO-DIRECTION.md](HERO-DIRECTION.md) | Dirección del hero de la home: losa blanca, composición lateral, fondo morado noche liso y botón lima. |
 | [PROMPTS.md](PROMPTS.md) | Prompts curados de imagen y de UI, con parámetros y posproducción. |
 
 Los tokens de diseño están en `app/globals.css`. Con `npm run dev`, la ruta `/design-system` muestra el sistema completo en claro y en oscuro; en producción responde 404.

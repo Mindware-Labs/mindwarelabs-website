@@ -4,7 +4,8 @@ import { extendTailwindMerge } from "tailwind-merge"
 /* tailwind-merge tiene que conocer los tokens propios de app/globals.css. Sin
    esto toma `text-label` por un color y lo borra al combinarlo con
    `text-primary-foreground` (comprobado). Al añadir un token de tamaño,
-   espaciado, contenedor o sombra en globals.css, añadirlo también aquí. */
+   espaciado, contenedor o sombra en globals.css, añadirlo también aquí.
+   .home-hero solo remapea colores existentes y conserva sus utilidades. */
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {

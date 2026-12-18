@@ -92,10 +92,9 @@ export const metadata: Metadata = {
   category: "technology",
 };
 
-/* El color de la barra del navegador es el de la cabecera y el hero (`muted`,
-   ink-50). Es un valor de metadatos, no puede leer el token. */
+/* Coincide con el fondo de la cabecera de portada en .dark.home-hero. */
 export const viewport: Viewport = {
-  themeColor: "#F5F4F7",
+  themeColor: "#292044",
 };
 
 const jsonLd = {

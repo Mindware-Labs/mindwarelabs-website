@@ -404,7 +404,7 @@ export default function DesignSystemPage() {
       <section className="page-container pb-section">
         <SectionHead title="Color">
           Tinta como color principal; morado de marca como secundario y en la acción de agendar la
-          llamada. Los fondos nunca son morados.
+          llamada. Solo el hero de la portada y su cabecera usan fondo morado noche y acción lima.
         </SectionHead>
         <div className="grid gap-12">
           <Ramp name="ink" steps={INK_STEPS} />

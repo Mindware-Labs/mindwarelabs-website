@@ -42,7 +42,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 
 - Nombre: "Mindware Labs", dos palabras con M y L mayúsculas, sin sufijo legal. Descriptor: estudio de ingeniería de software; en inglés, "software engineering studio" (decisión del equipo, 2026-12-17).
 - Logo: archivos en `public/images/logos/`. Solo en morado, blanco o negro; sin recolorear, estirar ni recortar.
-- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. En la web la tinta toma el rol principal y el morado pasa a ser el color secundario: la acción de conversión (agendar la llamada, en morado sólido), botones secundarios, seleccionados, enlaces y foco; nunca fondos, titulares ni párrafos (decisiones del equipo, 2026-12-17; detalle en DESIGN.md).
+- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. En la web la tinta toma el rol principal y el morado pasa a ser el color secundario: la acción de conversión (agendar la llamada, en morado sólido), botones secundarios, seleccionados, enlaces y foco; la cabecera y el hero de portada usan fondo morado noche liso y acción lima como excepción local (decisiones del equipo, 2026-12-17; detalle en DESIGN.md).
 - Tipografía de la web: Space Grotesk para todo y Space Mono solo para datos, medidas y código (decisión del equipo, 2026-12-17; detalle en DESIGN.md › Typography).
 - Voz: clara, directa, técnica pero humana; sin palabras de moda ni exageraciones.
 
@@ -58,7 +58,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 1. La prueba antes que la promesa: cada afirmación se respalda con algo que la persona pueda ver.
 2. Claridad sobre impresión: si un detalle no ayuda a entender o a decidir, sobra.
 3. Igual de bueno en inglés y en español: ningún texto se diseña para un solo idioma.
-4. Una sola acción principal por pantalla, siempre fácil de encontrar. Cuando es agendar la llamada, va en morado sólido y es la única acción sólida de la pantalla (DESIGN.md › Buttons).
+4. Una sola acción principal por pantalla, siempre fácil de encontrar. Cuando es agendar la llamada, va en lima en el hero y en morado en el resto del sitio y es la única acción sólida de la pantalla (DESIGN.md › Buttons).
 
 ## Accessibility & Inclusion
 
