@@ -233,7 +233,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "El titular del hero. Uno por página, en el h1."
+        "purpose": "Titular del h1 único. En portada, ajustar el tamaño y peso a la composición y el idioma según HERO-DIRECTION.md."
       },
       "headline": {
         "displayName": "Headline",
@@ -300,7 +300,7 @@
       {
         "name": "duration-entrance",
         "value": "500ms",
-        "purpose": "Tope para entradas."
+        "purpose": "Referencia general. La portada permite tiempos por capa según HERO-DIRECTION.md."
       }
     ],
     "breakpoints": [
@@ -421,24 +421,24 @@
   ],
   "narrative": {
     "northStar": "La especificación anotada",
-    "overview": "Un documento técnico impreso en tinta y revisado a mano. Todo lo estructural, desde el texto y los titulares hasta los bordes y los tramos oscuros, es tinta sobre papel claro. El morado de Mindware Labs es la segunda tinta, la del revisor, que marca dónde actuar: es el color secundario de la marca y aparece en la acción de conversión (agendar la llamada), en las acciones secundarias, en lo seleccionado, en los enlaces y en el foco. La cabecera y el hero de portada tienen una excepción local con fondo morado noche y acción lima.\n\nLa claridad manda sobre la impresión. El sitio le habla a quien decide la compra de software en su empresa, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.\n\nSe rechaza de forma explícita el sitio anterior: fondos ciruela, nebulosas y auroras animadas, texto con degradado brillante y etiquetas en pastilla sobre los titulares. También se rechaza el exceso de morado: el morado deja de ser el color principal y del fondo, y pasa a ser el secundario (decisión del 2026-12-17).",
+    "overview": "El sistema general se inspira en un documento técnico impreso en tinta sobre papel claro. El morado de marca señala las acciones, los enlaces, la selección y el foco. La portada usa fotografía de producto industrial, un entorno morado noche y una acción lima.\n\nLa claridad manda sobre la impresión. El sitio le habla a quien decide la compra de software en su empresa, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.\n\nEvitar nebulosas, auroras, texto con degradado y etiquetas decorativas sobre los titulares. La profundidad del hero debe surgir de la luz, la geometría y los materiales.",
     "keyCharacteristics": [
       "Tinta casi negra (#1E1B22) como color principal: texto, titulares, botón principal (`default`) y tramos oscuros.",
-      "Morado de marca como color secundario: la acción de conversión (agendar la llamada), botones secundarios, seleccionados, enlaces y foco. Nunca como fondo.",
+      "Morado de marca como color secundario: la acción de contacto, botones secundarios, seleccionados, enlaces y foco. La portada usa la excepción descrita en «Hero de portada».",
       "Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.",
       "Space Grotesk en todo (titulares, texto, botones y navegación); Space Mono solo para datos, medidas y código.",
-      "Plano: bordes y capas tonales; una única sombra, reservada para lo que flota.",
+      "En los componentes de interfaz, usar bordes y capas tonales. Reservar la sombra de interfaz para elementos flotantes.",
       "Contraste WCAG AA verificado en cada par de colores, en claro y en oscuro."
     ],
     "rules": [
       {
         "name": "La regla de la tinta",
-        "body": "Todo lo estructural es tinta: texto, titulares, botón principal (`default`), iconos, bordes y tramos oscuros. El morado aparece cuando algo convierte, es secundario, está seleccionado o señala; si no, es tinta.",
+        "body": "Fuera de la cabecera y el hero de portada, usar tinta para titulares, texto, botón principal (`default`), iconos, bordes y tramos oscuros.",
         "section": "colors"
       },
       {
         "name": "La regla del secundario",
-        "body": "El morado es el color secundario: acompaña a la tinta y nunca la sustituye en lo estructural. Va en el botón `secondary` (sólido) y en el `soft` (suave), en chips y estados activos o seleccionados, en enlaces, foco y selección de texto, en el icono de información, en marcadores pequeños y en el logo. La acción de conversión del sitio (agendar la llamada) va en `secondary` y es la única acción sólida de su vista: el resto de acciones de esa vista va en `soft`, contorno, fantasma o enlace (decisión del 2026-12-17). En las vistas sin esa acción, `default` (tinta) es el botón principal y hay como mucho un primario y un secundario sólido por grupo de acciones. Solo la portada admite el fondo morado noche bajo su cabecera y hero. Los titulares, párrafos y degradados conservan las reglas generales.",
+        "body": "La acción de contacto usa `secondary` y es la única acción sólida de su vista. En el hero es lima y en el resto del sitio es morada. En vistas sin esa acción, `default` es el botón principal y se admite como máximo un secundario sólido por grupo de acciones.",
         "section": "colors"
       },
       {
@@ -453,7 +453,7 @@
       },
       {
         "name": "La regla de los dos idiomas",
-        "body": "Cada titular se prueba en inglés y en español en todos los anchos: el español ocupa entre un 20 y un 30% más. Si una línea solo funciona en un idioma, el diseño está mal.",
+        "body": "Probar cada titular en inglés y español. Los cortes y el número de líneas pueden diferir para que la lectura sea natural en ambos idiomas.",
         "section": "typography"
       },
       {
@@ -470,24 +470,24 @@
     "dos": [
       "**Do** usar siempre roles semánticos (`bg-background`, `text-muted-foreground`, `bg-primary`, `border-border`) en componentes y páginas.",
       "**Do** usar las utilidades de rol tipográfico (`text-display`, `text-headline`, `text-title`, `text-lead`, `text-body`, `text-body-sm`, `text-label`, `text-caption`, `text-data`) en todo código nuevo.",
-      "**Do** maquetar con `page-container`, `page-grid`, `py-section`, `px-gutter` y `gap-grid`.",
+      "**Do** partir de `page-container`, `page-grid`, `py-section`, `px-gutter` y `gap-grid`, con las adaptaciones de portada documentadas.",
       "**Do** marcar los tramos oscuros con `className=\"dark\"` y dejar que los roles se remapeen solos.",
-      "**Do** poner la acción de conversión (agendar la llamada) en `Button` `secondary` y dejarla como única acción sólida de su vista. En las vistas sin ella, mantener una sola acción principal (`default`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.",
+      "**Do** poner la acción de contacto en `Button` `secondary` y dejarla como única acción sólida de su vista. En las vistas sin ella, mantener una sola acción principal (`default`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.",
       "**Do** usar `Button` y `Alert` de `components/ui` para acciones y avisos, en lugar de recrear sus estilos a mano.",
       "**Do** comprobar el contraste de cualquier par nuevo (4.5:1 en texto y 3:1 en bordes de campo y foco) antes de añadirlo.",
-      "**Do** probar cada pantalla en inglés y en español, a 375px y en escritorio.",
+      "**Do** probar en inglés y español. En la portada usar la matriz completa de [HERO-DIRECTION.md](HERO-DIRECTION.md).",
       "**Do** cambiar a la vez `app/globals.css`, `lib/utils.ts` (la lista de tokens de tailwind-merge), este archivo y `.impeccable/design.json` cuando cambie un token."
     ],
     "donts": [
       "**Don't** escribir hex, `rgb()` ni colores arbitrarios (`bg-[#...]`) en componentes.",
       "**Don't** usar fondos morados fuera del hero y su cabecera ni aplicar morado a titulares o párrafos.",
-      "**Don't** usar degradados de color ni texto con degradado.",
+      "**Don't** aplicar degradados al texto ni usar degradados decorativos genéricos. En el entorno del hero se permiten gradaciones tonales para modelar la luz.",
       "**Don't** poner etiquetas o antetítulos encima de los titulares, ni números de sección decorativos.",
       "**Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.",
       "**Don't** poner barras de color en un solo lado de una caja.",
       "**Don't** atenuar con opacidad un control deshabilitado.",
       "**Don't** poner la acción de conversión en tinta ni acompañarla de otra acción sólida (`default` u otro `secondary`) en la misma vista.",
-      "**Don't** añadir familias tipográficas ni pesos fuera de la lista (Space Grotesk 400/500 y 600 en `AlertTitle`, Space Mono 400).",
+      "**Don't** añadir fuentes o pesos sin una función definida en el sistema o en la dirección del hero.",
       "**Don't** usar los tamaños genéricos de Tailwind (`text-sm`, `text-xl`…) en código nuevo; existen solo por compatibilidad con `components/ui`.",
       "**Don't** usar Space Mono como adorno \"técnico\" (etiquetas, antetítulos, titulares, botones); solo para datos, medidas y código, y sin inventar cifras para usarla.",
       "**Don't** usar emoji ni caracteres Unicode como iconos; los iconos salen de `lucide-react`, con un solo grosor de trazo.",

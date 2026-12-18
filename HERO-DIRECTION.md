@@ -47,12 +47,12 @@ En tableta y móvil horizontal, considerar alto y orientación además del ancho
 
 La escena, los scripts, el vector y los archivos maestros están en `../hero-3d-work/`. Los recursos web de partida son `public/media/hero/relief.avif` y `relief.webp`. [PROMPTS.md](PROMPTS.md) documenta cómo se produjo el original.
 
-Revisar grosor, biseles, radios, altura del relieve, rugosidad, reflejos, iluminación, encuadre, apoyo y sombra. Se puede volver a renderizar con Blender conservando la geometría identificativa del símbolo. Validar la lectura de las pistas a tamaño móvil y la integración con el fondo elegido. Publicar solo recursos finales optimizados con dimensiones explícitas.
+Revisar grosor, biseles, radios, altura del relieve, rugosidad, reflejos, iluminación, encuadre, apoyo y sombra. Se puede volver a renderizar con Blender conservando la geometría identificativa del símbolo. Validar la lectura de las pistas a tamaño móvil y la integración con el fondo elegido. Incluir en `public/` solo recursos finales optimizados con dimensiones explícitas.
 
 ## Cabecera, idioma y contacto
 
 - Sustituir los enlaces de relleno por destinos reales. Omitir las secciones que aún no existan. Evitar duplicar el botón lima.
-- Implementar un selector ES/EN accesible con preferencia persistente, detección inicial y sincronización de `<html lang>`. Mantener los enlaces de prueba mientras sean necesarios.
+- Implementar un selector ES/EN accesible con preferencia persistente, detección inicial y sincronización de `<html lang>`. Conservar `?lang=es` y `?lang=en` para las pruebas según [PRODUCT.md](PRODUCT.md). La incorporación del selector por sí sola no implica retirar `proxy.ts`.
 - Cerrar el menú al elegir una opción, pulsar Escape, pulsar fuera o abandonar el menú con el foco. Gestionar el retorno del foco y los atributos ARIA.
 - Revisar titular, descripción y acción en ambos idiomas. El mensaje debe ser natural y comprensible para quien decide una compra. Se puede mencionar que la primera llamada la atiende un fundador.
 - El destino disponible es el correo de [PRODUCT.md](PRODUCT.md). Evaluar «Hablemos de tu proyecto» y «Let's discuss your project» y comunicar que el contacto abre el correo. Evitar prometer una reserva inmediata o inventar integraciones.
@@ -76,4 +76,4 @@ Registrar el antes y el después. Evaluar la composición en reposo y en interac
 - Probar zoom al 125 %, 150 % y 200 %, reflujo a 320 px CSS, teclado, controles táctiles de al menos 44 × 44 px, lector de pantalla, foco, movimiento reducido y navegación. Comprobar contraste de 4,5∶1 en texto normal y 3∶1 en texto grande, bordes de campo y foco.
 - Comprobar fuentes, imágenes, consola, desbordamientos, redimensionado y navegadores disponibles. Registrar qué se ha probado.
 - Evaluar LCP ≤ 2,5 s, CLS ≤ 0,1, Lighthouse Performance ≥ 90 y Accessibility ≥ 95 como objetivos. Distinguir laboratorio de datos reales. Evaluar INP ≤ 200 ms con datos de campo cuando existan.
-- Al implementar, ejecutar lint, TypeScript y build de producción. Documentar decisiones finales, pruebas, limitaciones y archivos afectados. Retirar los experimentos del sitio. No publicar ni hacer commits, pushes o cambios de rama sin autorización.
+- Al implementar, ejecutar `npm run lint`, `npx tsc --noEmit` y `npm run build` desde `mindwarelabs-website/`. Documentar decisiones finales, pruebas, limitaciones y archivos afectados. Retirar los experimentos del sitio. No publicar ni hacer commits, pushes o cambios de rama sin autorización.

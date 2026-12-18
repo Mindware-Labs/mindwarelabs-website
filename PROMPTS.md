@@ -25,6 +25,14 @@ Adaptar esta descripción a cada exploración. Se admiten superficies minerales,
 - El render inicial usa una losa cuadrada de 30 cm de lado y 3 cm de grosor. El símbolo ocupa el 64 % del lado y su relieve mide el 6 % del ancho del símbolo. La cámara tiene 30° de giro, 11° de elevación y focal de 100 mm. El objeto ocupa el 72 % del ancho del lienzo.
 - Estos datos permiten reproducir el punto de partida. Ajustar cámara, encuadre, biseles, material, apoyo e iluminación según el resultado visual.
 
+### Ejecución local de Blender
+
+En Windows, si `blender` no está en el PATH, usar `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` desde PowerShell con el operador `&`. Ejecutar `build_scene.py` desde una copia junto a `symbol.svg`. El script escribe `scene_info.json` y, sin cámara seleccionada, guarda `scene.blend` junto al script.
+
+La cámara lateral de partida se selecciona con `--variant a`. Para trabajar solo con ella, invocar el script directamente y usar `postprocess.py <etiqueta> a` con el render y la máscara correspondientes. El auxiliar `render_final.sh` requiere Git Bash y procesa ambas cámaras históricas. Estas cámaras son recursos de producción, independientes del único hero de la aplicación.
+
+Para posproducir la cámara lateral, colocar `<etiqueta>_a_raw.png` y `<etiqueta>_a_mask.png` en la subcarpeta `final/` del directorio donde esté la copia de `postprocess.py`. Los resultados quedan en `review/<etiqueta>/`. El control de halos original usa tinta y gris claro. Revisar también sobre el morado noche `#292044` y el entorno final de la portada.
+
 ### Luz y material
 
 Probar luz rasante para definir el relieve, relleno controlado para conservar detalle y recorte suave para separar la silueta. Ajustar la rugosidad y la microtextura para evitar reflejos de plástico. Revisar la lectura a escala móvil, en especial las pistas, los cantos y los nodos inferiores.
