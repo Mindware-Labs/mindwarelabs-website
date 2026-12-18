@@ -472,7 +472,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Pendientes
 
-`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La cabecera vive dentro del hero de la home (`components/home/Hero.tsx`), en el mismo tramo oscuro: logo blanco, tres opciones de navegación de relleno (`nav.placeholders`) y menú en móvil; sin botón de idioma ni de acción, porque la acción de la vista es la del hero. La imagen del hero (`public/media/hero/draft-*.webp`) es un borrador. En esta versión el idioma se elige por la URL (`?lang=es` o `?lang=en`); es provisional y la app final tendrá su propio selector (decisión del 2026-12-17; ver PRODUCT.md › Users). La navegación real y el pie de página todavía no existen.
+`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La cabecera vive dentro del hero de la home (`components/home/Hero.tsx`), en el mismo tramo oscuro: logo blanco, tres opciones de navegación de relleno (`nav.placeholders`) y menú en móvil; sin botón de idioma ni de acción, porque la acción de la vista es la del hero. La imagen del hero (`public/media/hero/draft-*.webp`) es un borrador que se sustituye: diagnóstico y dirección nueva en [HERO-DIRECTION.md](HERO-DIRECTION.md). En esta versión el idioma se elige por la URL (`?lang=es` o `?lang=en`); es provisional y la app final tendrá su propio selector (decisión del 2026-12-17; ver PRODUCT.md › Users). La navegación real y el pie de página todavía no existen.
 
 ## Do's and Don'ts
 

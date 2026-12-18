@@ -288,3 +288,155 @@ Ningún render va directo al sitio. Pasos, con herramientas gratuitas ya instala
 5. Exportar AVIF y WebP en los tamaños de la sección 6.
 
 Una imagen pasa solo si se entiende como un objeto fabricado (no como ilustración), el acento es un solo elemento claro, el objeto deja limpia la zona del texto y no muestra nada que el sitio no pueda respaldar.
+
+## 8. Plan orquestado: el hero con el símbolo en un solo material
+
+Plan del 2026-12-18. Aquí no se ejecuta nada: cada fase dice qué entra, qué sale, cuándo está hecha y el prompt para el agente que la haga. La dirección, el diagnóstico y las reglas de composición están en [HERO-DIRECTION.md](HERO-DIRECTION.md).
+
+### 8.1 Decisiones
+
+| Tema | Decisión |
+|---|---|
+| Pieza | Concepto 1: el símbolo de Mindware como escultura de un solo material (HERO-DIRECTION.md › 2.1). Cerámica blanca satinada sobre fondo oscuro |
+| Tono | Oscuro (tramo `.dark`, fondo #1E1B22), el que fija HERO-DIRECTION.md por defecto |
+| Morado | Solo en el botón de la llamada. La pieza no lleva color |
+| Visualización | Se prueban dos encuadres, A · Lateral y B · Anclada abajo (HERO-DIRECTION.md › 4), con el layout real, antes de elegir uno |
+| Producción | Coste cero: Blender 5.3 (Cycles), ya instalado, por script y sin interfaz. Nada de servicios de pago |
+
+### 8.2 Fases y orden
+
+```
+F0 Skills ───────────────────────────────┐ (en paralelo, no bloquea)
+F1 Símbolo vectorial → F2 Escena → F3 Render A y B → F4 Posproducción ─┐
+F5 Página de comparación (puede empezar con imágenes de prueba) ───────┴→ F6 Revisión y elección → F7 Integración
+```
+
+F0, F1 y F5 no dependen entre sí y pueden ir en sesiones separadas. F2 necesita F1; F6 necesita F4 y F5.
+
+### 8.3 F0 · Skills para el formato 3D
+
+**Objetivo.** Tener instaladas, revisadas, las skills que ayudan a modelar, iluminar y renderizar en Blender y, si la pieza llega a vivir en la página, a trabajar con three.js/R3F.
+
+**Ya disponible.** `threejs-shaders` (a nivel de usuario). Las de diseño del proyecto (`impeccable`, `design-taste-frontend`, `emil-design-eng`, `break-ui`, `fix-layout-shift`) cubren la revisión.
+
+**Candidatas** (búsqueda del 2026-12-18; nada verificado más allá de sus fichas):
+
+| Prioridad | Skill | Para qué | Requisito | Comando de instalación |
+|---|---|---|---|---|
+| 1 | `blender-production` (randroids-dojo/skills) | Flujo de producción en Blender | Revisar si exige MCP | `npx skills add randroids-dojo/skills --skill blender-production` |
+| 1 | `blender-3d` (smithery/ai) | Modelado, materiales y render | Add-on blender-mcp y `uvx blender-mcp` | `npx skills add smithery/ai --skill blender-3d` |
+| 2 | `threejs-react-three-fiber` (CloudAI-X/threejs-skills) | Escena en R3F, si la pieza pasa a la página | Ninguno: un solo SKILL.md, sin scripts | `npx skills add cloudai-x/threejs-skills` |
+| 2 | `r3f-best-practices` (emalorenzo/three-agent-skills) | Reglas de rendimiento y estructura en R3F | Ninguno declarado | `npx skills add emalorenzo/three-agent-skills --skill r3f-best-practices` |
+| 3 | blender-skills (kevinbadi) | Pulido de producto y giros de cámara vía MCP | Blender MCP; orientado a vídeo | No prioritaria: el hero es estático |
+
+**Criterio.** Prioridad 1 si sirve al render estático de Blender; 2 si solo sirve a una escena en la página; 3, descartada salvo que cambie el formato. Una skill que exija Blender MCP añade un add-on y un servidor: se pregunta antes de instalarlos (son gratis, pero son instalaciones).
+
+**Resultado (2026-12-18).** F0 hecha. Cada candidata se clonó aparte, se leyeron su SKILL.md y sus scripts, y lo instalado se comparó byte a byte con lo revisado.
+
+| Skill | Estado | Commit | Notas de la revisión |
+|---|---|---|---|
+| `blender-production` | Instalada | Randroids-Dojo/skills `be343d8` | MIT. Usa Python dentro de Blender y MCP solo si existe: funciona sin interfaz y sin add-ons. Scripts: diagnóstico de escena, resumen de tiempos, un puente de archivos opcional que solo ejecuta scripts de una carpeta permitida, y `sequence_tools.py`, que llama a ffmpeg en local para vídeo. Nada de red ni claves |
+| `threejs-react-three-fiber` | Instalada | CloudAI-X/threejs-skills `0e18186` | MIT. Un solo SKILL.md, sin scripts. Escrita para three r186, fiber 9.8 y drei 10.7; el proyecto usa three 0.184, fiber 9.6 y drei 10.7 |
+| `r3f-best-practices` | Instalada | emalorenzo/three-agent-skills `f950f95` | MIT. Solo markdown (SKILL.md y reglas), sin scripts |
+| `blender-3d` | Descartada | — | Exige el add-on blender-mcp y un servidor por `uvx`; `blender-production` cubre lo mismo sin instalar nada más. Su repositorio de origen no es público con el nombre de la ficha |
+| blender-skills (kevinbadi) | Descartada | — | Orientada a vídeo (giros de cámara en ProRes) y a modelos importados; el hero es una imagen estática |
+
+Uso en el plan: `blender-production` en F2, F3 y F4; las dos de three.js solo si la pieza llega a vivir en la página.
+
+**Hecho cuando.** Cada skill instalada está en `.claude/skills/` y en `skills-lock.json`, su SKILL.md y sus scripts se han leído antes de instalarla, y aquí queda anotado cuáles se instalaron y cuáles se descartaron y por qué.
+
+```
+Investiga e instala las mejores skills para producir una pieza 3D estática en Blender (y, en segundo plano, para three.js/R3F). Parte de la tabla de PROMPTS.md › 8.3, compruébala en GitHub y busca alternativas mejores.
+- Antes de instalar, lee el SKILL.md y cualquier script de cada candidata. Descarta las que ejecuten código remoto, pidan claves o servicios de pago.
+- Instala en el proyecto con `npx skills add` para que queden en .claude/skills/ y en skills-lock.json.
+- Si una exige Blender MCP (add-on y servidor), no lo instales: anótalo y pregunta.
+- Anota en PROMPTS.md › 8.3 qué instalaste, qué descartaste y por qué.
+No toques código del sitio.
+```
+
+### 8.4 F1 · El símbolo en vectorial
+
+**Entrada.** `public/images/logos/logo_transparent_background.png` (símbolo y texto en morado). No hay SVG del logo en el repo.
+**Salida.** `symbol.svg` fuera del repo (carpeta de trabajo del render): solo el símbolo, un único color, contornos cerrados, sin el texto.
+**Hecho cuando.** Superpuesto al PNG a la misma escala, el contorno se aparta como mucho 1 px a 1000 px de ancho; los huecos entre lóbulos, pistas y nodos se conservan; nada redibujado a mano.
+
+```
+Extrae el símbolo de Mindware (los dos lóbulos y las pistas con nodos, sin el texto «mindware labs») de public/images/logos/logo_transparent_background.png y conviértelo en un SVG de contornos cerrados, fuera del repo.
+- Recorta el símbolo detectando la columna vacía que lo separa del texto, umbraliza el alfa y traza los contornos con numpy/Pillow (marching squares y simplificación con tolerancia baja). No hay potrace ni OpenCV: si hace falta instalar algo, pregunta antes.
+- Conserva los huecos interiores (agujeros) y la forma exacta: el logo no se redibuja, ni se estira ni se recorta (PRODUCT.md › Brand Commitments).
+- Comprueba superponiendo el SVG rasterizado al PNG: diferencia ≤ 1 px a 1000 px de ancho. Entrega el SVG y la imagen de la comprobación.
+```
+
+### 8.5 F2 · La escena en Blender
+
+**Salida.** Un script de Blender (`build_scene.py`, fuera del repo) que construye la escena desde cero a partir de `symbol.svg`, y dos cámaras, A y B.
+**Hecho cuando.** `blender -b -P build_scene.py` crea la escena sin errores y sin abrir la interfaz.
+
+| Parte | Especificación |
+|---|---|
+| Pieza | Símbolo extruido con su contorno exacto, profundidad ≈ 12 % de su ancho, bisel en todas las aristas (2–3 segmentos), sin deformar |
+| Material | Cerámica blanca satinada: no metálico, rugosidad 0,3–0,4, barniz débil, ruido muy fino en el relieve. Un solo material, sin color |
+| Fondo | Plano infinito y mundo en #1E1B22; nada de suelo con horizonte |
+| Luz | Principal: área grande, lateral, desde el lado del texto (izquierda). Relleno muy débil a la derecha. Recorte fino detrás. Todas blancas |
+| Cámara A · Lateral | Pieza en la mitad derecha, centrada en altura, ≤ 45 % del ancho; giro 30–35°, elevación 10–15°, 100 mm, sin desenfoque |
+| Cámara B · Anclada abajo | Pieza a la derecha cortada por el borde inferior, texto arriba a la izquierda; elevación 5–8°, 85 mm, la base se funde con el fondo |
+
+```
+Usa la skill blender-production. Escribe un script de Blender 5.3 (Cycles) que, sin interfaz (`blender -b -P build_scene.py`), construya la escena de PROMPTS.md › 8.5 a partir de symbol.svg: símbolo extruido y biselado en cerámica blanca satinada, fondo #1E1B22, tres luces blancas y dos cámaras (A · Lateral y B · Anclada abajo). Todo fuera del repo.
+- Usa el brief de HERO-DIRECTION.md › 5 (concepto 1) y la traducción de PROMPTS.md › 2.1.
+- Ningún color en la pieza ni en las luces. El contorno del símbolo no se toca.
+- Deja la escena parametrizada (giro, elevación, focal, intensidad de luces) en un bloque de constantes al principio.
+```
+
+### 8.6 F3 · Render de las variantes
+
+**Salida.** Cuatro imágenes de prueba fuera del repo: `a-wide`, `a-tall`, `b-wide`, `b-tall`. Primero borradores rápidos (pocas muestras) para validar encuadre; después la versión final de la variante elegida.
+
+| Archivo | Tamaño | Cámara |
+|---|---|---|
+| `a-wide` | 2400 × 1500 (16:10) | A |
+| `a-tall` | 900 × 1125 (4:5), pieza arriba | A, misma escena |
+| `b-wide` | 2400 × 1500 | B |
+| `b-tall` | 900 × 1125 | B, misma escena |
+
+Se renderiza al doble y se reduce. Sin desenfoque; denoise activado.
+
+### 8.7 F4 · Posproducción
+
+Según PROMPTS.md › 7: fondo a #1E1B22 exacto en los cuatro bordes (≤ 1/255), sin viñeta ni degradado; revisión al 100 % (cantos, artefactos, nada de color en la pieza); AVIF y WebP. Las imágenes de prueba no entran en `public/` hasta F6.
+
+### 8.8 F5 · Página de comparación
+
+**Salida.** Una ruta solo de desarrollo, `/dev/hero-3d` (404 en producción), que pinta el hero real con la imagen y el layout de cada variante: `?v=a` o `?v=b`, y `&lang=es|en`.
+**Hecho cuando.** Las dos variantes se ven con el copy real, en los dos idiomas, de 320 a 1920 px, sin tocar la home.
+
+```
+Crea /dev/hero-3d (responde 404 en producción, como /design-system) para comparar los encuadres A y B del hero.
+- Reutiliza components/home/Hero.tsx: añade props para la imagen (encuadre ancho y vertical) y la variante de layout, sin cambiar lo que pinta la home hoy.
+- Layout según HERO-DIRECTION.md › 3: page-container y page-grid de 12 columnas; A con texto en col. 1–5 y pieza en 7–12; B con texto arriba en col. 1–6 y pieza anclada abajo a la derecha. Sin valores arbitrarios.
+- Mientras no haya render, usa una imagen de prueba lisa #1E1B22 con un rectángulo neutro donde irá la pieza.
+- Copy de lib/translations.ts; idioma por ?lang.
+```
+
+### 8.9 F6 · Revisión y elección
+
+Con las dos variantes en la página de comparación:
+
+1. Medición con el MCP de Playwright (el panel del navegador de la app puede no pintar frames): sin desplazamiento horizontal, texto a ≥ `gap-grid` de la pieza desde 1024 px, fondo continuo en la costura, CLS 0, en EN y ES, en 320, 375, 768, 1024, 1280, 1440 y 1920 px.
+2. Crítica con `impeccable` (critique) y `design-taste-frontend` de las dos variantes, lado a lado.
+3. `design:accessibility-review` y `break-ui` con el peor caso de texto.
+4. Elegir A o B y anotarlo en HERO-DIRECTION.md › 9 y › 10.
+
+### 8.10 F7 · Integración
+
+Render final de la variante elegida, imágenes en `public/media/hero/` (sustituyen a `draft-*`), la home con esa variante, fuera la página de comparación, y HERO-DIRECTION.md y DESIGN.md › Pendientes al día. Verificación completa de HERO-DIRECTION.md › 8.
+
+### 8.11 Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| Las pistas finas del símbolo se rompen o se ven frágiles al extruir | Profundidad y bisel proporcionales al grosor de la pista más fina; probar en el borrador |
+| El símbolo grande repite el logo de la cabecera | Aceptado en la decisión; la cabecera lo muestra pequeño y en blanco plano |
+| La cerámica blanca se quema contra el fondo oscuro | Luz principal ancha y suave; comprobar en el histograma que no hay blancos a 255 en la pieza |
+| El panel del navegador no pinta frames | Verificar con Playwright por MCP y con medidas, no a ojo |
+| Una skill trae scripts o servicios no deseados | Leer SKILL.md y scripts antes de instalar (F0) |

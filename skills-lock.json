@@ -42,6 +42,14 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "blender-production": {
+      "commit": "be343d83d5a39f69c61e64c716ffd5dbbeccb632",
+      "computedHash": "e67514871c153f04998a6fce6b11d71a38a5bdae8c599894c4876400e53d6e19",
+      "installMode": "copy",
+      "skillPath": "plugins/blender-production/SKILL.md",
+      "source": "Randroids-Dojo/skills",
+      "sourceType": "github"
+    },
     "break-ui": {
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "computedHash": "90992bd71726c52f6c5e06291c8784c13e52f048519b82666fe1350b6b233767",
@@ -140,6 +148,14 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "r3f-best-practices": {
+      "commit": "f950f95ae3b13581546e6d6d8b2f88a08eb3e577",
+      "computedHash": "891bc6edbf035bf778849226f5d36863254f1f197868fc60e386c5801f684d26",
+      "installMode": "copy",
+      "skillPath": "skills/r3f-best-practices/SKILL.md",
+      "source": "emalorenzo/three-agent-skills",
+      "sourceType": "github"
+    },
     "remove-animations": {
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "computedHash": "99fa68631dfe1a1d7356ff8a7614eec8b371dea4145d344a64a54da6e20f455a",
@@ -152,6 +168,14 @@
       "computedHash": "8215466a2b0eda64c03974209488d6e084623e7e867d59180f63cc4f0f794338",
       "skillPath": "skills/review-animations/SKILL.md",
       "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "threejs-react-three-fiber": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "68a27f2c540653a732e8339b35a51d135fc26acbd9a4258e02cc301e2290f594",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-react-three-fiber/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
       "sourceType": "github"
     },
     "ui-research": {
