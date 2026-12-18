@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Verdad de producto del sitio de Mindware Labs. Lo visual vive en [DESIGN.md](DESIGN.md); aquí solo va lo que el diseño debe respetar.
+El producto define la audiencia, el mensaje y las afirmaciones verificables. El sistema general vive en [DESIGN.md](DESIGN.md) y la dirección de portada en [HERO-DIRECTION.md](HERO-DIRECTION.md).
 
 ## Platform
 
@@ -12,9 +12,9 @@ web
 
 Quien decide la compra de software en una empresa —dueños, gerentes de operaciones, responsables de tecnología— que necesita ingeniería de software (un producto, una integración, una plataforma en la nube, datos o IA) y está evaluando proveedores. Llega desde un enlace, una recomendación o una búsqueda, normalmente en horario laboral, en portátil o en el móvil entre reuniones.
 
-El sitio habla por igual a empresas de Estados Unidos (en inglés) y de República Dominicana y Latinoamérica (en español). Ningún idioma tiene prioridad: el idioma inicial lo decide la cookie de preferencia y, si no existe, el navegador (confirmado con el equipo, 2026-12-17).
+El sitio habla por igual a empresas de Estados Unidos en inglés y de República Dominicana y Latinoamérica en español. Ambos idiomas tienen la misma prioridad.
 
-En esta versión la URL va primero y no hay botón de idioma: `?lang=es` o `?lang=en` decide el idioma de esa carga y no escribe la cookie. Si el parámetro falta o no es válido, se aplica la cookie y después el navegador. Es provisional: la app final tendrá su propio selector de idioma y este mecanismo se retirará (decisión del equipo, 2026-12-17).
+El rediseño incluye un selector ES/EN accesible. La selección manual guarda la preferencia y actualiza el idioma del documento. Conservar el mecanismo de prueba por URL mientras se necesite. En la carga inicial, un valor válido de `?lang=es` o `?lang=en` tiene prioridad para esa visita y por sí solo no escribe la cookie. En su ausencia se usa la preferencia guardada y, después, el idioma del navegador. Al cambiar de idioma manualmente, evitar que un parámetro anterior revierta la elección.
 
 ## Product Purpose
 
@@ -32,7 +32,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 
 - Servicios (copy en `lib/translations.ts`): desarrollo de software a medida, productos web y móviles, integración de APIs y sistemas, automatización de procesos, ingeniería cloud y plataformas, soluciones de IA y datos.
 - Proceso de cuatro pasos: descubrimiento, diseño, desarrollo, entrega.
-- Acción principal: agendar la llamada de descubrimiento. Hoy el único destino real es el correo `labsmindware@gmail.com`; no hay URL de agenda todavía.
+- Contacto. El objetivo es concertar una primera llamada. El único destino disponible es `labsmindware@gmail.com`. El botón debe comunicar el contacto por correo sin prometer una reserva automática.
 - Stack existente: Next.js 16 (App Router), React 19, Tailwind CSS v4, componentes shadcn en `components/ui`.
 - Bilingüe EN/ES con un solo diccionario (`lib/translations.ts`); todo texto visible sale de ahí.
 - Hay un asistente de chat externo (Nexus) embebido como iframe en `components/ChatbotWidget.tsx`, hoy sin montar en la página.
@@ -42,7 +42,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 
 - Nombre: "Mindware Labs", dos palabras con M y L mayúsculas, sin sufijo legal. Descriptor: estudio de ingeniería de software; en inglés, "software engineering studio" (decisión del equipo, 2026-12-17).
 - Logo: archivos en `public/images/logos/`. Solo en morado, blanco o negro; sin recolorear, estirar ni recortar.
-- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. En la web la tinta toma el rol principal y el morado pasa a ser el color secundario: la acción de conversión (agendar la llamada, en morado sólido), botones secundarios, seleccionados, enlaces y foco; la cabecera y el hero de portada usan fondo morado noche liso y acción lima como excepción local (decisiones del equipo, 2026-12-17; detalle en DESIGN.md).
+- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. El sistema general utiliza tinta y morado. La cabecera y el hero tienen una base morado noche con iluminación y tonos derivados, cerámica blanca y una única acción lima. Véase [HERO-DIRECTION.md](HERO-DIRECTION.md).
 - Tipografía de la web: Space Grotesk para todo y Space Mono solo para datos, medidas y código (decisión del equipo, 2026-12-17; detalle en DESIGN.md › Typography).
 - Voz: clara, directa, técnica pero humana; sin palabras de moda ni exageraciones.
 
@@ -58,7 +58,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 1. La prueba antes que la promesa: cada afirmación se respalda con algo que la persona pueda ver.
 2. Claridad sobre impresión: si un detalle no ayuda a entender o a decidir, sobra.
 3. Igual de bueno en inglés y en español: ningún texto se diseña para un solo idioma.
-4. Una sola acción principal por pantalla, siempre fácil de encontrar. Cuando es agendar la llamada, va en lima en el hero y en morado en el resto del sitio y es la única acción sólida de la pantalla (DESIGN.md › Buttons).
+4. Una única acción sólida de contacto por vista, fácil de encontrar y coherente con su destino. En el hero se usa lima y en el resto del sitio, morado.
 
 ## Accessibility & Inclusion
 
