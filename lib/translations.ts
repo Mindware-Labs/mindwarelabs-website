@@ -7,26 +7,43 @@ export type Service = ServiceCopy["items"][number];
 
 export const en = {
   nav: {
-    links: ["Services", "Process", "Projects"],
-    cta: "Book a call",
+    /* Destinos previstos de la cabecera. Solo se muestran los que lista
+       NAV_SECTIONS en lib/site.ts, es decir, las secciones que ya existen. */
+    sections: {
+      services: "Services",
+      process: "How we work",
+      about: "About",
+      projects: "Projects",
+    },
+    cta: "Let's discuss your project",
     home: "Mindware Labs, home",
-    switchLang: "Español",
-    /* Navegación del hero. Las tres opciones son de relleno: todavía no
-       enlazan a nada. */
+    /* Cabecera de portada. Las opciones salen de NAV_SECTIONS (lib/site.ts):
+       solo secciones que ya existen. */
     label: "Main",
     menu: "Menu",
-    placeholders: ["Option 1", "Option 2", "Option 3"],
+    language: "Language",
   },
-  /* Hoy la llamada se agenda por correo; este es el asunto que llega. */
-  contact: {
-    mailSubject: "Discovery call",
+  /* Nombre de cada idioma en su propia lengua: así lo reconoce quien lo
+     busca, lea el idioma activo que lea. */
+  languages: {
+    es: "Español",
+    en: "English",
+  },
+  /* Título y descripción del documento en cada idioma (app/layout.tsx y
+     LangProvider, que lo actualiza al cambiar de idioma). */
+  meta: {
+    title: "Mindware Labs — Software Engineering Studio",
+    description:
+      "Mindware Labs is a software engineering studio based in Latin America. We engineer software end to end: web and mobile products, API and systems integrations, workflow automation, cloud platforms, and AI and data solutions. From the first call, you talk to a founder.",
   },
   hero: {
-    /* Los espacios de no separación mantienen juntas las palabras cortas. */
-    headline: "Software engineering,",
-    headlineRest: "end to\u00A0end.",
-    lead: "We design and build web and mobile products, integrations, cloud platforms, and data and\u00A0AI solutions.",
-    cta: "Book a discovery call",
+    /* Dos tiempos del titular: declaración principal en dos líneas balanceadas
+       y continuación diferenciada en escala, peso y tono. */
+    headline: ["Software", "engineering."],
+    headlineRest: "End to end.",
+    lead: "We design and build the software your business runs on: web\u00A0and\u00A0mobile products, integrations, automation, cloud, data and\u00A0AI.",
+    cta: "Let's discuss your project",
+    visualPlaceholder: "Hero visual goes here",
   },
   trust: {
     eyebrow: "Proven results across projects & industries",
@@ -186,22 +203,33 @@ export const en = {
 
 export const es: typeof en = {
   nav: {
-    links: ["Servicios", "Proceso", "Proyectos"],
-    cta: "Agendar llamada",
+    sections: {
+      services: "Servicios",
+      process: "Cómo trabajamos",
+      about: "Nosotros",
+      projects: "Proyectos",
+    },
+    cta: "Hablemos de tu proyecto",
     home: "Mindware Labs, inicio",
-    switchLang: "English",
     label: "Principal",
     menu: "Menú",
-    placeholders: ["Opción 1", "Opción 2", "Opción 3"],
+    language: "Idioma",
   },
-  contact: {
-    mailSubject: "Llamada de descubrimiento",
+  languages: {
+    es: "Español",
+    en: "English",
+  },
+  meta: {
+    title: "Mindware Labs — Estudio de ingeniería de software",
+    description:
+      "Mindware Labs es un estudio de ingeniería de software con base en Latinoamérica. Hacemos ingeniería de software de principio a fin: productos web y móviles, integraciones de APIs y sistemas, automatización de procesos, plataformas en la nube y soluciones de IA y datos. Desde la primera llamada, hablas con un fundador.",
   },
   hero: {
-    headline: "Ingeniería de\u00A0software,",
-    headlineRest: "de\u00A0principio a\u00A0fin.",
-    lead: "Diseñamos y construimos producto web y\u00A0móvil, integraciones, plataformas cloud y soluciones de datos e\u00A0IA.",
-    cta: "Agendar una llamada",
+    headline: ["Ingeniería", "de software."],
+    headlineRest: "De principio a fin.",
+    lead: "Diseñamos y construimos el software con el que opera tu empresa: productos web\u00A0y\u00A0móviles, integraciones, automatización, nube, datos e\u00A0IA.",
+    cta: "Hablemos de tu proyecto",
+    visualPlaceholder: "Aquí irá el elemento visual del hero",
   },
   trust: {
     eyebrow: "Resultados comprobados en proyectos e industrias",

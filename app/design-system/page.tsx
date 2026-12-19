@@ -107,7 +107,7 @@ const STATE_ROWS = [
 ] as const;
 
 const TYPE_ROLES = [
-  { role: "display", cls: "font-display text-display", spec: "Space Grotesk 500 · 40→60px (tope 64) · 1.02 · −0.04em", sample: `${es.hero.headline} ${es.hero.headlineRest}` },
+  { role: "display", cls: "font-display text-display", spec: "Space Grotesk 500 · 40→60px (tope 64) · 1.02 · −0.04em", sample: [...es.hero.headline, ...es.hero.headlineRest].join(" ") },
   { role: "headline", cls: "font-display text-headline", spec: "Space Grotesk 500 · 30→52px · 1.08 · −0.03em", sample: `${en.services.heading1} ${en.services.heading2}` },
   { role: "title", cls: "font-display text-title", spec: "Space Grotesk 500 · 21→28px · 1.22 · −0.02em", sample: es.services.items[2].title },
   { role: "lead", cls: "text-lead", spec: "Space Grotesk 400 · 18→21px · 1.5 · −0.01em", sample: es.hero.lead },
@@ -403,8 +403,8 @@ export default function DesignSystemPage() {
 
       <section className="page-container pb-section">
         <SectionHead title="Color">
-          Tinta como color principal; morado de marca como secundario y en la acción de agendar la
-          llamada. Solo el hero de la portada y su cabecera usan fondo morado noche y acción lima.
+          La portada combina fondo blanco, texto en grafito violáceo y acentos morados.
+          La acción de contacto utiliza el morado de marca.
         </SectionHead>
         <div className="grid gap-12">
           <Ramp name="ink" steps={INK_STEPS} />

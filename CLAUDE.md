@@ -1,4 +1,3 @@
 @AGENTS.md
 @DESIGN.md
 @PRODUCT.md
-@HERO-DIRECTION.md

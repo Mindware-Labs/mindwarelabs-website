@@ -39,7 +39,7 @@ const buttonVariants = cva(
     "disabled:pointer-events-none aria-disabled:pointer-events-none",
     "aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-    "[&_[data-icon=inline-end]]:transition-[translate] [&_[data-icon=inline-end]]:duration-150 [&_[data-icon=inline-end]]:ease-out hover:[&_[data-icon=inline-end]]:translate-x-0.5",
+    "[&_[data-icon=inline-end]]:transition-[translate] [&_[data-icon=inline-end]]:duration-150 [&_[data-icon=inline-end]]:ease-out motion-safe:hover:[&_[data-icon=inline-end]]:translate-x-0.5",
   ],
   {
     variants: {

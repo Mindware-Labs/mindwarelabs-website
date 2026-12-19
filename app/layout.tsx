@@ -3,16 +3,20 @@ import { Space_Grotesk, Space_Mono } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
 import { LangProvider } from "@/components/LangProvider";
-import { LANG_COOKIE, LANG_HEADER, resolveLang } from "@/lib/detect-lang";
+import { LANG_COOKIE, LANG_HEADER, resolveLang, type Lang } from "@/lib/detect-lang";
+import { CONTACT_EMAIL } from "@/lib/site";
+import { en, es } from "@/lib/translations";
 
 /* Tipografías del sistema (ver DESIGN.md › Typography). next/font las
    autoaloja en el build (ninguna petición a Google en producción) y genera un
    respaldo con las métricas ajustadas para que el texto no salte al llegar.
-   Space Grotesk, variable (300–700) con latin-ext para el español: titulares,
-   texto, botones y navegación. */
+   Space Grotesk, variable (300–700): titulares, texto, botones y navegación.
+   Solo se precarga `latin`, que ya cubre el español (á é í ó ú ñ ü ¿ ¡ « »);
+   el resto de rangos sigue declarado con unicode-range y solo se descarga si
+   aparece un carácter que lo necesite, así no compite con la losa del hero. */
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
 });
 
 /* Space Mono solo para datos, medidas y código. No se precarga: casi ninguna
@@ -26,17 +30,40 @@ const spaceMono = Space_Mono({
 
 const SITE_URL = "https://mindwarelabs.net";
 const SITE_NAME = "Mindware Labs";
-const SITE_TITLE = "Mindware Labs — Software Engineering Studio";
-const SITE_DESCRIPTION =
-  "Mindware Labs is a software engineering studio based in Latin America. We engineer software end to end: web and mobile products, API and systems integrations, workflow automation, cloud platforms, and AI and data solutions. From the first call, you talk to a founder.";
+const MESSAGES: Record<Lang, typeof en> = { en, es };
+const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_419" };
 
-export const metadata: Metadata = {
+/* Precedencia: la URL (`?lang`, que proxy.ts pasa en una cabecera interna;
+   para pruebas), la cookie de preferencia y, si no hay, el idioma del
+   navegador. */
+async function requestLang() {
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  return resolveLang({
+    url: headerStore.get(LANG_HEADER),
+    cookie: cookieStore.get(LANG_COOKIE)?.value,
+    acceptLanguage: headerStore.get("accept-language"),
+  });
+}
+
+/* Título y descripción en el idioma de la página, para que la pestaña, los
+   lectores de pantalla y los enlaces compartidos no mezclen idiomas. La
+   canónica sigue siendo `/`: publicar `?lang` como URL indexable (con
+   hreflang) es una decisión de producto pendiente. */
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await requestLang();
+  const { title, description } = MESSAGES[lang].meta;
+  const other: Lang = lang === "es" ? "en" : "es";
+  return {
+    ...BASE_METADATA,
+    title: { default: title, template: "%s | Mindware Labs" },
+    description,
+    openGraph: { ...BASE_METADATA.openGraph, title, description, locale: OG_LOCALE[lang], alternateLocale: [OG_LOCALE[other]] },
+    twitter: { ...BASE_METADATA.twitter, title, description },
+  };
+}
+
+const BASE_METADATA = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: SITE_TITLE,
-    template: "%s | Mindware Labs",
-  },
-  description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
     "Mindware Labs",
@@ -68,15 +95,9 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    locale: "en_US",
-    alternateLocale: ["es_ES"],
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -90,11 +111,11 @@ export const metadata: Metadata = {
     },
   },
   category: "technology",
-};
+} satisfies Metadata;
 
-/* Coincide con el fondo de la cabecera de portada en .dark.home-hero. */
+/* Coincide con el fondo de la cabecera de portada en .home-hero. */
 export const viewport: Viewport = {
-  themeColor: "#292044",
+  themeColor: "#ffffff",
 };
 
 const jsonLd = {
@@ -107,8 +128,8 @@ const jsonLd = {
       alternateName: "MindwareLabs",
       url: SITE_URL,
       logo: `${SITE_URL}/images/logos/logo_white_background.jpg`,
-      email: "labsmindware@gmail.com",
-      description: SITE_DESCRIPTION,
+      email: CONTACT_EMAIL,
+      description: en.meta.description,
       areaServed: "Worldwide",
       knowsAbout: [
         "Software engineering",
@@ -135,17 +156,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  /* Precedencia: la URL (`?lang`, que proxy.ts pasa en una cabecera interna;
-     provisional), la cookie de preferencia y, si no hay, el
-     idioma del navegador. Resolverlo en el servidor deja `<html lang>` y el
-     texto correctos en el HTML inicial, sin parpadeo de un idioma a otro tras
-     hidratar. */
-  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
-  const lang = resolveLang({
-    url: headerStore.get(LANG_HEADER),
-    cookie: cookieStore.get(LANG_COOKIE)?.value,
-    acceptLanguage: headerStore.get("accept-language"),
-  });
+  /* Resolver el idioma en el servidor deja `<html lang>` y el texto
+     correctos en el HTML inicial, sin parpadeo de un idioma a otro tras
+     hidratar (requestLang explica la precedencia). */
+  const lang = await requestLang();
 
   return (
     <html

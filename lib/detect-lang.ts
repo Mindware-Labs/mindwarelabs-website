@@ -3,18 +3,19 @@ export type Lang = "en" | "es";
 const SUPPORTED: readonly Lang[] = ["en", "es"];
 const FALLBACK: Lang = "en";
 
-/* Cookie donde se guarda la elección manual de idioma. Hoy no hay selector en
-   la página, pero la cookie se respeta y la app final la
-   escribirá con `setLang` (components/LangProvider.tsx). */
+/* Cookie donde se guarda la elección manual de idioma. La escribe `setLang`
+   (components/LangProvider.tsx) cuando alguien usa el selector ES / EN de la
+   cabecera. */
 export const LANG_COOKIE = "mwl-lang";
 export const LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-/* Idioma por la URL, provisional: `?lang=es` o `?lang=en`.
+/* Idioma por la URL, para pruebas: `?lang=es` o `?lang=en`.
    El layout no recibe los parámetros de la URL, así que proxy.ts lee el
    parámetro y lo pasa en esta cabecera interna de petición. El proxy la borra
    siempre de la petición entrante antes de ponerla, para que un cliente no
    pueda inyectarla. El parámetro nunca escribe la cookie: decide solo esa
-   carga. */
+   carga. Al elegir idioma a mano, `setLang` lo quita de la dirección para que
+   no revierta la elección al recargar. */
 export const LANG_PARAM = "lang";
 export const LANG_HEADER = "x-mwl-lang";
 

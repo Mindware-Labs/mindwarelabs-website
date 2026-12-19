@@ -318,32 +318,14 @@
   --selection-foreground: var(--color-white);
 }
 
-/* Solo la cabecera y el hero de la portada comparten esta paleta. */
-.dark.home-hero {
-  --background: #292044;
-  --foreground: #eff0e8;
-  --card: #352b55;
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-
-  --muted: var(--card);
-  --muted-foreground: #b8b4c6;
-  --subtle-foreground: #a9a4ba;
-
-  --secondary: #d9ef45;
-  --secondary-hover: #e5f57a;
-  --secondary-foreground: var(--background);
-
-  --accent: var(--secondary);
-  --accent-hover: var(--secondary-hover);
-  --accent-foreground: var(--background);
-
-  --border: #4d4370;
-  --ring: var(--secondary);
-
-  --selection: var(--secondary);
-  --selection-foreground: var(--background);
+/* Portada: blanco como base y grafito para la lectura. La acción, el foco
+   y la selección heredan los morados del tema claro. */
+.home-hero {
+  --primary: var(--color-white);
+  --primary-hover: var(--color-ink-50);
+  --primary-foreground: var(--color-ink-800);
+  --foreground: var(--primary-foreground);
+  --hero-title-rest: var(--color-ink-700);
 }
 
 /* Contenedor de página: ancho máximo de contenido más el margen lateral. */

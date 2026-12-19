@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-El producto define la audiencia, el mensaje y las afirmaciones verificables. El sistema general vive en [DESIGN.md](DESIGN.md) y la dirección de portada en [HERO-DIRECTION.md](HERO-DIRECTION.md).
+El producto define la audiencia, el mensaje y las afirmaciones verificables. El sistema general vive en [DESIGN.md](DESIGN.md).
 
 ## Platform
 
@@ -32,7 +32,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 
 - Servicios (copy en `lib/translations.ts`): desarrollo de software a medida, productos web y móviles, integración de APIs y sistemas, automatización de procesos, ingeniería cloud y plataformas, soluciones de IA y datos.
 - Proceso de cuatro pasos: descubrimiento, diseño, desarrollo, entrega.
-- Contacto. El objetivo es concertar una primera llamada. El único destino disponible es `labsmindware@gmail.com`. El botón debe comunicar el contacto por correo sin prometer una reserva automática.
+- Contacto. El objetivo comercial sigue siendo concertar una primera llamada y el correo corporativo registrado es `labsmindware@gmail.com` (usado en metadatos estructurados). En la etapa actual de desarrollo visual del hero, el botón principal es provisional sin acción de contacto y no muestra información de correo ni del fundador; la experiencia definitiva de contacto se implementará posteriormente.
 - Stack existente: Next.js 16 (App Router), React 19, Tailwind CSS v4, componentes shadcn en `components/ui`.
 - Bilingüe EN/ES con un solo diccionario (`lib/translations.ts`); todo texto visible sale de ahí.
 - Hay un asistente de chat externo (Nexus) embebido como iframe en `components/ChatbotWidget.tsx`, hoy sin montar en la página.
@@ -42,7 +42,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 
 - Nombre: "Mindware Labs", dos palabras con M y L mayúsculas, sin sufijo legal. Descriptor: estudio de ingeniería de software; en inglés, "software engineering studio" (decisión del equipo, 2026-12-17).
 - Logo: archivos en `public/images/logos/`. Solo en morado, blanco o negro; sin recolorear, estirar ni recortar.
-- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. El sistema general utiliza tinta y morado. La cabecera y el hero tienen una base morado noche con iluminación y tonos derivados, cerámica blanca y una única acción lima. Véase [HERO-DIRECTION.md](HERO-DIRECTION.md).
+- Paleta oficial de marca: morados PURPLE `#522566`, AMETHYST `#7A3A8E`, ORCHID `#AD74C3`, LAVENDER `#EADFF0`, MIST `#F8EDFB`, con los neutros INK `#1E1B22` y SLATE `#5B5563`. El sistema general utiliza tinta y morado. La cabecera y el hero tienen una base blanca, texto en grafito violáceo, una única acción morada (provisional) y un espacio reservado para el futuro elemento visual (la losa de cerámica blanca fue descartada).
 - Tipografía de la web: Space Grotesk para todo y Space Mono solo para datos, medidas y código (decisión del equipo, 2026-12-17; detalle en DESIGN.md › Typography).
 - Voz: clara, directa, técnica pero humana; sin palabras de moda ni exageraciones.
 
@@ -58,7 +58,7 @@ La persona compara el sitio con otras agencias y estudios, a menudo en pestañas
 1. La prueba antes que la promesa: cada afirmación se respalda con algo que la persona pueda ver.
 2. Claridad sobre impresión: si un detalle no ayuda a entender o a decidir, sobra.
 3. Igual de bueno en inglés y en español: ningún texto se diseña para un solo idioma.
-4. Una única acción sólida de contacto por vista, fácil de encontrar y coherente con su destino. En el hero se usa lima y en el resto del sitio, morado.
+4. Una única acción sólida de contacto por vista, fácil de encontrar y coherente con su destino. Usar el morado de marca.
 
 ## Accessibility & Inclusion
 

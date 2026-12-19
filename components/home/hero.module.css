@@ -1,0 +1,482 @@
+/* La cabecera transparente comparte el fondo blanco de la portada.
+   El hero reserva su altura con padding-top. */
+
+/* ── Medidas compartidas por la cabecera y el hero ─────────────────────── */
+
+.stage,
+.header {
+  /* Unidades de composición: 1 px a 1440 × 900.
+     - `--hu-w` sigue al ancho y fija el marco y la escala principal.
+     - `--hu` sigue al lado limitante y fija rellenos y separaciones para que
+       ventanas bajas mantengan el mensaje y la acción en primera pantalla. */
+  --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
+  --hu: clamp(0.62px, min(0.0694vw, 0.111svh), 1.36px);
+  /* Ancho de la composición: 1216 hu entre márgenes (1216 px a 1440). */
+  --frame: min(100% - 2 * var(--spacing-gutter), 1216 * var(--hu-w));
+  /* Reparto de columnas: mensaje, separación y espacio visual. */
+  --col-content: 600fr;
+  --col-gap: 96fr;
+  --col-visual: 520fr;
+  --header-h: max(4.5rem, calc(72 * var(--hu)));
+}
+
+/* ── Escenario ─────────────────────────────────────────────────────────── */
+
+.stage {
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: var(--header-h);
+  background-color: var(--background);
+}
+
+/* ── Cabecera ──────────────────────────────────────────────────────────── */
+
+.header {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 1;
+  background-color: transparent;
+}
+
+.headerInner {
+  width: var(--frame);
+  height: var(--header-h);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* El logo trae aire transparente: el dibujo ocupa el 65,8 % del alto y deja
+   un 5,9 % del ancho a cada lado (17 % del alto). El margen negativo lleva
+   su borde visible a la línea del texto del hero. */
+.logoLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.logo {
+  --logo-h: clamp(2.875rem, calc(46 * var(--hu)), 3.75rem);
+  height: var(--logo-h);
+  width: auto;
+  max-width: none;
+  margin-left: calc(var(--logo-h) * -0.17);
+}
+
+.headerEnd {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-right: -0.5rem;
+}
+
+.headerEndWithNav {
+  gap: 1.25rem;
+}
+
+.langSwitcher a,
+.navLink {
+  font-size: clamp(0.9375rem, calc(15 * var(--hu)), 1.1875rem);
+}
+
+.langSwitcher a {
+  letter-spacing: 0.04em;
+}
+
+.desktopNav ul {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  transition: color 150ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .navLink:hover {
+    color: var(--accent-hover);
+  }
+}
+
+.mobileNav {
+  display: none;
+}
+
+.menuPanel {
+  position: absolute;
+  inset-inline: var(--spacing-gutter);
+  top: calc(100% - 0.25rem);
+  z-index: 3;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 200ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+}
+
+.menuPanel[hidden] {
+  display: none;
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+@media (hover: hover) {
+  .menuLink:hover {
+    background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+
+.hero {
+  flex: 1;
+  width: var(--frame);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns:
+    minmax(0, var(--col-content))
+    minmax(0, var(--col-gap))
+    minmax(0, var(--col-visual));
+  align-content: center;
+  align-items: center;
+  padding-block: calc(28 * var(--hu)) calc(64 * var(--hu));
+}
+
+.content {
+  grid-column: 1;
+  grid-row: 1;
+  container-type: inline-size;
+}
+
+/* Titular editorial en dos tiempos:
+   1. Declaración principal («Ingeniería / de software.» / «Software /
+      engineering.») en grafito violáceo, peso 500 y cuerpo escultórico compacto.
+   2. Continuación («De principio a fin.» / «End to end.») diferenciada por
+      escala (0,56 em), peso 400, grafito más suave y ritmo vertical propio. */
+.title {
+  font-size: min(calc(1.25rem + 56 * var(--hu-w)), 5.75rem, 14.4cqi, calc(0.75rem + 8.6svh));
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+  margin-inline-start: -0.04em;
+  text-wrap: normal;
+}
+
+.titleLead {
+  display: block;
+  color: var(--foreground);
+}
+
+.titleLine {
+  display: block;
+}
+
+.titleRest {
+  display: block;
+  margin-top: 0.28em;
+  margin-inline-start: 0.04em;
+  font-size: 0.56em;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--hero-title-rest);
+}
+
+.lead {
+  max-width: 44ch;
+  margin-top: max(1.5rem, calc(32 * var(--hu)));
+  font-size: 1rem;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  color: var(--muted-foreground);
+}
+
+@media (width >= 35rem) {
+  .lead {
+    font-size: clamp(1.0625rem, calc(18.5 * var(--hu-w)), 1.25rem);
+  }
+}
+
+.actions {
+  margin-top: max(1.75rem, calc(40 * var(--hu)));
+}
+
+/* Botón de portada: acción principal provisional, mantiene identidad visual y
+   microinteracción de la flecha. */
+.cta {
+  max-width: 100%;
+  height: auto;
+  min-height: clamp(3.5rem, calc(54 * var(--hu)), 4.25rem);
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  padding-inline: clamp(1.5rem, calc(24 * var(--hu)), 2rem) clamp(1.25rem, calc(20 * var(--hu)), 1.625rem);
+  border-radius: 0.625rem;
+  font-size: clamp(1.0625rem, calc(16 * var(--hu)), 1.3125rem);
+  letter-spacing: -0.005em;
+  white-space: normal;
+  text-align: center;
+}
+
+.cta svg {
+  width: 1.18em;
+  height: 1.18em;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cta:hover svg {
+    translate: 0.1875rem 0;
+  }
+}
+
+/* ── Placeholder visual temporal ───────────────────────────────────────── */
+
+.visualCell {
+  grid-column: 3;
+  grid-row: 1;
+  width: 100%;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: min(calc(460 * var(--hu)), 58svh);
+  min-height: 20rem;
+  padding: 2rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 0.75rem;
+  background-color: var(--muted);
+  text-align: center;
+}
+
+.placeholderText {
+  max-width: 22ch;
+  font-size: clamp(0.9375rem, calc(14.5 * var(--hu)), 1.0625rem);
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+/* ── Movimiento de entrada ─────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .title,
+  .lead,
+  .actions {
+    transition:
+      opacity 450ms var(--ease-out),
+      translate 450ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  .lead {
+    transition-delay: 60ms;
+  }
+
+  .actions {
+    transition-delay: 120ms;
+  }
+}
+
+/* ── Composición apilada (móvil, vertical y escritorio bajo) ───────────── */
+
+@media (orientation: portrait), (width < 35rem), (pointer: fine) and (height <= 34rem) {
+  .stage,
+  .header {
+    --hu: clamp(0.5px, 0.267vw, 1.2px);
+    --hu-w: var(--hu);
+    --frame: calc(100% - 2 * var(--spacing-gutter));
+    --header-h: 4rem;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    row-gap: 2.25rem;
+    padding-block: clamp(1.5rem, 4svh, 3rem) 2.5rem;
+  }
+
+  .content,
+  .visualCell {
+    grid-column: 1;
+  }
+
+  .content {
+    grid-row: 1;
+  }
+
+  .visualCell {
+    grid-row: 2;
+  }
+
+  .placeholder {
+    height: auto;
+    min-height: clamp(11rem, 26svh, 15rem);
+    padding: 1.5rem;
+  }
+
+  .title {
+    font-size: min(calc(1.75rem + 5.2vw), 14.5cqi, 4.75rem);
+  }
+}
+
+@media (width <= 30rem) {
+  .cta {
+    width: 100%;
+  }
+}
+
+@media (width < 22.5rem) {
+  .cta {
+    gap: 0.625rem;
+    padding-inline: 1.125rem 1rem;
+    font-size: 1rem;
+  }
+}
+
+/* Móvil girado: composición lateral compacta. */
+@media (orientation: landscape) and (width >= 35rem) and (height <= 34rem) and (pointer: coarse) {
+  .stage,
+  .header {
+    --col-content: 640fr;
+    --col-gap: 64fr;
+    --col-visual: 386fr;
+    --header-h: 3.5rem;
+  }
+
+  .hero {
+    padding-block: 0.5rem 1.25rem;
+  }
+
+  .title {
+    font-size: min(2.5rem, 11.5cqi);
+  }
+
+  .lead {
+    margin-top: 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .actions {
+    margin-top: 1.25rem;
+  }
+
+  .cta {
+    min-height: 3rem;
+    padding-inline: 1.25rem 1rem;
+    font-size: 1rem;
+  }
+
+  .placeholder {
+    height: min(14rem, 62svh);
+    min-height: 10rem;
+    padding: 1.25rem;
+  }
+}
+
+/* Móviles girados muy bajos (568 × 320). */
+@media (orientation: landscape) and (width >= 35rem) and (height <= 22.5rem) and (pointer: coarse) {
+  .stage,
+  .header {
+    --col-gap: 44fr;
+    --col-visual: 310fr;
+    --header-h: 3rem;
+  }
+
+  .logo {
+    --logo-h: 2.375rem;
+  }
+
+  .hero {
+    padding-block: 0.5rem 0.75rem;
+  }
+
+  .title {
+    font-size: min(2rem, 10.5cqi);
+  }
+
+  .lead {
+    margin-top: 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .actions {
+    margin-top: 1rem;
+  }
+
+  .placeholder {
+    height: min(11rem, 58svh);
+    min-height: 8.5rem;
+  }
+}
+
+@media (width < 20rem) {
+  .headerInner {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--header-h);
+    padding-block: 0.5rem;
+  }
+}
+
+@media (width < 24rem) {
+  .headerInner {
+    gap: 0.75rem;
+  }
+
+  .headerEnd,
+  .headerEndWithNav {
+    gap: 0.25rem;
+  }
+}
+
+@media (width < 48rem) {
+  .desktopNav {
+    display: none;
+  }
+
+  .mobileNav {
+    display: block;
+  }
+}
+
+@media (width >= 48rem) {
+  .headerEndWithNav .langSwitcher {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid var(--border);
+  }
+}

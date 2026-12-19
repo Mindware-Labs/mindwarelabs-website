@@ -2,83 +2,52 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useLang } from "@/components/LangProvider";
+import { LanguageSwitcher } from "@/components/home/LanguageSwitcher";
+import { MobileNavigation } from "@/components/home/MobileNavigation";
+import { NAV_SECTIONS, type NavSection } from "@/lib/site";
+import { cn } from "@/lib/utils";
+import styles from "./hero.module.css";
 
-export function SiteHeader() {
+/* La cabecera comparte el fondo del hero y reserva la acción de contacto
+   para el contenido principal. */
+export function SiteHeader({ sections = NAV_SECTIONS }: { sections?: readonly NavSection[] }) {
   const { t } = useLang();
-  const [open, setOpen] = useState(false);
+  const hasNav = sections.length > 0;
 
   return (
-    <header className="relative z-20">
-      <div className="page-container flex h-18 items-center justify-between">
-        {/* Tamaño del logo atado a la navegación: con 38 px de alto, las
-            minúsculas del logotipo miden lo mismo que las de las opciones
-            (`text-label`, 15 px: altura de x ≈ 7,4 px). El PNG trae aire
-            transparente (el logo visible ocupa el 66 % del alto y deja un 6 %
-            del ancho a cada lado); `-ml-1.5` lo compensa para que el logo
-            visible empiece en la línea del texto. Desde `md`, `translate-y-px` lleva
-            su centro óptico a la línea central de las minúsculas de las
-            opciones; en móvil se queda centrado con el botón de menú. */}
-        <Link href="/" aria-label={t.nav.home} className="-mx-2 inline-flex h-11 items-center rounded-lg px-2">
+    <header className={cn("home-hero", styles.header)}>
+      <div className={styles.headerInner}>
+        <Link href="/" prefetch={false} aria-label={t.nav.home} className={styles.logoLink}>
           <Image
-            src="/images/logos/white_logo_transparent_background.png"
-            alt=""
-            width={110}
-            height={38}
+            src="/images/logos/logo_transparent_background.png"
+            width={3400}
+            height={1171}
+            sizes="(width >= 100rem) 11rem, 8.375rem"
             loading="eager"
-            className="-ml-1.5 h-9.5 w-auto max-w-none md:translate-y-px"
+            alt=""
+            className={styles.logo}
           />
         </Link>
 
-        {/* Las tres opciones son de relleno: todavía no enlazan a nada. */}
-        <nav aria-label={t.nav.label} className="-mr-3 hidden md:block">
-          <ul className="flex items-center gap-2">
-            {t.nav.placeholders.map((label) => (
-              <li key={label}>
-                <a
-                  href="#"
-                  className="inline-flex h-11 items-center rounded-lg px-3 text-label text-muted-foreground transition-colors duration-150 hover:text-foreground"
-                >
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          className="-mr-2.5 md:hidden"
-          aria-label={t.nav.menu}
-          aria-expanded={open}
-          aria-controls="site-menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X /> : <Menu />}
-        </Button>
+        <div className={cn(styles.headerEnd, hasNav && styles.headerEndWithNav)}>
+          {hasNav ? (
+            <nav aria-label={t.nav.label} className={styles.desktopNav}>
+              <ul>
+                {sections.map((section) => (
+                  <li key={section}>
+                    <a href={`#${section}`} className={cn(styles.navLink, "text-label")}>
+                      {t.nav.sections[section]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
+          <LanguageSwitcher className={styles.langSwitcher} />
+          {hasNav ? <MobileNavigation sections={sections} /> : null}
+        </div>
       </div>
-
-      {open ? (
-        <nav
-          id="site-menu"
-          aria-label={t.nav.label}
-          className="absolute inset-x-gutter top-full rounded-xl bg-card p-2 shadow-overlay md:hidden"
-        >
-          <ul>
-            {t.nav.placeholders.map((label) => (
-              <li key={label}>
-                <a href="#" className="flex h-11 items-center rounded-lg px-3 text-label text-foreground">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
     </header>
   );
 }

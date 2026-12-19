@@ -39,14 +39,19 @@ colors:
   info: "#7A3A8E"
   info-soft: "#F5F4F7"
   info-border: "#DDDAE1"
-  hero-background: "#292044"
-  hero-foreground: "#EFF0E8"
-  hero-muted-foreground: "#B8B4C6"
-  hero-subtle-foreground: "#A9A4BA"
-  hero-card: "#352B55"
-  hero-secondary: "#D9EF45"
-  hero-secondary-hover: "#E5F57A"
-  hero-border: "#4D4370"
+  hero-background: "#FFFFFF"
+  hero-primary: "#FFFFFF"
+  hero-primary-foreground: "#302C35"
+  hero-foreground: "#302C35"
+  hero-muted-foreground: "#5B5563"
+  hero-subtle-foreground: "#716C79"
+  hero-card: "#FFFFFF"
+  hero-popover: "#FFFFFF"
+  hero-secondary: "#7A3A8E"
+  hero-secondary-hover: "#522566"
+  hero-accent: "#7A3A8E"
+  hero-border: "#DDDAE1"
+  hero-title-rest: "#443E4B"
 typography:
   display:
     fontFamily: "Space Grotesk, ui-sans-serif, system-ui, sans-serif"
@@ -220,21 +225,21 @@ components:
 
 Este documento describe el sistema compartido y los valores implementados en `app/globals.css` y `components/ui/`. El muestrario vive en `/design-system` durante el desarrollo. [PRODUCT.md](PRODUCT.md) define el público y los datos verificados.
 
-**Cabecera y hero de la portada.** Para este tramo prevalece [HERO-DIRECTION.md](HERO-DIRECTION.md). Los valores de las tablas y del bloque de datos inicial son la base de trabajo. Las decisiones locales pueden ajustar composición, escala, tipografía, luz, profundidad, movimiento y medidas de controles sin cambiar los estilos de las demás secciones.
+**Cabecera y hero de la portada.** Este tramo se está rehaciendo desde cero. Los valores de las tablas son la base de trabajo. Las decisiones locales pueden ajustar composición, escala, tipografía, luz, profundidad, movimiento y medidas de controles sin cambiar los estilos de las demás secciones.
 
 ## Overview
 
 **Creative North Star: "La especificación anotada"**
 
-El sistema general se inspira en un documento técnico impreso en tinta sobre papel claro. El morado de marca señala las acciones, los enlaces, la selección y el foco. La portada usa fotografía de producto industrial, un entorno morado noche y una acción lima.
+El sistema general se inspira en un documento técnico impreso en tinta sobre papel claro. El morado de marca señala las acciones, los enlaces, la selección y el foco. En la portada el blanco domina el fondo y las superficies, el grafito violáceo da contraste al texto y el morado destaca la acción provisional.
 
 La claridad manda sobre la impresión. El sitio le habla a quien decide la compra de software en su empresa, en inglés y en español, y tiene que leerse en una oficina de día, en un portátil o en el móvil entre reuniones: por eso es claro, de alto contraste y con una jerarquía que se entiende sin leer. Los tramos oscuros dan ritmo y peso a los momentos que lo merecen; no son un modo oscuro.
 
-Evitar nebulosas, auroras, texto con degradado y etiquetas decorativas sobre los titulares. La profundidad del hero debe surgir de la luz, la geometría y los materiales.
+Evitar nebulosas, auroras, texto con degradado y etiquetas decorativas sobre los titulares. Mantener el fondo blanco del hero.
 
 **Key Characteristics:**
-- Tinta casi negra (#1E1B22) como color principal: texto, titulares, botón principal (`default`) y tramos oscuros.
-- Morado de marca como color secundario: la acción de contacto, botones secundarios, seleccionados, enlaces y foco. La portada usa la excepción descrita en «Hero de portada».
+- Tinta casi negra (#1E1B22) en el sistema general para texto, titulares, botón principal (`default`) y tramos oscuros.
+- Morado de marca como color secundario: la acción de contacto, botones secundarios, seleccionados, enlaces y foco.
 - Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.
 - Space Grotesk en todo (titulares, texto, botones y navegación); Space Mono solo para datos, medidas y código.
 - En los componentes de interfaz, usar bordes y capas tonales. Reservar la sombra de interfaz para elementos flotantes.
@@ -302,18 +307,18 @@ Una sección con `className="dark"` remapea todos los roles; el marcado de dentr
 
 ### Hero de portada
 
-La cabecera y el hero comparten `.dark.home-hero`. El morado noche (#292044) es el color base del entorno. Se admiten gradaciones de luz, texturas minerales, planos, relieves y sombras físicas coherentes con la losa. El resto de tramos oscuros mantiene la paleta de tinta.
+La cabecera y el hero comparten `.home-hero`. El blanco (#FFFFFF) es el color principal y de fondo. El texto usa grafito violáceo y la acción provisional hereda el morado del tema claro. El espacio visual sigue reservado con `HeroPlaceholder`.
 
-Los contrastes de esta tabla corresponden a la base uniforme. Volver a medir la zona más desfavorable bajo cada texto y control al añadir iluminación o movimiento.
-
-| Roles | Valor | Contraste sobre el fondo |
+| Roles | Valor | Contraste sobre blanco |
 |---|---|---|
-| `foreground` | #EFF0E8 | 13,2∶1 |
-| `muted-foreground` | #B8B4C6 | 7,5∶1 |
-| `secondary`, `accent`, `ring`, `selection` | #D9EF45 | 11,8∶1 |
-| `secondary-hover`, `accent-hover` | #E5F57A | 12,8∶1 |
+| `foreground`, `primary-foreground` | #302C35 | 13,7∶1 |
+| `--hero-title-rest` | #443E4B | 10,3∶1 |
+| `muted-foreground` | #5B5563 | 7,2∶1 |
+| `subtle-foreground` | #716C79 | 5,1∶1 |
+| `secondary`, `accent`, `ring` | #7A3A8E | 7,4∶1 |
+| `secondary-hover`, `accent-hover` | #522566 | 11,6∶1 |
 
-El botón y la selección usan el color de fondo para el texto. El menú usa #352B55 para `card`, `popover` y `muted`, con texto #EFF0E8. El borde es #4D4370 y el texto tenue es #A9A4BA.
+El botón tiene texto blanco. El idioma activo usa morado y subrayado. La selección de texto conserva el fondo lavanda y la tinta del tema claro.
 
 ### Contraste verificado
 
@@ -342,7 +347,7 @@ Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en te
 
 **La regla de la tinta.** Fuera de la cabecera y el hero de portada, usar tinta para titulares, texto, botón principal (`default`), iconos, bordes y tramos oscuros.
 
-**La regla del secundario.** La acción de contacto usa `secondary` y es la única acción sólida de su vista. En el hero es lima y en el resto del sitio es morada. En vistas sin esa acción, `default` es el botón principal y se admite como máximo un secundario sólido por grupo de acciones.
+**La regla del secundario.** La acción de contacto usa `secondary` y es la única acción sólida de su vista. En vistas sin esa acción, `default` es el botón principal y se admite como máximo un secundario sólido por grupo de acciones.
 
 **La regla de la paleta cerrada.** La paleta por defecto de Tailwind está desactivada (`--color-*: initial`): `bg-gray-500` o `text-purple-600` no existen. Los componentes usan roles (`bg-primary`, `text-muted-foreground`) y nunca hex ni valores arbitrarios de color. Las primitivas (`ink-*`, `plum-*`) solo aparecen en `app/globals.css` y en casos sin rol equivalente.
 
@@ -372,7 +377,7 @@ Cada rol es una utilidad (`text-display`, `text-body`…) que fija tamaño, inte
 | **Caption** | `text-caption` | Space Grotesk 400 | 13px | 1.45 | 0.005em | Metadatos, pies, letra pequeña (en `muted-foreground`) |
 | **Data** | `text-data` | Space Mono 400 | 14px | 1.5 | 0 | Cifras, medidas, valores de tokens y código, con `tabular-nums` |
 
-Pesos generales de Space Grotesk de 400 y 500, más 600 para `AlertTitle`. El titular de portada admite pesos intermedios según [HERO-DIRECTION.md](HERO-DIRECTION.md). Space Mono usa 400. Titulares en estilo de frase.
+Pesos generales de Space Grotesk de 400 y 500, más 600 para `AlertTitle`. El titular de portada admite pesos intermedios. Space Mono usa 400. Titulares en estilo de frase.
 
 ### Named Rules
 
@@ -422,7 +427,7 @@ Esquinas suavemente redondeadas, en eco de los nodos circulares del logo. Escala
 
 ### Buttons
 
-La tabla describe la familia compartida. La acción de la portada mantiene `Button` y su semántica, con ajustes locales de altura, radio, relleno, icono y respuesta según la guía del hero.
+La tabla describe la familia compartida. La acción de la portada mantiene `Button` y su semántica, con ajustes locales de altura, radio, relleno, icono y respuesta.
 
 Los botones de `components/ui/button.tsx` parten de un radio de 8px, un borde de 1px (transparente cuando no se ve) y Space Grotesk 500. Todas las variantes del mismo tamaño comparten dimensiones.
 
@@ -443,14 +448,14 @@ El relleno horizontal es ~0.4 × el alto. Del lado de un icono se recortan 4px (
 | Variante | Reposo | Hover | Uso |
 |---|---|---|---|
 | `default` (primario) | `primary`, texto `primary-foreground` | `primary-hover` | La acción principal de las vistas sin acción de conversión. Una por vista; ninguna en la vista que tiene la acción de conversión |
-| `secondary` | `secondary` (lima en el hero, morado de marca en las demás vistas), texto `secondary-foreground` | `secondary-hover` | La acción de contacto, sola como acción sólida de su vista. En las vistas sin ella, la segunda acción junto al primario, como mucho una por grupo de acciones |
+| `secondary` | `secondary` (morado de marca), texto `secondary-foreground` | `secondary-hover` | La acción de contacto, sola como acción sólida de su vista. En las vistas sin ella, la segunda acción junto al primario, como mucho una por grupo de acciones |
 | `soft` | `secondary-soft`, texto `secondary-soft-foreground`, borde `secondary-border` | `secondary-soft-hover`, borde `secondary-border-hover` | Acciones secundarias repetidas o de menos peso (en tarjetas, listas, filtros) |
 | `outline` | Transparente, borde `border-strong` | Tinta al 6% (`bg-foreground/6`) | Acciones terciarias y barras de herramientas |
 | `ghost` | Transparente | Tinta al 6% | Cancelar; acciones dentro de otros componentes |
 | `destructive` | Transparente, texto `error`, borde `error-border` | `error` al 8% | Acciones irreversibles, siempre con confirmación |
 | `link` | Texto `foreground` con subrayado `accent` de 1px, sin alto ni relleno | Texto `accent` | Acciones que se leen como enlace |
 
-La acción de conversión va en lima en el hero y en morado sólido en el resto del sitio y es la única acción sólida de su vista: así la acción que más le importa al sitio es la primera que se ve y el ojo la encuentra sin buscar (decisión del 2026-12-17). En las vistas sin esa acción manda la tinta: `default` es la acción principal y el morado la acompaña como secundario, sin competir con ella. `soft` es la versión de menos peso del secundario. Los hovers con tinta al 6% funcionan sobre cualquier superficie (`background`, `muted`, `card` y tramos oscuros).
+La acción de conversión es la única acción sólida de su vista y usa el morado de marca. En las vistas sin esa acción manda la tinta: `default` es la acción principal y el morado la acompaña como secundario, sin competir con ella. `soft` es la versión de menos peso del secundario. Los hovers con tinta al 6% funcionan sobre cualquier superficie (`background`, `muted`, `card` y tramos oscuros).
 
 **Estados**
 
@@ -499,7 +504,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Pendientes
 
-`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La evolución de `components/home/SiteHeader.tsx`, el selector de idioma y la navegación con destinos reales se especifica en [HERO-DIRECTION.md](HERO-DIRECTION.md). El pie de página queda fuera de ese encargo.
+`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La cabecera (`components/home/SiteHeader.tsx`), el selector de idioma y el menú móvil están implementados. La navegación aparece cuando `NAV_SECTIONS` (`lib/site.ts`) tenga secciones reales. El pie de página queda fuera de ese encargo.
 
 ## Do's and Don'ts
 
@@ -511,13 +516,13 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 - **Do** poner la acción de contacto en `Button` `secondary` y dejarla como única acción sólida de su vista. En las vistas sin ella, mantener una sola acción principal (`default`, en tinta) por vista y usar el morado (`secondary` o `soft`) para las secundarias.
 - **Do** usar `Button` y `Alert` de `components/ui` para acciones y avisos, en lugar de recrear sus estilos a mano.
 - **Do** comprobar el contraste de cualquier par nuevo (4.5:1 en texto y 3:1 en bordes de campo y foco) antes de añadirlo.
-- **Do** probar en inglés y español. En la portada usar la matriz completa de [HERO-DIRECTION.md](HERO-DIRECTION.md).
+- **Do** probar en inglés y español.
 - **Do** cambiar a la vez `app/globals.css`, `lib/utils.ts` (la lista de tokens de tailwind-merge), este archivo y `.impeccable/design.json` cuando cambie un token.
 
 ### Don't:
 - **Don't** escribir hex, `rgb()` ni colores arbitrarios (`bg-[#...]`) en componentes.
-- **Don't** usar fondos morados fuera del hero y su cabecera ni aplicar morado a titulares o párrafos.
-- **Don't** aplicar degradados al texto ni usar degradados decorativos genéricos. En el entorno del hero se permiten gradaciones tonales para modelar la luz.
+- **Don't** usar fondos morados de sección ni aplicar morado a titulares o párrafos.
+- **Don't** aplicar degradados al texto ni usar degradados decorativos genéricos.
 - **Don't** poner etiquetas o antetítulos encima de los titulares, ni números de sección decorativos.
 - **Don't** usar glassmorphism, desenfoques decorativos ni sombras en tarjetas.
 - **Don't** poner barras de color en un solo lado de una caja.
