@@ -9,19 +9,20 @@ type HomeHeroProps = {
   className?: string;
   /* Capas decorativas del fondo, pintadas detrás del contenido. */
   backdrop?: ReactNode;
-  /* Muestra el espacio reservado para el elemento visual. */
+  /* Muestra el elemento visual en la segunda celda de la composición. */
   showVisual?: boolean;
+  visual?: ReactNode;
   previewCta?: boolean;
 };
 
 /* La cabecera va fuera de <main> y comparte la paleta de la portada. */
-export function HomeHero({ className, backdrop, showVisual = true, previewCta }: HomeHeroProps = {}) {
+export function HomeHero({ className, backdrop, showVisual = true, visual, previewCta }: HomeHeroProps = {}) {
   return (
     <section aria-labelledby="hero-title" className={cn("home-hero", styles.stage, className)}>
       {backdrop}
       <div className={styles.hero}>
         <HeroContent previewCta={previewCta} />
-        {showVisual ? <HeroPlaceholder /> : null}
+        {showVisual && <div className={styles.visualCell}>{visual ?? <HeroPlaceholder />}</div>}
       </div>
     </section>
   );

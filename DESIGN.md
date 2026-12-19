@@ -307,7 +307,7 @@ Una sección con `className="dark"` remapea todos los roles; el marcado de dentr
 
 ### Hero de portada
 
-La cabecera y el hero comparten `.home-hero`. El blanco (#FFFFFF) es el color principal y de fondo. El texto usa grafito violáceo y la acción provisional hereda el morado del tema claro. El espacio visual sigue reservado con `HeroPlaceholder`.
+La cabecera y el hero comparten `.home-hero`. El blanco (#FFFFFF) es el color principal y de fondo. El texto usa grafito violáceo y la acción provisional hereda el morado del tema claro. En la portada, `HeroPlaceholder` reserva el espacio visual.
 
 | Roles | Valor | Contraste sobre blanco |
 |---|---|---|
@@ -320,7 +320,16 @@ La cabecera y el hero comparten `.home-hero`. El blanco (#FFFFFF) es el color pr
 
 El botón tiene texto blanco. La selección de texto conserva el fondo lavanda y la tinta del tema claro.
 
-En las variantes de `/fondo` que usan el hero de portada, la acción provisional tiene una superficie morada con relieve y una cápsula para la flecha. Al pasar el cursor, el reflejo, la flecha de trazo fino y el relleno de la cápsula avanzan juntos hacia la derecha. El foco de teclado aclara la cápsula y muestra el contorno del sistema.
+En las variantes de `/fondo` que usan el hero de portada, la acción provisional tiene una superficie morada con relieve y un icono de conversación de trazo fino. Al pasar el cursor, el fondo toma un tono ciruela más profundo y el icono se eleva ligeramente. Al pulsar, el botón baja un píxel y su sombra se acorta. Con movimiento reducido, solo cambia la sombra. El foco de teclado muestra el mismo tono con el contorno del sistema.
+
+La ilustración de esas variantes (`app/fondo/brain/`) parte de los 8.625 centros del cerebro original, conservados en `0744a09^`, y los trata como una escultura punteada en tinta morada que levita sobre su sombra.
+
+- **Relieve.** De la nube se calculan una normal y una exposición (cresta o surco) por punto. Una luz fija arriba a la izquierda, del lado del texto, modela la forma con tinta: más oscura y densa en la sombra y los surcos, más clara en las crestas iluminadas. Un polvo fino rellena la lámina entre los centros y la cara oculta queda como un eco tenue.
+- **Trazas.** Unas treinta líneas finas recorren la superficie visible de la frente a la nuca y terminan en un punto y un anillo, como las pistas del símbolo. Por ellas viajan señales con cabeza y cola; al llegar al anillo abren una onda que satura la corteza en amatista con un halo lavanda.
+- **Ritmo.** Todo el movimiento propio es función del tiempo: una señal cada 0,85 s y, cada 17 s, un barrido que cruza el cerebro de principio a fin. El primero sale medio segundo después de encenderse la escena.
+- **Puntero.** Un resorte amortiguado inclina la pieza. La zona bajo el cursor se abomba apenas, como una lente, y una pulsación lanza una onda desde el punto tocado.
+- **Sin brillo aditivo.** Sobre blanco la actividad se dibuja con color y tamaño, no con luz. No hay desenfoques ni degradados decorativos fuera del halo de estudio y la sombra de contacto.
+- **Imagen estática.** Un fotograma transparente de la misma escena (`public/media/hero/brain-poster.webp`) es la imagen inicial y la versión para pantallas táctiles, movimiento reducido o sin WebGL. La escena arranca en ese mismo instante, así que el relevo no se nota. Si cambian la pose, la partitura o los shaders hay que volver a capturarlo.
 
 ### Contraste verificado
 

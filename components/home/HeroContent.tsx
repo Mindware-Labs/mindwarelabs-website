@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { ArrowRight, MoveRight } from "lucide-react";
+import { ArrowRight, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/components/LangProvider";
 import { cn } from "@/lib/utils";
@@ -39,10 +39,7 @@ export function HeroContent({ previewCta }: { previewCta?: boolean }) {
             <>
               <span className={styles.ctaLabel}>{t.hero.cta}</span>
               <span className={styles.ctaIcon} aria-hidden="true">
-                <MoveRight strokeWidth={1.6} />
-                <span className={styles.ctaIconFace}>
-                  <MoveRight strokeWidth={1.6} />
-                </span>
+                <MessageSquare strokeWidth={1.65} />
               </span>
             </>
           ) : (

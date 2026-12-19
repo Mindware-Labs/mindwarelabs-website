@@ -7,6 +7,7 @@ import { HomeHero } from "@/components/home/Hero";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { PreviewNavigation } from "./PreviewNavigation";
 import { BrandTraces } from "./BrandTraces";
+import { BrainVisual } from "./brain/BrainVisual";
 import RefactorHero from "./refactor/RefactorHero";
 import RefactorNavbar from "./refactor/RefactorNavbar";
 import { SwitcherDock } from "./SwitcherDock";
@@ -16,7 +17,7 @@ import styles from "./fondo.module.css";
    build de producción responde 404. Usa el mismo escenario que la portada
    (`.home-hero` + `styles.stage`) y monta encima la cabecera y el hero reales.
    Parámetros: `?v=` elige la variante, `?contenido=0` deja solo el fondo,
-   `?visual=0` oculta el placeholder del visual y `?ui=0` oculta el selector
+   `?visual=0` oculta el visual del hero y `?ui=0` oculta el selector
    para capturas limpias.
 
    La variante `refactor` es distinta: no es un fondo para este hero sino el
@@ -156,7 +157,13 @@ export default async function HeroBackgroundPage({
       {showContent && <SiteHeader navigation={<PreviewNavigation />} />}
       <main>
         {showContent ? (
-          <HomeHero className={stageClass} backdrop={backdrop} showVisual={showVisual} previewCta />
+          <HomeHero
+            className={stageClass}
+            backdrop={backdrop}
+            showVisual={showVisual}
+            visual={showVisual ? <BrainVisual /> : undefined}
+            previewCta
+          />
         ) : (
           <div aria-hidden="true" className={cn("home-hero", heroStyles.stage, stageClass)}>
             {backdrop}

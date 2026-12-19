@@ -1,0 +1,58 @@
+.visual {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 35rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+/* Halo de estudio: una luz lavanda muy abierta detrás de la pieza. */
+.visual::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 46% at 52% 47%,
+    color-mix(in oklab, var(--secondary-border-hover) 40%, transparent),
+    color-mix(in oklab, var(--secondary-border) 30%, transparent) 46%,
+    transparent 100%
+  );
+}
+
+/* El lienzo sangra un poco fuera de la celda: la pieza gana presencia sin
+   mover la composición. Imagen y escena comparten esta misma caja. */
+.stage {
+  position: absolute;
+  inset: -7%;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.poster {
+  object-fit: contain;
+}
+
+.canvas {
+  visibility: hidden;
+}
+
+.canvas[data-ready] {
+  visibility: visible;
+}
+
+.visual:has(.canvas[data-ready]) .posterLayer {
+  visibility: hidden;
+}
+
+@media (width < 35rem) {
+  .stage {
+    inset: 0;
+  }
+}

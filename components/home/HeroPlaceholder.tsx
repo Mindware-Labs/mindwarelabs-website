@@ -10,10 +10,8 @@ export function HeroPlaceholder() {
   const { t } = useLang();
 
   return (
-    <div className={styles.visualCell}>
-      <div className={styles.placeholder}>
-        <p className={styles.placeholderText}>{t.hero.visualPlaceholder}</p>
-      </div>
+    <div className={styles.placeholder}>
+      <p className={styles.placeholderText}>{t.hero.visualPlaceholder}</p>
     </div>
   );
 }
