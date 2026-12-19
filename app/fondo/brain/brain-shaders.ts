@@ -77,11 +77,14 @@ export const particlesVertex = `
       float tap = step(2.0, float(i));
       float age = uAge[i] - delay * mix(1.48, 1.08, tap) - 0.09 * seed;
       float gain = (1.0 - smoothstep(0.53, 1.0, delay)) * (1.0 + 0.27 * tap);
-      float envelope = smoothstep(0.0, 0.16, age) * (1.0 - smoothstep(0.17, 0.83, age));
+      float envelope = smoothstep(0.0, 0.16, age) * (1.0 - smoothstep(0.21, 0.87, age));
       energy += gain * envelope * (0.76 + 0.34 * seed);
-      glint += gain * smoothstep(0.0, 0.09, age) * (1.0 - smoothstep(0.1, 0.36, age));
+      glint += gain * smoothstep(0.0, 0.09, age) * (1.0 - smoothstep(0.12, 0.40, age));
     }
-    glint = min(1.0, glint) * node * smoothstep(0.34, 0.90, seed);
+    glint = min(1.0, glint) * node * smoothstep(0.28, 0.86, seed);
+    /* El acento de color sigue al pulso en primer plano. La luz de
+       reposo y la lente del puntero conservan su intensidad. */
+    float accent = smoothstep(0.18, 0.95, energy);
     float field = sin(position.x * 5.3 + uTime * 0.41)
       * sin(position.y * 4.6 - uTime * 0.33 + 1.7)
       * sin(position.z * 4.1 + uTime * 0.29 + 4.2);
@@ -104,9 +107,11 @@ export const particlesVertex = `
     /* Variación mínima de tinta entre partículas: evita el color plano. */
     ink *= 0.94 + seed * 0.12;
     vInk = mix(ink, INK_VIVID, excited * 0.93);
-    vInk = mix(vInk, vec3(0.68, 0.12, 0.96), glint);
+    accent *= depth * smoothstep(-0.2, 0.4, facing) * (1.0 - lens * 0.45);
+    vInk = mix(vInk, vec3(0.49, 0.04, 1.0), accent * 0.65);
+    vInk = mix(vInk, vec3(0.68, 0.10, 1.0), glint);
 
-    vFlash = glint * smoothstep(0.79, 0.98, seed) * depth;
+    vFlash = glint * smoothstep(0.72, 0.96, seed) * depth;
     float presence = presenceOf(depth, facing) * mix(0.82, 1.0, exposure);
     /* El contorno se entinta: la silueta se lee como un trazo. */
     presence *= 1.0 + pow(1.0 - abs(facing), 3.0) * 0.35;
@@ -115,12 +120,12 @@ export const particlesVertex = `
     float blur = smoothstep(0.3, 0.85, 0.82 - depth);
     float base = mix(0.0043, 0.0066, depth) * aData.y * mix(1.15, 0.82, lit * exposure);
     base *= 1.0 + 0.07 * (1.0 - smoothstep(-0.47, -0.36, position.y));
-    float scale = 1.0 + excited * mix(0.22, 0.36, node) + glint * 0.54 + lens * 0.21;
+    float scale = 1.0 + excited * mix(0.22, 0.36, node) + glint * 0.54 + lens * 0.21 + accent * 0.08;
     float size = uHeight * min(0.0115, base * scale + blur * 0.0016);
     float drawn = max(size, 1.5);
     float coverage = (size * size) / (drawn * drawn);
 
-    vGlow = min(1.0, excited * node * 0.64 + glint) * depth;
+    vGlow = min(1.0, (excited * 0.64 + accent * 0.18) * node + glint) * depth;
     float spread = 1.0 + node * 2.6 + vFlash * 1.6;
     vCore = 1.0 / spread;
     vSoft = max(blur, clamp(1.6 / drawn, 0.0, 1.0) * 0.6);
