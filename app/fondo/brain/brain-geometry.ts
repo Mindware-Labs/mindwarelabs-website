@@ -8,23 +8,55 @@
      hacia fuera, y exposición (cresta frente a surco). Con eso el shader
      ilumina la forma en lugar de pintar puntos planos.
    - Tejido: polvo fino repartido en el plano tangente de cada centro.
-   - Trazas: recorridos largos sobre la superficie visible, de la frente a la
-     nuca, rematados en un punto y un anillo como las pistas del símbolo.
+   - Actividad: los impulsos se transmiten entre centros cercanos, con
+     preferencia por las crestas y por las caras orientadas en la misma dirección.
 
    Los puntos salen ordenados de atrás hacia delante según la pose de reposo,
    para que la mezcla alfa respete la profundidad sin escribir en el z-buffer. */
 
 const NEIGHBOR_RADIUS = 0.075;
-const DUST_PER_NODE = 5;
-const DUST_RADIUS = 0.04;
+const DUST_PER_NODE = 8;
+const DUST_RADIUS = 0.032;
 const DUST_LIFT = 0.003;
-const TRACE_COUNT = 30;
-const TRACE_MIN_HOPS = 11;
-const TRACE_SUBDIVISIONS = 6;
-const TRACE_LIFT = 0.007;
+const STEM_COUNT = 720;
 
 /* Tipos de partícula, en `aData.w`. */
-const KIND = { dust: 0, node: 1, origin: 2, terminal: 3 } as const;
+const KIND = { dust: 0, node: 1 } as const;
+
+/* Surcos en la vista lateral del modelo original (z, y en milésimas).
+   Se hunden los centros cercanos antes de calcular las normales. La caída
+   suave deja los dos labios del pliegue separados por una franja de sombra. */
+const FOLDS = [
+  [392, 20, 310, 82, 179, 65, 85, 100, -36, 135, -158, 204],
+  [2, 602, -30, 471, 10, 397, -6, 337, 55, 264, 54, 184],
+  [154, 548, 96, 466, 135, 380, 117, 311, 186, 221, 162, 149],
+  [-148, 546, -115, 431, -130, 350, -63, 269, -77, 218],
+  [546, 310, 435, 330, 349, 392, 253, 388, 210, 451, 130, 474],
+  [563, 167, 476, 223, 349, 213, 304, 276, 233, 260, 180, 296],
+  [343, 214, 274, 115, 277, 76],
+  [310, -62, 226, -17, 127, -29, 29, 15, -60, 11, -149, 64, -236, 56, -326, 158],
+  [168, -162, 75, -103, -16, -117, -103, -69, -224, -48, -277, -4],
+  [-126, 399, -249, 380, -332, 422, -431, 343],
+  [-236, 380, -197, 300, -230, 226, -200, 165, -237, 68],
+  [-220, 286, -313, 263, -398, 307, -489, 233, -561, 242],
+  [-394, 292, -419, 196, -492, 126, -559, 151],
+  [-302, 49, -402, 5, -478, 62, -588, 21],
+];
+
+function foldDepth(z: number, y: number) {
+  let nearest = 95 * 95;
+  for (const path of FOLDS) {
+    for (let i = 2; i < path.length; i += 2) {
+      const dz = path[i] - path[i - 2];
+      const dy = path[i + 1] - path[i - 1];
+      const az = z - path[i - 2];
+      const ay = y - path[i - 1];
+      const t = Math.min(1, Math.max(0, (az * dz + ay * dy) / (dz * dz + dy * dy)));
+      nearest = Math.min(nearest, (az - t * dz) ** 2 + (ay - t * dy) ** 2);
+    }
+  }
+  return Math.exp(-nearest / (37 * 37));
+}
 
 function createRandom(seed: number) {
   let state = seed;
@@ -57,11 +89,7 @@ function leastVarianceAxis(c: Float64Array, guess: Float64Array, out: Float64Arr
   out[2] = z;
 }
 
-/**
- * @param raw     Centros del modelo, tres float32 por punto.
- * @param toward  Dirección hacia la cámara en el espacio del modelo, en reposo.
- */
-export function buildBrainGeometry(raw: ArrayBuffer, toward: [number, number, number]) {
+export function buildBrainGeometry(raw: ArrayBuffer, view: readonly number[], focal: number) {
   const source = new Float32Array(raw);
   const count = source.length / 3;
   const random = createRandom(0x4d574c);
@@ -74,6 +102,19 @@ export function buildBrainGeometry(raw: ArrayBuffer, toward: [number, number, nu
   for (let i = 0; i < source.length; i++) {
     positions[i] = source[i] - centroid[i % 3];
     extent[i % 3] = Math.max(extent[i % 3], Math.abs(positions[i]));
+  }
+
+  const folds = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const x = positions[i * 3];
+    const y = positions[i * 3 + 1];
+    const z = positions[i * 3 + 2];
+    const side = Math.min(1, Math.max(0, (Math.abs(x) - 0.10) / 0.17));
+    const depth = side * foldDepth(source[i * 3 + 2] * 1000, source[i * 3 + 1] * 1000);
+    folds[i] = depth;
+    positions[i * 3] -= Math.sign(x) * depth * 0.048;
+    positions[i * 3 + 1] -= y * depth * 0.09;
+    positions[i * 3 + 2] -= z * depth * 0.07;
   }
 
   /* ── Rejilla espacial ───────────────────────────────────────────────── */
@@ -186,227 +227,115 @@ export function buildBrainGeometry(raw: ArrayBuffer, toward: [number, number, nu
     exposure[i] = Math.min(1, Math.max(0, (height + 0.16) / 0.4));
   }
 
-  /* ── Trazas sobre la superficie visible ─────────────────────────────── */
-  const facing = (i: number) =>
-    normals[i * 3] * toward[0] + normals[i * 3 + 1] * toward[1] + normals[i * 3 + 2] * toward[2];
-  const claimed = new Uint8Array(count);
-  const starts: number[] = [];
-  const paths: number[][] = [];
-  const candidates: number[] = [];
+  /* Profundidad en reposo. Una huella difusa por centro rebaja la tinta
+     de las capas de atrás sin eliminar su transparencia al girar. */
+  const width = 128;
+  const limit = (n: number) => Math.min(width - 4, Math.max(3, Math.floor(n * width)));
+  const cellAt = (x: number, y: number) => limit(y) * width + limit(x);
+  const front = new Float32Array(width * width).fill(-Infinity);
+  const px = new Float32Array(count);
+  const py = new Float32Array(count);
+  const pz = new Float32Array(count);
+  const weight = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    if (exposure[i] > 0.5 && facing(i) > 0.15) candidates.push(i);
-  }
-
-  for (let attempt = 0; attempt < 4000 && paths.length < TRACE_COUNT; attempt++) {
-    const start = candidates[Math.floor(random() * candidates.length)];
-    if (claimed[start]) continue;
-    const sx = positions[start * 3];
-    const sy = positions[start * 3 + 1];
-    const sz = positions[start * 3 + 2];
-    /* Los orígenes se reparten: ninguno a menos de 0,12 de otro. */
-    if (starts.some((other) => {
-      const dx = positions[other * 3] - sx;
-      const dy = positions[other * 3 + 1] - sy;
-      const dz = positions[other * 3 + 2] - sz;
-      return dx * dx + dy * dy + dz * dz < 0.12 * 0.12;
-    })) continue;
-
-    /* Rumbo inicial: hacia la nuca (−z), con algo de deriva. */
-    let dx = (random() - 0.5) * 0.7;
-    let dy = (random() - 0.5) * 0.7;
-    let dz = -1;
-    const hops = 14 + Math.floor(random() * 16);
-    const path = [start];
-    const visited = new Set<number>([start]);
-    let current = start;
-
-    for (let hop = 0; hop < hops; hop++) {
-      /* El rumbo sigue la superficie: se le quita la componente normal. */
-      const nx = normals[current * 3];
-      const ny = normals[current * 3 + 1];
-      const nz = normals[current * 3 + 2];
-      const along = dx * nx + dy * ny + dz * nz;
-      dx -= nx * along;
-      dy -= ny * along;
-      dz -= nz * along;
-      const length = Math.hypot(dx, dy, dz) || 1;
-      dx /= length;
-      dy /= length;
-      dz /= length;
-
-      let best = -1;
-      let bestScore = 0.6;
-      let bx = 0;
-      let by = 0;
-      let bz = 0;
-      const cx = positions[current * 3];
-      const cy = positions[current * 3 + 1];
-      const cz = positions[current * 3 + 2];
-      forNeighbors(current, (j, distanceSq) => {
-        if (distanceSq < 0.04 * 0.04 || claimed[j] || visited.has(j)) return;
-        if (exposure[j] < 0.35 || facing(j) < -0.05) return;
-        const distance = Math.sqrt(distanceSq);
-        const ax = (positions[j * 3] - cx) / distance;
-        const ay = (positions[j * 3 + 1] - cy) / distance;
-        const az = (positions[j * 3 + 2] - cz) / distance;
-        const score = ax * dx + ay * dy + az * dz + exposure[j] * 0.12;
-        if (score > bestScore) {
-          bestScore = score;
-          best = j;
-          bx = ax;
-          by = ay;
-          bz = az;
-        }
-      });
-      if (best < 0) break;
-      path.push(best);
-      visited.add(best);
-      current = best;
-      dx = dx * 0.74 + bx * 0.26;
-      dy = dy * 0.74 + by * 0.26;
-      dz = dz * 0.74 + bz * 0.26;
-    }
-
-    if (path.length < TRACE_MIN_HOPS) continue;
-    starts.push(start);
-    paths.push(path);
-    /* Cada traza reserva su pasillo para que no se pisen. */
-    for (const node of path) {
-      claimed[node] = 1;
-      forNeighbors(node, (j, distanceSq) => {
-        if (distanceSq < 0.028 * 0.028) claimed[j] = 1;
-      });
+    const x = positions[3 * i];
+    const y = positions[3 * i + 1];
+    const z = positions[3 * i + 2];
+    const distance = x * view[2] + y * view[6] + z * view[10] + view[14];
+    px[i] = 0.5 - focal * (x * view[0] + y * view[4] + z * view[8] + view[12]) / distance;
+    py[i] = 0.5 + focal * (x * view[1] + y * view[5] + z * view[9] + view[13]) / distance;
+    pz[i] = distance;
+    const cell = cellAt(px[i], py[i]);
+    for (let dy = -3; dy <= 3; dy++) {
+      for (let dx = -3; dx <= 3; dx++) {
+        const j = cell + dy * width + dx;
+        front[j] = Math.max(front[j], distance - 0.007 * (dx * dx + dy * dy));
+      }
     }
   }
+  for (let i = 0; i < count; i++) {
+    const cell = cellAt(px[i], py[i]);
+    const behind = front[cell] - pz[i];
+    weight[i] = 0.67 + 0.33 * Math.exp(-behind * 9);
+  }
 
-  /* Catmull-Rom centrípeta simplificada: curva suave que pasa por los nodos. */
-  const traceCount = paths.length;
-  const traceCurves: Float32Array[] = [];
-  const traceTravel: Float32Array[] = [];
-  const traceLengths = new Float32Array(traceCount);
-  const traceEnds = new Float32Array(traceCount * 3);
-  const ribbonPosition: number[] = [];
-  const ribbonPrevious: number[] = [];
-  const ribbonNext: number[] = [];
-  const ribbonNormal: number[] = [];
-  const ribbonParam: number[] = [];
-  const ribbonIndex: number[] = [];
-  const terminals: { node: number; kind: number }[] = [];
-
-  paths.forEach((path, trace) => {
-    /* Puntos de control: los nodos del recorrido, suavizados dos veces para
-       que la traza dibuje arcos amplios en lugar de seguir cada quiebro. */
-    let control = new Float32Array(path.length * 3);
-    let controlNormal = new Float32Array(path.length * 3);
-    path.forEach((node, index) => {
-      control.set(positions.subarray(node * 3, node * 3 + 3), index * 3);
-      controlNormal.set(normals.subarray(node * 3, node * 3 + 3), index * 3);
-    });
-    for (let pass = 0; pass < 2; pass++) {
-      const eased = control.slice();
-      const easedNormal = controlNormal.slice();
-      for (let k = 3; k < control.length - 3; k++) {
-        eased[k] = control[k - 3] * 0.25 + control[k] * 0.5 + control[k + 3] * 0.25;
-        easedNormal[k] = controlNormal[k - 3] * 0.25 + controlNormal[k] * 0.5 + controlNormal[k + 3] * 0.25;
-      }
-      control = eased;
-      controlNormal = easedNormal;
-    }
-    const samples = (path.length - 1) * TRACE_SUBDIVISIONS + 1;
-    const curve = new Float32Array(samples * 3);
-    const curveNormals = new Float32Array(samples * 3);
-    const at = (index: number) => Math.min(path.length - 1, Math.max(0, index));
-    for (let s = 0; s < samples; s++) {
-      const segment = Math.min(path.length - 2, Math.floor(s / TRACE_SUBDIVISIONS));
-      const t = s / TRACE_SUBDIVISIONS - segment;
-      const p0 = at(segment - 1);
-      const p1 = at(segment);
-      const p2 = at(segment + 1);
-      const p3 = at(segment + 2);
-      const t2 = t * t;
-      const t3 = t2 * t;
-      let nx = 0;
-      let ny = 0;
-      let nz = 0;
-      for (let a = 0; a < 3; a++) {
-        const n1 = controlNormal[p1 * 3 + a];
-        const n2 = controlNormal[p2 * 3 + a];
-        const blended = n1 + (n2 - n1) * t;
-        if (a === 0) nx = blended;
-        else if (a === 1) ny = blended;
-        else nz = blended;
-      }
-      const normalLength = Math.hypot(nx, ny, nz) || 1;
-      curveNormals[s * 3] = nx / normalLength;
-      curveNormals[s * 3 + 1] = ny / normalLength;
-      curveNormals[s * 3 + 2] = nz / normalLength;
-      for (let a = 0; a < 3; a++) {
-        const v0 = control[p0 * 3 + a];
-        const v1 = control[p1 * 3 + a];
-        const v2 = control[p2 * 3 + a];
-        const v3 = control[p3 * 3 + a];
-        const value = 0.5 * (2 * v1 + (v2 - v0) * t + (2 * v0 - 5 * v1 + 4 * v2 - v3) * t2 + (3 * v1 - v0 - 3 * v2 + v3) * t3);
-        curve[s * 3 + a] = value + curveNormals[s * 3 + a] * TRACE_LIFT;
+  /* Un foco se elige una sola vez en la vista de reposo. A partir de ahí
+     viaja con la nube, incluso cuando el usuario inclina la pieza. */
+  function surfaceNode(u: number, v: number) {
+    let best = Infinity;
+    let node = 0;
+    for (let i = 0; i < count; i++) {
+      const cost = (px[i] - u) ** 2 + (py[i] - v) ** 2
+        + 0.012 * (1 - weight[i]) + 0.001 * (1 - exposure[i]);
+      if (cost < best) {
+        best = cost;
+        node = i;
       }
     }
+    return node;
+  }
 
-    const travelled = new Float32Array(samples);
-    for (let s = 1; s < samples; s++) {
-      travelled[s] = travelled[s - 1] + Math.hypot(
-        curve[s * 3] - curve[s * 3 - 3],
-        curve[s * 3 + 1] - curve[s * 3 - 2],
-        curve[s * 3 + 2] - curve[s * 3 - 1],
-      );
-    }
-    const length = travelled[samples - 1];
-    traceCurves.push(curve);
-    traceTravel.push(travelled);
-    traceLengths[trace] = length;
-    traceEnds.set(curve.subarray((samples - 1) * 3), trace * 3);
-
-    const base = ribbonPosition.length / 3;
-    for (let s = 0; s < samples; s++) {
-      const previous = Math.max(0, s - 1) * 3;
-      const next = Math.min(samples - 1, s + 1) * 3;
-      for (const side of [-1, 1]) {
-        ribbonPosition.push(curve[s * 3], curve[s * 3 + 1], curve[s * 3 + 2]);
-        ribbonPrevious.push(curve[previous], curve[previous + 1], curve[previous + 2]);
-        ribbonNext.push(curve[next], curve[next + 1], curve[next + 2]);
-        ribbonNormal.push(curveNormals[s * 3], curveNormals[s * 3 + 1], curveNormals[s * 3 + 2]);
-        ribbonParam.push(side, travelled[s] / length, trace, length);
+  /* Tiempo de llegada por el camino más corto sobre los pliegues.
+     Los 255 instantes caben en un byte. 255 se reserva para los centros
+     inactivos. La rejilla es la misma que usamos para las normales. */
+  const queue: number[][] = Array.from({ length: 255 }, () => []);
+  function propagate(sourceNode: number, reach: number) {
+    const delay = new Uint8Array(count).fill(255);
+    delay[sourceNode] = 0;
+    queue[0].push(sourceNode);
+    for (let t = 0; t < queue.length; t++) {
+      const bucket = queue[t];
+      for (const i of bucket) {
+        if (delay[i] !== t) continue;
+        forNeighbors(i, (j, distanceSq) => {
+          if (delay[j] <= t || distanceSq > 0.055 ** 2) return;
+          const alignment = normals[3 * i] * normals[3 * j]
+            + normals[3 * i + 1] * normals[3 * j + 1]
+            + normals[3 * i + 2] * normals[3 * j + 2];
+          if (alignment < 0.12) return;
+          const resistance = 0.72 + 1.48 * folds[j] + 0.88 * (1 - alignment) + 0.27 * (1 - exposure[j]);
+          const next = t + Math.max(1, Math.round(255 * Math.sqrt(distanceSq) * resistance / reach));
+          if (next >= delay[j]) return;
+          delay[j] = next;
+          queue[next].push(j);
+        });
       }
-      if (s > 0) {
-        const a = base + (s - 1) * 2;
-        ribbonIndex.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
-      }
+      bucket.length = 0;
     }
+    return delay;
+  }
 
-    terminals.push({ node: path[0], kind: KIND.origin }, { node: path[path.length - 1], kind: KIND.terminal });
-  });
-
-  /* ── Partículas: nodos, polvo y terminales ──────────────────────────── */
-  const particlePosition: number[] = [];
-  const particleNormal: number[] = [];
-  const particleData: number[] = [];
-  const terminalNodes = new Set(terminals.map((terminal) => terminal.node));
+  /* ── Partículas: nodos y polvo ──────────────────────────────────────── */
+  const total = count * (DUST_PER_NODE + 1) + STEM_COUNT;
+  const particlePosition = new Float32Array(total * 3);
+  const particleNormal = new Float32Array(total * 3);
+  const particleData = new Float32Array(total * 4);
+  let cursor = 0;
+  function particle(
+    x: number, y: number, z: number,
+    nx: number, ny: number, nz: number,
+    seed: number, scale: number, light: number, kind: number,
+  ) {
+    const i = cursor++;
+    particlePosition[3 * i] = x;
+    particlePosition[3 * i + 1] = y;
+    particlePosition[3 * i + 2] = z;
+    particleNormal[3 * i] = nx;
+    particleNormal[3 * i + 1] = ny;
+    particleNormal[3 * i + 2] = nz;
+    particleData[4 * i] = seed;
+    particleData[4 * i + 1] = scale;
+    particleData[4 * i + 2] = light;
+    particleData[4 * i + 3] = kind;
+  }
 
   for (let i = 0; i < count; i++) {
-    if (terminalNodes.has(i)) continue;
-    const scale = 0.74 + 0.7 * Math.pow(random(), 9);
-    particlePosition.push(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
-    particleNormal.push(normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2]);
-    particleData.push(random(), scale, exposure[i], KIND.node);
-  }
-
-  for (const { node, kind } of terminals) {
-    const lift = kind === KIND.terminal ? TRACE_LIFT : TRACE_LIFT * 0.5;
-    particlePosition.push(
-      positions[node * 3] + normals[node * 3] * lift,
-      positions[node * 3 + 1] + normals[node * 3 + 1] * lift,
-      positions[node * 3 + 2] + normals[node * 3 + 2] * lift,
+    const scale = (0.53 + 0.68 * Math.pow(random(), 10)) * (1 + 0.27 * folds[i]) * weight[i];
+    particle(
+      positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
+      normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2],
+      random(), scale, exposure[i], KIND.node,
     );
-    particleNormal.push(normals[node * 3], normals[node * 3 + 1], normals[node * 3 + 2]);
-    particleData.push(random(), kind === KIND.terminal ? 2.4 : 1.35, 1, kind);
   }
 
   /* Tejido: polvo repartido en el plano tangente de cada nodo. Rellena la
@@ -430,62 +359,75 @@ export function buildBrainGeometry(raw: ArrayBuffer, toward: [number, number, nu
     const bx = ny * tz - nz * ty;
     const by = nz * tx - nx * tz;
     const bz = nx * ty - ny * tx;
+    /* El ángulo áureo reparte el polvo sin formar grumos ni filas. */
+    const rotation = random() * Math.PI * 2;
     for (let k = 0; k < DUST_PER_NODE; k++) {
-      const radius = DUST_RADIUS * Math.sqrt(random());
-      const angle = random() * Math.PI * 2;
+      const radius = DUST_RADIUS * Math.sqrt((k + 0.5 + random() * 0.5) / DUST_PER_NODE);
+      const angle = rotation + k * 2.39996323 + random() * 0.32;
       const u = Math.cos(angle) * radius;
       const v = Math.sin(angle) * radius;
       const lift = (random() - 0.5) * 2 * DUST_LIFT;
-      particlePosition.push(
+      particle(
         positions[i * 3] + tx * u + bx * v + nx * lift,
         positions[i * 3 + 1] + ty * u + by * v + ny * lift,
         positions[i * 3 + 2] + tz * u + bz * v + nz * lift,
+        nx, ny, nz, random(),
+        (0.318 + random() * 0.22) * (1 + 0.41 * folds[i]) * weight[i],
+        exposure[i] * (1 - folds[i]), KIND.dust,
       );
-      particleNormal.push(nx, ny, nz);
-      particleData.push(random(), 0.42 + random() * 0.3, exposure[i], KIND.dust);
     }
   }
 
-  /* Orden de atrás hacia delante según la pose de reposo. */
-  const total = particleData.length / 4;
-  const order = new Uint32Array(total);
-  const depth = new Float32Array(total);
-  for (let i = 0; i < total; i++) {
-    order[i] = i;
-    depth[i] = particlePosition[i * 3] * toward[0]
-      + particlePosition[i * 3 + 1] * toward[1]
-      + particlePosition[i * 3 + 2] * toward[2];
+  /* El extremo del tronco apenas tiene una veintena de muestras. Se
+     interpola su contorno entre la base de la corteza y el último centro,
+     con grano más fino para no convertirlo en una mancha de tinta. */
+  for (let i = 0; i < STEM_COUNT; i++) {
+    const t = random();
+    const angle = random() * Math.PI * 2;
+    const radius = (0.069 - t * 0.031) * (0.65 + 0.42 * random());
+    const x = Math.cos(angle);
+    const z = Math.sin(angle);
+    particle(
+      x * radius - centroid[0],
+      -0.245 - t * 0.222 - centroid[1],
+      -0.082 - 0.154 * t + z * radius - centroid[2],
+      x, 0, z, random(), 0.24 + random() * 0.27, 0.5, KIND.dust,
+    );
   }
-  order.sort((a, b) => depth[a] - depth[b]);
-  const sortedPosition = new Float32Array(total * 3);
-  const sortedNormal = new Float32Array(total * 3);
-  const sortedData = new Float32Array(total * 4);
+
+  /* Orden estable de atrás hacia delante. Los índices se agrupan en
+     capas de profundidad sin mover los atributos. */
+  const layers = 1024;
+  const offsets = new Uint32Array(layers);
+  const layer = new Uint16Array(total);
+  const order = new Uint32Array(total);
   for (let i = 0; i < total; i++) {
-    const from = order[i];
-    for (let a = 0; a < 3; a++) {
-      sortedPosition[i * 3 + a] = particlePosition[from * 3 + a];
-      sortedNormal[i * 3 + a] = particleNormal[from * 3 + a];
+    const depth = particlePosition[i * 3] * view[2]
+      + particlePosition[i * 3 + 1] * view[6]
+      + particlePosition[i * 3 + 2] * view[10];
+    layer[i] = Math.max(0, Math.min(layers - 1, Math.floor((depth + 1) * layers / 2)));
+    offsets[layer[i]]++;
+  }
+  for (let i = 1; i < layers; i++) offsets[i] += offsets[i - 1];
+  for (let i = total - 1; i >= 0; i--) order[--offsets[layer[i]]] = i;
+
+  /* Cada centro y su polvo comparten el instante de llegada. Las cuatro
+     componentes guardan dos impulsos espontáneos y dos del puntero. */
+  function writePulse(arrival: Uint8Array, slot: number, delays: Uint8Array) {
+    for (let i = 0; i < count; i++) {
+      arrival[i * 4 + slot] = delays[i];
+      const first = count + i * DUST_PER_NODE;
+      for (let k = 0; k < DUST_PER_NODE; k++) {
+        arrival[(first + k) * 4 + slot] = delays[i];
+      }
     }
-    for (let a = 0; a < 4; a++) sortedData[i * 4 + a] = particleData[from * 4 + a];
   }
 
   return {
-    /* Centros originales, para localizar el punto pulsado. */
     nodes: positions,
-    particles: { position: sortedPosition, normal: sortedNormal, data: sortedData },
-    ribbons: {
-      position: new Float32Array(ribbonPosition),
-      previous: new Float32Array(ribbonPrevious),
-      next: new Float32Array(ribbonNext),
-      normal: new Float32Array(ribbonNormal),
-      param: new Float32Array(ribbonParam),
-      index: new Uint16Array(ribbonIndex),
-    },
-    traceCount,
-    traceCurves,
-    /* Distancia recorrida en cada muestra de la curva, en unidades del modelo. */
-    traceTravel,
-    traceLengths,
-    traceEnds,
+    particles: { position: particlePosition, normal: particleNormal, data: particleData, index: order },
+    surfaceNode,
+    propagate,
+    writePulse,
   };
 }
