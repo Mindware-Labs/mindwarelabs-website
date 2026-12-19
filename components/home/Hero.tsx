@@ -11,15 +11,16 @@ type HomeHeroProps = {
   backdrop?: ReactNode;
   /* Muestra el espacio reservado para el elemento visual. */
   showVisual?: boolean;
+  previewCta?: boolean;
 };
 
 /* La cabecera va fuera de <main> y comparte la paleta de la portada. */
-export function HomeHero({ className, backdrop, showVisual = true }: HomeHeroProps = {}) {
+export function HomeHero({ className, backdrop, showVisual = true, previewCta }: HomeHeroProps = {}) {
   return (
     <section aria-labelledby="hero-title" className={cn("home-hero", styles.stage, className)}>
       {backdrop}
       <div className={styles.hero}>
-        <HeroContent />
+        <HeroContent previewCta={previewCta} />
         {showVisual ? <HeroPlaceholder /> : null}
       </div>
     </section>

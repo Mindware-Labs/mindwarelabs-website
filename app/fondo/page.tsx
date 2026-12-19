@@ -156,7 +156,7 @@ export default async function HeroBackgroundPage({
       {showContent && <SiteHeader navigation={<PreviewNavigation />} />}
       <main>
         {showContent ? (
-          <HomeHero className={stageClass} backdrop={backdrop} showVisual={showVisual} />
+          <HomeHero className={stageClass} backdrop={backdrop} showVisual={showVisual} previewCta />
         ) : (
           <div aria-hidden="true" className={cn("home-hero", heroStyles.stage, stageClass)}>
             {backdrop}

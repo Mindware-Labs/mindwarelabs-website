@@ -320,6 +320,8 @@ La cabecera y el hero comparten `.home-hero`. El blanco (#FFFFFF) es el color pr
 
 El botón tiene texto blanco. La selección de texto conserva el fondo lavanda y la tinta del tema claro.
 
+En las variantes de `/fondo` que usan el hero de portada, la acción provisional tiene una superficie morada con relieve y una cápsula para la flecha. Al pasar el cursor, el reflejo, la flecha de trazo fino y el relleno de la cápsula avanzan juntos hacia la derecha. El foco de teclado aclara la cápsula y muestra el contorno del sistema.
+
 ### Contraste verificado
 
 Todos los pares se calcularon con la fórmula de WCAG 2.2. Mínimos: 4.5:1 en texto, 3:1 en texto grande, bordes de campos e indicadores de foco.
