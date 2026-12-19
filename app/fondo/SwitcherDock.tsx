@@ -26,7 +26,13 @@ function writeHidden(next: boolean) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export function SwitcherDock({ children }: { children: React.ReactNode }) {
+export function SwitcherDock({
+  children,
+  label = "Variantes de fondo",
+}: {
+  children: React.ReactNode;
+  label?: string;
+}) {
   const hidden = useSyncExternalStore(subscribe, readHidden, readHiddenOnServer);
   const showRef = useRef<HTMLButtonElement>(null);
   const hideRef = useRef<HTMLButtonElement>(null);
@@ -47,7 +53,7 @@ export function SwitcherDock({ children }: { children: React.ReactNode }) {
   return (
     <>
       <nav
-        aria-label="Variantes de fondo"
+        aria-label={label}
         className={styles.switcher}
         data-hidden={hidden ? "" : undefined}
         inert={hidden}
@@ -68,8 +74,8 @@ export function SwitcherDock({ children }: { children: React.ReactNode }) {
       <button
         ref={showRef}
         type="button"
-        aria-label="Mostrar variantes de fondo"
-        title="Mostrar variantes de fondo"
+        aria-label={`Mostrar ${label.toLowerCase()}`}
+        title={`Mostrar ${label.toLowerCase()}`}
         className={styles.switcherShow}
         data-hidden={hidden ? undefined : ""}
         inert={!hidden}

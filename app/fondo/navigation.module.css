@@ -70,8 +70,10 @@
   color: var(--subtle-foreground);
 }
 
+/* El contorno de foco queda dentro de la opción: no pisa el borde de la
+   cápsula ni se sale de ella. */
 .option:focus-visible {
-  outline-offset: 0;
+  outline-offset: -2px;
 }
 
 /* ── Capas animadas ──────────────────────────────────────────────────── */
@@ -93,6 +95,12 @@
 .ghost[data-visible],
 .selection[data-visible] {
   opacity: 1;
+}
+
+/* Pulsación: el fantasma toma un tono más mientras se mantiene el botón;
+   al soltar, la selección viaja hasta la opción. */
+.desktop:has(> .track .option:active) .ghost {
+  background: color-mix(in oklab, var(--foreground) 9%, var(--background));
 }
 
 .selection {
@@ -199,15 +207,32 @@
   }
 }
 
+.mobileOption:not([aria-pressed="true"]):active {
+  background: color-mix(in oklab, var(--foreground) 9%, var(--background));
+}
+
+.mobileOption:focus-visible {
+  outline-offset: -2px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .option {
     transition: color 180ms ease;
   }
 
-  .ghost,
+  .ghost {
+    transition:
+      opacity 180ms var(--ease-out),
+      background-color 150ms ease;
+  }
+
   .selectionTrack .option::before,
   .mobileOption[aria-pressed="true"]::before {
     transition: opacity 180ms var(--ease-out);
+  }
+
+  .mobileOption {
+    transition: background-color 150ms ease;
   }
 }
 

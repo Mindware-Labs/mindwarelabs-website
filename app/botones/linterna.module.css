@@ -1,0 +1,143 @@
+/* ── Linterna ──────────────────────────────────────────────────────────
+   La luz del fondo se vuelve interactiva. Sin destellos aditivos: sobre
+   blanco la luz es lavanda; dentro del botón, amatista sobre ciruela. */
+
+/* Navegación: cápsula como la de /fondo, con un foco que sigue al puntero. */
+.nav {
+  --nav-h: calc(var(--logo-h) * 0.6584);
+  padding: 2px;
+  border: 1px solid var(--secondary-border);
+  border-radius: 999px;
+  background: var(--background);
+}
+
+/* La luz se recorta con la cápsula; las opciones no, para conservar su
+   objetivo táctil de 44 px. */
+.spotClip {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7.5em;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--secondary-border-hover) 55%, var(--secondary-border)),
+    color-mix(in oklab, var(--secondary-border) 70%, transparent) 50%,
+    transparent
+  );
+  opacity: 0;
+  transition:
+    opacity 260ms ease,
+    scale 160ms var(--ease-out);
+}
+
+.nav[data-lit] .spot {
+  opacity: 1;
+}
+
+/* Al pulsar, el foco se estrecha sobre la opción. */
+.nav:has(.option:active) .spot {
+  scale: 0.7 0.9;
+  transition-duration: 80ms;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.option {
+  height: calc(var(--nav-h) - 6px);
+  padding-inline: 1.28em;
+  border-radius: 999px;
+}
+
+.option::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - 2.75rem) / 2) 0;
+}
+
+/* Seleccionada: texto morado y un punto de estado delante de la etiqueta,
+   dentro del relleno, para que el ancho de la opción no cambie. */
+.option[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0.55em;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--secondary);
+}
+
+@media (forced-colors: active) {
+  .nav {
+    border-color: CanvasText;
+  }
+}
+
+/* CTA: al entrar el puntero el relleno baja a ciruela y una linterna
+   amatista ilumina el punto señalado. Al pulsar se concentra. */
+.cta {
+  overflow: clip;
+}
+
+.cta[data-lit] {
+  background-color: var(--secondary-hover);
+}
+
+.light {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 13rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--secondary) 86%, var(--secondary-foreground)),
+    color-mix(in oklab, var(--secondary) 70%, transparent) 50%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 280ms ease,
+    scale 220ms var(--ease-out);
+}
+
+.cta[data-lit] .light {
+  opacity: 1;
+}
+
+.cta:active .light,
+.cta[data-pressed] .light {
+  scale: 0.6;
+  transition-duration: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot,
+  .light {
+    transition: opacity 200ms ease;
+  }
+
+  .nav:has(.option:active) .spot,
+  .cta:active .light,
+  .cta[data-pressed] .light {
+    scale: none;
+  }
+}

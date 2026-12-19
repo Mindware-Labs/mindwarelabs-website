@@ -13,15 +13,17 @@ type HomeHeroProps = {
   showVisual?: boolean;
   visual?: ReactNode;
   previewCta?: boolean;
+  /* Acción alternativa al botón de contacto (laboratorio de botones). */
+  action?: ReactNode;
 };
 
 /* La cabecera va fuera de <main> y comparte la paleta de la portada. */
-export function HomeHero({ className, backdrop, showVisual = true, visual, previewCta }: HomeHeroProps = {}) {
+export function HomeHero({ className, backdrop, showVisual = true, visual, previewCta, action }: HomeHeroProps = {}) {
   return (
     <section aria-labelledby="hero-title" className={cn("home-hero", styles.stage, className)}>
       {backdrop}
       <div className={styles.hero}>
-        <HeroContent previewCta={previewCta} />
+        <HeroContent previewCta={previewCta} action={action} />
         {showVisual && <div className={styles.visualCell}>{visual ?? <HeroPlaceholder />}</div>}
       </div>
     </section>

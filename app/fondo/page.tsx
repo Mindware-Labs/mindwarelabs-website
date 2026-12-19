@@ -5,8 +5,9 @@ import { cn } from "@/lib/utils";
 import heroStyles from "@/components/home/hero.module.css";
 import { HomeHero } from "@/components/home/Hero";
 import { SiteHeader } from "@/components/home/SiteHeader";
-import { PreviewNavigation } from "./PreviewNavigation";
+import { SinapsisCta, SinapsisNav } from "../botones/Sinapsis";
 import { BrainVisual } from "./brain/BrainVisual";
+import { NodeField } from "./NodeField";
 import RefactorHero from "./refactor/RefactorHero";
 import RefactorNavbar from "./refactor/RefactorNavbar";
 import { SwitcherDock } from "./SwitcherDock";
@@ -24,6 +25,10 @@ import styles from "./fondo.module.css";
    hero completo de la rama `refactor` (ciruela con el haz enfocado en WebGL),
    como referencia de comparación. Monta su propia navbar, titular y acciones
    en lugar de la cabecera nueva, y `?visual=` no le afecta.
+
+   La barra y el CTA son los de Sinapsis, la propuesta elegida en el
+   laboratorio de botones (/botones): nodos sobre una fibra e impulsos que
+   la recorren, y el botón en píldora con su icono propio.
 
    El selector se puede ocultar con su botón «Ocultar» (SwitcherDock). */
 export const metadata: Metadata = {
@@ -61,15 +66,10 @@ export default async function HeroBackgroundPage({
   const showVisual = params.visual !== "0";
 
   const stageClass = cn(styles.variant, VARIANT_CLASS[variant]);
+  const nodesWithBrain = variant === "nodos" && showVisual && showContent;
   const backdrop = (
     <>
-      {variant === "nodos" && (
-        <div aria-hidden="true" className={styles.nodosScene}>
-          <div className={styles.nodosField}>
-            <div className={styles.nodosPulse} />
-          </div>
-        </div>
-      )}
+      {variant === "nodos" && !nodesWithBrain && <NodeField />}
       {variant === "luz" && (
         <div aria-hidden="true" className={styles.luzScene}>
           <div className={styles.luzField}>
@@ -140,15 +140,20 @@ export default async function HeroBackgroundPage({
 
   return (
     <>
-      {showContent && <SiteHeader navigation={<PreviewNavigation />} />}
+      {showContent && <SiteHeader navigation={<SinapsisNav />} />}
       <main>
         {showContent ? (
           <HomeHero
             className={stageClass}
             backdrop={backdrop}
             showVisual={showVisual}
-            visual={showVisual ? <BrainVisual /> : undefined}
-            previewCta
+            visual={nodesWithBrain ? (
+              <div className={styles.nodosVisual}>
+                <NodeField />
+                <BrainVisual />
+              </div>
+            ) : <BrainVisual />}
+            action={<SinapsisCta />}
           />
         ) : (
           <div aria-hidden="true" className={cn("home-hero", heroStyles.stage, stageClass)}>

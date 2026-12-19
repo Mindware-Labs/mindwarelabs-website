@@ -21,20 +21,8 @@
    Mindware (plum-700) no aparece en el fondo: queda para la acción. */
 
 /* ── Nodos ─────────────────────────────────────────────────────────────
-   La misma materia que la pieza, en orden. El cerebro es una nube de puntos
-   orgánica; el fondo, una retícula de puntos diminutos que se organiza a su
-   alrededor. Cerca de la pieza no hay nada: un claro la separa del fondo. La
-   retícula aparece después, en un anillo, y se disuelve hacia fuera antes de
-   llegar al texto. De vez en cuando una onda tenue sale del cerebro y
-   enciende los nodos a su paso.
-
-   Todo se mide desde el centro de la pieza, con 520 u por ancho de pieza. */
-
-@property --nodos-wave {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
+   La trama se curva alrededor del cerebro. El centro, el texto y la
+   cabecera se mantienen libres incluso al pasar la onda. */
 
 .nodos {
   background-color: var(--color-white);
@@ -53,10 +41,6 @@
   --node-x: calc(50cqw + var(--nodos-frame) * 348 / 1216);
   --node-y: calc(50cqh + var(--header-h) / 2 - 18 * var(--hu));
   --u: calc(min(var(--nodos-frame) * 520 / 1216, 35rem) / 520);
-  /* Paso de la retícula y radio del punto. Se acotan en píxeles para que
-     la trama no se empaste en móvil ni se abra en monitores grandes. */
-  --gap: clamp(20px, 26 * var(--u), 30px);
-  --dot: clamp(0.85px, 1 * var(--u), 1.2px);
   /* El lado del texto queda limpio. --nodos-clear es la distancia del
      centro de la pieza al borde de la columna de texto, menos un margen: ahí
      la trama ya es cero. El límite es una elipse desplazada hacia fuera, no
@@ -76,93 +60,78 @@
   --nodos-top: calc(var(--header-h) - var(--node-y) + 800 * var(--u));
   --nodos-header: linear-gradient(
     to bottom,
-    transparent calc(var(--nodos-top) - 0.25 * var(--header-h)),
+    transparent var(--nodos-top),
     black calc(var(--nodos-top) + 90 * var(--u))
   );
 }
 
-/* Campo: un cuadrado de 1600 u centrado en la pieza. Su máscara decide
-   dónde hay retícula: nada hasta el 36 % del radio (la pieza y su sombra),
-   presencia plena entre el 50 y el 58 % y caída suave hasta el borde. */
+/* Con contenido, el ancestro posicionado es la fila del hero, que
+   empieza bajo la cabecera y ya tiene el ancho exacto del marco. */
+.nodosVisual .nodosScene {
+  top: calc(-1 * var(--header-h));
+  overflow: visible;
+  --nodos-frame: 100cqw;
+}
+
+/* Las dos máscaras protegen el texto y la cabecera. El tinte lavanda
+   queda bajo los puntos y se desvanece hacia la columna del mensaje. */
 .nodosField {
   position: absolute;
   left: calc(var(--node-x) - 800 * var(--u));
   top: calc(var(--node-y) - 800 * var(--u));
   width: calc(1600 * var(--u));
-  height: calc(1600 * var(--u));
-  mask-image:
-    radial-gradient(
-      ellipse 50% 44% at 50% 52%,
-      transparent 36%,
-      rgb(0 0 0 / 0.12) 39%,
-      rgb(0 0 0 / 0.5) 43%,
-      rgb(0 0 0 / 0.88) 47%,
-      black 50%,
-      black 58%,
-      rgb(0 0 0 / 0.82) 66%,
-      rgb(0 0 0 / 0.5) 76%,
-      rgb(0 0 0 / 0.2) 87%,
-      transparent 100%
-    ),
-    var(--nodos-edge),
-    var(--nodos-header);
+  aspect-ratio: 1;
+  mask-image: var(--nodos-edge), var(--nodos-header);
   mask-composite: intersect;
+  background:
+    radial-gradient(ellipse 19% 18% at 50% 50%, white 12%, transparent),
+    radial-gradient(
+      ellipse 36% 35% at 64% 58%,
+      color-mix(in oklab, var(--color-plum-200) 28%, transparent),
+      color-mix(in oklab, var(--color-plum-100) 34%, transparent) 52%,
+      transparent
+    );
 }
 
-.nodosField::before,
-.nodosField::after,
-.nodosPulse {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-size: var(--gap) var(--gap);
-  /* Un nodo cae justo en el centro de la pieza: la trama nace de ella. */
-  background-position: center;
-}
-
-/* Trama base, en lavanda. */
-.nodosField::before {
-  background-image: radial-gradient(
-    circle,
-    var(--color-plum-200) var(--dot),
-    transparent calc(var(--dot) + 0.6px)
-  );
-}
-
-/* Anillo cercano: los mismos nodos, en orquídea y algo mayores, solo
-   alrededor de la pieza. El color se concentra hacia ella. */
-.nodosField::after {
-  background-image: radial-gradient(
-    circle,
-    var(--color-plum-300) calc(var(--dot) + 0.2px),
-    transparent calc(var(--dot) + 0.8px)
-  );
+/* El borde interior acompaña la silueta con un claro algo más ancho que
+   la pieza y su sombra. En la periferia la trama pierde tinta
+   gradualmente, sin marcar un anillo. */
+.nodosMesh {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--color-plum-400);
   mask-image: radial-gradient(
-    ellipse 50% 44% at 50% 52%,
-    transparent 38%,
-    rgb(0 0 0 / 0.85) 48%,
-    rgb(0 0 0 / 0.5) 58%,
-    transparent 74%
-  );
-}
-
-/* Onda: la misma retícula en orquídea viva, visible solo en un anillo que
-   crece desde la pieza. El frente es nítido y la cola, larga. */
-.nodosPulse {
-  --wave-r: calc((250 + 500 * var(--nodos-wave)) * var(--u));
-  background-image: radial-gradient(
-    circle,
-    var(--color-plum-400) calc(var(--dot) + 0.35px),
-    transparent calc(var(--dot) + 0.95px)
-  );
-  mask-image: radial-gradient(
-    ellipse var(--wave-r) calc(var(--wave-r) * 0.88) at 50% 52%,
-    transparent 58%,
-    rgb(0 0 0 / 0.35) 76%,
-    black 92%,
+    ellipse 45% 39.6% at 50% 50.625%,
+    transparent 39.5%,
+    rgb(0 0 0 / 0.22) 43%,
+    rgb(0 0 0 / 0.72) 48%,
+    black 53%,
+    rgb(0 0 0 / 0.56) 67%,
+    rgb(0 0 0 / 0.12) 85%,
     transparent 100%
   );
+}
+
+.nodosDots,
+.nodosAccents {
+  vector-effect: non-scaling-stroke;
+}
+
+.nodosDots {
+  stroke-width: clamp(2.12px, 2.65 * var(--u), 2.9px);
+}
+
+.nodosAccents {
+  stroke-width: clamp(2.9px, 3.6 * var(--u), 3.9px);
+}
+
+/* Solo crece la luz detrás de la máscara. Cada punto permanece fijo y
+   se ilumina al paso de la onda. */
+.nodosPulse {
   opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -171,26 +140,19 @@
   }
 }
 
-/* La onda frena al alejarse y se apaga antes de llegar al borde. El resto
-   del ciclo la retícula descansa. */
 @keyframes nodosWave {
   0% {
-    --nodos-wave: 0;
+    transform: scale(0.39);
     opacity: 0;
-    animation-timing-function: cubic-bezier(0.33, 0.4, 0.55, 1);
   }
-  4% {
-    opacity: 0.72;
+  7% {
+    opacity: 0.52;
   }
   18% {
-    opacity: 0.56;
+    opacity: 0.38;
   }
-  34% {
-    --nodos-wave: 1;
-    opacity: 0;
-  }
-  100% {
-    --nodos-wave: 1;
+  34%, 100% {
+    transform: scale(1.05);
     opacity: 0;
   }
 }
@@ -205,11 +167,30 @@
     --node-y: calc(100cqh - 2.5rem - 260 * var(--u));
     --nodos-edge: linear-gradient(
       to bottom,
-      transparent calc(50% - 285 * var(--u)),
-      black calc(50% - 130 * var(--u))
+      transparent calc(50% - 260 * var(--u) - 1.75rem),
+      black calc(50% - 148 * var(--u))
     );
     /* El corte superior ya deja libres el texto y la cabecera. */
     --nodos-header: linear-gradient(black, black);
+  }
+
+  /* Al apilar, el alto libre se reparte arriba y abajo. Centrar la
+     retícula en la propia celda mantiene el claro incluso en tabletas. */
+  .nodosVisual {
+    position: relative;
+  }
+
+  .nodosVisual .nodosScene {
+    top: 0;
+    --node-y: 50cqh;
+    --u: calc(100cqh / 520);
+  }
+}
+
+/* Bajo 35rem el lienzo del cerebro deja de sobresalir de su celda. */
+@media (width < 35rem) {
+  .nodosMesh {
+    transform: scale(0.88);
   }
 }
 
@@ -321,11 +302,12 @@
   background:
     linear-gradient(
       var(--main),
-      white calc(var(--main-stop) - 100 * var(--u)),
-      rgb(255 255 255 / 0.86) calc(var(--main-stop) - 24 * var(--u)),
-      rgb(255 255 255 / 0.69) var(--main-stop),
-      rgb(255 255 255 / 0.34) calc(var(--main-stop) + 32 * var(--u)),
-      transparent calc(var(--main-stop) + 130 * var(--u))
+      white calc(var(--main-stop) - 140 * var(--u)),
+      rgb(255 255 255 / 0.9) calc(var(--main-stop) - 60 * var(--u)),
+      rgb(255 255 255 / 0.7) var(--main-stop),
+      rgb(255 255 255 / 0.44) calc(var(--main-stop) + 64 * var(--u)),
+      rgb(255 255 255 / 0.18) calc(var(--main-stop) + 140 * var(--u)),
+      transparent calc(var(--main-stop) + 220 * var(--u))
     );
 }
 
@@ -338,32 +320,36 @@
   inset: calc(-20 * var(--u));
 }
 
+/* Haces secundarios: perfiles anchos y de pico bajo, casi gaussianos.
+   La luz se nota como un aclarado de la penumbra, no como una raya; ningún
+   tramo cambia más de un 12 % de opacidad cada 40 u. */
 .luzBeam::before {
-  --sway: calc(13 * var(--u));
+  --sway: calc(8 * var(--u));
   background:
     linear-gradient(
       var(--near),
-      transparent calc(var(--near-stop) - 128 * var(--u)),
-      rgb(255 255 255 / 0.26) calc(var(--near-stop) - 50 * var(--u)),
-      rgb(255 255 255 / 0.52) var(--near-stop),
-      rgb(255 255 255 / 0.70) calc(var(--near-stop) + 14 * var(--u)),
-      rgb(255 255 255 / 0.35) calc(var(--near-stop) + 40 * var(--u)),
-      transparent calc(var(--near-stop) + 125 * var(--u))
+      transparent calc(var(--near-stop) - 190 * var(--u)),
+      rgb(255 255 255 / 0.1) calc(var(--near-stop) - 110 * var(--u)),
+      rgb(255 255 255 / 0.26) calc(var(--near-stop) - 40 * var(--u)),
+      rgb(255 255 255 / 0.34) calc(var(--near-stop) + 10 * var(--u)),
+      rgb(255 255 255 / 0.24) calc(var(--near-stop) + 70 * var(--u)),
+      rgb(255 255 255 / 0.08) calc(var(--near-stop) + 150 * var(--u)),
+      transparent calc(var(--near-stop) + 220 * var(--u))
     );
 }
 
 .luzBeam::after {
-  --sway: calc(17 * var(--u));
+  --sway: calc(10 * var(--u));
   background:
     linear-gradient(
       var(--far),
-      transparent calc(var(--far-stop) - 100 * var(--u)),
-      rgb(255 255 255 / 0.18) calc(var(--far-stop) - 20 * var(--u)),
-      rgb(255 255 255 / 0.66) var(--far-stop),
-      rgb(255 255 255 / 0.80) calc(var(--far-stop) + 6 * var(--u)),
-      rgb(255 255 255 / 0.54) calc(var(--far-stop) + 26 * var(--u)),
-      rgb(255 255 255 / 0.43) calc(var(--far-stop) + 68 * var(--u)),
-      transparent calc(var(--far-stop) + 213 * var(--u))
+      transparent calc(var(--far-stop) - 170 * var(--u)),
+      rgb(255 255 255 / 0.1) calc(var(--far-stop) - 90 * var(--u)),
+      rgb(255 255 255 / 0.3) calc(var(--far-stop) - 10 * var(--u)),
+      rgb(255 255 255 / 0.38) calc(var(--far-stop) + 40 * var(--u)),
+      rgb(255 255 255 / 0.28) calc(var(--far-stop) + 110 * var(--u)),
+      rgb(255 255 255 / 0.1) calc(var(--far-stop) + 210 * var(--u)),
+      transparent calc(var(--far-stop) + 290 * var(--u))
     );
 }
 
@@ -385,11 +371,11 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Arrancan en movimiento y cambian de sentido en momentos distintos. */
   .luzBeam::before {
-    animation: luzSway 14s cubic-bezier(0.37, 0, 0.63, 1) -4s infinite alternate;
+    animation: luzSway 22s cubic-bezier(0.37, 0, 0.63, 1) -6s infinite alternate;
   }
 
   .luzBeam::after {
-    animation: luzSway 11.5s cubic-bezier(0.37, 0, 0.63, 1) -5.5s infinite alternate;
+    animation: luzSway 18s cubic-bezier(0.37, 0, 0.63, 1) -9s infinite alternate;
   }
 
   .luzAccent {

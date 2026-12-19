@@ -1,0 +1,626 @@
+/* ── Sinapsis ──────────────────────────────────────────────────────────
+   Nodos, fibra e impulsos: el mismo lenguaje que la actividad del cerebro.
+   Sin cápsula; la barra es texto sobre una fibra lavanda. Lo fijo es
+   lavanda; lo que se mueve o se activa, amatista. */
+
+.nav {
+  /* Altura de la fibra desde el borde inferior de las opciones. */
+  --fiber: 0.4375rem;
+  font-size: clamp(0.9375rem, calc(var(--logo-h) * 0.33), 1.0625rem);
+}
+
+/* Fibra: una línea de 1 px que se desvanece en los extremos. */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--fiber);
+  height: 1px;
+  background: color-mix(in oklab, var(--secondary-border-hover) 46%, var(--secondary-border));
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+}
+
+.nav .option {
+  height: 2.875rem;
+  padding-inline: clamp(0.875rem, 1.45vw, 1.625rem);
+  padding-bottom: 0.4375rem;
+  border-radius: 0.5rem;
+  line-height: 1.35;
+  transition: none;
+}
+
+/* La base y las dos tintas comparten exactamente las mismas métricas. */
+.nav .option,
+.mobileList .mobileOption {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* El foco de teclado sigue la placa: el contorno del sistema (2 px en
+   `ring`, separado 2 px) dibuja la píldora en lugar de un recuadro. */
+.nav .option:focus-visible {
+  outline: none;
+}
+
+.nav .option:focus-visible .plate {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── Placa ───────────────────────────────────────────────────────────────
+   En sintonía con el botón: superficies macizas y limpias, sin auras.
+   - Elegida: una píldora blanca maciza que se eleva sobre el ciclorama con
+     una sombra de contacto fina (un filo de tinta al 6 % y una sombra corta
+     teñida de ciruela). Sin relleno lavanda, borde de color ni halo. Queda
+     anclada en su nodo: el borde inferior pasa por el centro del nodo.
+   - Señalada: la misma píldora, sin elevar, como anticipo de la selección.
+   - Al llegar el impulso, la placa se asienta con un leve ajuste de escala,
+     como el círculo del icono del botón.
+   La placa forma parte del texto, así que cede con él al pulsar. */
+.plate {
+  --plate-edge: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+  --plate-lift:
+    0 1px 2px color-mix(in oklab, var(--foreground) 7%, transparent),
+    0 6px 14px -8px color-mix(in oklab, var(--secondary-hover) 30%, transparent);
+  position: absolute;
+  z-index: -1;
+  inset: -0.42em -0.85em calc(-0.42em - 1px);
+  border-radius: 999px;
+  background-color: var(--background);
+  box-shadow: var(--plate-edge);
+  opacity: 0;
+  scale: 0.94;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    scale 240ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:not([aria-pressed="true"]):hover .plate {
+    opacity: 0.75;
+    scale: 1;
+  }
+}
+
+/* Con teclado la placa va entera: el contorno de foco no se desvanece. */
+.option:not([aria-pressed="true"]):focus-visible .plate {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Elegida: se eleva con el retraso que fija JS, para que coincida con la
+   llegada del impulso. */
+.option[aria-pressed="true"] .plate {
+  opacity: 1;
+  scale: 1;
+  box-shadow: var(--plate-edge), var(--plate-lift);
+  transition-duration: 300ms, 380ms, 360ms;
+  transition-delay: var(--charge, 0ms);
+}
+
+.option[data-fire] .plate {
+  animation: plateSettle 460ms var(--ease-out);
+}
+
+@keyframes plateSettle {
+  from {
+    scale: 0.965;
+  }
+}
+
+/* ── Texto: la base en gris tinta y dos tintas superpuestas ──────────────
+   La tinta de señalar (grafito) entra desde el lado del nodo activo, como
+   la ruta. La del seleccionado (ciruela) la mueve JS con el impulso; en
+   reposo, CSS la deja visible solo en la opción elegida. */
+.text {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  color: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
+  transition: scale 160ms var(--ease-out);
+}
+
+.hoverInk,
+.ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hoverInk {
+  color: var(--foreground);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 340ms var(--ease-out);
+}
+
+.option[data-side="left"] .hoverInk {
+  clip-path: inset(0 0 0 100%);
+}
+
+.ink {
+  color: var(--secondary-soft-foreground);
+  clip-path: inset(0 100% 0 0);
+}
+
+.option[aria-pressed="true"] .ink {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:not([aria-pressed="true"]):hover .hoverInk {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.option:not([aria-pressed="true"]):focus-visible .hoverInk {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Al pulsar, el texto cede apenas junto con su nodo. */
+.option:active .text {
+  scale: 0.97;
+  transition-duration: 80ms;
+}
+
+/* Nodo sobre la fibra. */
+.option::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--fiber) - 2px);
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--secondary-border-hover);
+  transition:
+    scale 180ms var(--ease-out),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.option[aria-pressed="true"]::after {
+  background: var(--secondary);
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 3px var(--secondary-border-hover),
+    0 0 8px 2px var(--secondary-soft-hover);
+  scale: 1.3;
+}
+
+/* El nodo señalado se prepara: crece y toma color. */
+@media (hover: hover) and (pointer: fine) {
+  .option:not([aria-pressed="true"]):hover::after {
+    background: color-mix(in oklab, var(--accent) 55%, var(--background));
+    scale: 1.4;
+  }
+}
+
+.option:not([aria-pressed="true"]):focus-visible::after {
+  background: color-mix(in oklab, var(--accent) 55%, var(--background));
+  scale: 1.4;
+}
+
+.option:active::after {
+  scale: 0.8;
+  transition-duration: 80ms;
+}
+
+/* Disparo: un anillo que se abre desde el nodo al llegar el impulso. */
+.option::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--fiber) - 6px);
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.option[data-fire]::before {
+  animation: fire 620ms var(--ease-out);
+}
+
+@keyframes fire {
+  from {
+    scale: 0.4;
+    opacity: 0.9;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+
+/* Ruta: el tramo de fibra entre el nodo activo y el señalado. Ocupa todo el
+   ancho y se recorta con `scale` desde el nodo activo (JS fija `translate`
+   y la escala con signo). */
+.path {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--fiber) - 0.25px);
+  height: 1.5px;
+  background: color-mix(in oklab, var(--accent) 42%, transparent);
+  transform-origin: left center;
+  scale: 0 1;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    scale 280ms var(--ease-out),
+    opacity 200ms ease;
+}
+
+.nav[data-path] .path {
+  opacity: 1;
+}
+
+.nav[data-instant] .path {
+  transition: none;
+}
+
+/* Impulso: un trazo corto con la cabeza más clara. */
+.impulse {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--fiber) - 0.5px);
+  width: 2.75em;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent) 65%,
+    color-mix(in oklab, var(--accent) 45%, var(--background)) 90%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Entrada: la fibra se dibuja y los nodos aparecen a su paso. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav::before {
+    animation: fiber 900ms var(--ease-out) 120ms backwards;
+  }
+
+  .option::after {
+    animation: node 360ms var(--ease-out) backwards;
+    animation-delay: calc(220ms + var(--i, 0) * 150ms);
+  }
+}
+
+@keyframes fiber {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes node {
+  from {
+    scale: 0;
+    opacity: 0;
+  }
+}
+
+/* ── CTA ─────────────────────────────────────────────────────────────── */
+
+/* El botón: una píldora sólida y sobria.
+   - Amatista plano, sin velos de luz, anillos ni brillos: el color y la
+     forma bastan. La única profundidad es una sombra de contacto mínima.
+   - El icono descansa en un círculo blanco macizo, concéntrico con el
+     extremo derecho (el mismo margen arriba, abajo y a la derecha).
+   - El hover y la pulsación son los de siempre: el tono baja a ciruela, el
+     impulso recorre el borde y la onda se abre al pulsar. */
+.cta.cta {
+  --cta-h: clamp(3.5rem, calc(54 * var(--hu)), 4.25rem);
+  --chip: calc(var(--cta-h) - 0.875rem);
+  --inset: calc((var(--cta-h) - 2px - var(--chip)) / 2);
+  --cta-shadow: 0 1px 2px color-mix(in oklab, var(--secondary-hover) 18%, transparent);
+  overflow: clip;
+  min-height: var(--cta-h);
+  gap: clamp(1rem, 1.6vw, 1.5rem);
+  padding-block: var(--inset);
+  padding-inline: clamp(1.625rem, calc(26 * var(--hu)), 2.25rem) var(--inset);
+  border-color: transparent;
+  border-radius: 999px;
+  background-image: none;
+  box-shadow: var(--cta-shadow);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta.cta:hover {
+    --cta-shadow: 0 2px 6px -2px color-mix(in oklab, var(--secondary-hover) 30%, transparent);
+  }
+
+  .cta.cta:hover .chip {
+    background-color: var(--secondary-foreground);
+  }
+}
+
+.cta.cta:active,
+.cta.cta[data-pressed] {
+  --cta-shadow: none;
+}
+
+.cta.cta:focus-visible {
+  outline-offset: 4px;
+}
+
+/* En pantallas muy estrechas la etiqueta cabe en una línea: la píldora no
+   se parte y el círculo sigue concéntrico. */
+@media (width < 22.5rem) {
+  .cta.cta {
+    --cta-h: 3.25rem;
+    gap: 0.625rem;
+    padding-inline-start: 1.125rem;
+    font-size: 0.9375rem;
+  }
+}
+
+.chip.chip {
+  width: var(--chip);
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--secondary-foreground);
+  box-shadow: none;
+  color: var(--secondary);
+  transition: color 240ms ease;
+}
+
+.cta.cta:is(:hover, :focus-visible, :active, [data-pressed]) .chip {
+  color: var(--secondary-hover);
+}
+
+/* Icono propio: globo abierto en trazo de 1,6 con un nodo por cola, y
+   dentro dos nodos unidos por una fibra. Toma el color del círculo
+   (amatista; ciruela en hover). */
+.chip.chip .icon {
+  width: calc(var(--chip) * 0.58);
+  height: calc(var(--chip) * 0.58);
+  overflow: visible;
+}
+
+.bubble {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.fiber {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.node {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Contorno trazado en SVG sobre el borde interior. */
+.trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.trace rect {
+  x: 0.75px;
+  y: 0.75px;
+  width: calc(100% - 1.5px);
+  height: calc(100% - 1.5px);
+  rx: var(--r, 27px);
+  fill: none;
+  stroke-width: 1.5px;
+}
+
+/* Anillo tenue mientras el botón está señalado. */
+.ring {
+  stroke: color-mix(in oklab, var(--secondary-foreground) 16%, transparent);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.cta:focus-visible .ring {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover .ring {
+    opacity: 1;
+  }
+}
+
+/* El impulso: cabeza blanca corta y una estela más larga y tenue. */
+.head,
+.tail {
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.head {
+  stroke: var(--secondary-foreground);
+  stroke-dasharray: 2 98;
+}
+
+.tail {
+  stroke: color-mix(in oklab, var(--secondary-foreground) 42%, transparent);
+  stroke-dasharray: 12 88;
+}
+
+/* Las ondas quedan bajo la etiqueta. */
+.waves {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wave {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--secondary-foreground) 10%, transparent),
+    color-mix(in oklab, var(--secondary-foreground) 22%, transparent) 82%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* El recuadro del icono es el nodo del botón: se dispara al pulsar. */
+.chip {
+  position: relative;
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--secondary-foreground);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip[data-fire]::after {
+  animation: chipFire 520ms var(--ease-out);
+}
+
+@keyframes chipFire {
+  from {
+    scale: 1;
+    opacity: 0.75;
+  }
+  to {
+    scale: 1.45;
+    opacity: 0;
+  }
+}
+
+/* ── Menú móvil: los mismos nodos sobre una fibra vertical ───────────── */
+
+.mobileList {
+  position: relative;
+}
+
+.mobileList::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 1.125rem;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  width: 1px;
+  background: var(--secondary-border);
+  pointer-events: none;
+}
+
+.mobileList .mobileOption {
+  position: relative;
+  min-height: 3rem;
+  padding-inline-start: 2.375rem;
+}
+
+.mobileList .mobileOption[aria-pressed="true"] {
+  /* El hilo pasa por encima del fondo de selección y debajo del nodo. */
+  isolation: auto;
+  font-weight: 590;
+  background: linear-gradient(100deg, var(--secondary-soft), transparent);
+}
+
+.mobileList .mobileOption::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: calc(1.125rem - 2px);
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--secondary-border-hover);
+}
+
+.mobileList .mobileOption[aria-pressed="true"]::after {
+  background: var(--secondary);
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--secondary-border-hover);
+  scale: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text {
+    transition: none;
+  }
+
+  .plate,
+  .option[aria-pressed="true"] .plate {
+    scale: none;
+    transition-property: opacity, box-shadow;
+    transition-duration: 160ms;
+    transition-delay: 0ms;
+  }
+
+  .option[data-fire] .plate {
+    animation: none;
+  }
+
+  .option:active .text {
+    scale: none;
+  }
+
+  .hoverInk {
+    transition: none;
+  }
+
+  .option::after {
+    transition:
+      background-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .path {
+    transition: opacity 200ms ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .hoverInk,
+  .ink {
+    display: none;
+  }
+
+  .option[aria-pressed="true"] .plate {
+    outline: 1px solid Highlight;
+  }
+
+  .nav::before,
+  .mobileList::before {
+    background: CanvasText;
+  }
+}
