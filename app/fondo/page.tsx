@@ -63,7 +63,13 @@ export default async function HeroBackgroundPage({
   const stageClass = cn(styles.variant, VARIANT_CLASS[variant]);
   const backdrop = (
     <>
-      {variant === "nodos" && <div aria-hidden="true" className={styles.nodosAccent} />}
+      {variant === "nodos" && (
+        <div aria-hidden="true" className={styles.nodosScene}>
+          <div className={styles.nodosField}>
+            <div className={styles.nodosPulse} />
+          </div>
+        </div>
+      )}
       {variant === "luz" && (
         <div aria-hidden="true" className={styles.luzScene}>
           <div className={styles.luzField}>

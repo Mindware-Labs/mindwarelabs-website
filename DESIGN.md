@@ -336,9 +336,16 @@ El fondo de trabajo de esas variantes es **Luz de marca** (`app/fondo/fondo.modu
 - **Dirección.** La luz entra desde arriba a la izquierda, la misma que modela el cerebro. El lado del texto queda en blanco y la penumbra, teñida con `plum-200`, ocupa el lado de la pieza y se espesa hacia la esquina inferior derecha, con un acento de `plum-300`. `plum-700` no aparece en el fondo.
 - **Haces.** Tres planos de luz blanca se abren en diagonal. Cada uno tiene un borde más definido que el otro. La luz se difumina detrás de las partículas para que se lean los pliegues. Un reflejo horizontal acompaña la sombra bajo la pieza.
 - **Anclaje.** La referencia son 520 unidades por ancho de pieza hasta el límite de 35 rem. En columna, el lavanda aparece gradualmente entre el botón y el cerebro. En pantallas estrechas, el reflejo sube para acompañar el cambio de tamaño de la ilustración.
-- **Movimiento.** Los haces se desplazan unos píxeles en 32 s y la intensidad del acento varía en 26 s. Con movimiento reducido la escena es fija.
+- **Movimiento.** La luz del texto permanece fija. Los dos haces detrás del cerebro ya están en movimiento al cargar la página y tardan 14 y 11,5 s en recorrer cada tramo. Se frenan suavemente antes de cambiar de sentido, cada uno en un momento distinto. El recorrido se ajusta al tamaño de la pieza. La intensidad del acento varía en 26 s. Con movimiento reducido la escena es fija.
 - **Grano.** Una baldosa de ruido al 3,2 % suaviza las bandas de los degradados.
 - **Contraste.** En las capturas estáticas de Chrome, en español e inglés y a diez tamaños entre 320 y 2560 px, el contraste mínimo sobre el fondo efectivo fue de 11,59∶1 en el titular, 8,98∶1 en la segunda frase, 6,68∶1 en el párrafo, 7,76∶1 en la etiqueta del botón y 7,08∶1 en las opciones de navegación sin seleccionar.
+
+La alternativa del banco es **Nodos** (`.nodos`): una retícula de puntos lavanda que se organiza alrededor del cerebro, que sigue siendo el protagonista.
+
+- **Claro.** Alrededor de la pieza y de su sombra no hay nodos. La retícula aparece después, en un anillo teñido de `plum-300`, y se disuelve hacia fuera en `plum-200`.
+- **Texto limpio.** La trama llega a cero antes del borde de la columna de texto y antes de la cabecera. En la composición apilada se corta por encima del cerebro, bajo el botón. Comprobado sin un solo nodo bajo titular, párrafo, botón ni menú de 320 a 2560 px, en español e inglés.
+- **Onda.** Cada 11 s un anillo tenue en `plum-400` sale del cerebro, enciende los nodos a su paso y se apaga antes del borde. Con movimiento reducido no hay onda.
+- **Anclaje.** Igual que Luz de marca: todo se mide desde el centro de la pieza, con 520 unidades por ancho de pieza.
 
 ### Contraste verificado
 
