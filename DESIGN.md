@@ -326,10 +326,19 @@ La ilustración de esas variantes (`app/fondo/brain/`) parte de los 8.625 centro
 
 - **Relieve.** De la nube se calculan una normal y una exposición (cresta o surco) por punto. Una luz fija arriba a la izquierda, del lado del texto, modela la forma con tinta: más oscura y densa en la sombra y los surcos, más clara en las crestas iluminadas. Un polvo fino rellena la lámina entre los centros y la cara oculta queda como un eco tenue.
 - **Actividad.** Los propios puntos transmiten el impulso. La distancia entre vecinos, la orientación de la superficie y la profundidad de los surcos determinan qué zonas se activan primero. El violeta se intensifica en los puntos de primer plano, algunos se elevan levemente y el polvo circundante conserva el color un instante más. Bajo el cursor, el acento se atenúa para que la ampliación de la lente preserve el relieve.
-- **Ritmo.** Doce impulsos se reparten entre las zonas visibles en un ciclo de 20 segundos. Unos se encadenan y otros dejan la corteza en reposo. La animación arranca siempre en el mismo fotograma.
+- **Ritmo.** Tras el fotograma inicial, cada impulso elige al azar su origen en una zona visible, su alcance y el intervalo hasta el siguiente impulso. Se evitan los dos focos recientes y se deja que cada estela se apague antes de reutilizar su canal. El ritmo medio se mantiene cerca de doce impulsos por cada veinte segundos.
 - **Puntero.** Un resorte amortiguado inclina la pieza. La zona bajo el cursor se abomba apenas, como una lente. Cada clic inicia un impulso en los puntos más cercanos al cursor y se propaga por los pliegues.
 - **Sin brillo aditivo.** Sobre blanco la actividad se dibuja con color y tamaño, no con luz. No hay desenfoques ni degradados decorativos fuera del halo de estudio y la sombra de contacto.
-- **Imagen estática.** Un fotograma transparente de la misma escena (`public/media/hero/brain-poster.webp`) es la imagen inicial y la versión para pantallas táctiles, movimiento reducido o sin WebGL. La escena arranca en ese mismo instante, así que el relevo no se nota. Si cambian la pose, la partitura o los shaders hay que volver a capturarlo.
+- **Imagen estática.** Un fotograma transparente de la misma escena (`public/media/hero/brain-poster.webp`) es la imagen inicial y la versión para pantallas táctiles, movimiento reducido o sin WebGL. La escena arranca en ese mismo instante, así que el relevo no se nota. Si cambian la pose, el impulso inicial o los shaders hay que volver a capturarlo.
+
+El fondo de trabajo de esas variantes es **Luz de marca** (`app/fondo/fondo.module.css`, `.luz`): un ciclorama blanco iluminado como un estudio. Sigue siendo un fondo blanco; el lavanda aparece solo donde la luz no llega.
+
+- **Dirección.** La luz entra desde arriba a la izquierda, la misma que modela el cerebro. El lado del texto queda en blanco y la penumbra, teñida con `plum-200`, ocupa el lado de la pieza y se espesa hacia la esquina inferior derecha, con un acento de `plum-300`. `plum-700` no aparece en el fondo.
+- **Haces.** La luz corta la penumbra en diagonal, como la de una ventana sobre una pared: el borde de la luz principal entre el texto y la pieza, un filo que cruza por detrás de ella y un haz ancho y tenue hacia la esquina superior. Los tres se abren en abanico desde un mismo lado. Son planos de luz con bordes suaves, sin desenfoques ni manchas de color sueltas.
+- **Anclaje.** Todo se mide desde el centro de la pieza, en unidades del hero (520 por ancho de pieza). En la composición apilada la luz baja con el cerebro y la escena se apaga hacia arriba para dejar el texto en blanco.
+- **Movimiento.** Los haces se corren unos píxeles de través en 32 s y el acento respira en 26 s. Con movimiento reducido la escena es fija.
+- **Grano.** Una baldosa de ruido al 3,6 % rompe las bandas de los degradados.
+- **Contraste medido sobre el fondo efectivo** (punto más oscuro bajo el texto y la cabecera, a 1440, 768 y 390 px): `foreground` 12,4∶1, `--hero-title-rest` 9,4∶1, `muted-foreground` 6,5∶1 y `subtle-foreground` 4,6∶1. Si se sube la intensidad de la penumbra hay que volver a medir la cabecera, que es donde queda menos margen.
 
 ### Contraste verificado
 

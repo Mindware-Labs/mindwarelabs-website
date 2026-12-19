@@ -6,7 +6,6 @@ import heroStyles from "@/components/home/hero.module.css";
 import { HomeHero } from "@/components/home/Hero";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { PreviewNavigation } from "./PreviewNavigation";
-import { BrandTraces } from "./BrandTraces";
 import { BrainVisual } from "./brain/BrainVisual";
 import RefactorHero from "./refactor/RefactorHero";
 import RefactorNavbar from "./refactor/RefactorNavbar";
@@ -16,7 +15,8 @@ import styles from "./fondo.module.css";
 /* Banco de trabajo del fondo del hero, solo en desarrollo (`next dev`): en un
    build de producción responde 404. Usa el mismo escenario que la portada
    (`.home-hero` + `styles.stage`) y monta encima la cabecera y el hero reales.
-   Parámetros: `?v=` elige la variante, `?contenido=0` deja solo el fondo,
+   Parámetros: `?v=` elige la variante (sin él, Luz de marca), `?contenido=0`
+   deja solo el fondo,
    `?visual=0` oculta el visual del hero y `?ui=0` oculta el selector
    para capturas limpias.
 
@@ -32,31 +32,20 @@ export const metadata: Metadata = {
 };
 
 const VARIANTS = [
-  { id: "blanco", label: "Blanco" },
-  { id: "estudio", label: "B · Estudio" },
-  { id: "especificacion", label: "C · Especificación" },
-  { id: "pistas", label: "E · Pistas" },
-  { id: "nodos", label: "F · Nodos" },
-  { id: "luz", label: "G · Luz de marca" },
-  { id: "plano", label: "H · Plano de marca" },
+  { id: "nodos", label: "Nodos" },
+  { id: "luz", label: "Luz de marca" },
   { id: "refactor", label: "Hero de refactor" },
 ] as const;
 
 type VariantId = (typeof VARIANTS)[number]["id"];
 
+const DEFAULT_VARIANT: VariantId = "luz";
+
 const VARIANT_CLASS: Record<VariantId, string | undefined> = {
-  blanco: undefined,
-  estudio: styles.estudio,
-  especificacion: styles.especificacion,
-  pistas: styles.pistas,
   nodos: styles.nodos,
   luz: styles.luz,
-  plano: cn(styles.especificacion, styles.plano),
   refactor: undefined,
 };
-
-/* Límites de columna del marco: 0, 600, 696 y 1216 sobre 1216. */
-const MARK_POSITIONS = ["0%", "49.34%", "57.24%", "100%"];
 
 export default async function HeroBackgroundPage({
   searchParams,
@@ -66,10 +55,7 @@ export default async function HeroBackgroundPage({
   if (process.env.NODE_ENV === "production") notFound();
 
   const params = await searchParams;
-  const requested = typeof params.v === "string" ? params.v : "blanco";
-  const variant: VariantId = VARIANTS.some((v) => v.id === requested)
-    ? (requested as VariantId)
-    : "blanco";
+  const variant: VariantId = VARIANTS.find((v) => v.id === params.v)?.id ?? DEFAULT_VARIANT;
   const showUi = params.ui !== "0";
   const showContent = params.contenido !== "0";
   const showVisual = params.visual !== "0";
@@ -77,21 +63,17 @@ export default async function HeroBackgroundPage({
   const stageClass = cn(styles.variant, VARIANT_CLASS[variant]);
   const backdrop = (
     <>
-      {(variant === "especificacion" || variant === "plano") && (
-        <div aria-hidden="true" className={styles.marks}>
-          {MARK_POSITIONS.map((left) => (
-            <span key={left} className={styles.mark} style={{ left }} />
-          ))}
-        </div>
-      )}
-      {variant === "pistas" && <BrandTraces />}
       {variant === "nodos" && <div aria-hidden="true" className={styles.nodosAccent} />}
       {variant === "luz" && (
-        <div aria-hidden="true" className={styles.luzAtmosphere}>
-          <div className={styles.luzCaustic} />
+        <div aria-hidden="true" className={styles.luzScene}>
+          <div className={styles.luzField} />
+          <div className={styles.luzMass} />
+          <div className={styles.luzBounce} />
+          
+          <div className={styles.luzAccent} />
+          <div className={styles.luzBeam} />
         </div>
       )}
-      {variant === "plano" && <div aria-hidden="true" className={styles.ruler} />}
     </>
   );
 

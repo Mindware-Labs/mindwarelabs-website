@@ -39,28 +39,36 @@ const REST_VIEW = new Matrix4()
   .setPosition(POSE.x, POSE.y, -CAMERA.position[2]);
 const FOCAL = 0.5 / Math.tan(CAMERA.fov * Math.PI / 360);
 
-/* ── Partitura ───────────────────────────────────────────────────────────
-   Todo lo que se mueve solo es función pura del tiempo. El fotograma
-   estático es el instante REST_TIME y la escena arranca en ese mismo
-   instante, así que el relevo de la imagen al lienzo no se nota. */
+/* La pose y el impulso que ya está en curso al arrancar coinciden con
+   la imagen estática. A partir de ahí cada visita tiene su propio ritmo. */
 const REST_TIME = 64;
-/* Inicio, posición relativa en reposo y extensión sobre la corteza.
-   Cada foco tiene tiempo de disiparse antes de reutilizar su canal. */
-const CYCLE = 20;
-const IMPULSES = [
-  [0.34, 0.53, 0.32, 0.46],
-  [2.03, 0.72, 0.49, 0.58],
-  [3.19, 0.62, 0.60, 0.39],
-  [5.62, 0.26, 0.50, 0.55],
-  [7.13, 0.42, 0.37, 0.47],
-  [9.16, 0.64, 0.25, 0.52],
-  [10.32, 0.77, 0.40, 0.42],
-  [12.88, 0.50, 0.53, 0.61],
-  [14.59, 0.33, 0.28, 0.43],
-  [16.08, 0.68, 0.55, 0.50],
-  [17.24, 0.47, 0.64, 0.38],
-  [19.23, 0.34, 0.42, 0.56],
+type Impulse = { start: number; x: number; y: number; reach: number };
+const OPENING: Impulse = { start: -0.77, x: 0.34, y: 0.42, reach: 0.56 };
+const REGIONS = [
+  [0.53, 0.32], [0.72, 0.49], [0.62, 0.60], [0.26, 0.50],
+  [0.42, 0.37], [0.64, 0.25], [0.77, 0.40], [0.50, 0.53],
+  [0.33, 0.28], [0.68, 0.55], [0.47, 0.64], [0.34, 0.42],
 ] as const;
+
+function nextImpulse(current: Impulse, previous: Impulse | null): Impulse {
+  /* Alternar zonas visibles y variar el origen dentro de cada una cambia
+     el recorrido por los pliegues incluso al volver a la misma zona. */
+  const candidates = REGIONS.filter(([x, y]) =>
+    Math.hypot(x - current.x, y - current.y) > 0.18 &&
+    (!previous || Math.hypot(x - previous.x, y - previous.y) > 0.13)
+  );
+  const [x, y] = candidates[Math.floor(Math.random() * candidates.length)];
+  /* Los dos canales se alternan. Al encadenar ráfagas, el primero debe
+     terminar de apagarse (2,5 s en el shader) antes de reutilizarlo. */
+  const earliest = Math.max(current.start + 0.94, previous ? previous.start + 2.5 : 0);
+  return {
+    start: earliest + Math.random() * (current.start + 2.32 - earliest),
+    x: x + (Math.random() - 0.5) * 0.08,
+    y: y + (Math.random() - 0.5) * 0.07,
+    reach: 0.38 + Math.random() * 0.23,
+  };
+}
+
 const TAP_RADIUS = 0.07;
 
 const TILT_RATE = 10;
@@ -87,10 +95,6 @@ function Brain({
 }: BrainCanvasProps & { onReady: () => void; onContextLost: () => void }) {
   const data = useLoader(FileLoader, POINTS, (loader) => loader.setResponseType("arraybuffer"));
   const geometry = useMemo(() => buildBrainGeometry(data as ArrayBuffer, REST_VIEW.elements, FOCAL), [data]);
-  const impulses = useMemo(() => IMPULSES.map(([start, x, y, reach]) => ({
-    start,
-    delay: geometry.propagate(geometry.surfaceNode(x, y), reach),
-  })), [geometry]);
   const arrivalData = useMemo(() => new Uint8Array(geometry.particles.data.length).fill(255), [geometry]);
   const arrivalRef = useRef<BufferAttribute>(null);
   const particleUniforms = useMemo(() => ({
@@ -113,6 +117,9 @@ function Brain({
     lens: 0,
     seenTaps: -1,
     nextTap: 0,
+    previous: null as Impulse | null,
+    upcoming: OPENING,
+    nextSlot: 1,
     starts: [-Infinity, -Infinity, -Infinity, -Infinity],
   });
   const painted = useRef(false);
@@ -168,15 +175,17 @@ function Brain({
     particle.uLens.value.set(state.lensX.value, state.lensY.value, state.lens, aspect);
 
     /* Solo se suben datos nuevos a la GPU cuando nace un impulso. */
-    const cycleStart = Math.floor(drift / CYCLE) * CYCLE;
-    for (let i = 0; i < impulses.length; i++) {
-      const { start, delay } = impulses[i];
-      const slot = i % 2;
-      const onset = cycleStart + start - (cycleStart + start > drift ? CYCLE : 0);
-      if (onset <= state.starts[slot] || drift - onset > 2.5) continue;
-      state.starts[slot] = onset;
+    if (drift >= state.upcoming.start) {
+      const { start, x, y, reach } = state.upcoming;
+      const slot = state.nextSlot;
+      const delay = geometry.propagate(geometry.surfaceNode(x, y), reach);
+      state.starts[slot] = start;
       geometry.writePulse(arrival.array as Uint8Array, slot, delay);
       arrival.needsUpdate = true;
+      state.nextSlot = 1 - slot;
+      const current = state.upcoming;
+      state.upcoming = nextImpulse(current, state.previous);
+      state.previous = current;
     }
 
     /* Pulsación: busca el punto visible más cercano bajo el puntero. */
