@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import hero from "@/components/home/hero.module.css";
 import { NAV_SECTIONS } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { keyboardPress, LabMobileNavigation, releasePress, useLabCopy } from "./shared";
-import lab from "./lab.module.css";
+import { keyboardPress, releasePress, SinapsisMobileNavigation, useSinapsisCopy } from "./shared";
+import base from "./base.module.css";
 import styles from "./sinapsis.module.css";
 
 /* Sinapsis. La barra y el botón hablan el idioma del cerebro: nodos, una
@@ -50,7 +50,7 @@ function fire(el: HTMLElement | null | undefined) {
 const middle = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2;
 
 export function SinapsisNav() {
-  const { navLabel, option } = useLabCopy();
+  const { navLabel, option } = useSinapsisCopy();
   const labels = NAV_SECTIONS.map((_, index) => option(index));
   const [selected, setSelected] = useState(0);
   const navRef = useRef<HTMLElement>(null);
@@ -173,7 +173,7 @@ export function SinapsisNav() {
       <nav
         ref={navRef}
         aria-label={navLabel}
-        className={cn(lab.navBase, styles.nav)}
+        className={cn(base.navBase, styles.nav)}
         onPointerLeave={(event) => {
           if (event.pointerType !== "touch") hidePath();
         }}
@@ -191,7 +191,7 @@ export function SinapsisNav() {
                   optionRefs.current[index] = node;
                 }}
                 type="button"
-                className={cn(lab.optionBase, styles.option)}
+                className={cn(base.optionBase, styles.option)}
                 style={{ "--i": index } as CSSProperties}
                 data-side={index === selected ? undefined : index > selected ? "right" : "left"}
                 aria-pressed={selected === index}
@@ -227,7 +227,7 @@ export function SinapsisNav() {
           ))}
         </ul>
       </nav>
-      <LabMobileNavigation
+      <SinapsisMobileNavigation
         selected={selected}
         onSelect={setSelected}
         listClassName={styles.mobileList}
@@ -302,7 +302,7 @@ function lap(
 }
 
 export function SinapsisCta() {
-  const { cta } = useLabCopy();
+  const { cta } = useSinapsisCopy();
   const headRef = useRef<SVGRectElement>(null);
   const tailRef = useRef<SVGRectElement>(null);
   const wavesRef = useRef<HTMLSpanElement>(null);
@@ -365,7 +365,7 @@ export function SinapsisCta() {
       type="button"
       variant="secondary"
       size="lg"
-      className={cn(hero.cta, lab.cta, styles.cta)}
+      className={cn(hero.cta, base.cta, styles.cta)}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") lap(headRef.current, tailRef.current, iconRef.current);
       }}
@@ -390,11 +390,11 @@ export function SinapsisCta() {
         <rect ref={headRef} className={styles.head} pathLength={100} />
       </svg>
       <span ref={wavesRef} aria-hidden="true" className={styles.waves} />
-      <span className={lab.label}>{cta}</span>
+      <span className={base.label}>{cta}</span>
       <span
         ref={chipRef}
         aria-hidden="true"
-        className={cn(lab.chip, styles.chip)}
+        className={cn(base.chip, styles.chip)}
         onAnimationEnd={(event) => {
           delete event.currentTarget.dataset.fire;
         }}

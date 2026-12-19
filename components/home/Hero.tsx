@@ -12,18 +12,17 @@ type HomeHeroProps = {
   /* Muestra el elemento visual en la segunda celda de la composición. */
   showVisual?: boolean;
   visual?: ReactNode;
-  previewCta?: boolean;
-  /* Acción alternativa al botón de contacto (laboratorio de botones). */
+  /* Acción alternativa al botón de contacto: el CTA de Sinapsis en /fondo. */
   action?: ReactNode;
 };
 
 /* La cabecera va fuera de <main> y comparte la paleta de la portada. */
-export function HomeHero({ className, backdrop, showVisual = true, visual, previewCta, action }: HomeHeroProps = {}) {
+export function HomeHero({ className, backdrop, showVisual = true, visual, action }: HomeHeroProps = {}) {
   return (
     <section aria-labelledby="hero-title" className={cn("home-hero", styles.stage, className)}>
       {backdrop}
       <div className={styles.hero}>
-        <HeroContent previewCta={previewCta} action={action} />
+        <HeroContent action={action} />
         {showVisual && <div className={styles.visualCell}>{visual ?? <HeroPlaceholder />}</div>}
       </div>
     </section>

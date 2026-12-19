@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import heroStyles from "@/components/home/hero.module.css";
 import { HomeHero } from "@/components/home/Hero";
 import { SiteHeader } from "@/components/home/SiteHeader";
-import { SinapsisCta, SinapsisNav } from "../botones/Sinapsis";
+import { SinapsisCta, SinapsisNav } from "./sinapsis/Sinapsis";
 import { BrainVisual } from "./brain/BrainVisual";
 import { NodeField } from "./NodeField";
 import RefactorHero from "./refactor/RefactorHero";
@@ -26,9 +26,9 @@ import styles from "./fondo.module.css";
    como referencia de comparación. Monta su propia navbar, titular y acciones
    en lugar de la cabecera nueva, y `?visual=` no le afecta.
 
-   La barra y el CTA son los de Sinapsis, la propuesta elegida en el
-   laboratorio de botones (/botones): nodos sobre una fibra e impulsos que
-   la recorren, y el botón en píldora con su icono propio.
+   La barra y el CTA son los de Sinapsis (./sinapsis): nodos sobre una
+   fibra e impulsos que la recorren, y el botón en píldora con su icono
+   propio.
 
    El selector se puede ocultar con su botón «Ocultar» (SwitcherDock). */
 export const metadata: Metadata = {

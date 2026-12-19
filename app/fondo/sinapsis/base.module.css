@@ -1,6 +1,6 @@
-/* Laboratorio de botones (/botones). Base común del CTA: forma, morado de
-   marca, sombra corta y recuadro del icono. Cada opción añade su gesto
-   encima, sin cambiar el tamaño ni la etiqueta. */
+/* Base de Sinapsis: estados comunes del CTA (tono de hover, pulsación y
+   foco) y de las opciones de la barra. sinapsis.module.css define encima
+   el aspecto final y los gestos. */
 
 .cta {
   --cta-shadow:
@@ -84,7 +84,7 @@
   height: 1.125rem;
 }
 
-/* Las tres navegaciones toman el cuerpo del logo, como la de /fondo. */
+/* La barra toma el cuerpo del logo. */
 .navBase {
   position: relative;
   flex-shrink: 0;
