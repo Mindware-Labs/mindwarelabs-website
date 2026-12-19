@@ -44,6 +44,9 @@
 }
 
 .headerInner {
+  /* Alto del logo. La navegación toma su cuerpo de aquí para que escale con
+     él (ver .desktopNav). */
+  --logo-h: clamp(2.875rem, calc(46 * var(--hu)), 3.75rem);
   width: var(--frame);
   height: var(--header-h);
   margin-inline: auto;
@@ -66,7 +69,6 @@
 }
 
 .logo {
-  --logo-h: clamp(2.875rem, calc(46 * var(--hu)), 3.75rem);
   height: var(--logo-h);
   width: auto;
   max-width: none;
@@ -80,30 +82,76 @@
   margin-right: -0.5rem;
 }
 
-.navLink {
-  font-size: clamp(0.9375rem, calc(15 * var(--hu)), 1.1875rem);
+/* ── Navegación de escritorio ──────────────────────────────────────────
+   Proporción: la altura de mayúscula del menú (0,70 em en Space Grotesk)
+   iguala la altura de x de «mindware» en el logo (0,20 del alto de la
+   imagen): 0,20 / 0,70 = 0,2857. A 1440 px, 13,1 px. */
+
+.desktopNav {
+  position: relative;
+  font-size: max(0.8125rem, calc(var(--logo-h) * 0.2857));
 }
 
-.desktopNav ul {
+.navList {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
 }
 
 .navLink {
   display: inline-flex;
   align-items: center;
+  /* Objetivo táctil de 44 px; la píldora visible es más baja. */
   height: 2.75rem;
-  padding-inline: 0.75rem;
-  border-radius: 0.5rem;
+  padding-inline: 0.92em;
+  border-radius: 999px;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
   color: var(--muted-foreground);
-  transition: color 150ms var(--ease-out);
+  transition: color 200ms ease;
 }
 
-@media (hover: hover) {
+/* Mientras una opción está señalada, las demás retroceden un tono
+   (subtle-foreground, 5,1∶1 sobre blanco). */
+.desktopNav[data-active] > .navList .navLink {
+  color: var(--subtle-foreground);
+}
+
+/* Sin JavaScript, el hover sigue dando respuesta. */
+@media (hover: hover) and (pointer: fine) {
   .navLink:hover {
-    color: var(--accent-hover);
+    color: var(--foreground);
   }
+}
+
+.navLink:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Capa resaltada: la misma lista en tinta sobre una píldora, recortada a la
+   opción señalada desde DesktopNavigation. */
+.navHighlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(50% 50% 50% 50% round 999px);
+  transition: opacity 180ms var(--ease-out);
+}
+
+.navHighlight[data-visible] {
+  opacity: 1;
+}
+
+.navHighlightList {
+  height: 100%;
+  background-color: color-mix(in oklab, var(--foreground) 5.5%, var(--background));
+}
+
+.navHighlightList .navLink {
+  color: var(--foreground);
 }
 
 .mobileNav {
@@ -413,7 +461,7 @@
     --header-h: 3rem;
   }
 
-  .logo {
+  .headerInner {
     --logo-h: 2.375rem;
   }
 

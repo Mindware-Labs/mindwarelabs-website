@@ -1,8 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLang } from "@/components/LangProvider";
+import { DesktopNavigation } from "@/components/home/DesktopNavigation";
 import { MobileNavigation } from "@/components/home/MobileNavigation";
 import { NAV_SECTIONS, type NavSection } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -11,7 +13,12 @@ import styles from "./hero.module.css";
 /* La cabecera comparte el fondo del hero y reserva la acción de contacto
    para el contenido principal. El idioma lo decide el navegador, así que no
    hay selector: a la derecha va la navegación. */
-export function SiteHeader({ sections = NAV_SECTIONS }: { sections?: readonly NavSection[] }) {
+type SiteHeaderProps = {
+  sections?: readonly NavSection[];
+  navigation?: ReactNode;
+};
+
+export function SiteHeader({ sections = NAV_SECTIONS, navigation }: SiteHeaderProps = {}) {
   const { t } = useLang();
   const hasNav = sections.length > 0;
 
@@ -30,22 +37,12 @@ export function SiteHeader({ sections = NAV_SECTIONS }: { sections?: readonly Na
           />
         </Link>
 
-        {hasNav ? (
+        {navigation ?? (hasNav ? (
           <div className={styles.headerEnd}>
-            <nav aria-label={t.nav.label} className={styles.desktopNav}>
-              <ul>
-                {sections.map((section) => (
-                  <li key={section}>
-                    <a href={`#${section}`} className={cn(styles.navLink, "text-label")}>
-                      {t.nav.sections[section]}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <DesktopNavigation sections={sections} />
             <MobileNavigation sections={sections} />
           </div>
-        ) : null}
+        ) : null)}
       </div>
     </header>
   );

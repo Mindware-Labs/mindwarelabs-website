@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/components/LangProvider";
@@ -12,7 +12,11 @@ import styles from "./hero.module.css";
    Se cierra al elegir una opción, con Escape (el foco vuelve al botón), al
    pulsar fuera, cuando el foco sale del menú o cuando la ventana se ensancha
    hasta mostrar la navegación de escritorio. */
-export function MobileNavigation({ sections }: { sections: readonly NavSection[] }) {
+type MobileNavigationProps =
+  | { sections: readonly NavSection[]; children?: never }
+  | { sections?: never; children: ReactNode };
+
+export function MobileNavigation({ sections, children }: MobileNavigationProps) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -74,16 +78,30 @@ export function MobileNavigation({ sections }: { sections: readonly NavSection[]
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </Button>
 
-      <nav id={menuId} aria-label={t.nav.label} hidden={!open} className={styles.menuPanel}>
-        <ul>
-          {sections.map((section) => (
-            <li key={section}>
-              <a href={`#${section}`} className={`${styles.menuLink} text-label`} onClick={() => setOpen(false)}>
-                {t.nav.sections[section]}
-              </a>
-            </li>
-          ))}
-        </ul>
+      <nav
+        id={menuId}
+        aria-label={t.nav.label}
+        hidden={!open}
+        className={styles.menuPanel}
+        onClick={(event) => {
+          if (!(event.target instanceof Element)) return;
+          const action = event.target.closest("a, button");
+          if (!action) return;
+          setOpen(false);
+          if (action.matches("button")) toggleRef.current?.focus();
+        }}
+      >
+        {sections ? (
+          <ul>
+            {sections.map((section) => (
+              <li key={section}>
+                <a href={`#${section}`} className={`${styles.menuLink} text-label`}>
+                  {t.nav.sections[section]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : children}
       </nav>
     </div>
   );

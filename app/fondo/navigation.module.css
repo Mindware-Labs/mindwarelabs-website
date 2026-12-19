@@ -1,0 +1,191 @@
+/* Navegación de /fondo: cápsula compacta con selección.
+
+   Proporción: la altura de mayúscula del menú (0,70 em en Space Grotesk)
+   iguala la altura de x de «mindware» en el logo (0,20 del alto de la
+   imagen): 0,20 / 0,70 = 0,2857 × --logo-h (definido en .headerInner).
+   A 1440 px, 13,1 px. */
+
+.desktop {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1px solid var(--secondary-border);
+  border-radius: 999px;
+  background: var(--background);
+  font-size: max(0.8125rem, calc(var(--logo-h) * 0.2857));
+}
+
+.track {
+  display: flex;
+  align-items: center;
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.4em;
+  padding-inline: 1.28em;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Objetivo táctil de 44 px sin engordar la cápsula. */
+.desktop .option::after {
+  content: "";
+  position: absolute;
+  inset: calc((2.4em - 2.75rem) / 2) 0;
+}
+
+/* Sin JavaScript, la selección se sigue leyendo. */
+.track .option[aria-pressed="true"] {
+  color: var(--secondary-soft-foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .track .option:not([aria-pressed="true"]):hover {
+    color: var(--foreground);
+  }
+}
+
+.desktop[data-active] > .track .option:not([aria-pressed="true"]):not(:hover):not(:focus-visible) {
+  color: var(--subtle-foreground);
+}
+
+.option:focus-visible {
+  outline-offset: 0;
+}
+
+/* ── Capas animadas ──────────────────────────────────────────────────── */
+
+.ghost,
+.selection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(50% 50% 50% 50% round 999px);
+  opacity: 0;
+}
+
+.ghost {
+  z-index: -1;
+  background: var(--muted);
+}
+
+.ghost[data-visible],
+.selection[data-visible] {
+  opacity: 1;
+}
+
+.selection {
+  padding: 3px;
+}
+
+.selectionTrack {
+  height: 100%;
+}
+
+.selectionTrack .option {
+  color: var(--secondary-soft-foreground);
+}
+
+/* ── Menú móvil ──────────────────────────────────────────────────────── */
+
+.mobile {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.mobileOption {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--foreground);
+  font-weight: 500;
+  text-align: start;
+}
+
+.selectionTrack,
+.mobileOption[aria-pressed="true"] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--background) 40%, var(--secondary-soft)),
+    var(--secondary-soft) 75%
+  );
+  color: var(--secondary-soft-foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .selectionTrack .option,
+  .mobileOption[aria-pressed="true"] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* La luz queda detrás de la etiqueta y dentro del contorno de la opción. */
+  .selectionTrack .option::before,
+  .mobileOption[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at top, var(--background), transparent 72%);
+    box-shadow: inset 0 0 0 1px var(--secondary-border-hover);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .desktop:has(> .track .option[aria-pressed="true"]:hover) .selectionTrack [data-selected] .option::before,
+  .mobileOption[aria-pressed="true"]:hover::before {
+    opacity: 1;
+  }
+
+  .mobileOption:not([aria-pressed="true"]):hover {
+    background: var(--muted);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .option {
+    transition: color 180ms ease;
+  }
+
+  .ghost,
+  .selectionTrack .option::before,
+  .mobileOption[aria-pressed="true"]::before {
+    transition: opacity 180ms var(--ease-out);
+  }
+}
+
+@media (width < 48rem) {
+  .desktop {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .desktop {
+    border-color: CanvasText;
+  }
+
+  .option[aria-pressed="true"],
+  .mobileOption[aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
