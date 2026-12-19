@@ -113,7 +113,7 @@ export function PreviewNavigation() {
         </div>
       </nav>
 
-      <MobileNavigation>
+      <MobileNavigation toggleClassName={styles.mobileToggle}>
         <ul className={styles.mobile}>
           {NAV_SECTIONS.map((section, index) => (
             <li key={section}>

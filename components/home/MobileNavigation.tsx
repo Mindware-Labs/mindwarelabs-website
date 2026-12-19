@@ -12,11 +12,12 @@ import styles from "./hero.module.css";
    Se cierra al elegir una opción, con Escape (el foco vuelve al botón), al
    pulsar fuera, cuando el foco sale del menú o cuando la ventana se ensancha
    hasta mostrar la navegación de escritorio. */
-type MobileNavigationProps =
+type MobileNavigationProps = { toggleClassName?: string } & (
   | { sections: readonly NavSection[]; children?: never }
-  | { sections?: never; children: ReactNode };
+  | { sections?: never; children: ReactNode }
+);
 
-export function MobileNavigation({ sections, children }: MobileNavigationProps) {
+export function MobileNavigation({ sections, children, toggleClassName }: MobileNavigationProps) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -70,6 +71,7 @@ export function MobileNavigation({ sections, children }: MobileNavigationProps) 
         ref={toggleRef}
         variant="ghost"
         size="icon"
+        className={toggleClassName}
         aria-label={t.nav.menu}
         aria-expanded={open}
         aria-controls={menuId}
