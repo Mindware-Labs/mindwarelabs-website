@@ -66,12 +66,10 @@ export default async function HeroBackgroundPage({
       {variant === "nodos" && <div aria-hidden="true" className={styles.nodosAccent} />}
       {variant === "luz" && (
         <div aria-hidden="true" className={styles.luzScene}>
-          <div className={styles.luzField} />
-          <div className={styles.luzMass} />
-          <div className={styles.luzBounce} />
-          
-          <div className={styles.luzAccent} />
-          <div className={styles.luzBeam} />
+          <div className={styles.luzField}>
+            <div className={styles.luzAccent} />
+            <div className={styles.luzBeam} />
+          </div>
         </div>
       )}
     </>

@@ -63,17 +63,8 @@
 }
 
 /* ── Luz de marca ──────────────────────────────────────────────────────
-   Un ciclorama blanco iluminado como un estudio. La luz entra desde arriba
-   a la izquierda, la misma que modela el cerebro, y deja el lado del texto en
-   blanco puro. A la derecha queda la penumbra, teñida de lavanda, que se
-   espesa hacia la esquina inferior. La luz la corta en diagonal y le da
-   arquitectura, como la de una ventana sobre una pared: el borde de la luz
-   principal, entre el texto y la pieza; un filo que cruza por detrás de
-   ella, y un haz ancho y tenue hacia la esquina superior.
-
-   Todo se ancla al centro de la pieza (--light-x, --light-y) y se mide en
-   unidades de composición (--u, 520 por ancho de pieza), así que la luz
-   sigue al hero en cada tamaño y en la composición apilada. */
+   Estudio blanco. La luz entra desde la esquina superior izquierda,
+   en la misma dirección que el modelado de la nube. */
 
 .luz {
   background-color: var(--color-white);
@@ -85,149 +76,122 @@
   z-index: -1;
   overflow: clip;
   pointer-events: none;
-  /* Las capas miden contra esta caja (cqw, cqh), no contra la suya. */
   container-type: size;
-  --u: var(--hu-w);
+  /* Centro de la columna visual de HomeHero. La pieza mide hasta 35rem
+     aunque la retícula siga creciendo en monitores grandes. */
   --luz-frame: min(100cqw - 2 * var(--spacing-gutter), 1216 * var(--hu-w));
-  /* Centro de la columna visual: 956 de 1216 desde el borde del marco. */
-  --light-x: calc(50cqw + 0.286 * var(--luz-frame));
-  /* Centro de la fila del hero: entre la cabecera y los rellenos (28 y 64). */
+  --light-x: calc(50cqw + var(--luz-frame) * 348 / 1216);
   --light-y: calc(50cqh + var(--header-h) / 2 - 18 * var(--hu));
-  /* Caída gaussiana compartida: ninguna luz termina en un borde visible. */
-  --luz-falloff: radial-gradient(
+  --u: calc(min(var(--luz-frame) * 520 / 1216, 35rem) / 520);
+  --floor-y: calc(var(--light-y) + 226 * var(--u));
+  --lavender: var(--color-plum-200);
+  --orchid: var(--color-plum-300);
+}
+
+.luzField,
+.luzField::before,
+.luzField::after {
+  position: absolute;
+  inset: 0;
+}
+
+/* La luz y la penumbra comparten el mismo recorte. La parte de arriba
+   se aclara antes de la cabecera para mantener el contraste del menú. */
+.luzField {
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.24), black 26%);
+}
+
+.luzField::before {
+  content: "";
+  background:
+    radial-gradient(
+      ellipse calc(780 * var(--u)) calc(550 * var(--u))
+      at calc(var(--light-x) + 175 * var(--u)) calc(var(--light-y) - 215 * var(--u)),
+      color-mix(in oklab, var(--lavender) 45%, transparent),
+      color-mix(in oklab, var(--lavender) 26%, transparent) 48%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(905 * var(--u)) calc(780 * var(--u))
+      at calc(var(--light-x) + 170 * var(--u)) calc(var(--light-y) + 226 * var(--u)),
+      color-mix(in oklab, var(--lavender) 57%, transparent),
+      color-mix(in oklab, var(--lavender) 27%, transparent) 52%,
+      transparent
+    );
+}
+
+/* Reflejo orquídea hacia el exterior del encuadre. */
+.luzAccent {
+  position: absolute;
+  left: calc(var(--light-x) - 56 * var(--u));
+  top: calc(var(--light-y) - 68 * var(--u));
+  width: calc(930 * var(--u));
+  height: calc(760 * var(--u));
+  background: radial-gradient(
     closest-side,
-    rgb(0 0 0 / 1) 0%,
-    rgb(0 0 0 / 0.95) 10%,
-    rgb(0 0 0 / 0.82) 20%,
-    rgb(0 0 0 / 0.64) 30%,
-    rgb(0 0 0 / 0.45) 40%,
-    rgb(0 0 0 / 0.29) 50%,
-    rgb(0 0 0 / 0.17) 60%,
-    rgb(0 0 0 / 0.09) 70%,
-    rgb(0 0 0 / 0.04) 80%,
-    rgb(0 0 0 / 0.012) 90%,
-    rgb(0 0 0 / 0) 100%
+    color-mix(in oklab, var(--orchid) 30%, transparent),
+    color-mix(in oklab, var(--orchid) 12%, transparent) 54%,
+    transparent
   );
 }
 
-/* Cada luz es una caja de color con la caída como máscara. --x e --y dan
-   su centro respecto a la pieza; --rx y --ry, sus radios. */
-.luzField,
-.luzMass,
-.luzBounce,
-.luzAccent {
-  position: absolute;
-  left: calc(var(--light-x) + (var(--x) - var(--rx)) * var(--u));
-  top: calc(var(--light-y) + (var(--y) - var(--ry)) * var(--u));
-  width: calc(2 * var(--rx) * var(--u));
-  height: calc(2 * var(--ry) * var(--u));
-  background-color: color-mix(in oklab, var(--tint) var(--amount), transparent);
-  mask-image: var(--luz-falloff);
-}
-
-/* Penumbra general: un lavado amplio que hace visible el borde de la luz
-   en todo su recorrido. */
-.luzField {
-  --x: 300;
-  --y: 120;
-  --rx: 1250;
-  --ry: 1050;
-  --tint: var(--color-plum-200);
-  --amount: 32%;
-}
-
-/* Masa de color: la penumbra se espesa hacia abajo a la derecha. */
-.luzMass {
-  --x: 620;
-  --y: 600;
-  --rx: 1000;
-  --ry: 880;
-  --tint: var(--color-plum-200);
-  --amount: 60%;
-}
-
-/* Rebote alto, muy tenue, que cierra el espacio por arriba. */
-.luzBounce {
-  --x: 400;
-  --y: -500;
-  --rx: 520;
-  --ry: 380;
-  --tint: var(--color-plum-200);
-  --amount: 9%;
-}
-
-/* Acento orquídea dentro de la masa: da profundidad de color y respira. */
-.luzAccent {
-  --x: 330;
-  --y: 400;
-  --rx: 460;
-  --ry: 340;
-  --tint: var(--color-plum-300);
-  --amount: 17%;
-  will-change: translate, opacity;
-}
-
-/* Haces: luz blanca que borra la penumbra. De izquierda a derecha: la luz
-   principal (el lado del texto), la penumbra donde flota la pieza, un filo
-   de luz que pasa por detrás, otra franja de penumbra y un haz ancho y
-   tenue hacia la esquina. Cada uno tiene su ángulo y se abren en abanico,
-   como si vinieran de un mismo foco fuera del lienzo.
-
-   Son degradados lineales, cuya línea pasa por el centro de la caja, así
-   que cada parada se da como distancia a la pieza: --o-* proyecta el centro
-   de la pieza sobre la línea de su degradado (seno y coseno del ángulo). */
+/* Cada plano tiene una entrada corta y una salida difusa. Proyectamos
+   el centro de la pieza sobre el eje del degradado para que los haces
+   conserven su posición al cambiar la proporción de la pantalla. */
 .luzBeam {
   position: absolute;
-  /* Margen para que el vaivén no descubra los bordes. */
-  inset: -4%;
+  inset: -1rem;
   --dx: calc(var(--light-x) - 50cqw);
   --dy: calc(var(--light-y) - 50cqh);
-  --o-main: calc(50% + var(--dx) * 0.829 - var(--dy) * 0.5592);
-  --o-hair: calc(50% + var(--dx) * 0.7478 - var(--dy) * 0.6639);
-  --o-wide: calc(50% + var(--dx) * 0.6769 - var(--dy) * 0.7361);
-  --hair: 0.56;
-  --wide: 0.5;
+  --main: 58deg;
+  --near: 49deg;
+  --far: 41deg;
+  --main-stop: calc(50% + var(--dx) * sin(var(--main)) - var(--dy) * cos(var(--main)) - 269 * var(--u));
+  --near-stop: calc(50% + var(--dx) * sin(var(--near)) - var(--dy) * cos(var(--near)) + 74 * var(--u));
+  --far-stop: calc(50% + var(--dx) * sin(var(--far)) - var(--dy) * cos(var(--far)) + 293 * var(--u));
   background:
     linear-gradient(
-      48.4deg,
-      transparent calc(var(--o-hair) + 66 * var(--u)),
-      rgb(255 255 255 / calc(var(--hair) * 0.1)) calc(var(--o-hair) + 69.6 * var(--u)),
-      rgb(255 255 255 / calc(var(--hair) * 0.35)) calc(var(--o-hair) + 73.2 * var(--u)),
-      rgb(255 255 255 / calc(var(--hair) * 0.65)) calc(var(--o-hair) + 76.8 * var(--u)),
-      rgb(255 255 255 / calc(var(--hair) * 0.9)) calc(var(--o-hair) + 80.4 * var(--u)),
-      rgb(255 255 255 / var(--hair)) calc(var(--o-hair) + 84 * var(--u)),
-      rgb(255 255 255 / var(--hair)) calc(var(--o-hair) + 108 * var(--u)),
-      rgb(255 255 255 / calc(var(--hair) * 0.9)) calc(var(--o-hair) + 111.6 * var(--u)),
-      rgb(255 255 255 / calc(var(--hair) * 0.65)) calc(var(--o-hair) + 115.2 * var(--u)),
-      rgb(255 255 255 / calc(var(--hair) * 0.35)) calc(var(--o-hair) + 118.8 * var(--u)),
-      rgb(255 255 255 / calc(var(--hair) * 0.1)) calc(var(--o-hair) + 122.4 * var(--u)),
-      transparent calc(var(--o-hair) + 126 * var(--u))
+      var(--main),
+      white calc(var(--main-stop) - 100 * var(--u)),
+      rgb(255 255 255 / 0.86) calc(var(--main-stop) - 24 * var(--u)),
+      rgb(255 255 255 / 0.69) var(--main-stop),
+      rgb(255 255 255 / 0.34) calc(var(--main-stop) + 32 * var(--u)),
+      transparent calc(var(--main-stop) + 130 * var(--u))
     ),
     linear-gradient(
-      42.6deg,
-      transparent calc(var(--o-wide) + 270 * var(--u)),
-      rgb(255 255 255 / calc(var(--wide) * 0.1)) calc(var(--o-wide) + 286 * var(--u)),
-      rgb(255 255 255 / calc(var(--wide) * 0.35)) calc(var(--o-wide) + 302 * var(--u)),
-      rgb(255 255 255 / calc(var(--wide) * 0.65)) calc(var(--o-wide) + 318 * var(--u)),
-      rgb(255 255 255 / calc(var(--wide) * 0.9)) calc(var(--o-wide) + 334 * var(--u)),
-      rgb(255 255 255 / var(--wide)) calc(var(--o-wide) + 350 * var(--u)),
-      rgb(255 255 255 / var(--wide)) calc(var(--o-wide) + 410 * var(--u)),
-      rgb(255 255 255 / calc(var(--wide) * 0.9)) calc(var(--o-wide) + 426 * var(--u)),
-      rgb(255 255 255 / calc(var(--wide) * 0.65)) calc(var(--o-wide) + 442 * var(--u)),
-      rgb(255 255 255 / calc(var(--wide) * 0.35)) calc(var(--o-wide) + 458 * var(--u)),
-      rgb(255 255 255 / calc(var(--wide) * 0.1)) calc(var(--o-wide) + 474 * var(--u)),
-      transparent calc(var(--o-wide) + 490 * var(--u))
+      var(--near),
+      transparent calc(var(--near-stop) - 128 * var(--u)),
+      rgb(255 255 255 / 0.26) calc(var(--near-stop) - 50 * var(--u)),
+      rgb(255 255 255 / 0.52) var(--near-stop),
+      rgb(255 255 255 / 0.70) calc(var(--near-stop) + 14 * var(--u)),
+      rgb(255 255 255 / 0.35) calc(var(--near-stop) + 40 * var(--u)),
+      transparent calc(var(--near-stop) + 125 * var(--u))
     ),
     linear-gradient(
-      56deg,
-      white calc(var(--o-main) - 285 * var(--u)),
-      rgb(255 255 255 / 0.9) calc(var(--o-main) - 259 * var(--u)),
-      rgb(255 255 255 / 0.65) calc(var(--o-main) - 233 * var(--u)),
-      rgb(255 255 255 / 0.35) calc(var(--o-main) - 207 * var(--u)),
-      rgb(255 255 255 / 0.1) calc(var(--o-main) - 181 * var(--u)),
-      transparent calc(var(--o-main) - 155 * var(--u))
+      var(--far),
+      transparent calc(var(--far-stop) - 100 * var(--u)),
+      rgb(255 255 255 / 0.18) calc(var(--far-stop) - 20 * var(--u)),
+      rgb(255 255 255 / 0.66) var(--far-stop),
+      rgb(255 255 255 / 0.80) calc(var(--far-stop) + 6 * var(--u)),
+      rgb(255 255 255 / 0.54) calc(var(--far-stop) + 26 * var(--u)),
+      rgb(255 255 255 / 0.43) calc(var(--far-stop) + 68 * var(--u)),
+      transparent calc(var(--far-stop) + 213 * var(--u))
     );
-  will-change: translate;
+}
+
+/* Una reserva de blanco separa las partículas de los haces. El reflejo
+   bajo la sombra se extiende horizontalmente sobre la superficie. */
+.luzField::after {
+  content: "";
+  background:
+    radial-gradient(
+      ellipse calc(396 * var(--u)) calc(293 * var(--u)) at var(--light-x) var(--light-y),
+      white 8%, rgb(255 255 255 / 0.86) 47%, rgb(255 255 255 / 0.43) 72%, transparent
+    ),
+    radial-gradient(
+      ellipse calc(620 * var(--u)) calc(105 * var(--u)) at var(--light-x) var(--floor-y),
+      rgb(255 255 255 / 0.63), rgb(255 255 255 / 0.27) 50%, transparent
+    );
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -240,13 +204,12 @@
   }
 }
 
-/* La luz se corre apenas, de través, como al pasar una nube. */
 @keyframes luzSway {
   from {
-    translate: calc(-7 * var(--u)) calc(5 * var(--u));
+    translate: calc(-9 * var(--u)) calc(6 * var(--u));
   }
   to {
-    translate: calc(7 * var(--u)) calc(-5 * var(--u));
+    translate: calc(9 * var(--u)) calc(-6 * var(--u));
   }
 }
 
@@ -261,48 +224,55 @@
   }
 }
 
-/* Composición apilada (mismas condiciones que el hero): la pieza queda
-   centrada al pie del escenario. La unidad pasa a medirse con ella, 520 u de
-   ancho, y la escena se apaga hacia arriba para dejar el texto en blanco. */
+/* En columna, la máscara se calcula dentro del contenedor de la escena.
+   Así el degradado sigue a la imagen incluso si el texto suma una línea. */
 @media (orientation: portrait), (width < 35rem), (pointer: fine) and (height <= 34rem) {
   .luzScene {
     --u: calc(min(100cqw - 2 * var(--spacing-gutter), 35rem) / 520);
     --light-x: 50cqw;
     --light-y: calc(100cqh - 2.5rem - 260 * var(--u));
+  }
+
+  .luzField {
     mask-image: linear-gradient(
       to bottom,
-      rgb(0 0 0 / 0.2) 0%,
-      rgb(0 0 0 / 0.2) calc(var(--light-y) - 900 * var(--u)),
-      rgb(0 0 0 / 1) calc(var(--light-y) - 300 * var(--u))
+      transparent calc(var(--light-y) - 425 * var(--u)),
+      black calc(var(--light-y) - 143 * var(--u))
     );
   }
 }
 
-/* Móvil girado: la columna visual es más estrecha y queda más a la derecha. */
+@media (width < 35rem) {
+  .luzScene {
+    --floor-y: calc(var(--light-y) + 199 * var(--u));
+  }
+}
+
 @media (orientation: landscape) and (width >= 35rem) and (height <= 34rem) and (pointer: coarse) {
   .luzScene {
-    --u: calc(var(--hu-w) * 0.83);
-    --light-x: calc(50cqw + 0.323 * var(--luz-frame));
+    --u: calc(var(--luz-frame) * 386 / 1090 / 520);
+    --light-x: calc(50cqw + 352 / 1090 * var(--luz-frame));
     --light-y: calc(50cqh + 1.375rem);
   }
 }
 
 @media (orientation: landscape) and (width >= 35rem) and (height <= 22.5rem) and (pointer: coarse) {
   .luzScene {
-    --u: calc(var(--hu-w) * 0.73);
-    --light-x: calc(50cqw + 0.344 * var(--luz-frame));
+    --u: calc(var(--luz-frame) * 310 / 994 / 520);
+    --light-x: calc(50cqw + 342 / 994 * var(--luz-frame));
   }
 }
 
-/* Grano: rompe las bandas de los degradados en pantallas de 8 bits. */
+/* Grano fino para suavizar las bandas de los degradados en 8 bits. */
 .luz::after {
   inset: 0;
   z-index: 0;
   background-image: var(--grain);
   background-size: 240px;
-  opacity: 0.036;
+  opacity: 0.032;
   mix-blend-mode: multiply;
 }
+
 
 /* ── Selector (solo banco de trabajo) ───────────────────────────────── */
 

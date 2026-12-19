@@ -334,11 +334,11 @@ La ilustración de esas variantes (`app/fondo/brain/`) parte de los 8.625 centro
 El fondo de trabajo de esas variantes es **Luz de marca** (`app/fondo/fondo.module.css`, `.luz`): un ciclorama blanco iluminado como un estudio. Sigue siendo un fondo blanco; el lavanda aparece solo donde la luz no llega.
 
 - **Dirección.** La luz entra desde arriba a la izquierda, la misma que modela el cerebro. El lado del texto queda en blanco y la penumbra, teñida con `plum-200`, ocupa el lado de la pieza y se espesa hacia la esquina inferior derecha, con un acento de `plum-300`. `plum-700` no aparece en el fondo.
-- **Haces.** La luz corta la penumbra en diagonal, como la de una ventana sobre una pared: el borde de la luz principal entre el texto y la pieza, un filo que cruza por detrás de ella y un haz ancho y tenue hacia la esquina superior. Los tres se abren en abanico desde un mismo lado. Son planos de luz con bordes suaves, sin desenfoques ni manchas de color sueltas.
-- **Anclaje.** Todo se mide desde el centro de la pieza, en unidades del hero (520 por ancho de pieza). En la composición apilada la luz baja con el cerebro y la escena se apaga hacia arriba para dejar el texto en blanco.
-- **Movimiento.** Los haces se corren unos píxeles de través en 32 s y el acento respira en 26 s. Con movimiento reducido la escena es fija.
-- **Grano.** Una baldosa de ruido al 3,6 % rompe las bandas de los degradados.
-- **Contraste medido sobre el fondo efectivo** (punto más oscuro bajo el texto y la cabecera, a 1440, 768 y 390 px): `foreground` 12,4∶1, `--hero-title-rest` 9,4∶1, `muted-foreground` 6,5∶1 y `subtle-foreground` 4,6∶1. Si se sube la intensidad de la penumbra hay que volver a medir la cabecera, que es donde queda menos margen.
+- **Haces.** Tres planos de luz blanca se abren en diagonal. Cada uno tiene un borde más definido que el otro. La luz se difumina detrás de las partículas para que se lean los pliegues. Un reflejo horizontal acompaña la sombra bajo la pieza.
+- **Anclaje.** La referencia son 520 unidades por ancho de pieza hasta el límite de 35 rem. En columna, el lavanda aparece gradualmente entre el botón y el cerebro. En pantallas estrechas, el reflejo sube para acompañar el cambio de tamaño de la ilustración.
+- **Movimiento.** Los haces se desplazan unos píxeles en 32 s y la intensidad del acento varía en 26 s. Con movimiento reducido la escena es fija.
+- **Grano.** Una baldosa de ruido al 3,2 % suaviza las bandas de los degradados.
+- **Contraste.** En las capturas estáticas de Chrome, en español e inglés y a diez tamaños entre 320 y 2560 px, el contraste mínimo sobre el fondo efectivo fue de 11,59∶1 en el titular, 8,98∶1 en la segunda frase, 6,68∶1 en el párrafo, 7,76∶1 en la etiqueta del botón y 7,08∶1 en las opciones de navegación sin seleccionar.
 
 ### Contraste verificado
 
