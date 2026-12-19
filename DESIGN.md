@@ -318,7 +318,7 @@ La cabecera y el hero comparten `.home-hero`. El blanco (#FFFFFF) es el color pr
 | `secondary`, `accent`, `ring` | #7A3A8E | 7,4∶1 |
 | `secondary-hover`, `accent-hover` | #522566 | 11,6∶1 |
 
-El botón tiene texto blanco. El idioma activo usa morado y subrayado. La selección de texto conserva el fondo lavanda y la tinta del tema claro.
+El botón tiene texto blanco. La selección de texto conserva el fondo lavanda y la tinta del tema claro.
 
 ### Contraste verificado
 
@@ -504,7 +504,7 @@ Foco global con `:focus-visible`: contorno de 2px en `ring` y 2px de separación
 
 ### Pendientes
 
-`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La cabecera (`components/home/SiteHeader.tsx`), el selector de idioma y el menú móvil están implementados. La navegación aparece cuando `NAV_SECTIONS` (`lib/site.ts`) tenga secciones reales. El pie de página queda fuera de ese encargo.
+`components/ChatbotWidget.tsx` conserva colores del diseño anterior (hex de ciruela y degradado) y no está montado. Hay que pasarlo a roles antes de volver a usarlo. La cabecera (`components/home/SiteHeader.tsx`) muestra el logo y la navegación, con menú móvil por debajo de 48rem. No hay selector de idioma: lo decide el navegador. Las opciones de `NAV_SECTIONS` (`lib/site.ts`) son provisionales hasta que existan las secciones reales. El pie de página queda fuera de ese encargo.
 
 ## Do's and Don'ts
 

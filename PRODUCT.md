@@ -14,7 +14,7 @@ Quien decide la compra de software en una empresa —dueños, gerentes de operac
 
 El sitio habla por igual a empresas de Estados Unidos en inglés y de República Dominicana y Latinoamérica en español. Ambos idiomas tienen la misma prioridad.
 
-El rediseño incluye un selector ES/EN accesible. La selección manual guarda la preferencia y actualiza el idioma del documento. Conservar el mecanismo de prueba por URL mientras se necesite. En la carga inicial, un valor válido de `?lang=es` o `?lang=en` tiene prioridad para esa visita y por sí solo no escribe la cookie. En su ausencia se usa la preferencia guardada y, después, el idioma del navegador. Al cambiar de idioma manualmente, evitar que un parámetro anterior revierta la elección.
+El idioma se elige automáticamente según el navegador (`Accept-Language`); no hay selector manual ni preferencia guardada. Conservar el mecanismo de prueba por URL mientras se necesite: un valor válido de `?lang=es` o `?lang=en` manda solo en esa visita.
 
 ## Product Purpose
 

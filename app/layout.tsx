@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Space_Mono } from "next/font/google";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import "./globals.css";
 import { LangProvider } from "@/components/LangProvider";
-import { LANG_COOKIE, LANG_HEADER, resolveLang, type Lang } from "@/lib/detect-lang";
+import { LANG_HEADER, resolveLang, type Lang } from "@/lib/detect-lang";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { en, es } from "@/lib/translations";
 
@@ -33,14 +33,12 @@ const SITE_NAME = "Mindware Labs";
 const MESSAGES: Record<Lang, typeof en> = { en, es };
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_419" };
 
-/* Precedencia: la URL (`?lang`, que proxy.ts pasa en una cabecera interna;
-   para pruebas), la cookie de preferencia y, si no hay, el idioma del
-   navegador. */
+/* El idioma del navegador, salvo el parámetro de prueba `?lang` (proxy.ts lo
+   pasa en una cabecera interna). */
 async function requestLang() {
-  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  const headerStore = await headers();
   return resolveLang({
     url: headerStore.get(LANG_HEADER),
-    cookie: cookieStore.get(LANG_COOKIE)?.value,
     acceptLanguage: headerStore.get("accept-language"),
   });
 }

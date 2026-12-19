@@ -3,18 +3,14 @@ import { isLang, LANG_HEADER, LANG_PARAM } from "@/lib/detect-lang";
 
 /* Idioma por la URL, para pruebas. Un layout no recibe los
    parámetros de la URL, así que aquí se lee `?lang` y se pasa al layout como
-   cabecera de la petición; app/layout.tsx la resuelve con la precedencia URL →
-   cookie → Accept-Language y pinta ya el idioma correcto en el HTML inicial.
+   cabecera de la petición; app/layout.tsx la resuelve (URL y, si no hay,
+   Accept-Language) y pinta ya el idioma correcto en el HTML inicial.
 
    - La cabecera interna se borra siempre de la petición entrante: solo la pone
      este proxy, nunca el cliente.
    - Un valor que no sea `en` ni `es` se ignora.
-   - No escribe la cookie: un enlace con `?lang` decide solo esa carga y no
-     cambia la preferencia de nadie.
-   - No redirige ni reescribe. El selector ES / EN de la cabecera convive con
-     este mecanismo: la elección manual escribe la cookie y quita `?lang` de la
-     dirección (components/LangProvider.tsx › setLang). Retirar este archivo es
-     una decisión aparte. */
+   - Un enlace con `?lang` decide solo esa carga.
+   - No redirige ni reescribe. Retirar este archivo es una decisión aparte. */
 export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.delete(LANG_HEADER);

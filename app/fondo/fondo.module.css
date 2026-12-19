@@ -1,0 +1,431 @@
+/* Variantes del fondo del hero. Banco de trabajo: los valores se pasarán a
+   tokens de app/globals.css y a hero.module.css cuando se elija una. */
+
+.variant {
+  position: relative;
+  isolation: isolate;
+  /* Tinta de marca (matiz 304.7) para sombras, líneas y grano. */
+  --ink-l: 22.9%;
+  --ink-c: 0.014;
+  --ink-h: 304.7;
+  /* Grano: una baldosa de ruido fractal teñida de tinta. El canal alfa sale
+     del ruido; la opacidad de la capa decide cuánto se nota. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.11 0 0 0 0 0.14 1 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.variant::before,
+.variant::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ── B · Estudio ───────────────────────────────────────────────────────
+   Una sola luz suave desde arriba a la izquierda (el lado del texto) que
+   se apaga, muy poco, hacia la esquina opuesta. El grano rompe las bandas. */
+
+.estudio {
+  background-color: oklch(100% 0 0);
+}
+
+.estudio::before {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    140% 120% at 12% -8%,
+    oklch(100% 0 0) 0%,
+    oklch(99.6% 0.001 var(--ink-h)) 28%,
+    oklch(98.6% 0.003 var(--ink-h)) 52%,
+    oklch(97.2% 0.005 var(--ink-h)) 76%,
+    oklch(95.9% 0.007 var(--ink-h)) 100%
+  );
+}
+
+.estudio::after {
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 256px;
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+}
+
+/* ── C · Especificación ────────────────────────────────────────────────
+   Líneas finísimas que dibujan el marco y las columnas reales de la
+   composición, como la retícula de un plano. Se desvanecen hacia abajo. */
+
+.especificacion {
+  --rule: oklch(var(--ink-l) var(--ink-c) var(--ink-h) / 0.075);
+  background-color: oklch(100% 0 0);
+}
+
+/* Verticales: bordes del marco y límites mensaje | separación | visual
+   (600 / 96 / 520 sobre 1216). */
+.especificacion::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--frame);
+  translate: -50% 0;
+  background:
+    linear-gradient(var(--rule), var(--rule)) 0 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) 49.34% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) 57.24% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) 100% 0 / 1px 100% no-repeat;
+  mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+}
+
+/* Horizontal bajo la cabecera, a todo el ancho. */
+.especificacion::after {
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* Marcas de cruce donde la línea de cabecera corta cada vertical. */
+.marks {
+  position: absolute;
+  top: var(--header-h);
+  left: 50%;
+  width: var(--frame);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.mark {
+  --size: 9px;
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  background:
+    linear-gradient(var(--mark), var(--mark)) center / 100% 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) center / 1px 100% no-repeat;
+  --mark: var(--mark-color, oklch(var(--ink-l) var(--ink-c) var(--ink-h) / 0.38));
+}
+
+/* ══ Variantes con la paleta de marca ═════════════════════════════════
+   Reparto: blanco > 90 % · lavanda (plum-100/200) en líneas y puntos ·
+   orquídea y amatista (plum-400/500) solo en nodos sueltos. El morado
+   Mindware (plum-700) no aparece en el fondo: queda para la acción. */
+
+/* ── E · Pistas ────────────────────────────────────────────────────────
+   Pistas del símbolo que suben desde el suelo en el lado del visual. Un
+   pulso amatista recorre de vez en cuando las pistas activas. */
+
+.pistas {
+  background-color: var(--color-white);
+}
+
+.traces {
+  position: absolute;
+  z-index: -1;
+  /* Solo la columna del visual (696–1216 de 1216): nunca detrás del texto. */
+  left: calc(50% - var(--frame) / 2 + var(--frame) * 0.5724);
+  bottom: 0;
+  width: calc(var(--frame) * 0.4276);
+  height: auto;
+  overflow: hidden;
+  pointer-events: none;
+  /* Se apagan hacia arriba: nacen en el suelo y se pierden en la pared. */
+  mask-image: linear-gradient(to top, black 0%, black 35%, transparent 92%);
+}
+
+.trace {
+  fill: none;
+  stroke: var(--color-plum-100);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.node {
+  fill: var(--color-white);
+  stroke: var(--color-plum-200);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.nodeOrchid {
+  fill: var(--color-plum-400);
+}
+
+.nodeAmethyst {
+  fill: var(--color-plum-500);
+}
+
+.pulse {
+  fill: none;
+  stroke: var(--color-plum-400);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 0.08 1;
+  stroke-dashoffset: 0.08;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: pulse 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  .pistas g:nth-of-type(7) .pulse {
+    animation-delay: 3.2s;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    stroke-dashoffset: 0.08;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* ── F · Nodos ─────────────────────────────────────────────────────────
+   Una matriz de puntos lavanda que solo vive en el lado del visual. Hacia
+   el centro de esa zona los puntos se tiñen de orquídea, y unos pocos
+   nodos se encienden en amatista. El color se reparte por densidad. */
+
+.nodos {
+  --dot-gap: 24px;
+  background-color: var(--color-white);
+}
+
+.nodos::before,
+.nodos::after,
+.nodosAccent {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: var(--dot-gap) var(--dot-gap);
+  background-position: center top;
+}
+
+.nodos::before {
+  background-image: radial-gradient(circle, var(--color-plum-200) 1px, transparent 1.5px);
+  mask-image: linear-gradient(to left, black 0%, black 30%, transparent 72%);
+}
+
+.nodos::after {
+  background-image: radial-gradient(circle, var(--color-plum-300) 1.1px, transparent 1.6px);
+  mask-image: radial-gradient(32% 42% at 76% 56%, black 0%, transparent 100%);
+}
+
+/* Nodos encendidos: la misma rejilla en amatista, visible solo a través de
+   unas pocas ventanas diminutas. */
+.nodosAccent {
+  content: "";
+  background-image: radial-gradient(circle, var(--color-plum-500) 1.9px, transparent 2.4px);
+  mask-image:
+    radial-gradient(14px 14px at 71% 38%, black 55%, transparent 100%),
+    radial-gradient(14px 14px at 83% 61%, black 55%, transparent 100%),
+    radial-gradient(14px 14px at 64% 72%, black 55%, transparent 100%),
+    radial-gradient(14px 14px at 90% 30%, black 55%, transparent 100%);
+}
+
+/* ── G · Luz de marca ──────────────────────────────────────────────────
+   Luz arquitectónica sobre papel mineral blanco: un núcleo cromático de marca
+   en el borde derecho envuelto en niebla lavanda, esculpido por un haz suave
+   de luz blanca rasante (velo refractivo) y acabado con grano fino. El lado
+   del texto permanece limpio y luminoso; la profundidad nace solo de la luz. */
+
+.luz {
+  background-color: var(--color-white);
+  overflow: hidden;
+}
+
+.luz::before {
+  inset: 0;
+  z-index: -2;
+  /* Composición de luz en oklab:
+     1. Núcleo cromático contenido en el borde inferior derecho (plum-200 → plum-50).
+     2. Campo de niebla amplio sobre la zona del visual, fundido a blanco.
+     3. Rebote superior derecho muy suave para envolver el espacio en 3D.
+     4. Base de papel mineral (ink-25) casi imperceptible en el borde inferior. */
+  background:
+    radial-gradient(
+      in oklch 54% 68% at 102% 86%,
+      color-mix(in oklch, var(--color-plum-200) 46%, var(--color-plum-50)) 0%,
+      color-mix(in oklch, var(--color-plum-100) 76%, var(--color-plum-50)) 24%,
+      color-mix(in oklch, var(--color-plum-50) 68%, transparent) 52%,
+      transparent 78%
+    ),
+    radial-gradient(
+      in oklch 78% 92% at 86% 54%,
+      color-mix(in oklch, var(--color-plum-50) 92%, white) 0%,
+      color-mix(in oklch, var(--color-plum-50) 56%, white) 32%,
+      color-mix(in oklch, var(--color-plum-50) 18%, white) 58%,
+      transparent 80%
+    ),
+    radial-gradient(
+      in oklch 58% 54% at 92% -6%,
+      color-mix(in oklch, var(--color-plum-100) 52%, white) 0%,
+      color-mix(in oklch, var(--color-plum-50) 28%, white) 38%,
+      transparent 72%
+    ),
+    linear-gradient(
+      in oklch 180deg,
+      var(--color-white) 0%,
+      var(--color-white) 62%,
+      color-mix(in oklch, var(--color-ink-25) 70%, var(--color-white)) 100%
+    );
+}
+
+/* Velo refractivo: un plano diagonal de luz blanca pura que atraviesa y
+   esculpe el lavado lavanda, creando sensación de volumen y arquitectura sin
+   añadir líneas ni formas duras. */
+.luzAtmosphere {
+  position: absolute;
+  inset: -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      128deg,
+      transparent 28%,
+      oklch(100% 0 0 / 0.78) 45%,
+      oklch(100% 0 0 / 0.34) 53%,
+      transparent 66%
+    ),
+    radial-gradient(
+      in oklch 44% 72% at 64% 38%,
+      oklch(100% 0 0 / 0.65) 0%,
+      oklch(100% 0 0 / 0.18) 52%,
+      transparent 82%
+    );
+}
+
+/* Segundo pliegue luminoso: un acento muy tenue en orquídea/lavanda que da
+   iridiscencia óptica sutil en el borde del haz y respira imperceptiblemente. */
+.luzCaustic {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      in oklch 36% 62% at 78% 72%,
+      color-mix(in oklch, var(--color-plum-300) 16%, transparent) 0%,
+      color-mix(in oklch, var(--color-plum-200) 10%, transparent) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      in oklch 30% 48% at 94% 26%,
+      color-mix(in oklch, var(--color-plum-200) 18%, transparent) 0%,
+      transparent 70%
+    );
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .luzCaustic {
+    animation: luzDrift 24s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes luzDrift {
+  0% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+    opacity: 0.86;
+  }
+  50% {
+    transform: translate3d(-1.8%, -1.2%, 0) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(1.2%, -2%, 0) scale(0.99);
+    opacity: 0.9;
+  }
+}
+
+.luz::after {
+  inset: 0;
+  z-index: 0;
+  background-image: var(--grain);
+  background-size: 240px;
+  opacity: 0.036;
+  mix-blend-mode: multiply;
+}
+
+/* ── H · Plano de marca ────────────────────────────────────────────────
+   La especificación con color: líneas lavanda, una regla milimetrada en
+   la línea de cabecera y marcas de cruce en amatista. */
+
+.plano {
+  --rule: var(--color-plum-100);
+  --mark-color: var(--color-plum-500);
+}
+
+.ruler {
+  position: absolute;
+  top: var(--header-h);
+  left: 50%;
+  width: var(--frame);
+  height: 7px;
+  translate: -50% 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to right, var(--color-plum-200) 0 1px, transparent 1px 64px) 0 0 / 100% 7px no-repeat,
+    repeating-linear-gradient(to right, var(--color-plum-100) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat;
+  mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+/* ── Selector (solo banco de trabajo) ───────────────────────────────── */
+
+.switcher {
+  position: fixed;
+  z-index: 10;
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-ink-200);
+  border-radius: 1.5rem;
+  background: var(--color-white);
+  box-shadow: var(--shadow-overlay);
+  font-size: 0.8125rem;
+}
+
+.switcher a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  color: var(--color-ink-600);
+  text-decoration: none;
+}
+
+.switcher a:hover {
+  color: var(--color-ink-900);
+}
+
+.switcher a[aria-pressed="true"] {
+  color: var(--color-plum-700);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.switcherDivider {
+  align-self: center;
+  width: 1px;
+  height: 1.25rem;
+  margin-inline: 0.25rem;
+  background: var(--color-ink-200);
+}
+
+.switcher a[aria-current="page"] {
+  background: var(--color-ink-900);
+  color: var(--color-white);
+}

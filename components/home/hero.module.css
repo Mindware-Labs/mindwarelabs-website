@@ -37,7 +37,9 @@
   position: absolute;
   inset-inline: 0;
   top: 0;
-  z-index: 1;
+  /* Por encima del contenido del hero (z-index 1), para que el menú móvil
+     abierto no quede detrás del titular. */
+  z-index: 2;
   background-color: transparent;
 }
 
@@ -78,17 +80,8 @@
   margin-right: -0.5rem;
 }
 
-.headerEndWithNav {
-  gap: 1.25rem;
-}
-
-.langSwitcher a,
 .navLink {
   font-size: clamp(0.9375rem, calc(15 * var(--hu)), 1.1875rem);
-}
-
-.langSwitcher a {
-  letter-spacing: 0.04em;
 }
 
 .desktopNav ul {
@@ -158,6 +151,9 @@
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 
 .hero {
+  /* Por encima de las capas del fondo del escenario. */
+  position: relative;
+  z-index: 1;
   flex: 1;
   width: var(--frame);
   margin-inline: auto;
@@ -458,8 +454,7 @@
     gap: 0.75rem;
   }
 
-  .headerEnd,
-  .headerEndWithNav {
+  .headerEnd {
     gap: 0.25rem;
   }
 }
@@ -471,12 +466,5 @@
 
   .mobileNav {
     display: block;
-  }
-}
-
-@media (width >= 48rem) {
-  .headerEndWithNav .langSwitcher {
-    padding-inline-start: 1.25rem;
-    border-inline-start: 1px solid var(--border);
   }
 }

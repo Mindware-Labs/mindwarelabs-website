@@ -7,9 +7,14 @@ export type Service = ServiceCopy["items"][number];
 
 export const en = {
   nav: {
-    /* Destinos previstos de la cabecera. Solo se muestran los que lista
-       NAV_SECTIONS en lib/site.ts, es decir, las secciones que ya existen. */
+    /* Destinos de la cabecera. Solo se muestran los que lista NAV_SECTIONS
+       en lib/site.ts. `option1`–`option4` son provisionales hasta que existan
+       las secciones reales. */
     sections: {
+      option1: "Option 1",
+      option2: "Option 2",
+      option3: "Option 3",
+      option4: "Option 4",
       services: "Services",
       process: "How we work",
       about: "About",
@@ -17,20 +22,11 @@ export const en = {
     },
     cta: "Let's discuss your project",
     home: "Mindware Labs, home",
-    /* Cabecera de portada. Las opciones salen de NAV_SECTIONS (lib/site.ts):
-       solo secciones que ya existen. */
+    /* Cabecera de portada. Las opciones salen de NAV_SECTIONS (lib/site.ts). */
     label: "Main",
     menu: "Menu",
-    language: "Language",
   },
-  /* Nombre de cada idioma en su propia lengua: así lo reconoce quien lo
-     busca, lea el idioma activo que lea. */
-  languages: {
-    es: "Español",
-    en: "English",
-  },
-  /* Título y descripción del documento en cada idioma (app/layout.tsx y
-     LangProvider, que lo actualiza al cambiar de idioma). */
+  /* Título y descripción del documento en cada idioma (app/layout.tsx). */
   meta: {
     title: "Mindware Labs — Software Engineering Studio",
     description:
@@ -204,6 +200,10 @@ export const en = {
 export const es: typeof en = {
   nav: {
     sections: {
+      option1: "Opción 1",
+      option2: "Opción 2",
+      option3: "Opción 3",
+      option4: "Opción 4",
       services: "Servicios",
       process: "Cómo trabajamos",
       about: "Nosotros",
@@ -213,11 +213,6 @@ export const es: typeof en = {
     home: "Mindware Labs, inicio",
     label: "Principal",
     menu: "Menú",
-    language: "Idioma",
-  },
-  languages: {
-    es: "Español",
-    en: "English",
   },
   meta: {
     title: "Mindware Labs — Estudio de ingeniería de software",

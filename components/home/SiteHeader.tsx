@@ -3,14 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLang } from "@/components/LangProvider";
-import { LanguageSwitcher } from "@/components/home/LanguageSwitcher";
 import { MobileNavigation } from "@/components/home/MobileNavigation";
 import { NAV_SECTIONS, type NavSection } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import styles from "./hero.module.css";
 
 /* La cabecera comparte el fondo del hero y reserva la acción de contacto
-   para el contenido principal. */
+   para el contenido principal. El idioma lo decide el navegador, así que no
+   hay selector: a la derecha va la navegación. */
 export function SiteHeader({ sections = NAV_SECTIONS }: { sections?: readonly NavSection[] }) {
   const { t } = useLang();
   const hasNav = sections.length > 0;
@@ -30,8 +30,8 @@ export function SiteHeader({ sections = NAV_SECTIONS }: { sections?: readonly Na
           />
         </Link>
 
-        <div className={cn(styles.headerEnd, hasNav && styles.headerEndWithNav)}>
-          {hasNav ? (
+        {hasNav ? (
+          <div className={styles.headerEnd}>
             <nav aria-label={t.nav.label} className={styles.desktopNav}>
               <ul>
                 {sections.map((section) => (
@@ -43,10 +43,9 @@ export function SiteHeader({ sections = NAV_SECTIONS }: { sections?: readonly Na
                 ))}
               </ul>
             </nav>
-          ) : null}
-          <LanguageSwitcher className={styles.langSwitcher} />
-          {hasNav ? <MobileNavigation sections={sections} /> : null}
-        </div>
+            <MobileNavigation sections={sections} />
+          </div>
+        ) : null}
       </div>
     </header>
   );
