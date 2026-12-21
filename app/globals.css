@@ -3,7 +3,6 @@
 @source "../components/**/*.tsx";
 
 /* Variables de marca y roles compartidos. Ver DESIGN.md. */
-@custom-variant dark (&:where(.dark, .dark *));
 
 /* Fuera la paleta por defecto de Tailwind: `bg-gray-500` o `text-purple-600`
    dejan de existir, y el único color disponible es el del sistema. */
@@ -15,27 +14,15 @@
   --color-white: #ffffff;
 
   /* Tinta: neutros con el tono de la tinta de marca (oklch, matiz 305).
-     ink-600 es el SLATE de marca e ink-900 el INK de marca. ink-350 existe
-     para el texto tenue de los tramos oscuros: ink-400 no llega a 4.5:1 sobre
-     una tarjeta oscura (ink-800). */
-  --color-ink-25: #fafafc;
-  --color-ink-50: #f5f4f7;
-  --color-ink-100: #ebe9ee;
-  --color-ink-200: #dddae1;
+     ink-600 es el SLATE de marca e ink-900 el INK de marca. */
   --color-ink-300: #c4c0ca;
-  --color-ink-350: #a19ca8;
-  --color-ink-400: #958f9c;
-  --color-ink-500: #716c79;
   --color-ink-600: #5b5563;
   --color-ink-700: #443e4b;
   --color-ink-800: #302c35;
-  --color-ink-850: #26232a;
   --color-ink-900: #1e1b22;
-  --color-ink-950: #100e13;
 
-  /* Ciruela: el morado de marca, color secundario del sistema. 50 MIST,
-     100 LAVENDER, 400 ORCHID, 500 AMETHYST, 700 PURPLE; 200, 300, 450 y 900
-     son tintes. */
+  /* Ciruela: el morado de marca. 50 MIST, 100 LAVENDER, 400 ORCHID,
+     500 AMETHYST, 700 PURPLE; 200, 300 y 450 son tintes. */
   --color-plum-50: #f8edfb;
   --color-plum-100: #eadff0;
   --color-plum-200: #d9b8e6;
@@ -44,269 +31,52 @@
   --color-plum-450: #9451aa;
   --color-plum-500: #7a3a8e;
   --color-plum-700: #522566;
-  --color-plum-900: #3d1a4e;
 
-  /* Geist es la familia general. Newsreader se carga solo en el hero. */
+  /* Geist es la familia general. Newsreader se carga solo en el hero y
+     Space Mono queda reservada para datos y código. */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  /* Escala tipográfica por rol. Cada utilidad (`text-display`, `text-body`…)
-     fija tamaño, interlineado, tracking y peso a la vez. */
-  --text-display: clamp(2.5rem, 1.6rem + 2.4vw, 4rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.04em;
-  --text-display--font-weight: 500;
-
-  --text-headline: clamp(1.875rem, 1.4rem + 2vw, 3.25rem);
-  --text-headline--line-height: 1.08;
-  --text-headline--letter-spacing: -0.03em;
-  --text-headline--font-weight: 500;
-
-  --text-title: clamp(1.3125rem, 1.15rem + 0.7vw, 1.75rem);
-  --text-title--line-height: 1.22;
-  --text-title--letter-spacing: -0.02em;
-  --text-title--font-weight: 500;
-
-  --text-lead: clamp(1.125rem, 1.04rem + 0.36vw, 1.3125rem);
-  --text-lead--line-height: 1.5;
-  --text-lead--letter-spacing: -0.01em;
-  --text-lead--font-weight: 400;
 
   --text-body: 1rem;
   --text-body--line-height: 1.6;
   --text-body--letter-spacing: -0.005em;
-  --text-body--font-weight: 400;
 
-  --text-body-sm: 0.875rem;
-  --text-body-sm--line-height: 1.55;
-  --text-body-sm--letter-spacing: 0em;
-  --text-body-sm--font-weight: 400;
-
-  --text-label: 0.9375rem;
-  --text-label--line-height: 1.25;
-  --text-label--letter-spacing: 0em;
-  --text-label--font-weight: 500;
-
-  --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.45;
-  --text-caption--letter-spacing: 0.005em;
-  --text-caption--font-weight: 400;
-
-  /* Datos, medidas y código: Space Mono 400. La familia y las cifras
-     tabulares las pone la utilidad `text-data` (abajo). */
-  --text-data: 0.875rem;
-  --text-data--line-height: 1.5;
-  --text-data--letter-spacing: 0em;
-  --text-data--font-weight: 400;
-
-  /* Espaciado. La base es la de Tailwind (--spacing: 4px; p-4 = 16px). Estos
-     cuatro tokens son fluidos y dan utilidades como `px-gutter`, `gap-grid`,
-     `py-section` y `gap-section-head`. */
+  /* Margen lateral fluido de la cabecera, el hero y la luz. */
   --spacing-gutter: clamp(1.25rem, 0.55rem + 3vw, 3rem);
-  --spacing-grid: clamp(1rem, 0.7rem + 1.25vw, 2rem);
-  --spacing-section: clamp(4.5rem, 2.9rem + 6.6vw, 9rem);
-  --spacing-section-head: clamp(2.5rem, 1.95rem + 2.3vw, 4rem);
 
-  /* Contenedores: `max-w-page`, `max-w-wide`, `max-w-text`. */
-  --container-page: 76rem;
-  --container-wide: 90rem;
-  --container-text: 42rem;
-
-  /* Elevación: una sola sombra, para lo que flota (menús, diálogos). */
-  --shadow-overlay:
-    0 1px 2px oklch(22.9% 0.014 304.7 / 0.06),
-    0 12px 32px -8px oklch(22.9% 0.014 304.7 / 0.18);
-
-  /* Curvas. `ease-out` sustituye la de Tailwind por una salida más decidida. */
+  /* Sustituye la curva de Tailwind por una salida más decidida. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Las utilidades resuelven los roles del tramo activo. */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-hover: var(--secondary-hover);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary-soft: var(--secondary-soft);
-  --color-secondary-soft-hover: var(--secondary-soft-hover);
-  --color-secondary-soft-foreground: var(--secondary-soft-foreground);
-  --color-secondary-border: var(--secondary-border);
-  --color-secondary-border-hover: var(--secondary-border-hover);
-
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-subtle-foreground: var(--subtle-foreground);
-
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-foreground: var(--accent-foreground);
-
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
-  --color-success-border: var(--success-border);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
-  --color-warning-border: var(--warning-border);
-  --color-error: var(--error);
-  --color-error-soft: var(--error-soft);
-  --color-error-border: var(--error-border);
-  --color-destructive: var(--error);
-  --color-info: var(--info);
-  --color-info-soft: var(--info-soft);
-  --color-info-border: var(--info-border);
-}
-
-/* Claro: el sitio por defecto. Contraste comprobado (WCAG AA) en DESIGN.md. */
+/* Roles. Contraste comprobado (WCAG AA) en DESIGN.md. */
 :root {
-  --radius: 0.5rem;
-
   --background: var(--color-white);
   --foreground: var(--color-ink-900);
-  --card: var(--color-white);
-  --card-foreground: var(--color-ink-900);
-  --popover: var(--color-white);
-  --popover-foreground: var(--color-ink-900);
+  --muted-foreground: var(--color-ink-600);
 
-  --primary: var(--color-ink-900);
-  --primary-hover: var(--color-ink-800);
-  --primary-foreground: var(--color-white);
-  /* Secundario: el morado de marca. Sólido (botón secondary) y suave (tinte
-     para el botón soft, chips y estados seleccionados). */
+  /* El morado de marca: sólido para la acción y suave para la selección. */
   --secondary: var(--color-plum-500);
   --secondary-hover: var(--color-plum-700);
   --secondary-foreground: var(--color-white);
   --secondary-soft: var(--color-plum-50);
-  --secondary-soft-hover: var(--color-plum-100);
   --secondary-soft-foreground: var(--color-plum-700);
   --secondary-border: var(--color-plum-100);
   --secondary-border-hover: var(--color-plum-200);
 
-  --muted: var(--color-ink-50);
-  --muted-foreground: var(--color-ink-600);
-  --subtle-foreground: var(--color-ink-500);
-
-  --accent: var(--color-plum-500);
-  --accent-hover: var(--color-plum-700);
-  --accent-foreground: var(--color-white);
-
-  --border: var(--color-ink-200);
-  --border-strong: var(--color-ink-300);
-  --input: var(--color-ink-400);
   --ring: var(--color-plum-500);
-
-  /* Estados: color del texto y del icono, fondo apenas teñido (L 97.7%) y
-     borde suave (L 88.5%), los tres con el mismo matiz. */
-  --success: #2e7d5b;
-  --success-soft: #effbf4;
-  --success-border: #bde4cf;
-  /* Variante accesible del WARNING de marca (#B7791F), que como texto sobre
-     blanco se queda en 3.6:1. */
-  --warning: #875814;
-  --warning-soft: #fff6ec;
-  --warning-border: #efd4b6;
-  --error: #b3261e;
-  --error-soft: #fff4f1;
-  --error-border: #f9cdc7;
-  /* Información es neutra: el morado solo llega al icono. */
-  --info: var(--color-plum-500);
-  --info-soft: var(--color-ink-50);
-  --info-border: var(--color-ink-200);
-
   --selection: var(--color-plum-200);
   --selection-foreground: var(--color-ink-900);
 }
 
-/* Tramo oscuro: `<section className="dark">`. Remapea los roles, así que el
-   contenido de dentro no cambia de clases. */
-.dark {
-  --background: var(--color-ink-900);
-  --foreground: var(--color-ink-25);
-  --card: var(--color-ink-800);
-  --card-foreground: var(--color-ink-25);
-  --popover: var(--color-ink-800);
-  --popover-foreground: var(--color-ink-25);
-
-  --primary: var(--color-ink-25);
-  --primary-hover: var(--color-ink-100);
-  --primary-foreground: var(--color-ink-900);
-  /* plum-450 y no plum-500: sobre la tinta, plum-500 se queda en 2.3:1.
-     El hover baja a plum-500, igual que el primario oscuro baja de tono. */
-  --secondary: var(--color-plum-450);
-  --secondary-hover: var(--color-plum-500);
-  --secondary-foreground: var(--color-white);
-  /* Tonos del secundario suave con croma contenido (oklch 27-48%, C 0.05-0.10):
-     plum-900 saturaba demasiado sobre la tinta. */
-  --secondary-soft: #321f38;
-  --secondary-soft-hover: #3e2745;
-  --secondary-soft-foreground: var(--color-plum-200);
-  --secondary-border: #5f3c69;
-  --secondary-border-hover: #754a82;
-
-  --muted: var(--color-ink-800);
-  --muted-foreground: var(--color-ink-300);
-  --subtle-foreground: var(--color-ink-350);
-
-  --accent: var(--color-plum-300);
-  --accent-hover: var(--color-plum-200);
-  --accent-foreground: var(--color-ink-900);
-
-  --border: var(--color-ink-700);
-  --border-strong: var(--color-ink-600);
-  --input: var(--color-ink-500);
-  --ring: var(--color-plum-200);
-
-  /* Estados en oscuro: fondo a L 25% (dos puntos sobre la tinta) y borde a
-     L 37%, con croma 0.022 / 0.055 para que no pesen como bloques. */
-  --success: #79cca4;
-  --success-soft: #18251e;
-  --success-border: #224937;
-  --warning: #f2b772;
-  --warning-soft: #282016;
-  --warning-border: #523a1d;
-  --error: #ef8070;
-  --error-soft: #2b1e1c;
-  --error-border: #59342f;
-  --info: var(--color-plum-300);
-  --info-soft: var(--color-ink-850);
-  --info-border: var(--color-ink-700);
-
-  --selection: var(--color-plum-700);
-  --selection-foreground: var(--color-white);
-}
-
-/* Portada: blanco como base y grafito para la lectura. La acción, el foco
-   y la selección heredan los morados del tema claro. */
+/* Portada: grafito para la lectura sobre blanco. La acción, el foco
+   y la selección usan los roles comunes. */
 .home-hero {
-  --primary: var(--color-white);
-  --primary-hover: var(--color-ink-50);
-  --primary-foreground: var(--color-ink-800);
-  --foreground: var(--primary-foreground);
+  --foreground: var(--color-ink-800);
   --hero-title-rest: var(--color-ink-700);
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
   html {
-    scroll-behavior: auto;
     -webkit-text-size-adjust: 100%;
     scrollbar-color: var(--color-ink-300) transparent;
     /* Sin el destello gris del navegador al tocar: los controles ya tienen
@@ -316,9 +86,7 @@
 
   /* Sin la espera del doble toque: el clic llega en cuanto se levanta el dedo. */
   a,
-  button,
-  summary,
-  [role="button"] {
+  button {
     touch-action: manipulation;
   }
 
@@ -329,43 +97,6 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     letter-spacing: var(--text-body--letter-spacing);
-    caret-color: var(--accent);
-    accent-color: var(--accent);
-  }
-
-  .dark {
-    color-scheme: dark;
-    background-color: var(--background);
-    color: var(--foreground);
-    scrollbar-color: var(--color-ink-600) transparent;
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    text-wrap: balance;
-  }
-
-  p,
-  li,
-  dd,
-  blockquote,
-  figcaption {
-    text-wrap: pretty;
-  }
-
-  a {
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
   }
 
   ::selection {
@@ -373,8 +104,7 @@
     color: var(--selection-foreground);
   }
 
-  /* Foco por defecto para todo lo que no traiga el suyo (los componentes de
-     components/ui definen su propio anillo). */
+  /* Foco común. El botón principal y la navegación ajustan su separación. */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

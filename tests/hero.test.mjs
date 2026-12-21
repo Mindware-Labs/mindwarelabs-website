@@ -35,7 +35,15 @@ test("las vistas auxiliares quedan fuera de la propuesta", async () => {
   }
 });
 
-test("máscara de entrada y geometría del cerebro", async () => {
+test("pósteres, máscara de entrada y geometría del cerebro", async () => {
+  // Un `source` ausente no recurre al WebP: la imagen quedaría vacía.
+  const html = await (await fetch(base)).text();
+  for (const path of ["/media/hero/brain-poster-800.avif", "/media/hero/brain-poster-1280.avif"]) {
+    assert.ok(html.includes(path), path);
+    const poster = await fetch(new URL(path, base), { method: "HEAD" });
+    assert.equal(poster.status, 200, path);
+    assert.equal(poster.headers.get("content-type"), "image/avif");
+  }
   const mask = await fetch(new URL("/media/hero/brain-depth.webp", base));
   assert.equal(mask.status, 200);
   assert.equal(mask.headers.get("content-type"), "image/webp");
@@ -45,5 +53,25 @@ test("máscara de entrada y geometría del cerebro", async () => {
   const points = new Float32Array(await model.arrayBuffer());
   assert.equal(points.length, 8625 * 3);
   assert.ok(points.every(Number.isFinite));
+});
+
+test("iconos de pestaña, acceso directo e instalación", async () => {
+  const html = await (await fetch(base)).text();
+  for (const path of ["/favicon.ico", "/icon.png", "/apple-icon.png"]) {
+    assert.ok(html.includes(`href="${path}`), path);
+    const icon = await fetch(new URL(path, base), { method: "HEAD" });
+    assert.equal(icon.status, 200, path);
+    assert.match(icon.headers.get("content-type"), /^image\//);
+  }
+
+  const manifest = await (await fetch(new URL("/manifest.webmanifest", base))).json();
+  assert.equal(manifest.name, "Mindware Labs");
+  assert.ok(manifest.icons.some((icon) => icon.purpose === "maskable"));
+  for (const icon of manifest.icons) {
+    const file = await fetch(new URL(icon.src, base));
+    assert.equal(file.headers.get("content-type"), "image/png");
+    const header = new DataView(await file.arrayBuffer());
+    assert.equal(`${header.getUint32(16)}x${header.getUint32(20)}`, icon.sizes);
+  }
 });
 

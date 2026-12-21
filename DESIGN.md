@@ -51,7 +51,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Ocho pruebas de integración con Node.js |
+| Probar con el servidor activo | `npm test` | Nueve pruebas de integración con Node.js |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -59,6 +59,19 @@ Para la revisión final, detener el servidor de desarrollo antes de iniciar prod
 - El servidor entrega el idioma, el titular, la descripción y el marcado estructurado desde el HTML inicial. La cabecera interna de idioma se limpia en `proxy.ts`. Al colocar un CDN delante, conservar la distinción entre idiomas y evitar una única respuesta HTML compartida para todas las visitas.
 - La URL canónica y el correo de la organización están en `lib/site.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa solo enumera la raíz. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
 - La configuración conserva la indexación del dominio de la marca. Para una revisión privada, usar un entorno de acceso restringido. El paquete no contiene credenciales, directorios de herramientas locales ni artefactos de compilación.
+
+### Iconos y enlaces compartidos
+
+En la pestaña se usa el símbolo blanco del cerebro sobre morado. Se toma del logo oficial `public/images/logos/white_logo_transparent_background.png` y se omite el nombre para que los circuitos sigan siendo reconocibles a 16 px. El logo horizontal completo se conserva en la cabecera y en la imagen de Open Graph y X.
+
+| Recurso | Uso |
+|---|---|
+| `app/favicon.ico` | Pestañas y favoritos en 16, 32, 48, 64, 128 y 256 px |
+| `app/icon.png` | Icono del navegador en 64 × 64 px |
+| `app/apple-icon.png` | Acceso directo de Apple en 180 × 180 px |
+| `public/images/icons/mindware-192.png` y `mindware-512.png` | Iconos de instalación declarados en el manifiesto |
+| `public/images/icons/mindware-maskable.png` | Icono de 512 px con margen para recortes del sistema |
+| `app/opengraph-image.tsx` | Imagen compartida de 1200 × 630 px con el logo completo |
 
 ## Dirección visual
 
@@ -139,13 +152,15 @@ El pulso sigue la red de vecinos según distancia, normal y relieve. Una lente a
 
 | Archivo en `public/media/hero` | Función | Bytes |
 |---|---|---:|
-| `brain-poster.webp` | Primer fotograma de 1280 × 1280 con transparencia, sin segunda compresión | 854 122 |
+| `brain-poster.webp` | Original del primer fotograma, de 1280 × 1280 con transparencia. Solo se descarga sin soporte AVIF | 854 122 |
+| `brain-poster-1280.avif` | Póster para escritorio y tableta | 533 593 |
+| `brain-poster-800.avif` | Póster para móvil vertical y apaisado | 228 251 |
 | `brain-depth.webp` | Máscara de cuatro cuadrantes para la formación | 74 052 |
 | `brain-points.bin` | Coordenadas del modelo para la escena interactiva | 103 500 |
 
-El póster tiene prioridad alta y permanece visible hasta que la escena haya dibujado su primer fotograma. La escena 3D se solicita después de la entrada con puntero fino, capacidad de hover, pestaña visible, cerebro en pantalla, movimiento permitido y WebGL 2 disponible. Al salir de pantalla o cambiar de pestaña, el lienzo pasa a renderizar bajo demanda. La versión táctil, el movimiento reducido y la falta o pérdida de WebGL conservan el póster.
+Cada visita descarga un solo póster, elegido con `picture`. Tiene prioridad alta y permanece visible hasta que la escena haya dibujado su primer fotograma. La escena 3D se solicita después de la entrada con puntero fino, capacidad de hover, pestaña visible, cerebro en pantalla, movimiento permitido y WebGL 2 disponible. Al salir de pantalla o cambiar de pestaña, el lienzo pasa a renderizar bajo demanda. La versión táctil, el movimiento reducido y la falta o pérdida de WebGL conservan el póster.
 
-**Mantenimiento.** Si cambian la pose, la luz o el impulso de arranque, volver a capturar el primer fotograma transparente con la misma cámara y comparar el relevo en escritorio. Si cambia la geometría o su proyección, regenerar también los cuadrantes de profundidad de atrás hacia delante. Los cortes de referencia en el eje Z de vista son −3,5, −3,22 y −3. Conservar juntos el modelo, el póster y la máscara.
+**Mantenimiento.** Si cambian la pose, la luz o el impulso de arranque, volver a capturar el primer fotograma transparente con la misma cámara y comparar el relevo en escritorio. Si cambia la geometría o su proyección, regenerar también los cuadrantes de profundidad de atrás hacia delante. Los cortes de referencia en el eje Z de vista son −3,5, −3,22 y −3. Generar las dos versiones AVIF desde el WebP original, con calidad 70 y croma 4:4:4. Conservar juntos el modelo, los pósteres y la máscara.
 
 ## Organización del proyecto
 
@@ -155,7 +170,7 @@ El póster tiene prioridad alta y permanece visible hasta que la escena haya dib
 | `app/layout.tsx`, `lib/site.ts` | Tipografía general, metadatos, dominio y datos estructurados de la organización |
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
-| `app/globals.css` | Paleta, roles, familias, escala, márgenes, selección y foco base |
+| `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección y foco. Contiene solo lo que usa la portada |
 | `components/home/SiteHeader.tsx`, `Navigation.tsx` | Logo en servidor, controles y estado del menú en cliente |
 | `components/home/Hero.tsx`, `HeroContent.tsx` | Estructura del hero, frase editorial y contenido del servidor |
 | `components/home/hero.module.css`, `light.module.css`, `navigation.module.css` | Retícula y texto, iluminación de estudio y navegación respectivamente |
@@ -174,8 +189,10 @@ Medición local con Chrome, compilación de producción, caché fría, español,
 
 | Recurso | Antes | Entrega | Reducción |
 |---|---:|---:|---:|
-| JavaScript inicial | 168 251 B | 151 376 B | 10,0 % |
-| CSS | 19 760 B | 10 351 B | 47,6 % |
+| JavaScript inicial | 168 251 B | 149 440 B | 11,2 % |
+| CSS | 19 760 B | 9257 B | 53,2 % |
+
+En una simulación de móvil de 390 × 844 con red de 1,6 Mbps, 150 ms de latencia y CPU cuatro veces más lenta, el cerebro terminó de aparecer a los 3,2 s. Con el póster único de 854 KB tardaba 6,2 s.
 
 ### Lista de revisión
 
@@ -184,4 +201,4 @@ Medición local con Chrome, compilación de producción, caché fría, español,
 - Comprobar la lectura sobre el fondo efectivo. En capturas estáticas en ambos idiomas, el contraste mínimo medido en el área de texto fue de 12,21∶1 en el titular, 9,96∶1 en la frase y 6,62∶1 en el párrafo. El blanco sobre la base amatista tiene 7,4∶1 antes de los reflejos.
 - Con movimiento reducido, mostrar el contenido directamente, sin desplazamiento de los planos ni descarga del modelo 3D. Sin JavaScript se mantienen el texto, el logo y la imagen. El menú y las reacciones al puntero requieren JavaScript.
 - Comprobar el relevo del póster a la escena, la respuesta al clic y la alternativa sin WebGL. Revisar la pestaña de red al cambiar de dispositivo. En el modo estático no se debe solicitar `brain-points.bin`.
-- Instalar desde el paquete en una carpeta limpia, ejecutar lint, compilar y validar el servidor. Las pruebas automáticas comprueban idioma del HTML inicial, prioridad de la URL, rechazo de cabeceras internas externas, ausencia de vistas auxiliares, máscara y modelo.
+- Instalar desde el paquete en una carpeta limpia, ejecutar lint, compilar y validar el servidor. Las pruebas automáticas comprueban idioma del HTML inicial, prioridad de la URL, rechazo de cabeceras internas externas, ausencia de vistas auxiliares, pósteres, máscara, modelo e iconos.

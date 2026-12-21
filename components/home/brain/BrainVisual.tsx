@@ -121,17 +121,22 @@ export function BrainVisual() {
       </div>
       <div ref={stageRef} className={styles.stage}>
         <div className={`${styles.layer} ${styles.posterLayer}`}>
-          {/* El WebP ya está codificado a la resolución del lienzo.
-              Otra compresión diluye las partículas más pequeñas. */}
-          <Image
-            src={brainPoster}
-            alt=""
-            fill
-            unoptimized
-            loading="eager"
-            fetchPriority="high"
-            className={styles.poster}
-          />
+          {/* En móvil basta la versión de 800 px. El WebP original queda como
+              reserva sin AVIF y no se recomprime: diluiría las partículas
+              más pequeñas. */}
+          <picture>
+            <source type="image/avif" media="(width < 35rem), (height <= 34rem) and (pointer: coarse)" srcSet="/media/hero/brain-poster-800.avif" />
+            <source type="image/avif" srcSet="/media/hero/brain-poster-1280.avif" />
+            <Image
+              src={brainPoster}
+              alt=""
+              fill
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
+              className={styles.poster}
+            />
+          </picture>
         </div>
         {live && webgl && (
           <CanvasBoundary>
