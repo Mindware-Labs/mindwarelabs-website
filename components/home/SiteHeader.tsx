@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLang } from "@/components/LangProvider";
-import { SinapsisNav } from "@/components/home/sinapsis/Sinapsis";
+import { Navigation } from "./Navigation";
 import { cn } from "@/lib/utils";
 import styles from "./hero.module.css";
 
@@ -28,7 +28,7 @@ export function SiteHeader() {
           />
         </Link>
 
-        <SinapsisNav />
+        <Navigation />
       </div>
     </header>
   );

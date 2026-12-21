@@ -225,8 +225,7 @@
 }
 
 .headerInner {
-  /* Alto del logo. La navegación toma su cuerpo de aquí para que escale con
-     él (ver .desktopNav). */
+  /* La tipografía de navegación toma su escala del alto del logo. */
   --logo-h: clamp(2.875rem, calc(46 * var(--hu)), 3.75rem);
   width: var(--frame);
   height: var(--header-h);
@@ -256,127 +255,39 @@
   margin-left: calc(var(--logo-h) * -0.17);
 }
 
-.headerEnd {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-right: -0.5rem;
-}
-
-/* ── Navegación de escritorio ──────────────────────────────────────────
-   Proporción: la altura de mayúscula del menú (0,70 em en Space Grotesk)
-   iguala la altura de x de «mindware» en el logo (0,20 del alto de la
-   imagen): 0,20 / 0,70 = 0,2857. A 1440 px, 13,1 px. */
-
-.desktopNav {
-  position: relative;
-  font-size: max(0.8125rem, calc(var(--logo-h) * 0.2857));
-}
-
-.navList {
-  display: flex;
-  align-items: center;
-}
-
-.navLink {
-  display: inline-flex;
-  align-items: center;
-  /* Objetivo táctil de 44 px; la píldora visible es más baja. */
-  height: 2.75rem;
-  padding-inline: 0.92em;
-  border-radius: 999px;
-  font-size: inherit;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.005em;
-  white-space: nowrap;
-  color: var(--muted-foreground);
-  transition: color 200ms ease;
-}
-
-/* Mientras una opción está señalada, las demás retroceden un tono
-   (subtle-foreground, 5,1∶1 sobre blanco). */
-.desktopNav[data-active] > .navList .navLink {
-  color: var(--subtle-foreground);
-}
-
-/* Sin JavaScript, el hover sigue dando respuesta. */
-@media (hover: hover) and (pointer: fine) {
-  .navLink:hover {
-    color: var(--foreground);
+@media (width >= 48rem) {
+  .headerInner {
+    padding-top: calc(12 * var(--hu));
   }
 }
 
-.navLink:focus-visible {
-  outline-offset: -2px;
-}
-
-/* Capa resaltada: la misma lista en tinta sobre una píldora, recortada a la
-   opción señalada desde DesktopNavigation. */
-.navHighlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  clip-path: inset(50% 50% 50% 50% round 999px);
-  transition: opacity 180ms var(--ease-out);
-}
-
-.navHighlight[data-visible] {
-  opacity: 1;
-}
-
-.navHighlightList {
-  height: 100%;
-  background-color: color-mix(in oklab, var(--foreground) 5.5%, var(--background));
-}
-
-.navHighlightList .navLink {
-  color: var(--foreground);
-}
-
-.mobileNav {
-  display: none;
-}
-
-.menuPanel {
-  position: absolute;
-  inset-inline: var(--spacing-gutter);
-  top: calc(100% - 0.25rem);
-  z-index: 3;
-  padding: 0.5rem;
-  /* Flota sobre el titular: se separa con la sombra de capa, no con borde.
-     El contorno transparente dibuja el límite en colores forzados. */
-  outline: 1px solid transparent;
-  border-radius: 0.75rem;
-  background-color: var(--popover);
-  box-shadow: var(--shadow-overlay);
-  color: var(--popover-foreground);
-  transition:
-    opacity 200ms var(--ease-out),
-    translate 200ms var(--ease-out);
-
-  @starting-style {
+/* El fondo del menú pertenece a la cabecera. Un toque fuera de la
+   navegación lo cierra sin activar los controles que quedan debajo. */
+@media (width < 48rem) {
+  .header::before {
+    content: "";
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--foreground) 12%, transparent);
+    backdrop-filter: blur(2px);
     opacity: 0;
-    translate: 0 -0.375rem;
+  }
+
+  .header:has([aria-expanded="true"]) {
+    background-color: var(--background);
+  }
+
+  .header:has([aria-expanded="true"])::before {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
-.menuPanel[hidden] {
-  display: none;
-}
-
-.menuLink {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding-inline: 0.75rem;
-  border-radius: 0.5rem;
-}
-
-@media (hover: hover) {
-  .menuLink:hover {
-    background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .header::before {
+    transition: opacity 200ms ease;
   }
 }
 
@@ -543,11 +454,11 @@
     --lift: 0.625rem;
   }
 
-  .opening :is(.logoLink, .mobileNav > button) {
+  .opening :is(.logoLink, button[aria-expanded]) {
     animation: arrive calc(6 * var(--opening-step)) var(--opening-ease) backwards;
   }
 
-  .opening :is(.actions, .logoLink, .mobileNav > button):focus-within {
+  .opening :is(.actions, .logoLink, button[aria-expanded]):focus-within {
     animation-duration: 0s;
     animation-delay: 0s;
   }
@@ -751,19 +662,5 @@
 @media (width < 24rem) {
   .headerInner {
     gap: 0.75rem;
-  }
-
-  .headerEnd {
-    gap: 0.25rem;
-  }
-}
-
-@media (width < 48rem) {
-  .desktopNav {
-    display: none;
-  }
-
-  .mobileNav {
-    display: block;
   }
 }
