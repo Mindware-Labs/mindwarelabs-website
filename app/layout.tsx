@@ -1,47 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Space_Mono } from "next/font/google";
-import { headers } from "next/headers";
+import localFont from "next/font/local";
+import type { Lang } from "@/lib/detect-lang";
 import "./globals.css";
-import { LangProvider } from "@/components/LangProvider";
-import { LANG_HEADER, resolveLang, type Lang } from "@/lib/detect-lang";
-import { CONTACT_EMAIL } from "@/lib/site";
-import { en, es } from "@/lib/translations";
+import { requestLang } from "@/lib/request-lang";
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { messages } from "@/lib/translations";
 
-/* Tipografías del sistema (ver DESIGN.md › Typography). next/font las
-   autoaloja en el build (ninguna petición a Google en producción) y genera un
-   respaldo con las métricas ajustadas para que el texto no salte al llegar.
-   Space Grotesk, variable (300–700): titulares, texto, botones y navegación.
-   Solo se precarga `latin`, que ya cubre el español (á é í ó ú ñ ü ¿ ¡ « »);
-   el resto de rangos sigue declarado con unicode-range y solo se descarga si
-   aparece un carácter que lo necesite, así no compite con la losa del hero. */
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
+/* El archivo latino variable cubre los dos idiomas de la web. */
+const geist = localFont({
+  src: "./fonts/geist-latin.woff2",
+  variable: "--font-geist",
+  weight: "100 900",
 });
 
-/* Space Mono solo para datos, medidas y código. No se precarga: casi ninguna
-   página la usa y en una conexión lenta competiría con la imagen del hero. */
-const spaceMono = Space_Mono({
-  variable: "--font-space-mono",
-  subsets: ["latin", "latin-ext"],
-  weight: "400",
-  preload: false,
-});
-
-const SITE_URL = "https://mindwarelabs.net";
-const SITE_NAME = "Mindware Labs";
-const MESSAGES: Record<Lang, typeof en> = { en, es };
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_419" };
-
-/* El idioma del navegador, salvo el parámetro de prueba `?lang` (proxy.ts lo
-   pasa en una cabecera interna). */
-async function requestLang() {
-  const headerStore = await headers();
-  return resolveLang({
-    url: headerStore.get(LANG_HEADER),
-    acceptLanguage: headerStore.get("accept-language"),
-  });
-}
 
 /* Título y descripción en el idioma de la página, para que la pestaña, los
    lectores de pantalla y los enlaces compartidos no mezclen idiomas. La
@@ -49,7 +21,7 @@ async function requestLang() {
    hreflang) es una decisión de producto pendiente. */
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await requestLang();
-  const { title, description } = MESSAGES[lang].meta;
+  const { title, description } = messages[lang].meta;
   const other: Lang = lang === "es" ? "en" : "es";
   return {
     ...BASE_METADATA,
@@ -116,38 +88,40 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: SITE_NAME,
-      alternateName: "MindwareLabs",
-      url: SITE_URL,
-      logo: `${SITE_URL}/images/logos/logo_white_background.jpg`,
-      email: CONTACT_EMAIL,
-      description: en.meta.description,
-      areaServed: "Worldwide",
-      knowsAbout: [
-        "Software engineering",
-        "Web and mobile product development",
-        "API and systems integration",
-        "Workflow automation",
-        "Cloud and platform engineering",
-        "AI and data engineering",
-      ],
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: SITE_NAME,
-      publisher: { "@id": `${SITE_URL}/#organization` },
-      inLanguage: ["en", "es"],
-    },
-  ],
-};
+function structuredData(description: string) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        alternateName: "MindwareLabs",
+        url: SITE_URL,
+        logo: `${SITE_URL}/images/logos/logo_white_background.jpg`,
+        email: CONTACT_EMAIL,
+        description,
+        areaServed: "Worldwide",
+        knowsAbout: [
+          "Software engineering",
+          "Web and mobile product development",
+          "API and systems integration",
+          "Workflow automation",
+          "Cloud and platform engineering",
+          "AI and data engineering",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: ["en", "es"],
+      },
+    ],
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -162,14 +136,14 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${spaceGrotesk.variable} ${spaceMono.variable} h-full antialiased`}
+      className={`${geist.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(messages[lang].meta.description)) }}
         />
-        <LangProvider initialLang={lang}>{children}</LangProvider>
+        {children}
       </body>
     </html>
   );

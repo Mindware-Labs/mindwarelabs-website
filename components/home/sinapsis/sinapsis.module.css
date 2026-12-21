@@ -22,6 +22,7 @@
 
 /* La zona pulsable no se desplaza al levantar o comprimir la superficie. */
 .cta {
+  color: var(--secondary-foreground);
   max-width: 100%;
   height: auto;
   padding: 0;
@@ -30,7 +31,7 @@
   background: transparent;
   scale: none;
   font-size: clamp(1.0625rem, calc(16 * var(--hu)), 1.3125rem);
-  font-weight: 530;
+  font-weight: 560;
   letter-spacing: -0.014em;
   white-space: normal;
   text-align: start;

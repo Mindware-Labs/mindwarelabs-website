@@ -350,7 +350,7 @@
       "refersTo": "button-primary",
       "description": "La acción principal de las vistas sin acción de conversión, en tinta. Una por vista; ninguna en la vista que tiene la acción de conversión.",
       "html": "<button class=\"ds-btn-primary\">Ver el proceso</button>",
-      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#1E1B22; color:#FFFFFF; } .ds-btn-primary:hover { background:#302C35; } .ds-btn-primary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-primary:active { scale:0.97; } .ds-btn-primary:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#1E1B22; color:#FFFFFF; } .ds-btn-primary:hover { background:#302C35; } .ds-btn-primary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-primary:active { scale:0.97; } .ds-btn-primary:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Secondary Button",
@@ -358,7 +358,7 @@
       "refersTo": "button-secondary",
       "description": "Acción de conversión en morado de marca. Es la única acción sólida de su vista. En vistas sin conversión se usa como segunda acción junto al primario.",
       "html": "<button class=\"ds-btn-secondary\">Agendar llamada</button>",
-      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#7A3A8E; color:#FFFFFF; } .ds-btn-secondary:hover { background:#522566; } .ds-btn-secondary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-secondary:active { scale:0.97; } .ds-btn-secondary:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#7A3A8E; color:#FFFFFF; } .ds-btn-secondary:hover { background:#522566; } .ds-btn-secondary:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-secondary:active { scale:0.97; } .ds-btn-secondary:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Soft Button",
@@ -366,7 +366,7 @@
       "refersTo": "button-soft",
       "description": "Secundario de menos peso: tinte morado, texto morado y borde suave.",
       "html": "<button class=\"ds-btn-soft\">Saber más</button>",
-      "css": ".ds-btn-soft { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#F8EDFB; color:#522566; border-color:#EADFF0; } .ds-btn-soft:hover { background:#EADFF0; border-color:#D9B8E6; } .ds-btn-soft:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-soft:active { scale:0.97; } .ds-btn-soft:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
+      "css": ".ds-btn-soft { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); background:#F8EDFB; color:#522566; border-color:#EADFF0; } .ds-btn-soft:hover { background:#EADFF0; border-color:#D9B8E6; } .ds-btn-soft:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-soft:active { scale:0.97; } .ds-btn-soft:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Outline Button",
@@ -374,7 +374,7 @@
       "refersTo": "button-outline",
       "description": "Acción terciaria con contorno; hover con tinta al 6%.",
       "html": "<button class=\"ds-btn-outline\">Contactar</button>",
-      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); color:#1E1B22; border-color:#C4C0CA; } .ds-btn-outline:hover { background:rgba(30, 27, 34, 0.06); } .ds-btn-outline:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-outline:active { scale:0.97; } .ds-btn-outline:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); color:#1E1B22; border-color:#C4C0CA; } .ds-btn-outline:hover { background:rgba(30, 27, 34, 0.06); } .ds-btn-outline:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-outline:active { scale:0.97; } .ds-btn-outline:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Destructive Button",
@@ -382,7 +382,7 @@
       "refersTo": "button-destructive",
       "description": "Acción irreversible: texto y borde de error sobre fondo transparente.",
       "html": "<button class=\"ds-btn-destructive\">Eliminar</button>",
-      "css": ".ds-btn-destructive { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); color:#B3261E; border-color:#F9CDC7; } .ds-btn-destructive:hover { background:rgba(179, 38, 30, 0.08); } .ds-btn-destructive:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-destructive:active { scale:0.97; } .ds-btn-destructive:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
+      "css": ".ds-btn-destructive { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 18px; border-radius:8px; border:1px solid transparent; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:500; line-height:1.25; letter-spacing:-0.006em; cursor:pointer; background:transparent; transition:background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1), scale 150ms cubic-bezier(0.23, 1, 0.32, 1); color:#B3261E; border-color:#F9CDC7; } .ds-btn-destructive:hover { background:rgba(179, 38, 30, 0.08); } .ds-btn-destructive:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; } .ds-btn-destructive:active { scale:0.97; } .ds-btn-destructive:disabled { background:#F5F4F7; color:#716C79; border-color:transparent; cursor:not-allowed; }"
     },
     {
       "name": "Text Input",
@@ -390,7 +390,7 @@
       "refersTo": "input",
       "description": "Campo de texto de 44px con borde de 3:1 y foco en el acento.",
       "html": "<input class=\"ds-input\" type=\"email\" placeholder=\"nombre@empresa.com\" aria-label=\"Correo\" />",
-      "css": ".ds-input { box-sizing:border-box; width:100%; max-width:320px; height:44px; padding:0 14px; border-radius:8px; border:1px solid #958F9C; background:#FFFFFF; color:#1E1B22; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:16px; line-height:1.6; outline:none; transition:border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-input::placeholder { color:#716C79; } .ds-input:hover { border-color:#5B5563; } .ds-input:focus-visible { border-color:#7A3A8E; box-shadow:0 0 0 3px rgba(122, 58, 142, 0.5); }"
+      "css": ".ds-input { box-sizing:border-box; width:100%; max-width:320px; height:44px; padding:0 14px; border-radius:8px; border:1px solid #958F9C; background:#FFFFFF; color:#1E1B22; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:16px; line-height:1.6; outline:none; transition:border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-input::placeholder { color:#716C79; } .ds-input:hover { border-color:#5B5563; } .ds-input:focus-visible { border-color:#7A3A8E; box-shadow:0 0 0 3px rgba(122, 58, 142, 0.5); }"
     },
     {
       "name": "Card",
@@ -398,7 +398,7 @@
       "refersTo": "card",
       "description": "Contenedor con borde, radio de 12px y sin sombra.",
       "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">Integración de APIs y sistemas</h3><p class=\"ds-card-body\">Conectamos tus herramientas para que los datos fluyan sin trabajo manual.</p></article>",
-      "css": ".ds-card { box-sizing:border-box; max-width:360px; padding:24px; border-radius:12px; border:1px solid #DDDAE1; background:#FFFFFF; color:#1E1B22; } .ds-card-title { margin:0; font-family:'Space Grotesk', ui-sans-serif, system-ui, sans-serif; font-size:21px; font-weight:500; line-height:1.2; letter-spacing:-0.02em; } .ds-card-body { margin:8px 0 0; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:#5B5563; }"
+      "css": ".ds-card { box-sizing:border-box; max-width:360px; padding:24px; border-radius:12px; border:1px solid #DDDAE1; background:#FFFFFF; color:#1E1B22; } .ds-card-title { margin:0; font-family:'Geist', ui-sans-serif, system-ui, sans-serif; font-size:21px; font-weight:500; line-height:1.2; letter-spacing:-0.02em; } .ds-card-body { margin:8px 0 0; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:#5B5563; }"
     },
     {
       "name": "Inline Link",
@@ -406,7 +406,7 @@
       "refersTo": "link",
       "description": "Enlace en texto corrido: tinta con subrayado de acento.",
       "html": "<p class=\"ds-prose\">Lee cómo trabajamos en <a class=\"ds-link\" href=\"#\">nuestro proceso</a> antes de la llamada.</p>",
-      "css": ".ds-prose { margin:0; max-width:42rem; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:16px; line-height:1.6; color:#1E1B22; } .ds-link { color:inherit; text-decoration:underline; text-decoration-color:#7A3A8E; text-decoration-thickness:1px; text-underline-offset:0.2em; transition:color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-link:hover { color:#7A3A8E; } .ds-link:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; border-radius:2px; }"
+      "css": ".ds-prose { margin:0; max-width:42rem; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:16px; line-height:1.6; color:#1E1B22; } .ds-link { color:inherit; text-decoration:underline; text-decoration-color:#7A3A8E; text-decoration-thickness:1px; text-underline-offset:0.2em; transition:color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-link:hover { color:#7A3A8E; } .ds-link:focus-visible { outline:2px solid #7A3A8E; outline-offset:2px; border-radius:2px; }"
     },
     {
       "name": "Success Alert",
@@ -414,7 +414,7 @@
       "refersTo": "alert-success",
       "description": "Aviso de éxito: fondo apenas teñido, borde suave y el verde solo en el icono.",
       "html": "<div class=\"ds-alert-success\" role=\"status\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2E7D5B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg><p class=\"ds-alert-success-title\">Mensaje enviado</p><p class=\"ds-alert-success-body\">Recibimos tu mensaje. Te escribiremos al correo que indicaste.</p></div>",
-      "css": ".ds-alert-success { box-sizing:border-box; display:grid; grid-template-columns:20px minmax(0,1fr); column-gap:12px; max-width:380px; padding:16px; border-radius:12px; border:1px solid #BDE4CF; background:#EFFBF4; } .ds-alert-success svg { grid-row:span 2; } .ds-alert-success-title { margin:0; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:600; line-height:20px; color:#1E1B22; } .ds-alert-success-body { grid-column:2; margin:4px 0 0; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:rgba(30, 27, 34, 0.8); }"
+      "css": ".ds-alert-success { box-sizing:border-box; display:grid; grid-template-columns:20px minmax(0,1fr); column-gap:12px; max-width:380px; padding:16px; border-radius:12px; border:1px solid #BDE4CF; background:#EFFBF4; } .ds-alert-success svg { grid-row:span 2; } .ds-alert-success-title { margin:0; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:600; line-height:20px; color:#1E1B22; } .ds-alert-success-body { grid-column:2; margin:4px 0 0; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:rgba(30, 27, 34, 0.8); }"
     },
     {
       "name": "Info Alert",
@@ -422,7 +422,7 @@
       "refersTo": "alert-info",
       "description": "Aviso informativo neutro: el morado solo llega al icono.",
       "html": "<div class=\"ds-alert-info\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#7A3A8E\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg><p class=\"ds-alert-info-title\">Llamada de descubrimiento</p><p class=\"ds-alert-info-body\">30 minutos · Gratis · Sin compromiso.</p></div>",
-      "css": ".ds-alert-info { box-sizing:border-box; display:grid; grid-template-columns:20px minmax(0,1fr); column-gap:12px; max-width:380px; padding:16px; border-radius:12px; border:1px solid #DDDAE1; background:#F5F4F7; } .ds-alert-info svg { grid-row:span 2; } .ds-alert-info-title { margin:0; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:600; line-height:20px; color:#1E1B22; } .ds-alert-info-body { grid-column:2; margin:4px 0 0; font-family:\"Space Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:rgba(30, 27, 34, 0.8); }"
+      "css": ".ds-alert-info { box-sizing:border-box; display:grid; grid-template-columns:20px minmax(0,1fr); column-gap:12px; max-width:380px; padding:16px; border-radius:12px; border:1px solid #DDDAE1; background:#F5F4F7; } .ds-alert-info svg { grid-row:span 2; } .ds-alert-info-title { margin:0; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:15px; font-weight:600; line-height:20px; color:#1E1B22; } .ds-alert-info-body { grid-column:2; margin:4px 0 0; font-family:\"Geist\", ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.57; color:rgba(30, 27, 34, 0.8); }"
     }
   ],
   "narrative": {
@@ -432,7 +432,7 @@
       "Tinta casi negra (#1E1B22) en el sistema general para texto, titulares, botón principal (`default`) y tramos oscuros.",
       "Morado de marca como color secundario: la acción de contacto, botones secundarios, seleccionados, enlaces y foco.",
       "Fondo blanco con superficies hundidas en gris tinta muy claro; ningún gris neutro puro.",
-      "Space Grotesk en todo (titulares, texto, botones y navegación); Space Mono solo para datos, medidas y código.",
+      "Geist para titulares, texto, botones y navegación. Newsreader Italic se reserva para la segunda frase del hero. Space Mono se usa solo en datos, medidas y código.",
       "En los componentes de interfaz, usar bordes y capas tonales. Reservar la sombra de interfaz para elementos flotantes.",
       "Contraste WCAG AA verificado en cada par de colores, en claro y en oscuro."
     ],

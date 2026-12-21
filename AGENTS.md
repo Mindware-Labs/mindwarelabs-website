@@ -8,29 +8,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Trabajo de interfaz en Mindware Labs
+# Mindware Labs · portada
 
-## Qué guía consultar
+La propuesta contiene una única página en `app/page.tsx`. [DESIGN.md](DESIGN.md) reúne el alcance, el sistema visual, el comportamiento esperado, la instalación y las pruebas.
 
-- El hero y la cabecera de la portada se están rehaciendo desde cero, partiendo de la implementación actual en `components/home/`. Dentro de ese tramo pueden apartarse de los valores generales de [DESIGN.md](DESIGN.md). Las decisiones nuevas se documentan a medida que se toman.
-- [PRODUCT.md](PRODUCT.md) recoge el público, el posicionamiento, la voz, los destinos disponibles y los datos verificados.
-- [DESIGN.md](DESIGN.md) documenta los componentes y estilos compartidos. Los valores implementados y las muestras de `/design-system` sirven como referencia.
-- El elemento visual del hero está pendiente de decisión; `components/home/HeroPlaceholder.tsx` reserva su espacio. El botón morado del hero es provisional y la experiencia de contacto se desarrollará más adelante.
+## Criterios de implementación
 
-## Criterios compartidos
-
-1. **Marca y acción.** Tinta y morado en el sistema general. La cabecera y el hero comparten un fondo blanco con texto en grafito violáceo y una única acción sólida morada. Usar `Button` de variante `secondary` para la acción principal (actualmente provisional en el hero mientras se define la experiencia definitiva de contacto).
-2. **Alcance local.** La portada puede tener su propia composición, tipografía fluida, medidas de botón y movimiento. Mantener los ajustes en el tramo del hero y su cabecera. Para las demás secciones aplicar el sistema general.
-3. **Tokens.** Usar roles semánticos del sistema en los componentes. Centralizar colores y medidas reutilizables en `app/globals.css`. La paleta de Tailwind está desactivada. Usar `.dark` por tramo.
-4. **Tipografía y maquetación.** Partir de Space Grotesk, los roles tipográficos y la rejilla del sistema. Reservar Space Mono para datos, medidas y código. Mantener un único `h1`. Admitir ajustes específicos por idioma, contenedor y orientación.
-5. **Componentes.** Reutilizar `Button` y `Alert` de `components/ui`. Usar iconos de Lucide. Mantener estados de interacción y foco visibles. Evitar degradados en texto, glassmorphism, antetítulos decorativos y cifras de adorno.
-6. **Accesibilidad.** WCAG 2.2 AA, controles táctiles de al menos 44 × 44 px y respeto de `prefers-reduced-motion`. Medir el contraste sobre el fondo efectivo, incluida la iluminación.
-7. **Bilingüismo.** Texto visible en `lib/translations.ts`. Probar español e inglés con igual prioridad.
-8. **Datos reales.** No publicar cifras, testimonios ni clientes sin verificar. Consultar [PRODUCT.md](PRODUCT.md).
-
-## Si cambian los tokens
-
-Mantener coherentes `app/globals.css`, `lib/utils.ts` (registro de utilidades para `tailwind-merge`), [DESIGN.md](DESIGN.md) y `.impeccable/design.json`. Revisar `/design-system` en claro y oscuro con `next dev`. Documentar las decisiones del hero cuando se tomen.
+1. Mantener un único `h1`, el fondo de estudio claro, el logo original y una acción sólida en amatista. El menú usa opciones provisionales. El botón de contacto tiene respuesta visual y todavía carece de destino.
+2. Resolver el idioma en el servidor. Mantener los textos en `lib/translations.ts` y revisar `/?lang=es` y `/?lang=en` con igual prioridad. Usar solo datos verificados.
+3. Usar Geist en la interfaz y Newsreader Italic en la segunda frase. Reservar Space Mono para datos y código. Centralizar los colores y medidas comunes en `app/globals.css`. Documentar los cambios de diseño en `DESIGN.md`.
+4. Componer la página con componentes de servidor. Limitar el código de cliente a navegación, botón y cerebro. Mantener la carga diferida de Three.js y la alternativa estática. Reutilizar `components/ui/button.tsx` para los controles principales y Lucide para el menú.
+5. Conservar contraste WCAG AA, foco visible, controles de al menos 44 × 44 px y compatibilidad con movimiento reducido. Probar teclado, ratón, móvil vertical y horizontal. No introducir degradados de texto, etiquetas decorativas ni cifras sin verificar.
+6. Ejecutar `npm run lint`, `npm run build` y las pruebas de `DESIGN.md` antes de entregar. Si cambia el modelo, su pose o los shaders, revisar el póster y las máscaras contra la escena.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

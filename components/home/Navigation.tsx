@@ -2,15 +2,13 @@
 
 import { Menu } from "lucide-react";
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
-import { useLang } from "@/components/LangProvider";
 import { Button } from "@/components/ui/button";
-import { NAV_SECTIONS } from "@/lib/site";
+import type { Messages } from "@/lib/translations";
 import styles from "./navigation.module.css";
 
 /* Una sola lista conserva la selección al cambiar de orientación. Las opciones
    siguen siendo provisionales hasta que existan las secciones de la portada. */
-export function Navigation() {
-  const { t } = useLang();
+export function Navigation({ nav }: { nav: Messages["nav"] }) {
   const [selected, setSelected] = useState(0);
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -40,13 +38,13 @@ export function Navigation() {
     };
   }, [open]);
 
-  if (!NAV_SECTIONS.length) return null;
+  if (!nav.options.length) return null;
 
   return (
     <nav
       ref={navRef}
       className={styles.nav}
-      aria-label={t.nav.label}
+      aria-label={nav.label}
       onBlur={(event) => {
         if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -54,10 +52,8 @@ export function Navigation() {
       <Button
         type="button"
         ref={toggleRef}
-        variant="ghost"
-        size="icon"
         className={styles.toggle}
-        aria-label={t.nav.menu}
+        aria-label={nav.menu}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen(!open)}
@@ -67,11 +63,11 @@ export function Navigation() {
       <div
         id={menuId}
         className={styles.panel}
-        style={{ "--count": NAV_SECTIONS.length, "--selected": selected } as CSSProperties}
+        style={{ "--count": nav.options.length, "--selected": selected } as CSSProperties}
       >
         <span aria-hidden="true" className={styles.indicator} />
         <ul className={styles.list}>
-          {NAV_SECTIONS.map((section, index) => (
+          {nav.options.map((section, index) => (
             <li key={section} style={{ "--i": index } as CSSProperties}>
               <button
                 type="button"
@@ -85,7 +81,7 @@ export function Navigation() {
                   }
                 }}
               >
-                <span>{t.nav.sections[section]}</span>
+                <span>{section}</span>
               </button>
             </li>
           ))}

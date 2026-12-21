@@ -33,7 +33,6 @@ export function BrainVisual() {
   const stageRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<BrainPointer>({ x: 0, y: 0, inside: false, taps: 0, tapX: 0, tapY: 0 });
   const [visible, setVisible] = useState(false);
-  const [enteredViewport, setEnteredViewport] = useState(false);
   const [foreground, setForeground] = useState(true);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const live = useSyncExternalStore(
@@ -43,12 +42,12 @@ export function BrainVisual() {
   );
 
   useEffect(() => {
+    if (!live) return;
     const element = visualRef.current;
     if (!element) return;
     const syncVisibility = () => setForeground(!document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
       setVisible(entry.isIntersecting);
-      if (entry.isIntersecting) setEnteredViewport(true);
     });
 
     syncVisibility();
@@ -58,15 +57,15 @@ export function BrainVisual() {
       observer.disconnect();
       document.removeEventListener("visibilitychange", syncVisibility);
     };
-  }, []);
+  }, [live]);
 
   useEffect(() => {
-    if (!live || !enteredViewport || webgl !== null) return;
+    if (!live || !visible || !foreground || webgl !== null) return;
     /* Crear el contexto y compilar la escena puede ocupar los primeros
        fotogramas. El póster ya está en su pose final al hacer el relevo.
        Si la página se hidrató tarde, no se añade ninguna espera. */
     let cancelled = false;
-    const opening = stageRef.current?.getAnimations() ?? [];
+    const opening = stageRef.current?.getAnimations?.() ?? [];
     Promise.allSettled(opening.map((animation) => animation.finished)).then(() => {
       if (cancelled) return;
       const context = document.createElement("canvas").getContext("webgl2");
@@ -74,7 +73,7 @@ export function BrainVisual() {
       context?.getExtension("WEBGL_lose_context")?.loseContext();
     });
     return () => { cancelled = true; };
-  }, [enteredViewport, live, webgl]);
+  }, [foreground, live, visible, webgl]);
 
   /* Posición sobre el lienzo, de −1 a 1 en cada eje. El lienzo sangra fuera
      del contenedor, así que se mide contra su propia capa. */
@@ -130,6 +129,7 @@ export function BrainVisual() {
             fill
             unoptimized
             loading="eager"
+            fetchPriority="high"
             className={styles.poster}
           />
         </div>

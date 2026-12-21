@@ -1,0 +1,246 @@
+/* ── Luz de marca ────────────────────────────────────────────────────────
+   Estudio blanco. La luz entra desde la esquina superior izquierda,
+   en la misma dirección que el modelado de la nube. */
+
+.luzScene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  container-type: size;
+  /* Centro de la columna visual de HomeHero. La pieza mide hasta 35rem
+     aunque la retícula siga creciendo en monitores grandes. */
+  --luz-frame: min(100cqw - 2 * var(--spacing-gutter), 1216 * var(--hu-w));
+  --light-x: calc(50cqw + var(--luz-frame) * 348 / 1216);
+  --light-y: calc(50cqh + var(--header-h) / 2 - 18 * var(--hu));
+  --u: calc(min(var(--luz-frame) * 520 / 1216, 35rem) / 520);
+  --floor-y: calc(var(--light-y) + 226 * var(--u));
+  --lavender: var(--color-plum-200);
+  --orchid: var(--color-plum-300);
+}
+
+.luzField,
+.luzField::before,
+.luzField::after {
+  position: absolute;
+  inset: 0;
+}
+
+/* La luz y la penumbra comparten el mismo recorte. La parte de arriba
+   se aclara antes de la cabecera para mantener el contraste del menú. */
+.luzField {
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.24), black 26%);
+}
+
+.luzField::before {
+  content: "";
+  /* La parte alta vira hacia el violeta frío. El reflejo inferior
+     conserva el matiz de la lavanda de marca. */
+  --upper-light: var(--lavender);
+  @supports (color: oklch(from white l c calc(h - 16))) {
+    --upper-light: oklch(from var(--lavender) l c calc(h - 16));
+  }
+  background:
+    radial-gradient(
+      ellipse calc(900 * var(--u)) calc(630 * var(--u))
+      at calc(var(--light-x) + 90 * var(--u)) calc(var(--light-y) - 242 * var(--u)),
+      color-mix(in oklab, var(--upper-light) 72%, transparent),
+      color-mix(in oklab, var(--upper-light) 40%, transparent) 53%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(930 * var(--u)) calc(720 * var(--u))
+      at calc(var(--light-x) + 164 * var(--u)) var(--floor-y),
+      color-mix(in oklab, var(--lavender) 60%, transparent),
+      color-mix(in oklab, var(--lavender) 28%, transparent) 52%,
+      transparent
+    );
+}
+
+/* Reflejo orquídea hacia el exterior del encuadre. */
+.luzAccent {
+  position: absolute;
+  left: calc(var(--light-x) - 106 * var(--u));
+  top: calc(var(--light-y) - 95 * var(--u));
+  width: calc(930 * var(--u));
+  height: calc(760 * var(--u));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--orchid) 30%, transparent),
+    color-mix(in oklab, var(--orchid) 12%, transparent) 54%,
+    transparent
+  );
+}
+
+/* Cada plano tiene una entrada corta y una salida difusa. Proyectamos
+   el centro de la pieza sobre el eje del degradado para que los haces
+   conserven su posición al cambiar la proporción de la pantalla. */
+.luzBeam {
+  position: absolute;
+  inset: 0;
+  --dx: calc(var(--light-x) - 50cqw);
+  --dy: calc(var(--light-y) - 50cqh);
+  --main: 58deg;
+  --near: 49deg;
+  --far: 41deg;
+  --main-stop: calc(50% + var(--dx) * sin(var(--main)) - var(--dy) * cos(var(--main)) - 385 * var(--u));
+  --near-stop: calc(50% + var(--dx) * sin(var(--near)) - var(--dy) * cos(var(--near)) - 151 * var(--u));
+  --far-stop: calc(50% + var(--dx) * sin(var(--far)) - var(--dy) * cos(var(--far)) + 192 * var(--u));
+  background:
+    linear-gradient(
+      var(--main),
+      white calc(var(--main-stop) - 140 * var(--u)),
+      rgb(255 255 255 / 0.9) calc(var(--main-stop) - 60 * var(--u)),
+      rgb(255 255 255 / 0.7) var(--main-stop),
+      rgb(255 255 255 / 0.44) calc(var(--main-stop) + 64 * var(--u)),
+      rgb(255 255 255 / 0.18) calc(var(--main-stop) + 140 * var(--u)),
+      transparent calc(var(--main-stop) + 220 * var(--u))
+    );
+}
+
+/* El plano del texto permanece fijo. Los otros dos se deslizan de través,
+   con margen suficiente para mantener cubiertos los bordes del encuadre. */
+.luzBeam::before,
+.luzBeam::after {
+  content: "";
+  position: absolute;
+  inset: calc(-20 * var(--u));
+}
+
+/* El haz cercano tiene un filo fino y una caída ancha. Se atenúa
+   al llegar al suelo para dejar limpia la sombra de la pieza. */
+.luzBeam::before {
+  --sway: calc(8 * var(--u));
+  mask-image: linear-gradient(to bottom, black 44%, rgb(0 0 0 / 0.55) 88%);
+  background:
+    linear-gradient(
+      var(--near),
+      transparent calc(var(--near-stop) - 102 * var(--u)),
+      rgb(255 255 255 / 0.54) calc(var(--near-stop) - 68 * var(--u)),
+      transparent calc(var(--near-stop) - 56 * var(--u))
+    ),
+    linear-gradient(
+      var(--near),
+      transparent calc(var(--near-stop) - 188 * var(--u)),
+      rgb(255 255 255 / 0.2) calc(var(--near-stop) - 80 * var(--u)),
+      rgb(255 255 255 / 0.28) calc(var(--near-stop) - 50 * var(--u)),
+      rgb(255 255 255 / 0.85) var(--near-stop),
+      rgb(255 255 255 / 0.57) calc(var(--near-stop) + 46 * var(--u)),
+      rgb(255 255 255 / 0.12) calc(var(--near-stop) + 110 * var(--u)),
+      transparent calc(var(--near-stop) + 200 * var(--u))
+    );
+}
+
+.luzBeam::after {
+  --sway: calc(10 * var(--u));
+  background:
+    linear-gradient(
+      var(--far),
+      transparent calc(var(--far-stop) - 110 * var(--u)),
+      rgb(255 255 255 / 0.21) calc(var(--far-stop) - 26 * var(--u)),
+      rgb(255 255 255 / 0.73) var(--far-stop),
+      rgb(255 255 255 / 0.47) calc(var(--far-stop) + 70 * var(--u)),
+      rgb(255 255 255 / 0.16) calc(var(--far-stop) + 166 * var(--u)),
+      transparent calc(var(--far-stop) + 264 * var(--u))
+    );
+}
+
+/* Una reserva de blanco separa las partículas de los haces. El reflejo
+   bajo la sombra se extiende horizontalmente sobre la superficie. */
+.luzField::after {
+  content: "";
+  background:
+    radial-gradient(
+      ellipse calc(390 * var(--u)) calc(285 * var(--u)) at var(--light-x) var(--light-y),
+      white 12%, rgb(255 255 255 / 0.88) 49%, rgb(255 255 255 / 0.4) 74%, transparent
+    ),
+    radial-gradient(
+      ellipse calc(760 * var(--u)) calc(92 * var(--u)) at var(--light-x) var(--floor-y),
+      rgb(255 255 255 / 0.83), rgb(255 255 255 / 0.37) 52%, transparent
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .luzScene {
+    animation: studioLight var(--opening-end) ease-out;
+  }
+
+  /* Arrancan en movimiento y cambian de sentido en momentos distintos. */
+  .luzBeam::before {
+    animation: luzSway 22s cubic-bezier(0.37, 0, 0.63, 1) -6s infinite alternate;
+  }
+
+  .luzBeam::after {
+    animation: luzSway 18s cubic-bezier(0.37, 0, 0.63, 1) -9s infinite alternate;
+  }
+
+  .luzAccent {
+    animation: luzBreathe 26s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes studioLight {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@keyframes luzSway {
+  from {
+    translate: calc(-1 * var(--sway)) var(--sway);
+  }
+  to {
+    translate: var(--sway) calc(-1 * var(--sway));
+  }
+}
+
+@keyframes luzBreathe {
+  from {
+    translate: 1.5% 1%;
+    opacity: 0.8;
+  }
+  to {
+    translate: -2% -1.5%;
+    opacity: 1;
+  }
+}
+
+@media (orientation: portrait), (width < 35rem), (pointer: fine) and (height <= 34rem) {
+  /* En columna, la máscara se calcula dentro del contenedor de la escena.
+     Así el degradado sigue a la imagen incluso si el texto suma una línea. */
+  .luzScene {
+    --u: calc(min(100cqw - 2 * var(--spacing-gutter), 35rem) / 520);
+    --light-x: 50cqw;
+    --light-y: calc(100cqh - 2.5rem - 260 * var(--u));
+  }
+
+  .luzField {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent calc(var(--light-y) - 425 * var(--u)),
+      black calc(var(--light-y) - 143 * var(--u))
+    );
+  }
+}
+
+@media (width < 35rem) {
+  .luzScene {
+    --floor-y: calc(var(--light-y) + 199 * var(--u));
+  }
+}
+
+@media (orientation: landscape) and (width >= 35rem) and (height <= 34rem) and (pointer: coarse) {
+  .luzScene {
+    --u: calc(var(--luz-frame) * 386 / 1090 / 520);
+    --light-x: calc(50cqw + 352 / 1090 * var(--luz-frame));
+    --light-y: calc(50cqh + 1.375rem);
+  }
+}
+
+@media (orientation: landscape) and (width >= 35rem) and (height <= 22.5rem) and (pointer: coarse) {
+  .luzScene {
+    --u: calc(var(--luz-frame) * 310 / 994 / 520);
+    --light-x: calc(50cqw + 342 / 994 * var(--luz-frame));
+  }
+}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { useLang } from "@/components/LangProvider";
 import { Button } from "@/components/ui/button";
 import styles from "./sinapsis.module.css";
 
@@ -32,8 +31,7 @@ function SynapseChat() {
   );
 }
 
-export function SinapsisCta() {
-  const { t } = useLang();
+export function SinapsisCta({ label }: { label: string }) {
   const sheenRef = useRef<HTMLSpanElement>(null);
   const wavesRef = useRef<HTMLSpanElement>(null);
   const chipRef = useRef<HTMLSpanElement>(null);
@@ -87,8 +85,6 @@ export function SinapsisCta() {
   return (
     <Button
       type="button"
-      variant="secondary"
-      size="lg"
       className={styles.cta}
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse") return;
@@ -116,7 +112,7 @@ export function SinapsisCta() {
       <span className={styles.surface}>
         <span ref={sheenRef} aria-hidden="true" className={styles.sheen} />
         <span ref={wavesRef} aria-hidden="true" className={styles.waves} />
-        <span>{t.hero.cta}</span>
+        <span>{label}</span>
         <span
           ref={chipRef}
           aria-hidden="true"

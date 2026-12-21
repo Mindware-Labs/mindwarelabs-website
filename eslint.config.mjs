@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // Skills de terceros instaladas en el proyecto: no es código nuestro y su
     // ruido tapaba los avisos reales.
     ".claude/skills/**",
+    ".playwright-mcp/**",
   ]),
 ]);
 
