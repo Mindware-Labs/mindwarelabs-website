@@ -1,6 +1,5 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
 import { useLang } from "@/components/LangProvider";
 import { MobileNavigation } from "@/components/home/MobileNavigation";
 import { NAV_SECTIONS } from "@/lib/site";
@@ -17,25 +16,6 @@ export function useSinapsisCopy() {
     cta: t.hero.cta,
     option: (index: number) => t.nav.sections[NAV_SECTIONS[index]],
   };
-}
-
-/* Enter activa el botón sin pasar por `:active`. Mientras la tecla está
-   abajo, `data-pressed` reproduce la pulsación del CSS. */
-export function keyboardPress() {
-  return {
-    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
-      if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
-        event.currentTarget.dataset.pressed = "";
-      }
-    },
-    onKeyUp: (event: KeyboardEvent<HTMLButtonElement>) => {
-      delete event.currentTarget.dataset.pressed;
-    },
-  };
-}
-
-export function releasePress(button: HTMLButtonElement) {
-  delete button.dataset.pressed;
 }
 
 /* Menú móvil: el de la cabecera, con las opciones seleccionables. Sinapsis

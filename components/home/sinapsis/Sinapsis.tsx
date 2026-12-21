@@ -1,11 +1,10 @@
 "use client";
 
-import { type CSSProperties, type Ref, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import hero from "@/components/home/hero.module.css";
 import { NAV_SECTIONS } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { keyboardPress, releasePress, SinapsisMobileNavigation, useSinapsisCopy } from "./shared";
+import { SinapsisMobileNavigation, useSinapsisCopy } from "./shared";
 import base from "./base.module.css";
 import styles from "./sinapsis.module.css";
 
@@ -25,10 +24,9 @@ import styles from "./sinapsis.module.css";
      impulso y sale de la opción anterior en el sentido del viaje.
 
    Botón
-   - Al cargar (una vez) y al entrar el puntero o el foco, un impulso
-     recorre el perímetro a velocidad constante.
-   - Al pulsar, una onda se abre desde el punto tocado (o desde el centro con
-     teclado) y el recuadro del icono se dispara.
+   - La luz viaja al icono al terminar la entrada y al señalar el botón.
+   - La conexión del globo se abre en tres puntos al recibir foco o puntero.
+   - Al pulsar, una onda se abre desde el punto tocado o desde el centro.
 
    Con movimiento reducido no hay entrada, viajes ni ondas: cambian el color,
    el nodo y la ruta, al instante. */
@@ -230,91 +228,42 @@ export function SinapsisNav() {
   );
 }
 
-/* Una vuelta del impulso por el perímetro. `pathLength = 100` hace que los
-   trazos y el recorrido se midan en tantos por ciento del contorno, así que
-   la velocidad es la misma en los lados largos y en las esquinas. */
-/* Icono propio. Un globo de conversación abierto por abajo a la izquierda,
-   cuya cola es un nodo suelto: la conversación nace de un nodo. Dentro, dos
-   nodos unidos por una fibra: tú y nosotros, conectados. Trazo de 1,6 en
-   una retícula de 24 con remates redondos. */
-function SynapseChat({ ref }: { ref: Ref<SVGSVGElement> }) {
+/* La cola y la conexión comparten el trazo de la navegación. */
+function SynapseChat() {
   return (
-    <svg ref={ref} viewBox="0 0 24 24" fill="none" aria-hidden="true" className={styles.icon}>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={styles.icon}>
       <path className={styles.bubble} d="M5.25 13.45A8.1 6.5 0 1 1 8.6 16.14" />
-      <circle className={styles.node} cx="4.75" cy="18.25" r="1.55" />
-      <path className={styles.fiber} d="M9.2 10.4H15.6" pathLength={1} />
-      <circle className={styles.node} cx="9.2" cy="10.4" r="1.6" />
-      <circle className={styles.node} cx="15.6" cy="10.4" r="1.6" />
+      <circle cx="4.75" cy="18.25" r="1.55" fill="currentColor" />
+      <path className={styles.fiber} d="M9.2 10.4H15.6" />
+      <g className={styles.dots}>
+        <circle cx="9.2" cy="10.4" r="1.6" />
+        <circle cx="12.4" cy="10.4" r="1.6" />
+        <circle cx="15.6" cy="10.4" r="1.6" />
+      </g>
     </svg>
   );
 }
 
-/* Mientras el impulso recorre el borde, la conexión se rehace: late el
-   nodo de la cola, la fibra se recoge en el nodo de la izquierda, que se
-   carga, y vuelve a tenderse hasta disparar el de la derecha. La fibra
-   nunca desaparece del todo. */
-function signal(icon: SVGSVGElement | null) {
-  if (!icon) return;
-  const [tail, from, to] = icon.querySelectorAll("circle");
-  const beat = (node: Element | undefined, delay: number) =>
-    node?.animate([{ scale: 1 }, { scale: 1.55, offset: 0.32 }, { scale: 1 }], {
-      duration: 560,
-      delay,
-      easing: EASE_OUT,
-    });
-  beat(tail, 120);
-  icon.querySelector("path:nth-of-type(2)")?.animate(
-    [
-      { strokeDashoffset: 0, easing: "cubic-bezier(0.5, 0, 0.75, 0)" },
-      { strokeDashoffset: 0.92, offset: 0.36, easing: EASE_OUT },
-      { strokeDashoffset: 0 },
-    ],
-    { duration: 720, delay: 240 },
-  );
-  beat(from, 420);
-  beat(to, 880);
-}
-
-function lap(
-  head: SVGRectElement | null,
-  tail: SVGRectElement | null,
-  icon: SVGSVGElement | null = null,
-) {
-  if (!head || !tail || prefersReduced()) return;
-  if (head.getAnimations().some((a) => a.playState === "running")) return;
-  signal(icon);
-  const timing = { duration: 1800, easing: EASE_IN_OUT };
-  const keyframes = (from: number) => [
-    { strokeDashoffset: `${from}`, opacity: 0 },
-    { opacity: 1, offset: 0.1 },
-    { opacity: 1, offset: 0.82 },
-    { strokeDashoffset: `${from - 100}`, opacity: 0 },
-  ];
-  head.animate(keyframes(0), timing);
-  tail.animate(keyframes(12), timing);
-}
-
 export function SinapsisCta() {
   const { cta } = useSinapsisCopy();
-  const headRef = useRef<SVGRectElement>(null);
-  const tailRef = useRef<SVGRectElement>(null);
+  const sheenRef = useRef<HTMLSpanElement>(null);
   const wavesRef = useRef<HTMLSpanElement>(null);
   const chipRef = useRef<HTMLSpanElement>(null);
-  const traceRef = useRef<SVGSVGElement>(null);
-  const iconRef = useRef<SVGSVGElement>(null);
 
-  /* La píldora cambia de alto con la tipografía fluida: el radio del
-     contorno trazado sigue siempre la mitad del alto, para que el impulso
-     recorra exactamente el borde. */
-  useEffect(() => {
-    const trace = traceRef.current;
-    if (!trace) return;
-    const observer = new ResizeObserver(([entry]) => {
-      trace.style.setProperty("--r", `${entry.contentRect.height / 2 - 0.75}px`);
-    });
-    observer.observe(trace);
-    return () => observer.disconnect();
-  }, []);
+  /* Si el puntero llega durante la apertura, se completa el mismo reflejo. */
+  const illuminate = () => {
+    const sheen = sheenRef.current;
+    if (!sheen || prefersReduced() || sheen.getAnimations().length) return;
+    sheen.animate(
+      [
+        { transform: "translateX(-100%)", opacity: 0 },
+        { opacity: 1, offset: 0.32 },
+        { opacity: 1, offset: 0.68 },
+        { transform: "translateX(200%)", opacity: 0 },
+      ],
+      { duration: 900, easing: "cubic-bezier(0.32, 0, 0.2, 1)" },
+    );
+  };
 
   /* Onda desde un punto en coordenadas de pantalla, o desde el centro. Su
      radio llega a la esquina más lejana. */
@@ -352,45 +301,46 @@ export function SinapsisCta() {
       type="button"
       variant="secondary"
       size="lg"
-      className={cn(hero.cta, base.cta, styles.cta)}
+      className={styles.cta}
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") lap(headRef.current, tailRef.current, iconRef.current);
+        if (event.pointerType !== "mouse") return;
+        event.currentTarget.dataset.hover = "";
+        illuminate();
       }}
+      onPointerLeave={(event) => { delete event.currentTarget.dataset.hover; }}
       onPointerDown={(event) => {
         if (event.button === 0) pulse(event.currentTarget, event.clientX, event.clientY);
       }}
       onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) lap(headRef.current, tailRef.current, iconRef.current);
+        if (event.currentTarget.matches(":focus-visible")) illuminate();
       }}
-      onBlur={(event) => releasePress(event.currentTarget)}
-      {...keyboardPress()}
+      onBlur={(event) => { delete event.currentTarget.dataset.pressed; }}
       onKeyDown={(event) => {
         if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
           event.currentTarget.dataset.pressed = "";
           pulse(event.currentTarget);
         }
       }}
+      onKeyUp={(event) => {
+        if (event.key === "Enter" || event.key === " ") delete event.currentTarget.dataset.pressed;
+      }}
     >
-      <svg ref={traceRef} aria-hidden="true" className={styles.trace}>
-        <rect className={styles.ring} />
-        <rect ref={tailRef} className={styles.tail} pathLength={100} />
-        <rect ref={headRef} className={styles.head} pathLength={100} />
-      </svg>
-      <span ref={wavesRef} aria-hidden="true" className={styles.waves} />
-      <span className={base.label}>{cta}</span>
-      <span
-        ref={chipRef}
-        aria-hidden="true"
-        className={cn(base.chip, styles.chip)}
-        onAnimationEnd={(event) => {
-          if (event.animationName.includes("connect")) {
-            lap(headRef.current, tailRef.current, iconRef.current);
-          } else {
-            delete event.currentTarget.dataset.fire;
-          }
-        }}
-      >
-        <SynapseChat ref={iconRef} />
+      <span className={styles.surface}>
+        <span ref={sheenRef} aria-hidden="true" className={styles.sheen} />
+        <span ref={wavesRef} aria-hidden="true" className={styles.waves} />
+        <span>{cta}</span>
+        <span
+          ref={chipRef}
+          aria-hidden="true"
+          className={styles.chip}
+          onAnimationEnd={(event) => {
+            if (event.target !== event.currentTarget) return;
+            if (event.animationName.includes("connect")) illuminate();
+            if (event.animationName.includes("chipFire")) delete event.currentTarget.dataset.fire;
+          }}
+        >
+          <SynapseChat />
+        </span>
       </span>
     </Button>
   );

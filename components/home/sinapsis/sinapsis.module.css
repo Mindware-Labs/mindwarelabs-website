@@ -352,155 +352,223 @@
 
 /* ── CTA ─────────────────────────────────────────────────────────────── */
 
-/* El botón: una píldora sólida y sobria.
-   - Amatista plano, sin velos de luz, anillos ni brillos: el color y la
-     forma bastan. La única profundidad es una sombra de contacto mínima.
-   - El icono descansa en un círculo blanco macizo, concéntrico con el
-     extremo derecho (el mismo margen arriba, abajo y a la derecha).
-   - El hover y la pulsación son los de siempre: el tono baja a ciruela, el
-     impulso recorre el borde y la onda se abre al pulsar. */
-.cta.cta {
-  --cta-h: clamp(3.5rem, calc(54 * var(--hu)), 4.25rem);
-  --chip: calc(var(--cta-h) - 0.875rem);
-  --inset: calc((var(--cta-h) - 2px - var(--chip)) / 2);
-  --cta-shadow: 0 1px 2px color-mix(in oklab, var(--secondary-hover) 18%, transparent);
-  overflow: clip;
-  min-height: var(--cta-h);
-  gap: clamp(1rem, 1.6vw, 1.5rem);
-  padding-block: var(--inset);
-  padding-inline: clamp(1.625rem, calc(26 * var(--hu)), 2.25rem) var(--inset);
-  border-color: transparent;
+/* La zona pulsable no se desplaza al levantar o comprimir la superficie. */
+.cta {
+  max-width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
-  background-image: none;
-  box-shadow: var(--cta-shadow);
-  font-weight: 500;
-  letter-spacing: -0.012em;
+  background: transparent;
+  scale: none;
+  font-size: clamp(1.0625rem, calc(16 * var(--hu)), 1.3125rem);
+  font-weight: 530;
+  letter-spacing: -0.014em;
+  white-space: normal;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .cta.cta:hover {
-    --cta-shadow: 0 2px 6px -2px color-mix(in oklab, var(--secondary-hover) 30%, transparent);
-  }
-
-  .cta.cta:hover .chip {
-    background-color: var(--secondary-foreground);
-  }
-}
-
-.cta.cta:active,
-.cta.cta[data-pressed] {
-  --cta-shadow: none;
-}
-
-.cta.cta:focus-visible {
+.cta:focus-visible {
   outline-offset: 4px;
 }
 
-/* En pantallas muy estrechas la etiqueta cabe en una línea: la píldora no
-   se parte y el círculo sigue concéntrico. */
-@media (width < 22.5rem) {
-  .cta.cta {
+/* La luz de la portada atraviesa el amatista y se concentra en el icono. */
+.surface {
+  --cta-h: clamp(3.75rem, calc(58 * var(--hu)), 4.25rem);
+  --inset: 0.5rem;
+  --chip: calc(var(--cta-h) - 2 * var(--inset));
+  --edge: color-mix(in oklab, var(--secondary-hover) 24%, transparent);
+  --depth:
+    0 2px 3px -1px var(--edge),
+    0 9px 19px -10px color-mix(in oklab, var(--secondary-hover) 49%, transparent);
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  align-items: center;
+  position: relative;
+  pointer-events: none;
+  width: 100%;
+  min-height: var(--cta-h);
+  justify-content: space-between;
+  gap: clamp(1.5rem, 1.8vw, 2rem);
+  padding-block: calc(var(--inset) - 1px);
+  padding-inline: clamp(1.75rem, calc(28 * var(--hu)), 2.25rem) calc(var(--inset) - 1px);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 37% 148% at 94% 9%,
+      color-mix(in oklab, var(--color-plum-400) 66%, transparent), transparent 85%),
+    linear-gradient(123deg,
+      color-mix(in oklab, var(--secondary-hover) 46%, transparent), transparent 26%,
+      color-mix(in oklab, var(--color-plum-400) 14%, transparent) 37%,
+      color-mix(in oklab, var(--secondary-hover) 53%, transparent) 76%, transparent 96%),
+    var(--secondary);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    inset 0 -1px 2px var(--edge),
+    var(--depth);
+  transition: background-color 320ms ease, box-shadow 320ms var(--ease-out);
+}
+
+.cta:is([data-hover], :focus-visible) .surface {
+  --depth:
+    0 3px 4px -2px var(--edge),
+    0 14px 26px -12px color-mix(in oklab, var(--secondary-hover) 62%, transparent);
+  background-color: var(--secondary-hover);
+}
+
+.cta:is(:active, [data-pressed]) .surface {
+  --depth: inset 0 2px 4px var(--edge);
+  background-color: var(--secondary-hover);
+  transition-duration: 90ms;
+}
+
+@media (width <= 30rem) {
+  .cta {
+    width: 100%;
+  }
+
+  .surface {
+    gap: 0.75rem;
+    padding-inline-start: 1.5rem;
+  }
+}
+
+@media (width < 22.5rem), (orientation: landscape) and (height <= 34rem) and (pointer: coarse) {
+  .surface {
     --cta-h: 3.25rem;
+    --inset: 0.375rem;
     gap: 0.625rem;
     padding-inline-start: 1.125rem;
     font-size: 0.9375rem;
   }
 }
 
-.chip.chip {
-  width: var(--chip);
-  border: 0;
-  border-radius: 50%;
-  background-color: var(--secondary-foreground);
-  box-shadow: none;
-  color: var(--secondary);
-  transition: color 240ms ease;
+/* El reflejo pasa bajo el texto una sola vez por interacción. */
+.sheen {
+  position: absolute;
+  z-index: -1;
+  inset: 0 50% 0 0;
+  background: linear-gradient(123deg, transparent 19%,
+    rgb(255 255 255 / 0.1) 43%, rgb(255 255 255 / 0.045) 52%, transparent 82%);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.cta.cta:is(:hover, :focus-visible, :active, [data-pressed]) .chip {
+.chip {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--chip);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--secondary-foreground) 48%, var(--secondary-soft));
+  box-shadow:
+    inset 0 0 0 1px var(--secondary-foreground),
+    0 0 0 2px rgb(255 255 255 / 0.21),
+    0 2px 6px var(--edge);
+  color: var(--secondary);
+  transition: color 260ms ease;
+}
+
+.cta:is([data-hover], :focus-visible, :active, [data-pressed]) .chip {
   color: var(--secondary-hover);
 }
 
-/* Icono propio: globo abierto en trazo de 1,6 con un nodo por cola, y
-   dentro dos nodos unidos por una fibra. Toma el color del círculo
-   (amatista; ciruela en hover). */
-.chip.chip .icon {
-  width: calc(var(--chip) * 0.58);
-  height: calc(var(--chip) * 0.58);
+.chip .icon {
+  width: 60%;
+  height: 60%;
   overflow: visible;
 }
 
-.bubble {
+.bubble,
+.fiber {
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
 }
 
 .fiber {
-  stroke: currentColor;
   stroke-width: 1.3;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
 }
 
-.node {
+.dots {
   fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: center;
 }
 
-/* Contorno trazado en SVG sobre el borde interior. */
-.trace {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.trace rect {
-  x: 0.75px;
-  y: 0.75px;
-  width: calc(100% - 1.5px);
-  height: calc(100% - 1.5px);
-  rx: var(--r, 27px);
-  fill: none;
-  stroke-width: 1.5px;
-}
-
-/* Anillo tenue mientras el botón está señalado. */
-.ring {
-  stroke: color-mix(in oklab, var(--secondary-foreground) 16%, transparent);
+.dots circle:nth-child(2) {
   opacity: 0;
-  transition: opacity 300ms ease;
 }
 
-.cta:focus-visible .ring {
-  opacity: 1;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .surface {
+    transition-property: background-color, box-shadow, translate, scale;
+  }
 
-@media (hover: hover) and (pointer: fine) {
-  .cta:hover .ring {
-    opacity: 1;
+  .chip {
+    transition: color 260ms ease, scale 420ms var(--ease-out);
+  }
+
+  .cta[data-hover] .surface {
+    translate: 0 -2px;
+  }
+
+  .cta:is([data-hover], :focus-visible) .chip {
+    scale: 1.08;
+  }
+
+  .cta:is(:active, [data-pressed]) .surface {
+    translate: 0 0;
+    scale: 0.98;
+  }
+
+  .cta:is(:active, [data-pressed]) .chip {
+    scale: 0.96;
+    transition-duration: 90ms;
+  }
+
+  /* La fibra se recoge y los dos nodos dan paso a tres puntos de escritura. */
+  .fiber,
+  .dots circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale 260ms var(--ease-out), translate 260ms var(--ease-out), opacity 160ms ease;
+  }
+
+  .cta:is([data-hover], :focus-visible) {
+    .fiber {
+      scale: 0 1;
+      opacity: 0;
+    }
+
+    .dots circle {
+      scale: 0.79;
+      animation: typing 480ms ease-in-out 240ms;
+    }
+
+    .dots circle:first-child {
+      translate: -1px 0;
+    }
+
+    .dots circle:nth-child(2) {
+      opacity: 1;
+      animation-delay: 330ms;
+    }
+
+    .dots circle:last-child {
+      translate: 1px 0;
+      animation-delay: 420ms;
+    }
   }
 }
 
-/* El impulso: cabeza blanca corta y una estela más larga y tenue. */
-.head,
-.tail {
-  stroke-linecap: round;
-  opacity: 0;
-}
-
-.head {
-  stroke: var(--secondary-foreground);
-  stroke-dasharray: 2 98;
-}
-
-.tail {
-  stroke: color-mix(in oklab, var(--secondary-foreground) 42%, transparent);
-  stroke-dasharray: 12 88;
+@keyframes typing {
+  42% {
+    transform: translateY(-1.8px);
+  }
 }
 
 /* Las ondas quedan bajo la etiqueta. */
@@ -523,11 +591,6 @@
     transparent
   );
   pointer-events: none;
-}
-
-/* El recuadro del icono es el nodo del botón: se dispara al pulsar. */
-.chip {
-  position: relative;
 }
 
 .chip::after {
@@ -642,6 +705,13 @@
 }
 
 @media (forced-colors: active) {
+  .surface,
+  .chip {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
   .hoverInk,
   .ink {
     display: none;
