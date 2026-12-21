@@ -1,14 +1,11 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Fragment } from "react";
 import { useLang } from "@/components/LangProvider";
+import { SinapsisCta } from "./sinapsis/Sinapsis";
 import styles from "./hero.module.css";
 
-/* `action` sustituye al botón: lo usa /fondo para montar el CTA de
-   Sinapsis. */
-export function HeroContent({ action }: { action?: ReactNode }) {
+export function HeroContent() {
   const { t } = useLang();
 
   return (
@@ -30,12 +27,7 @@ export function HeroContent({ action }: { action?: ReactNode }) {
       <div className={styles.actions}>
         {/* Acción principal provisional: la experiencia definitiva de contacto
             se implementará en una fase posterior. */}
-        {action ?? (
-          <Button type="button" variant="secondary" size="lg" className={styles.cta}>
-            {t.hero.cta}
-            <ArrowRight data-icon="inline-end" aria-hidden="true" />
-          </Button>
-        )}
+        <SinapsisCta />
       </div>
     </div>
   );
