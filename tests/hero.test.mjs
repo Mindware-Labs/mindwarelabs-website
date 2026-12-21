@@ -28,6 +28,35 @@ for (const [path, language, expected, heading] of [
   });
 }
 
+test("WhatsApp y X reciben la misma tarjeta en el HTML inicial de cada idioma", async () => {
+  for (const [lang, subject] of [["es", "cerebro"], ["en", "brain"]]) {
+    const response = await fetch(new URL(`/?lang=${lang}`, base), {
+      headers: { "User-Agent": "WhatsApp/2.24.1.80 A" },
+    });
+    assert.equal(response.status, 200);
+    const head = (await response.text()).split("</head>")[0];
+    const tags = [...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)];
+    const meta = new Map(tags.map(([, name, value]) => [name, value]));
+    assert.equal(tags.filter(([, name]) => name === "og:image").length, 1);
+    const url = new URL(meta.get("og:image"));
+    assert.equal(url.protocol, "https:");
+    assert.equal(url.origin, new URL(meta.get("og:url")).origin);
+    assert.equal(meta.get("og:image:width"), "1200");
+    assert.equal(meta.get("og:image:height"), "630");
+    assert.equal(meta.get("og:image:type"), "image/jpeg");
+    assert.ok(meta.get("og:image:alt")?.includes(subject));
+    assert.equal(meta.get("twitter:card"), "summary_large_image");
+    assert.equal(meta.get("twitter:image"), url.href);
+    assert.equal(meta.get("twitter:image:alt"), meta.get("og:image:alt"));
+
+    const image = await fetch(new URL(url.pathname, base));
+    assert.equal(image.status, 200);
+    assert.equal(image.headers.get("content-type"), "image/jpeg");
+    const bytes = new Uint8Array(await image.arrayBuffer());
+    assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+  }
+});
+
 test("las vistas auxiliares quedan fuera de la propuesta", async () => {
   for (const path of ["/design-system", "/dev", "/fondo"]) {
     const response = await fetch(new URL(path, base), { method: "HEAD", redirect: "manual" });

@@ -51,7 +51,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Nueve pruebas de integración con Node.js |
+| Probar con el servidor activo | `npm test` | Diez pruebas de integración con Node.js |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -71,7 +71,11 @@ En la pestaña se usa el símbolo blanco del cerebro sobre morado. Se toma del l
 | `app/apple-icon.png` | Acceso directo de Apple en 180 × 180 px |
 | `public/images/icons/mindware-192.png` y `mindware-512.png` | Iconos de instalación declarados en el manifiesto |
 | `public/images/icons/mindware-maskable.png` | Icono de 512 px con margen para recortes del sistema |
-| `app/opengraph-image.tsx` | Imagen compartida de 1200 × 630 px con el logo completo |
+| `public/media/hero/mindware-labs-social.jpg` | Tarjeta de 1200 × 630 px para WhatsApp, Open Graph y X |
+
+La tarjeta usa el póster del cerebro sobre la luz blanca y lavanda del hero. Dos ondas de partículas se abren hacia los bordes. El cerebro y el logo original quedan dentro del cuadrado central de 630 × 630 px para conservar la marca en miniaturas. El título, la descripción y el texto alternativo se traducen en `lib/translations.ts`. La misma imagen sirve para ambos idiomas.
+
+`app/layout.tsx` enlaza directamente al JPEG. La portada no lo descarga para mostrar el hero. En producción se usa `SITE_URL` de `lib/site.ts`. Las vistas previas de Vercel usan `VERCEL_URL` si está disponible. Para comprobar una vista previa pública, verificar que tanto el HTML como la URL de `og:image` estén disponibles sin iniciar sesión.
 
 ## Dirección visual
 
@@ -201,4 +205,4 @@ En una simulación de móvil de 390 × 844 con red de 1,6 Mbps, 150 ms de latenc
 - Comprobar la lectura sobre el fondo efectivo. En capturas estáticas en ambos idiomas, el contraste mínimo medido en el área de texto fue de 12,21∶1 en el titular, 9,96∶1 en la frase y 6,62∶1 en el párrafo. El blanco sobre la base amatista tiene 7,4∶1 antes de los reflejos.
 - Con movimiento reducido, mostrar el contenido directamente, sin desplazamiento de los planos ni descarga del modelo 3D. Sin JavaScript se mantienen el texto, el logo y la imagen. El menú y las reacciones al puntero requieren JavaScript.
 - Comprobar el relevo del póster a la escena, la respuesta al clic y la alternativa sin WebGL. Revisar la pestaña de red al cambiar de dispositivo. En el modo estático no se debe solicitar `brain-points.bin`.
-- Instalar desde el paquete en una carpeta limpia, ejecutar lint, compilar y validar el servidor. Las pruebas automáticas comprueban idioma del HTML inicial, prioridad de la URL, rechazo de cabeceras internas externas, ausencia de vistas auxiliares, pósteres, máscara, modelo e iconos.
+- Instalar desde el paquete en una carpeta limpia, ejecutar lint, compilar y validar el servidor. Las pruebas automáticas comprueban idioma del HTML inicial, prioridad de la URL, rechazo de cabeceras internas externas, ausencia de vistas auxiliares, pósteres, máscara, modelo, iconos y tarjeta social.

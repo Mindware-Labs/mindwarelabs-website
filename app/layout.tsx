@@ -14,6 +14,10 @@ const geist = localFont({
 });
 
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_419" };
+// En una vista previa, la tarjeta debe existir antes de publicar en el dominio de la marca.
+const SOCIAL_URL = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : SITE_URL;
 
 /* Título y descripción en el idioma de la página, para que la pestaña, los
    lectores de pantalla y los enlaces compartidos no mezclen idiomas. La
@@ -21,14 +25,28 @@ const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_419" };
    hreflang) es una decisión de producto pendiente. */
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await requestLang();
-  const { title, description } = messages[lang].meta;
+  const { title, description, socialAlt } = messages[lang].meta;
+  const image = {
+    url: new URL("/media/hero/mindware-labs-social.jpg", SOCIAL_URL),
+    width: 1200,
+    height: 630,
+    type: "image/jpeg",
+    alt: socialAlt,
+  };
   const other: Lang = lang === "es" ? "en" : "es";
   return {
     ...BASE_METADATA,
     title: { default: title, template: "%s | Mindware Labs" },
     description,
-    openGraph: { ...BASE_METADATA.openGraph, title, description, locale: OG_LOCALE[lang], alternateLocale: [OG_LOCALE[other]] },
-    twitter: { ...BASE_METADATA.twitter, title, description },
+    openGraph: {
+      ...BASE_METADATA.openGraph,
+      title,
+      description,
+      locale: OG_LOCALE[lang],
+      alternateLocale: [OG_LOCALE[other]],
+      images: [image],
+    },
+    twitter: { ...BASE_METADATA.twitter, title, description, images: [image] },
   };
 }
 
@@ -63,7 +81,7 @@ const BASE_METADATA = {
   },
   openGraph: {
     type: "website",
-    url: SITE_URL,
+    url: SOCIAL_URL,
     siteName: SITE_NAME,
   },
   twitter: {

@@ -24,15 +24,14 @@ export function proxy(request: NextRequest) {
 /* Dos entradas, las dos literales (Next analiza el matcher en el build e
    ignora variables):
    1. Las páginas. Fuera quedan los estáticos de Next (_next/static,
-      _next/image), cualquier ruta con extensión (imágenes, favicon, media,
-      manifest, robots.txt, sitemap.xml) y la imagen de Open Graph (ruta de
-      metadatos sin extensión).
+      _next/image) y cualquier ruta con extensión (imágenes, favicon, media,
+      manifest, robots.txt, sitemap.xml).
    2. Cualquier ruta que llegue con la cabecera interna, para borrarla también
       donde la entrada 1 no llega (por ejemplo, el 404 de una ruta con punto).
       La clave tiene que coincidir con LANG_HEADER. */
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|opengraph-image|.*\\..*).*)",
+    "/((?!_next/static|_next/image|.*\\..*).*)",
     { source: "/:path*", has: [{ type: "header", key: "x-mwl-lang" }] },
   ],
 };

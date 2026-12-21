@@ -2,7 +2,7 @@ import type { Lang } from "./detect-lang";
 
 export type Messages = {
   nav: { home: string; label: string; menu: string; options: readonly string[] };
-  meta: { title: string; description: string };
+  meta: { title: string; description: string; socialAlt: string };
   hero: { headline: [string, string]; headlineRest: string; lead: string; cta: string };
 };
 
@@ -17,6 +17,7 @@ export const messages: Record<Lang, Messages> = {
     },
     meta: {
       title: "Mindware Labs — Software Engineering Studio",
+      socialAlt: "A brain made of violet particles floats above the Mindware Labs logo on a white and lavender background.",
       description:
         "Mindware Labs is a software engineering studio based in Latin America. We engineer software end to end: web and mobile products, API and systems integrations, workflow automation, cloud platforms, and AI and data solutions. From the first call, you talk to a founder.",
     },
@@ -36,6 +37,7 @@ export const messages: Record<Lang, Messages> = {
     },
     meta: {
       title: "Mindware Labs — Estudio de ingeniería de software",
+      socialAlt: "Un cerebro de partículas violetas flota sobre el logo de Mindware Labs en un fondo blanco y lavanda.",
       description:
         "Mindware Labs es un estudio de ingeniería de software con base en Latinoamérica. Hacemos ingeniería de software de principio a fin: productos web y móviles, integraciones de APIs y sistemas, automatización de procesos, plataformas en la nube y soluciones de IA y datos. Desde la primera llamada, hablas con un fundador.",
     },
