@@ -59,12 +59,6 @@ export function SinapsisNav() {
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const inkRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
-  /* Al terminar de dibujarse la fibra, el nodo activo se dispara. */
-  useEffect(() => {
-    const timer = window.setTimeout(() => fire(optionRefs.current[0]), 820);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   const hidePath = () => {
     if (navRef.current) delete navRef.current.dataset.path;
   };
@@ -174,6 +168,10 @@ export function SinapsisNav() {
         ref={navRef}
         aria-label={navLabel}
         className={cn(base.navBase, styles.nav)}
+        onAnimationEnd={(event) => {
+          /* Si ya se eligió otra opción, su propio impulso se encarga. */
+          if (event.target === event.currentTarget && selected === 0) fire(optionRefs.current[0]);
+        }}
         onPointerLeave={(event) => {
           if (event.pointerType !== "touch") hidePath();
         }}
@@ -323,12 +321,6 @@ export function SinapsisCta() {
     return () => observer.disconnect();
   }, []);
 
-  /* Vuelta de entrada, después de la entrada del texto del hero. */
-  useEffect(() => {
-    const timer = window.setTimeout(() => lap(headRef.current, tailRef.current, iconRef.current), 1100);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   /* Onda desde un punto en coordenadas de pantalla, o desde el centro. Su
      radio llega a la esquina más lejana. */
   const pulse = (button: HTMLButtonElement, clientX?: number, clientY?: number) => {
@@ -396,7 +388,11 @@ export function SinapsisCta() {
         aria-hidden="true"
         className={cn(base.chip, styles.chip)}
         onAnimationEnd={(event) => {
-          delete event.currentTarget.dataset.fire;
+          if (event.animationName.includes("connect")) {
+            lap(headRef.current, tailRef.current, iconRef.current);
+          } else {
+            delete event.currentTarget.dataset.fire;
+          }
         }}
       >
         <SynapseChat ref={iconRef} />

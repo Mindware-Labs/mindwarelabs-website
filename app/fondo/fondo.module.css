@@ -369,6 +369,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .luzScene,
+  .nodosScene {
+    animation: studioLight 1250ms ease-out;
+  }
+
   /* Arrancan en movimiento y cambian de sentido en momentos distintos. */
   .luzBeam::before {
     animation: luzSway 22s cubic-bezier(0.37, 0, 0.63, 1) -6s infinite alternate;
@@ -380,6 +385,12 @@
 
   .luzAccent {
     animation: luzBreathe 26s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes studioLight {
+  from {
+    opacity: 0.35;
   }
 }
 

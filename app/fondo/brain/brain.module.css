@@ -24,9 +24,113 @@
 
 /* El lienzo sangra un poco fuera de la celda: la pieza gana presencia sin
    mover la composición. Imagen y escena comparten esta misma caja. */
-.stage {
+.stage,
+.formation {
   position: absolute;
   inset: -7%;
+}
+
+.formation {
+  display: none;
+  pointer-events: none;
+}
+
+/* El póster y WebGL comparten la misma entrada incluso si la GPU está
+   lista a mitad de la secuencia. El origen bajo mantiene la sombra en el suelo. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    transform-origin: 52% 88%;
+    animation:
+      settle 1300ms cubic-bezier(0.19, 0.69, 0.22, 1) 320ms backwards,
+      develop 830ms cubic-bezier(0.32, 0.05, 0.23, 1) 335ms backwards;
+  }
+
+  .formation {
+    display: block;
+  }
+
+  /* Cada cuadrante de la máscara contiene una capa de puntos de la
+     proyección original. El primer plano recorre un arco más amplio. */
+  .formation > span {
+    position: absolute;
+    inset: 0;
+    background: var(--secondary-hover);
+    mask: url("/media/hero/brain-depth.webp") var(--slice) / 200% 200% no-repeat;
+    transform-origin: 40% 48%;
+    opacity: 0;
+    animation:
+      gather 1370ms cubic-bezier(0.24, 0.62, 0.19, 1) var(--delay) backwards,
+      density 1170ms ease-in-out var(--delay) backwards;
+  }
+
+  .formation > span:nth-child(1) {
+    --slice: 0 0;
+    --delay: 35ms;
+    --orbit: translate(-9%, 3%) rotate(-12deg) scale(0.83);
+    background: var(--secondary);
+  }
+
+  .formation > span:nth-child(2) {
+    --slice: 100% 0;
+    --delay: 85ms;
+    --orbit: translate(-5%, 7%) rotate(-7deg) scale(0.94);
+  }
+
+  .formation > span:nth-child(3) {
+    --slice: 0 100%;
+    --delay: 140ms;
+    --orbit: translate(4%, 5%) rotate(9deg) scale(1.08);
+  }
+
+  .formation > span:nth-child(4) {
+    --slice: 100% 100%;
+    --delay: 190ms;
+    --orbit: translate(12%, -4%) rotate(15deg) scale(1.17);
+    /* El núcleo anticipa la luz del impulso de apertura del shader. */
+    background: radial-gradient(ellipse 26% 22% at 36% 44%, #7a05ff, var(--secondary));
+  }
+
+  .visual::before {
+    animation: illuminate 1350ms ease-out 80ms backwards;
+  }
+}
+
+@keyframes gather {
+  from {
+    transform: var(--orbit);
+  }
+}
+
+@keyframes density {
+  0%, 100% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.82;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(1.5%) scale(0.935);
+  }
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes illuminate {
+  from {
+    opacity: 0;
+    transform: translate(-8%, 2%) scale(0.65);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
 }
 
 .layer {
@@ -52,7 +156,8 @@
 }
 
 @media (width < 35rem) {
-  .stage {
+  .stage,
+  .formation {
     inset: 0;
   }
 }

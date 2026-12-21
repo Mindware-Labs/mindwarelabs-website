@@ -26,11 +26,13 @@ type BrainCanvasProps = {
 
 const CAMERA = { position: [0, 0, 3.25] as [number, number, number], fov: 26.7, near: 0.1, far: 10 };
 const POSE = { x: 0.05, y: 0.046, pitch: 0.245, yaw: -0.95, roll: 0.066 };
-const DPR: [number, number] = [1.5, 2];
-const CONTEXT = { alpha: true, antialias: true };
+/* Dos muestras por eje. El shader resuelve el borde de cada partícula
+   sin un segundo suavizado MSAA del cuadrado que la contiene. */
+const DPR = 2;
+const CONTEXT = { alpha: true, antialias: false };
 const POINTS = "/media/hero/brain-points.bin";
 /* Sombra: centro, tamaño y opacidad en reposo, en unidades de mundo. */
-const SHADOW = { y: -0.596, size: [1.04, 0.14] as [number, number], strength: 0.21 };
+const SHADOW = { y: -0.596, size: [1.22, 0.20] as [number, number], strength: 0.19 };
 
 /* Proyección de reposo compartida con la nube para resolver el solapamiento
    entre puntos y ubicar los focos de actividad. */

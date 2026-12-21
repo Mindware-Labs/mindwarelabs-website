@@ -336,9 +336,7 @@
 /* ── Movimiento de entrada ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
-  .title,
-  .lead,
-  .actions {
+  .stage:not(.opening) :is(.title, .lead, .actions) {
     transition:
       opacity 450ms var(--ease-out),
       translate 450ms var(--ease-out);
@@ -349,12 +347,76 @@
     }
   }
 
-  .lead {
+  .stage:not(.opening) .lead {
     transition-delay: 60ms;
   }
 
-  .actions {
+  .stage:not(.opening) .actions {
     transition-delay: 120ms;
+  }
+
+  /* Apertura de /fondo. El propio renglón hace de ventana. Se conserva
+     el texto entero para mantener el espaciado de Space Grotesk. */
+  .opening .titleLine {
+    overflow: clip;
+    overflow-clip-margin: 0.075em;
+  }
+
+  .opening .titleLine > span {
+    display: block;
+    transform-origin: left bottom;
+    animation: headlineRise 820ms cubic-bezier(0.2, 0.84, 0.23, 1) 65ms backwards;
+  }
+
+  .opening .titleLine + .titleLine > span {
+    animation-delay: 175ms;
+  }
+
+  .opening .titleRest {
+    animation: rise 680ms var(--ease-out) 340ms backwards;
+  }
+
+  .opening .lead {
+    animation: rise 660ms var(--ease-out) 465ms backwards;
+  }
+
+  .opening .actions {
+    animation: rise 620ms var(--ease-out) 605ms backwards;
+  }
+
+  .opening :is(.logoLink, .mobileNav > button) {
+    animation: arrive 560ms var(--ease-out) backwards;
+  }
+
+  .opening :is(.actions, .logoLink, .mobileNav > button):focus-within {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+}
+
+@keyframes headlineRise {
+  from {
+    transform: translateY(108%);
+    rotate: 1.5deg;
+    opacity: 0;
+  }
+  48% {
+    opacity: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(min(0.64em, 1.25rem));
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
   }
 }
 

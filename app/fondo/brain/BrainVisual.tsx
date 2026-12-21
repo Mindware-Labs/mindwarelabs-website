@@ -30,6 +30,7 @@ class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolea
 
 export function BrainVisual() {
   const visualRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<BrainPointer>({ x: 0, y: 0, inside: false, taps: 0, tapX: 0, tapY: 0 });
   const [visible, setVisible] = useState(false);
   const [enteredViewport, setEnteredViewport] = useState(false);
@@ -61,18 +62,24 @@ export function BrainVisual() {
 
   useEffect(() => {
     if (!live || !enteredViewport || webgl !== null) return;
-    const frame = requestAnimationFrame(() => {
+    /* Crear el contexto y compilar la escena puede ocupar los primeros
+       fotogramas. El póster ya está en su pose final al hacer el relevo.
+       Si la página se hidrató tarde, no se añade ninguna espera. */
+    let cancelled = false;
+    const opening = stageRef.current?.getAnimations() ?? [];
+    Promise.allSettled(opening.map((animation) => animation.finished)).then(() => {
+      if (cancelled) return;
       const context = document.createElement("canvas").getContext("webgl2");
       setWebgl(context !== null);
       context?.getExtension("WEBGL_lose_context")?.loseContext();
     });
-    return () => cancelAnimationFrame(frame);
+    return () => { cancelled = true; };
   }, [enteredViewport, live, webgl]);
 
   /* Posición sobre el lienzo, de −1 a 1 en cada eje. El lienzo sangra fuera
      del contenedor, así que se mide contra su propia capa. */
   const locate = (event: PointerEvent<HTMLDivElement>) => {
-    const stage = event.currentTarget.querySelector(`.${styles.stage}`) ?? event.currentTarget;
+    const stage = stageRef.current ?? event.currentTarget;
     const bounds = stage.getBoundingClientRect();
     return {
       x: ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
@@ -105,13 +112,23 @@ export function BrainVisual() {
         pointer.current.inside = false;
       }}
     >
-      <div className={styles.stage}>
+      {/* Cuatro cortes por profundidad del modelo, de atrás hacia delante.
+          Su entrada es independiente de la descarga del lienzo interactivo. */}
+      <div className={styles.formation}>
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+      <div ref={stageRef} className={styles.stage}>
         <div className={`${styles.layer} ${styles.posterLayer}`}>
+          {/* El WebP ya está codificado a la resolución del lienzo.
+              Otra compresión diluye las partículas más pequeñas. */}
           <Image
             src={brainPoster}
             alt=""
             fill
-            sizes="(max-width: 560px) 100vw, 600px"
+            unoptimized
             loading="eager"
             className={styles.poster}
           />

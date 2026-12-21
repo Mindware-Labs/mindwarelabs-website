@@ -303,6 +303,34 @@
     animation: node 360ms var(--ease-out) backwards;
     animation-delay: calc(220ms + var(--i, 0) * 150ms);
   }
+
+  .text {
+    animation: labelIn 480ms var(--ease-out) calc(120ms + var(--i, 0) * 90ms) backwards;
+  }
+
+  .chip {
+    animation: connect 430ms var(--ease-out) 710ms backwards;
+  }
+
+  .option:focus-visible .text,
+  .cta:focus-visible .chip {
+    animation-delay: 0s;
+    animation-duration: 0s;
+  }
+}
+
+@keyframes labelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.45em);
+  }
+}
+
+@keyframes connect {
+  from {
+    opacity: 0;
+    transform: scale(0.74);
+  }
 }
 
 @keyframes fiber {

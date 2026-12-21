@@ -5,23 +5,22 @@
    sombra lleva más tinta y más oscura; la iluminada, menos y más clara. La
    actividad satura el punto hacia el amatista y lo rodea de un halo lavanda. */
 
-const shared = `
+const lighting = `
   /* Luz principal: arriba a la izquierda, del lado del texto. */
   const vec3 LIGHT = vec3(-0.46, 0.66, 0.59);
-  const vec3 INK_SHADE = vec3(0.21, 0.073, 0.30);
-  const vec3 INK_MID = vec3(0.43, 0.16, 0.56);
-  const vec3 INK_PALE = vec3(0.733, 0.522, 0.839);
-  const vec3 INK_VIVID = vec3(0.52, 0.085, 0.91);
-  const vec3 INK_HALO = vec3(0.812, 0.659, 0.890);
+  const vec3 INK_SHADE = vec3(0.155, 0.044, 0.275);
+  const vec3 INK_MID = vec3(0.38, 0.091, 0.525);
+  const vec3 INK_PALE = vec3(0.74, 0.49, 0.915);
+  const vec3 INK_VIVID = vec3(0.48, 0.02, 1.0);
 
   float depthAt(float z) {
-    return smoothstep(-3.68, -2.79, z);
+    return smoothstep(-3.8, -2.91, z);
   }
 
   /* Presencia de una superficie: cuánto se ve según su profundidad y hacia
      dónde mira. La cara oculta queda como un eco tenue. */
   float presenceOf(float depth, float facing) {
-    return mix(0.10, 1.0, depth) * mix(0.35, 1.0, smoothstep(-0.55, 0.1, facing));
+    return mix(0.05, 1.0, depth * depth) * mix(0.23, 1.0, smoothstep(-0.55, 0.18, facing));
   }
 
   /* Tono de 0 (sombra) a 1 (luz) a partir de la normal en espacio de vista. */
@@ -39,11 +38,20 @@ const shared = `
   }
 
   vec3 inkOf(float lit, float exposure, float depth) {
-    float tone = lit * mix(0.3, 1.0, exposure);
-    vec3 ink = mix(INK_SHADE, INK_MID, smoothstep(0.05, 0.62, tone));
-    ink = mix(ink, INK_PALE, smoothstep(0.62, 1.0, tone) * 0.62);
-    return mix(INK_PALE, ink, mix(0.4, 1.0, depth));
+    float tone = lit * 0.5 + exposure * 0.5;
+    vec3 ink = mix(INK_SHADE, INK_MID, smoothstep(0.12, 0.69, tone));
+    ink = mix(ink, INK_PALE, smoothstep(0.63, 1.0, tone) * 0.75);
+    return mix(INK_PALE, ink, mix(0.18, 1.0, depth));
   }
+`;
+
+const particleVaryings = `
+  varying vec3 vInk;
+  varying float vAlpha;
+  varying float vDiameter;
+  varying float vSpread;
+  varying float vHalo;
+  varying float vFlash;
 `;
 
 export const particlesVertex = `
@@ -53,19 +61,12 @@ export const particlesVertex = `
   uniform vec4 uLens;
   attribute vec4 aArrival;
   attribute vec4 aData;
-  varying vec3 vInk;
-  varying float vAlpha;
-  varying float vSoft;
-  varying float vCore;
-  varying float vGlow;
-  varying float vFlash;
-  varying float vKind;
-  ${shared}
+  ${particleVaryings}
+  ${lighting}
 
   void main() {
     float seed = aData.x;
-    float kind = aData.w;
-    float node = step(0.5, kind);
+    float node = aData.w;
 
     /* Un destello breve deja una estela más lenta en los puntos vecinos.
        Los granos reaccionan con pequeños desfases dentro de cada grupo. */
@@ -103,63 +104,65 @@ export const particlesVertex = `
 
     float lit = toneOf(normalView);
     float exposure = aData.z;
-    vec3 ink = inkOf(lit, exposure, depth);
-    /* Variación mínima de tinta entre partículas: evita el color plano. */
-    ink *= 0.94 + seed * 0.12;
-    vInk = mix(ink, INK_VIVID, excited * 0.93);
-    accent *= depth * smoothstep(-0.2, 0.4, facing) * (1.0 - lens * 0.45);
-    vInk = mix(vInk, vec3(0.49, 0.04, 1.0), accent * 0.65);
-    vInk = mix(vInk, vec3(0.68, 0.10, 1.0), glint);
+    float front = depth * smoothstep(-0.2, 0.4, facing);
+    accent *= front * (1.0 - lens * 0.45);
 
-    vFlash = glint * smoothstep(0.72, 0.96, seed) * depth;
-    float presence = presenceOf(depth, facing) * mix(0.82, 1.0, exposure);
-    /* El contorno se entinta: la silueta se lee como un trazo. */
-    presence *= 1.0 + pow(1.0 - abs(facing), 3.0) * 0.35;
+    /* La luz interior persiste entre impulsos. Está en coordenadas del
+       modelo para que acompañe el giro y se disipe antes del contorno. */
+    vec3 offset = (position - vec3(0.26, 0.045, 0.31)) * vec3(4.0, 5.2, 4.25);
+    float innerLight = exp(-dot(offset, offset)) * front;
+    float glow = min(1.0, excited * 0.76 + accent * 0.24 + innerLight * 0.79);
+    vec3 ink = inkOf(lit, exposure, depth) * (0.94 + seed * 0.12);
+    vInk = mix(ink, INK_VIVID, glow * (0.78 + 0.22 * exposure));
+    vInk = mix(vInk, vec3(0.63, 0.19, 1.0), glint * front);
+    float highlight = smoothstep(0.63, 0.91, seed) * (glint * 1.3 + glow * 1.15);
+    vFlash = min(1.0, node * front * (0.26 + 0.38 * lit * exposure + highlight));
 
-    /* Foco en el primer plano; el fondo se desenfoca y se aclara. */
-    float blur = smoothstep(0.3, 0.85, 0.82 - depth);
-    float base = mix(0.0043, 0.0066, depth) * aData.y * mix(1.15, 0.82, lit * exposure);
+    float presence = presenceOf(depth, facing);
+    presence *= 1.0 + pow(1.0 - abs(facing), 3.0) * 0.31;
+    float base = mix(0.0035, 0.0056, depth) * aData.y;
+    base *= mix(1.06, 0.70, lit * exposure) * mix(0.92, 1.04, node);
     base *= 1.0 + 0.07 * (1.0 - smoothstep(-0.47, -0.36, position.y));
-    float scale = 1.0 + excited * mix(0.22, 0.36, node) + glint * 0.54 + lens * 0.21 + accent * 0.08;
-    float size = uHeight * min(0.0115, base * scale + blur * 0.0016);
-    float drawn = max(size, 1.5);
-    float coverage = (size * size) / (drawn * drawn);
+    float scale = 1.0 + excited * mix(0.12, 0.28, node) + glint * 0.44 + lens * 0.21;
+    float size = uHeight * min(0.0098, base * scale);
 
-    vGlow = min(1.0, (excited * 0.64 + accent * 0.18) * node + glint) * depth;
-    float spread = 1.0 + node * 2.6 + vFlash * 1.6;
-    vCore = 1.0 / spread;
-    vSoft = max(blur, clamp(1.6 / drawn, 0.0, 1.0) * 0.6);
-    vKind = kind;
-    vAlpha = min(1.0, presence * coverage * mix(0.85, 1.0, node) * mix(1.0, 0.62, blur) * (1.0 + excited * 0.22));
-
-    gl_PointSize = drawn * spread;
+    /* Los granos menores que un píxel conservan su área al moverse.
+       Un margen de un píxel deja sitio al borde suavizado del disco. */
+    vDiameter = max(size, 1.15);
+    float coverage = (size * size) / (vDiameter * vDiameter);
+    vAlpha = min(1.0, presence * coverage * mix(0.76, 0.98, node) * (1.0 + glow * 0.18));
+    /* Solo los nodos proyectan halo. Se contrae en la cara oculta para
+       evitar tanto la acumulación de tinta como el sobredibujado. */
+    vHalo = node * presence * (0.065 + 0.155 * (1.0 - exposure) + 0.058 * (1.0 - lit) + glow * 0.22);
+    vSpread = vDiameter + 1.4 + node * uHeight * (0.025 + 0.008 * glow) * smoothstep(0.0, 0.55, presence);
+    gl_PointSize = vSpread;
     gl_Position = clip;
   }
 `;
 
 export const particlesFragment = `
-  varying vec3 vInk;
-  varying float vAlpha;
-  varying float vSoft;
-  varying float vCore;
-  varying float vGlow;
-  varying float vFlash;
-  varying float vKind;
-  ${shared}
+  ${particleVaryings}
 
   void main() {
-    float radius = length(gl_PointCoord * 2.0 - 1.0);
-    float inner = radius / vCore;
-    float edge = mix(0.17, 0.88, vSoft);
-    float core = 1.0 - smoothstep(1.0 - edge, 1.0, inner);
-
-    float halo = 1.0 - smoothstep(0.0, 1.0, radius);
-    halo = halo * halo * (vGlow * 0.31 + step(0.5, vKind) * vAlpha * 0.27);
-    float ink = core * vAlpha;
+    vec2 p = gl_PointCoord * 2.0 - 1.0;
+    float r2 = dot(p, p);
+    float edge = sqrt(r2) * vSpread - vDiameter;
+    float ink = (1.0 - smoothstep(-1.25, 1.25, edge)) * vAlpha;
+    float halo = exp(-5.8 * r2) * vHalo;
     float alpha = ink + halo * (1.0 - ink);
     if (alpha < 0.004) discard;
-    vec3 coreColor = mix(vInk, vec3(1.0, 0.96, 1.0), vFlash * (1.0 - smoothstep(0.1, 0.62, inner)));
-    vec3 haze = mix(vInk, INK_HALO, 0.32 + 0.33 * vGlow);
+    vec3 haze = mix(vInk, vec3(0.76, 0.55, 1.0), 0.42);
+    if (ink == 0.0) {
+      gl_FragColor = vec4(haze, alpha);
+      return;
+    }
+
+    /* Reflejo descentrado hacia la luz y media sombra en el lado opuesto. */
+    vec2 local = p * (vSpread / vDiameter);
+    vec2 highlight = local + vec2(0.18, 0.23);
+    float shine = vFlash * exp(-3.6 * dot(highlight, highlight));
+    float shade = 1.0 - 0.18 * clamp(local.x + local.y, 0.0, 1.0);
+    vec3 coreColor = mix(vInk * shade, vec3(1.0, 0.97, 1.0), shine);
     gl_FragColor = vec4(mix(haze, coreColor, ink / alpha), alpha);
   }
 `;
@@ -181,9 +184,11 @@ export const shadowFragment = `
 
   void main() {
     float distanceSq = dot(vUv, vUv);
-    float falloff = exp(-distanceSq * 3.4) * (1.0 - smoothstep(0.55, 1.0, distanceSq));
+    float penumbra = exp(-distanceSq * 3.6);
+    float contact = exp(-dot(vUv * vUv, vec2(8.0, 13.0)));
+    float falloff = mix(penumbra, contact, 0.54) * (1.0 - smoothstep(0.64, 1.0, distanceSq));
     /* Tramado mínimo contra las bandas del degradado. */
     float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-    gl_FragColor = vec4(0.322, 0.145, 0.400, falloff * uStrength + grain / 255.0 * step(0.02, falloff));
+    gl_FragColor = vec4(0.283, 0.125, 0.45, falloff * uStrength + grain / 255.0 * step(0.02, falloff));
   }
 `;

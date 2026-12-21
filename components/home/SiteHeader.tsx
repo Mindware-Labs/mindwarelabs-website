@@ -14,16 +14,17 @@ import styles from "./hero.module.css";
    para el contenido principal. El idioma lo decide el navegador, así que no
    hay selector: a la derecha va la navegación. */
 type SiteHeaderProps = {
+  className?: string;
   sections?: readonly NavSection[];
   navigation?: ReactNode;
 };
 
-export function SiteHeader({ sections = NAV_SECTIONS, navigation }: SiteHeaderProps = {}) {
+export function SiteHeader({ className, sections = NAV_SECTIONS, navigation }: SiteHeaderProps = {}) {
   const { t } = useLang();
   const hasNav = sections.length > 0;
 
   return (
-    <header className={cn("home-hero", styles.header)}>
+    <header className={cn("home-hero", styles.header, className)}>
       <div className={styles.headerInner}>
         <Link href="/" prefetch={false} aria-label={t.nav.home} className={styles.logoLink}>
           <Image

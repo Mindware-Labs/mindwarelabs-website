@@ -329,12 +329,15 @@ export function buildBrainGeometry(raw: ArrayBuffer, view: readonly number[], fo
     particleData[4 * i + 3] = kind;
   }
 
+  /* Cada cúmulo comparte la luz de su centro. El surco apaga la luz
+     ambiental sin afectar a la exposición que guía los impulsos. */
+  const lightAt = (i: number) => (0.46 + 0.54 * exposure[i]) * (1 - folds[i]);
   for (let i = 0; i < count; i++) {
-    const scale = (0.53 + 0.68 * Math.pow(random(), 10)) * (1 + 0.27 * folds[i]) * weight[i];
+    const scale = (0.55 + 0.58 * Math.pow(random(), 8)) * (1 + 0.27 * folds[i]) * weight[i];
     particle(
       positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
       normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2],
-      random(), scale, exposure[i], KIND.node,
+      random(), scale, lightAt(i), KIND.node,
     );
   }
 
@@ -361,6 +364,7 @@ export function buildBrainGeometry(raw: ArrayBuffer, view: readonly number[], fo
     const bz = nx * ty - ny * tx;
     /* El ángulo áureo reparte el polvo sin formar grumos ni filas. */
     const rotation = random() * Math.PI * 2;
+    const light = lightAt(i);
     for (let k = 0; k < DUST_PER_NODE; k++) {
       const radius = DUST_RADIUS * Math.sqrt((k + 0.5 + random() * 0.5) / DUST_PER_NODE);
       const angle = rotation + k * 2.39996323 + random() * 0.32;
@@ -372,8 +376,8 @@ export function buildBrainGeometry(raw: ArrayBuffer, view: readonly number[], fo
         positions[i * 3 + 1] + ty * u + by * v + ny * lift,
         positions[i * 3 + 2] + tz * u + bz * v + nz * lift,
         nx, ny, nz, random(),
-        (0.318 + random() * 0.22) * (1 + 0.41 * folds[i]) * weight[i],
-        exposure[i] * (1 - folds[i]), KIND.dust,
+        (0.318 + random() * 0.22) * (1 + 0.18 * folds[i]) * weight[i],
+        light, KIND.dust,
       );
     }
   }
