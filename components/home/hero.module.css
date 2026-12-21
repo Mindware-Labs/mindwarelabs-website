@@ -86,19 +86,25 @@
 
 .luzField::before {
   content: "";
+  /* La parte alta vira hacia el violeta frío. El reflejo inferior
+     conserva el matiz de la lavanda de marca. */
+  --upper-light: var(--lavender);
+  @supports (color: oklch(from white l c calc(h - 16))) {
+    --upper-light: oklch(from var(--lavender) l c calc(h - 16));
+  }
   background:
     radial-gradient(
-      ellipse calc(780 * var(--u)) calc(550 * var(--u))
-      at calc(var(--light-x) + 175 * var(--u)) calc(var(--light-y) - 215 * var(--u)),
-      color-mix(in oklab, var(--lavender) 45%, transparent),
-      color-mix(in oklab, var(--lavender) 26%, transparent) 48%,
+      ellipse calc(900 * var(--u)) calc(630 * var(--u))
+      at calc(var(--light-x) + 90 * var(--u)) calc(var(--light-y) - 242 * var(--u)),
+      color-mix(in oklab, var(--upper-light) 72%, transparent),
+      color-mix(in oklab, var(--upper-light) 40%, transparent) 53%,
       transparent
     ),
     radial-gradient(
-      ellipse calc(905 * var(--u)) calc(780 * var(--u))
-      at calc(var(--light-x) + 170 * var(--u)) calc(var(--light-y) + 226 * var(--u)),
-      color-mix(in oklab, var(--lavender) 57%, transparent),
-      color-mix(in oklab, var(--lavender) 27%, transparent) 52%,
+      ellipse calc(930 * var(--u)) calc(720 * var(--u))
+      at calc(var(--light-x) + 164 * var(--u)) var(--floor-y),
+      color-mix(in oklab, var(--lavender) 60%, transparent),
+      color-mix(in oklab, var(--lavender) 28%, transparent) 52%,
       transparent
     );
 }
@@ -106,8 +112,8 @@
 /* Reflejo orquídea hacia el exterior del encuadre. */
 .luzAccent {
   position: absolute;
-  left: calc(var(--light-x) - 56 * var(--u));
-  top: calc(var(--light-y) - 68 * var(--u));
+  left: calc(var(--light-x) - 106 * var(--u));
+  top: calc(var(--light-y) - 95 * var(--u));
   width: calc(930 * var(--u));
   height: calc(760 * var(--u));
   background: radial-gradient(
@@ -129,9 +135,9 @@
   --main: 58deg;
   --near: 49deg;
   --far: 41deg;
-  --main-stop: calc(50% + var(--dx) * sin(var(--main)) - var(--dy) * cos(var(--main)) - 269 * var(--u));
-  --near-stop: calc(50% + var(--dx) * sin(var(--near)) - var(--dy) * cos(var(--near)) + 74 * var(--u));
-  --far-stop: calc(50% + var(--dx) * sin(var(--far)) - var(--dy) * cos(var(--far)) + 293 * var(--u));
+  --main-stop: calc(50% + var(--dx) * sin(var(--main)) - var(--dy) * cos(var(--main)) - 385 * var(--u));
+  --near-stop: calc(50% + var(--dx) * sin(var(--near)) - var(--dy) * cos(var(--near)) - 151 * var(--u));
+  --far-stop: calc(50% + var(--dx) * sin(var(--far)) - var(--dy) * cos(var(--far)) + 192 * var(--u));
   background:
     linear-gradient(
       var(--main),
@@ -153,21 +159,27 @@
   inset: calc(-20 * var(--u));
 }
 
-/* Haces secundarios: perfiles anchos y de pico bajo, casi gaussianos.
-   La luz se nota como un aclarado de la penumbra, no como una raya; ningún
-   tramo cambia más de un 12 % de opacidad cada 40 u. */
+/* El haz cercano tiene un filo fino y una caída ancha. Se atenúa
+   al llegar al suelo para dejar limpia la sombra de la pieza. */
 .luzBeam::before {
   --sway: calc(8 * var(--u));
+  mask-image: linear-gradient(to bottom, black 44%, rgb(0 0 0 / 0.55) 88%);
   background:
     linear-gradient(
       var(--near),
-      transparent calc(var(--near-stop) - 190 * var(--u)),
-      rgb(255 255 255 / 0.1) calc(var(--near-stop) - 110 * var(--u)),
-      rgb(255 255 255 / 0.26) calc(var(--near-stop) - 40 * var(--u)),
-      rgb(255 255 255 / 0.34) calc(var(--near-stop) + 10 * var(--u)),
-      rgb(255 255 255 / 0.24) calc(var(--near-stop) + 70 * var(--u)),
-      rgb(255 255 255 / 0.08) calc(var(--near-stop) + 150 * var(--u)),
-      transparent calc(var(--near-stop) + 220 * var(--u))
+      transparent calc(var(--near-stop) - 102 * var(--u)),
+      rgb(255 255 255 / 0.54) calc(var(--near-stop) - 68 * var(--u)),
+      transparent calc(var(--near-stop) - 56 * var(--u))
+    ),
+    linear-gradient(
+      var(--near),
+      transparent calc(var(--near-stop) - 188 * var(--u)),
+      rgb(255 255 255 / 0.2) calc(var(--near-stop) - 80 * var(--u)),
+      rgb(255 255 255 / 0.28) calc(var(--near-stop) - 50 * var(--u)),
+      rgb(255 255 255 / 0.85) var(--near-stop),
+      rgb(255 255 255 / 0.57) calc(var(--near-stop) + 46 * var(--u)),
+      rgb(255 255 255 / 0.12) calc(var(--near-stop) + 110 * var(--u)),
+      transparent calc(var(--near-stop) + 200 * var(--u))
     );
 }
 
@@ -176,13 +188,12 @@
   background:
     linear-gradient(
       var(--far),
-      transparent calc(var(--far-stop) - 170 * var(--u)),
-      rgb(255 255 255 / 0.1) calc(var(--far-stop) - 90 * var(--u)),
-      rgb(255 255 255 / 0.3) calc(var(--far-stop) - 10 * var(--u)),
-      rgb(255 255 255 / 0.38) calc(var(--far-stop) + 40 * var(--u)),
-      rgb(255 255 255 / 0.28) calc(var(--far-stop) + 110 * var(--u)),
-      rgb(255 255 255 / 0.1) calc(var(--far-stop) + 210 * var(--u)),
-      transparent calc(var(--far-stop) + 290 * var(--u))
+      transparent calc(var(--far-stop) - 110 * var(--u)),
+      rgb(255 255 255 / 0.21) calc(var(--far-stop) - 26 * var(--u)),
+      rgb(255 255 255 / 0.73) var(--far-stop),
+      rgb(255 255 255 / 0.47) calc(var(--far-stop) + 70 * var(--u)),
+      rgb(255 255 255 / 0.16) calc(var(--far-stop) + 166 * var(--u)),
+      transparent calc(var(--far-stop) + 264 * var(--u))
     );
 }
 
@@ -192,12 +203,12 @@
   content: "";
   background:
     radial-gradient(
-      ellipse calc(396 * var(--u)) calc(293 * var(--u)) at var(--light-x) var(--light-y),
-      white 8%, rgb(255 255 255 / 0.86) 47%, rgb(255 255 255 / 0.43) 72%, transparent
+      ellipse calc(390 * var(--u)) calc(285 * var(--u)) at var(--light-x) var(--light-y),
+      white 12%, rgb(255 255 255 / 0.88) 49%, rgb(255 255 255 / 0.4) 74%, transparent
     ),
     radial-gradient(
-      ellipse calc(620 * var(--u)) calc(105 * var(--u)) at var(--light-x) var(--floor-y),
-      rgb(255 255 255 / 0.63), rgb(255 255 255 / 0.27) 50%, transparent
+      ellipse calc(760 * var(--u)) calc(92 * var(--u)) at var(--light-x) var(--floor-y),
+      rgb(255 255 255 / 0.83), rgb(255 255 255 / 0.37) 52%, transparent
     );
 }
 
@@ -506,8 +517,16 @@
 /* ── Movimiento de entrada ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Un paso por renglón. La cabecera y la escena heredan el mismo ritmo.
+     El botón, la luz y la pieza llegan al reposo en el paso 13. */
+  .opening {
+    --opening-step: 140ms;
+    --opening-ease: cubic-bezier(0.24, 0.66, 0.22, 1);
+    --opening-end: calc(13 * var(--opening-step));
+  }
+
   .luzScene {
-    animation: studioLight 1250ms ease-out;
+    animation: studioLight var(--opening-end) ease-out;
   }
 
   /* Arrancan en movimiento y cambian de sentido en momentos distintos. */
@@ -523,56 +542,37 @@
     animation: luzBreathe 26s ease-in-out infinite alternate;
   }
 
-  .stage:not(.opening) :is(.title, .lead, .actions) {
-    transition:
-      opacity 450ms var(--ease-out),
-      translate 450ms var(--ease-out);
-
-    @starting-style {
-      opacity: 0;
-      translate: 0 0.5rem;
-    }
+  .opening :is(.titleLine, .titleRest, .lead, .actions) {
+    animation: rise calc(8 * var(--opening-step)) var(--opening-ease)
+      calc(var(--order) * var(--opening-step)) backwards;
   }
 
-  .stage:not(.opening) .lead {
-    transition-delay: 60ms;
+  .titleLine {
+    --order: 1;
+    --lift: 0.44em;
   }
 
-  .stage:not(.opening) .actions {
-    transition-delay: 120ms;
+  .titleLine + .titleLine {
+    --order: 2;
   }
 
-  /* Apertura de /fondo. El propio renglón hace de ventana. Se conserva
-     el texto entero para mantener el espaciado de Space Grotesk. */
-  .opening .titleLine {
-    overflow: clip;
-    overflow-clip-margin: 0.075em;
+  .titleRest {
+    --order: 3;
+    --lift: 0.48em;
   }
 
-  .opening .titleLine > span {
-    display: block;
-    transform-origin: left bottom;
-    animation: headlineRise 820ms cubic-bezier(0.2, 0.84, 0.23, 1) 65ms backwards;
+  .lead {
+    --order: 4;
+    --lift: 0.875rem;
   }
 
-  .opening .titleLine + .titleLine > span {
-    animation-delay: 175ms;
-  }
-
-  .opening .titleRest {
-    animation: rise 680ms var(--ease-out) 340ms backwards;
-  }
-
-  .opening .lead {
-    animation: rise 660ms var(--ease-out) 465ms backwards;
-  }
-
-  .opening .actions {
-    animation: rise 620ms var(--ease-out) 605ms backwards;
+  .actions {
+    --order: 5;
+    --lift: 0.625rem;
   }
 
   .opening :is(.logoLink, .mobileNav > button) {
-    animation: arrive 560ms var(--ease-out) backwards;
+    animation: arrive calc(6 * var(--opening-step)) var(--opening-ease) backwards;
   }
 
   .opening :is(.actions, .logoLink, .mobileNav > button):focus-within {
@@ -581,29 +581,17 @@
   }
 }
 
-@keyframes headlineRise {
-  from {
-    transform: translateY(108%);
-    rotate: 1.5deg;
-    opacity: 0;
-  }
-  48% {
-    opacity: 1;
-    rotate: 0deg;
-  }
-}
-
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(min(0.64em, 1.25rem));
+    transform: translateY(var(--lift));
   }
 }
 
 @keyframes arrive {
   from {
-    opacity: 0;
-    transform: translateY(-0.5rem);
+    opacity: 0.32;
+    transform: translateY(0.25rem);
   }
 }
 

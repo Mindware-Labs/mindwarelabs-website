@@ -2,20 +2,28 @@ import { HomeHero } from "@/components/home/Hero";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import heroStyles from "@/components/home/hero.module.css";
 
-/* En una carga en frío, pintar el fondo por primera vez puede consumir la
-   entrada entera. Reservamos el primer dibujo para la luz y el logo. El
-   resto arranca en el siguiente fotograma, sin esperar a React ni a WebGL.
-   En navegación interna y sin JS las animaciones CSS siguen por sí solas. */
+/* En frío el navegador puede consumir varios fotogramas antes de mostrar
+   la página. Sin Paint Timing o sin JS, la secuencia arranca solo con CSS. */
 const startOpening = `
   requestAnimationFrame(() => {
+    if (!window.PerformanceObserver?.supportedEntryTypes?.includes("paint")
+      || performance.getEntriesByType("paint").length) return;
+
     const opening = Array.from(document.getElementsByClassName("${heroStyles.opening}"))
       .flatMap(root => root.getAnimations({ subtree: true }))
       .filter(a => a instanceof CSSAnimation && a.effect.getTiming().iterations === 1
-        && a.effect.getTiming().delay > 0 && a.playState === "running");
-    opening.forEach(a => a.pause());
-    requestAnimationFrame(() => {
+        && a.playState === "running");
+    if (!opening.length) return;
+
+    const play = () => {
+      observer.disconnect();
+      clearTimeout(fallback);
       opening.forEach(a => { if (a.playState === "paused") a.play(); });
-    });
+    };
+    const observer = new PerformanceObserver(play);
+    observer.observe({ type: "paint", buffered: true });
+    const fallback = setTimeout(play, 1500);
+    opening.forEach(a => a.pause());
   });
 `;
 

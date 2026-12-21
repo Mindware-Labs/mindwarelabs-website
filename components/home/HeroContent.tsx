@@ -15,7 +15,7 @@ export function HeroContent() {
           {t.hero.headline.map((line, i) => (
             <Fragment key={line}>
               {i > 0 ? " " : null}
-              <span className={styles.titleLine}><span>{line}</span></span>
+              <span className={styles.titleLine}>{line}</span>
             </Fragment>
           ))}
         </span>{" "}

@@ -13,8 +13,7 @@ import styles from "./sinapsis.module.css";
    fibra que los une e impulsos que viajan por ella.
 
    Barra
-   - Al cargar, la fibra se dibuja de izquierda a derecha, los nodos aparecen
-     a su paso y el nodo activo se dispara.
+   - Al cargar, cada nodo aparece junto a su etiqueta al pasar la fibra.
    - Al señalar otra opción, la ruta entre el nodo activo y el señalado se
      ilumina, creciendo desde el activo: anticipa adónde irá el impulso.
    - Al elegirla, un impulso recorre esa ruta y dispara el nodo de destino.
@@ -168,10 +167,6 @@ export function SinapsisNav() {
         ref={navRef}
         aria-label={navLabel}
         className={cn(base.navBase, styles.nav)}
-        onAnimationEnd={(event) => {
-          /* Si ya se eligió otra opción, su propio impulso se encarga. */
-          if (event.target === event.currentTarget && selected === 0) fire(optionRefs.current[0]);
-        }}
         onPointerLeave={(event) => {
           if (event.pointerType !== "touch") hidePath();
         }}

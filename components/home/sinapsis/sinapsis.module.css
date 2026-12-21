@@ -293,23 +293,27 @@
   pointer-events: none;
 }
 
-/* Entrada: la fibra se dibuja y los nodos aparecen a su paso. */
+/* La fibra cruza el centro de cada opción al empezar su renglón del hero. */
 @media (prefers-reduced-motion: no-preference) {
   .nav::before {
-    animation: fiber 900ms var(--ease-out) 120ms backwards;
+    animation: fiber calc(4 * var(--opening-step)) linear calc(0.5 * var(--opening-step)) backwards;
+  }
+
+  .option {
+    --arrival: calc((1 + var(--i)) * var(--opening-step));
   }
 
   .option::after {
-    animation: node 360ms var(--ease-out) backwards;
-    animation-delay: calc(220ms + var(--i, 0) * 150ms);
+    animation: node calc(4 * var(--opening-step)) var(--opening-ease) var(--arrival) backwards;
   }
 
   .text {
-    animation: labelIn 480ms var(--ease-out) calc(120ms + var(--i, 0) * 90ms) backwards;
+    animation: labelIn calc(6 * var(--opening-step)) var(--opening-ease) var(--arrival) backwards;
   }
 
   .chip {
-    animation: connect 430ms var(--ease-out) 710ms backwards;
+    animation: connect calc(6 * var(--opening-step)) var(--opening-ease)
+      calc(6 * var(--opening-step)) backwards;
   }
 
   .option:focus-visible .text,
@@ -322,14 +326,14 @@
 @keyframes labelIn {
   from {
     opacity: 0;
-    transform: translateY(-0.45em);
+    transform: translateY(0.25rem);
   }
 }
 
 @keyframes connect {
   from {
     opacity: 0;
-    transform: scale(0.74);
+    transform: scale(0.88);
   }
 }
 
