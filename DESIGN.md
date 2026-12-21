@@ -320,6 +320,8 @@ La cabecera y el hero comparten `.home-hero`. El blanco (#FFFFFF) es el color pr
 
 El botón tiene texto blanco. La selección de texto conserva el fondo lavanda y la tinta del tema claro.
 
+**Tipografía del hero.** Space Grotesk 540 compone las dos líneas principales con interlineado de 0,98 y espaciado de −0,052 em. Las iniciales se alinean ópticamente con el logo y el botón. La segunda frase usa peso 400, casi la mitad del cuerpo y un margen mayor en inglés por los descendentes de «engineering.». En vertical conserva al menos 24 px. El párrafo lleva peso 410, interlineado de 1,54 y un máximo de 42 ch. Las líneas se equilibran dentro de la columna y en español se mantienen juntos «tu empresa» y «productos web y móviles».
+
 La portada usa el fondo Luz de marca y los controles de **Sinapsis** (`components/home/Navigation.tsx` y `components/home/sinapsis/`). El botón conserva la pulsación con Enter y solo da respuesta visual hasta que exista la experiencia de contacto.
 
 **Luz de marca.** El fondo conserva el blanco de la columna de lectura. La luz superior toma un matiz más frío de la lavanda de marca y la zona inferior recoge un reflejo orquídea. Un filo de luz acompaña al haz diagonal cercano y se atenúa hacia el suelo. La reserva de blanco tras el cerebro y el reflejo horizontal alrededor de la sombra mantienen legibles las partículas durante la entrada.

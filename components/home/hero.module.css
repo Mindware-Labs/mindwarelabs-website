@@ -316,17 +316,13 @@
   container-type: inline-size;
 }
 
-/* Titular editorial en dos tiempos:
-   1. Declaración principal («Ingeniería / de software.» / «Software /
-      engineering.») en grafito violáceo, peso 500 y cuerpo escultórico compacto.
-   2. Continuación («De principio a fin.» / «End to end.») diferenciada por
-      escala (0,56 em), peso 400, grafito más suave y ritmo vertical propio. */
+/* Dos renglones compactos. La columna limita el ancho de «engineering.»
+   y la altura disponible contiene la escala en portátiles. */
 .title {
-  font-size: min(calc(1.25rem + 56 * var(--hu-w)), 5.75rem, 14.4cqi, calc(0.75rem + 8.6svh));
-  font-weight: 500;
+  font-size: min(calc(1rem + 69 * var(--hu-w)), 6.25rem, 14.6cqi, calc(0.75rem + 9svh));
+  font-weight: 540;
   line-height: 0.98;
-  letter-spacing: -0.042em;
-  margin-inline-start: -0.04em;
+  letter-spacing: -0.052em;
   text-wrap: normal;
 }
 
@@ -335,38 +331,51 @@
   color: var(--foreground);
 }
 
+/* Alinear el borde visible de las iniciales con el logo y el botón.
+   La I de Ingeniería tiene más margen lateral que la S de Software. */
 .titleLine {
   display: block;
+  margin-inline-start: -0.054em;
+}
+
+.titleLine:first-child:lang(es) {
+  margin-inline-start: -0.076em;
+}
+
+.titleLine:first-child:lang(en) {
+  margin-inline-start: -0.042em;
 }
 
 .titleRest {
   display: block;
-  margin-top: 0.28em;
-  margin-inline-start: 0.04em;
-  font-size: 0.56em;
+  margin-top: 0.36em;
+  margin-inline-start: -0.055em;
+  font-size: 0.49em;
   font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  line-height: 1.14;
+  letter-spacing: -0.039em;
   color: var(--hero-title-rest);
 }
 
+/* Las dos g de «engineering.» descienden hacia la segunda frase. */
+.titleRest:lang(en) {
+  margin-top: 0.44em;
+}
+
 .lead {
-  max-width: 44ch;
-  margin-top: max(1.5rem, calc(32 * var(--hu)));
-  font-size: 1rem;
-  line-height: 1.55;
-  letter-spacing: -0.005em;
+  max-width: 42ch;
+  margin-top: max(1.375rem, calc(28 * var(--hu)));
+  font-size: clamp(1.0625rem, calc(19.5 * var(--hu-w)), 1.3125rem);
+  font-weight: 410;
+  line-height: 1.54;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   color: var(--muted-foreground);
 }
 
-@media (width >= 35rem) {
-  .lead {
-    font-size: clamp(1.0625rem, calc(18.5 * var(--hu-w)), 1.25rem);
-  }
-}
-
 .actions {
-  margin-top: max(1.75rem, calc(40 * var(--hu)));
+  margin-top: max(1.75rem, calc(36 * var(--hu)));
 }
 
 /* ── Placeholder visual temporal ───────────────────────────────────────── */
@@ -542,7 +551,22 @@
   }
 
   .title {
-    font-size: min(calc(1.75rem + 5.2vw), 14.5cqi, 4.75rem);
+    font-size: min(calc(1.75rem + 7.4vw), 16cqi, 5rem);
+    letter-spacing: -0.049em;
+  }
+
+  .titleRest {
+    font-size: clamp(1.5rem, 0.51em, 2.5rem);
+  }
+
+  .lead {
+    margin-top: clamp(1.375rem, 4vw, 1.75rem);
+    font-size: clamp(1rem, 0.875rem + 0.7vw, 1.25rem);
+    letter-spacing: -0.009em;
+  }
+
+  .actions {
+    margin-top: clamp(1.875rem, 5vw, 2.25rem);
   }
 
   /* En columna, la máscara se calcula dentro del contenedor de la escena.

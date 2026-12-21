@@ -222,7 +222,7 @@ export const es: typeof en = {
   hero: {
     headline: ["Ingeniería", "de software."],
     headlineRest: "De principio a fin.",
-    lead: "Diseñamos y construimos el software con el que opera tu empresa: productos web\u00A0y\u00A0móviles, integraciones, automatización, nube, datos e\u00A0IA.",
+    lead: "Diseñamos y construimos el software con el que opera tu\u00A0empresa: productos\u00A0web\u00A0y\u00A0móviles, integraciones, automatización, nube, datos e\u00A0IA.",
     cta: "Hablemos de tu proyecto",
     visualPlaceholder: "Aquí irá el elemento visual del hero",
   },
