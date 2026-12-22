@@ -6,7 +6,7 @@ import styles from "./contact.module.css";
 
 export function Contact({ contact, query }: { contact: LandingMessages["contact"]; query: string }) {
   return (
-    <section id="contact" data-night aria-labelledby="contact-title" className={`page-root night ${styles.section}`}>
+    <section id="contact" data-night data-ground="night" aria-labelledby="contact-title" className={`page-root night ${styles.section}`}>
       <div aria-hidden="true" data-expand className={styles.ground} />
       <div className={`page-frame ${styles.layout}`}>
         <div className={styles.aside}>

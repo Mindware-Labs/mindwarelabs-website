@@ -7,6 +7,9 @@ import styles from "./services.module.css";
 
 /* Cada servicio se explica con una pieza que se puede usar, y cada una tiene
    su propia composición. */
+/* Fondo de cada panel, para la cabecera. El color está en services.module.css. */
+const GROUNDS: Record<string, string> = { software: "soft", devices: "orchid", integrations: "", automation: "tint", cloud: "", data: "amethyst" };
+
 export function Services({ services, demos, lang }: { services: LandingMessages["services"]; demos: DemoMessages; lang: Lang }) {
   const pieces: Record<ServiceId, ReactNode> = {
     software: <SheetDemo text={demos.sheet} />,
@@ -18,7 +21,7 @@ export function Services({ services, demos, lang }: { services: LandingMessages[
   };
   return (
     <section id="services" data-matter="" aria-labelledby="services-title" className={`page-root ${styles.section}`}>
-      <div data-night="dive" className={`night ${styles.intro}`}>
+      <div data-night="dive" data-ground="night" className={`night ${styles.intro}`}>
         <div className="page-frame">
           <h2 id="services-title" data-rise>{services.heading}</h2>
           <p className="lead">{services.intro}</p>
@@ -26,7 +29,7 @@ export function Services({ services, demos, lang }: { services: LandingMessages[
       </div>
       <ul data-stack>
         {services.items.map(({ id, title, text, symptom }) => (
-          <li key={id} data-night={id === "data" ? "" : undefined} className={`${styles.service} ${styles[id]} ${id === "data" ? "night" : ""}`}>
+          <li key={id} data-ground={GROUNDS[id]} data-night={id === "data" ? "" : undefined} className={`${styles.service} ${styles[id]} ${id === "data" ? "night" : ""}`}>
             <div className={`page-frame ${styles.layout}`}>
               <div className={styles.text}>
                 <h3 data-rise>{title}</h3>

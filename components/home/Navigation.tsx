@@ -8,7 +8,9 @@ import { diveSpan, pageTop, PORTAL } from "@/components/motion/scenes";
 import styles from "./navigation.module.css";
 
 type Span = { id: string; top: number; bottom: number };
-type Layout = { height: number; nights: Span[]; sections: Span[]; clear: number };
+/* `clear`: el fondo está fijo y nada pasa por debajo; la cabecera lo deja ver. */
+type Ground = Span & { ground: string; clear?: boolean };
+type Layout = { height: number; grounds: Ground[]; sections: Span[]; clear: number };
 
 /* Una sola lista de enlaces para escritorio y móvil. Señala la sección que se
    está leyendo y ajusta la cabecera a la dirección y al fondo de la página. */
@@ -24,19 +26,21 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
     const header = navRef.current?.closest("header");
     if (!header) return;
     const { scrollY, innerHeight } = window;
-    const { height, nights, sections, clear } = layout;
+    const { height, grounds, sections, clear } = layout;
     const under = ({ top, bottom }: Span, y: number) => top <= scrollY + y && bottom > scrollY + y;
     /* Durante la inmersión del hero la cabecera deja ver la escena. */
     const hidden = down && !open && scrollY > innerHeight * (clear ? 0.08 : 0.5);
     const solid = scrollY > Math.max(24, clear);
-    const tone = nights.some((span) => under(span, height / 2)) ? "night" : "day";
+    const over = grounds.findLast((span) => under(span, height / 2));
+    const ground = over?.ground ?? "";
     /* Escribir solo al cambiar: una variable en `html` recalcula toda la página. */
-    const look = `${solid} ${hidden} ${tone} ${height}`;
+    const look = `${solid} ${hidden} ${ground} ${over?.clear} ${height}`;
     if (look !== lookRef.current) {
       lookRef.current = look;
       header.toggleAttribute("data-solid", solid);
       header.toggleAttribute("data-hidden", hidden);
-      header.dataset.tone = tone;
+      header.dataset.ground = ground;
+      header.toggleAttribute("data-clear", Boolean(over?.clear));
       document.documentElement.style.setProperty("--header-space", hidden ? "0px" : `${height}px`);
     }
     const current = sections.find((span) => under(span, innerHeight * 0.45));
@@ -53,13 +57,26 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
         const top = pageTop(element);
         return { id: element.id, top, bottom: top + element.getBoundingClientRect().height };
       });
-      const nights = spans("[data-night]");
+      const grounds: Ground[] = [];
+      document.querySelectorAll<HTMLElement>("main [data-ground], footer[data-ground]").forEach((element) => {
+        const top = pageTop(element);
+        const bottom = top + element.offsetHeight;
+        const { ground = "", horizontal } = element.dataset;
+        /* Un panel apilado que cabe en pantalla, salvo el último, que se va. */
+        const pinned = element.parentElement?.dataset.stacked !== undefined && element.nextElementSibling !== null && element.offsetHeight <= innerHeight + 1;
+        if (ground !== "gallery") grounds.push({ id: "", top, bottom, ground, clear: pinned });
+        /* El fondo de la galería cambia al avanzar; al soltarse queda el último. */
+        else if (horizontal !== undefined) grounds.push(
+          { id: "", top, bottom: bottom - innerHeight, ground: "tint", clear: true },
+          { id: "", top: bottom - innerHeight, bottom, ground: "soft" },
+        );
+      });
       /* El portal del hero oscurece la pantalla antes de llegar a Servicios. */
       const dive = diveSpan();
-      if (dive && dive.hold > 1) nights.push({ id: "", top: dive.start + dive.hold * PORTAL.to, bottom: dive.start + dive.hold });
+      if (dive && dive.hold > 1) grounds.push({ id: "", ground: "night", top: dive.start + dive.hold * PORTAL.to, bottom: dive.start + dive.hold });
       return {
         height: navRef.current?.closest("header")?.offsetHeight ?? 0,
-        nights,
+        grounds,
         clear: dive && dive.hold > 1 ? dive.start + dive.hold : 0,
         sections: spans("main > section[id]"),
       };

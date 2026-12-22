@@ -3,12 +3,17 @@ import type { LandingMessages } from "@/lib/landing";
 import styles from "./process.module.css";
 
 /* Fondo de cada etapa: de la oscuridad del enredo a la luz de lo entregado. */
-const GROUNDS = { discovery: "night", design: "", development: `night ${styles.amethyst}`, delivery: styles.lavender } as Record<string, string>;
+const GROUNDS: Record<string, { name: string; style: string }> = {
+  discovery: { name: "night", style: "night" },
+  design: { name: "", style: "" },
+  development: { name: "amethyst", style: `night ${styles.amethyst}` },
+  delivery: { name: "tint", style: styles.lavender },
+};
 
 export function Process({ process }: { process: LandingMessages["process"] }) {
   return (
     <section id="process" aria-labelledby="process-title" className="page-root">
-      <div data-night className={`night ${styles.opening}`}>
+      <div data-night data-ground="night" className={`night ${styles.opening}`}>
         <div className={`page-frame ${styles.intro}`}>
           <div>
             <h2 id="process-title" className="display" data-rise>{process.heading}</h2>
@@ -22,7 +27,7 @@ export function Process({ process }: { process: LandingMessages["process"] }) {
         {process.items.map(({ shape, title, text, result }, index) => {
           const ground = GROUNDS[shape];
           return (
-            <li key={shape} data-night={ground.startsWith("night") ? "" : undefined} className={`${styles.stage} ${ground}`}>
+            <li key={shape} data-ground={ground.name} data-night={ground.style.startsWith("night") ? "" : undefined} className={`${styles.stage} ${ground.style}`}>
               {/* Cada etapa lleva su copia de la barra, recortada a su fondo:
                   al desplazar, la barra cambia de tinta justo en el borde. */}
               <div aria-hidden="true" className={styles.window}>

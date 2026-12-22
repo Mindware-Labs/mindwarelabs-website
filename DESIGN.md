@@ -185,7 +185,7 @@ Radios de 0,75 a 1,25 rem en superficies y píldora en botones. Los marcos de di
 Una línea inferior sobre la banda morada, con etiqueta siempre visible. El foco aclara la línea y el error añade texto.
 
 ### Navigation
-Cabecera fija que se retira al bajar y vuelve al subir. Un punto señala la sección actual. A la derecha, un botón abre las tres opciones de tema: claro, oscuro y sistema.
+Cabecera fija que se retira al bajar y vuelve al subir con el mismo fondo que la sección que tiene debajo. Un punto señala la sección actual. A la derecha, un botón abre las tres opciones de tema: claro, oscuro y sistema.
 
 ### Materia de partículas
 Siete formas de una misma nube: cerebro, enredo, plano, bloques, sistema, cinta y símbolo. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en hero, proceso, estudio y contacto. En el resto descansa para dejar hablar a los demás medios.

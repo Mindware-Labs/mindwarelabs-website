@@ -112,6 +112,11 @@
   }
 }
 
+/* Los colores saltan de golpe: si no, cada pieza llegaría a su ritmo. */
+[data-theme-shift] :not([data-icon]) {
+  transition: none !important;
+}
+
 /* Cambio de tema: el nuevo se abre en círculo sobre el anterior. */
 [data-theme-shift]::view-transition {
   pointer-events: none;

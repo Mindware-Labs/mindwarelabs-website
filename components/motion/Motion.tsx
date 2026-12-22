@@ -108,7 +108,12 @@ export function Motion() {
          para que se lea entero antes de quedar cubierto. */
       const stack = document.querySelector<HTMLElement>("[data-stack]");
       const panels = Array.from(stack?.children ?? []) as HTMLElement[];
-      const stick = () => panels.forEach((panel) => panel.style.setProperty("--stick", `${Math.min(0, window.innerHeight - panel.offsetHeight)}px`));
+      const stick = () => panels.forEach((panel) => {
+        const top = Math.min(0, window.innerHeight - panel.offsetHeight);
+        panel.style.setProperty("--stick", `${top}px`);
+        /* Se encoge desde el borde visible: bajo la cabecera no asoma otro color. */
+        panel.style.transformOrigin = `50% ${-top}px`;
+      });
       /* Un control tapado por otro panel ya está «en pantalla»: al enfocarlo con
          el teclado hay que volver a su sitio. */
       const uncover = (event: FocusEvent) => {
@@ -124,9 +129,10 @@ export function Motion() {
         stack.addEventListener("focusin", uncover);
         panels.slice(0, -1).forEach((panel, i) => {
           gsap.fromTo(panel, { scale: 1 }, {
-            scale: 0.92, transformOrigin: "50% 100%", ease: "none",
+            /* Si no cabe, la cabecera lleva su color y encogerlo la delataría. */
+            scale: () => panel.offsetHeight > window.innerHeight + 1 ? 1 : 0.92, ease: "none",
             scrollTrigger: {
-              trigger: panels[i + 1], start: "top bottom", end: "top top", scrub: true,
+              trigger: panels[i + 1], start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true,
               /* Cubierto: no se pinta, pero el teclado aún puede volver a él. */
               onLeave: () => { panel.style.opacity = "0"; },
               onEnterBack: () => { panel.style.opacity = ""; },

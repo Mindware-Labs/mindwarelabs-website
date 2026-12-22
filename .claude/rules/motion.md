@@ -13,6 +13,7 @@ paths:
 `Motion.tsx` es el único lugar con GSAP y Lenis. Las secciones declaran atributos: `data-rise` (titular por palabras), `data-ink` (texto que se entinta), `data-dive` (entrada en el cerebro), `data-stack` (paneles apilados), `data-piece` (pieza que se incorpora), `data-steps` (avance del proceso), `data-gallery` (recorrido horizontal), `data-expand` (fondo que se abre) y `data-sign` (firma del pie).
 
 - `scenes.ts` guarda las cuentas que comparten GSAP, la cabecera y las partículas: el tramo de la inmersión, la apertura del portal y la posición real de los elementos `sticky`.
+- Cada fondo declara su nombre en `data-ground` (`soft`, `tint`, `orchid`, `amethyst`, `night` o vacío para el base) y la cabecera lo adopta. Los colores de cada nombre están en `hero.module.css`. Si no coinciden, se ve una franja.
 - Un elemento `sticky` crea contexto de apilamiento. Por eso el fondo del hero va en una capa aparte: dentro, taparía el lienzo de partículas.
 - Animar una variable CSS en una sección recalcula todo su contenido. Animar la propiedad en un elemento propio.
 

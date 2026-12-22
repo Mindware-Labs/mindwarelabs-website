@@ -4,7 +4,7 @@ import styles from "./studio.module.css";
 
 export function Studio({ studio, lang }: { studio: LandingMessages["studio"]; lang: Lang }) {
   return (
-    <section id="studio" aria-label={studio.heading} className={`page-root mist ${styles.section}`}>
+    <section id="studio" data-ground="soft" aria-label={studio.heading} className={`page-root mist ${styles.section}`}>
       <div className="page-frame">
         <h2 className={styles.statement} data-ink>{studio.statement}</h2>
       </div>

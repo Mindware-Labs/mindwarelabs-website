@@ -90,20 +90,46 @@
   background-color: var(--background);
 }
 
-.header[data-tone="night"] {
+/* Los mismos nombres que `data-ground` en las secciones. */
+.header[data-ground="soft"] {
+  --background: var(--ground-soft);
+}
+
+.header[data-ground="tint"] {
+  --background: var(--ground-tint);
+  --muted-foreground: var(--muted-on-tint);
+}
+
+.header[data-clear]:not(:has([aria-expanded="true"])) {
+  background-color: transparent;
+}
+
+.header[data-ground="orchid"] {
+  --background: var(--ground-orchid);
+  --muted-foreground: light-dark(var(--color-ink-800), #d9c9e2);
+}
+
+.header[data-ground="amethyst"] {
+  --background: var(--ground-amethyst);
+}
+
+.header[data-ground="night"] {
   --background: var(--ground-night);
+}
+
+.header:is([data-ground="night"], [data-ground="amethyst"]) {
   --foreground: var(--color-white);
   --muted-foreground: var(--color-plum-100);
   --secondary: var(--color-white);
   --secondary-hover: var(--color-white);
-  --secondary-soft: var(--color-plum-500);
+  --secondary-soft: color-mix(in oklab, var(--color-white) 14%, var(--background));
   --secondary-soft-foreground: var(--color-white);
   --secondary-border: var(--color-plum-500);
   --ring: var(--color-white);
 }
 
 /* El logo es de una sola tinta: en blanco equivale al archivo claro. */
-.header[data-tone="night"] .logo {
+.header:is([data-ground="night"], [data-ground="amethyst"]) .logo {
   filter: brightness(0) invert(1);
 }
 

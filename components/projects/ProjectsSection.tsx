@@ -11,7 +11,7 @@ import styles from "./gallery.module.css";
    lib/project-screens.ts. */
 export function ProjectsSection({ projects, query }: { projects: ProjectsMessages; query: string }) {
   return (
-    <section id="projects" data-gallery data-matter="" aria-labelledby="projects-title" className={`page-root ${styles.section}`}>
+    <section id="projects" data-gallery data-ground="gallery" data-matter="" aria-labelledby="projects-title" className={`page-root ${styles.section}`}>
       <div className={styles.view}>
         {[0, 1, 2].map((layer) => <div key={layer} aria-hidden="true" data-gallery-tint className={styles.tint} />)}
         <div data-gallery-track className={styles.track}>

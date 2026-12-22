@@ -5,7 +5,7 @@ import styles from "./footer.module.css";
 
 export function SiteFooter({ footer, nav, query }: { footer: Messages["footer"]; nav: Messages["nav"]; query: string }) {
   return (
-    <footer data-night className={`page-root night ${styles.footer}`}>
+    <footer data-night data-ground="night" className={`page-root night ${styles.footer}`}>
       <div className="page-frame">
         <div className={styles.top}>
           <div>
