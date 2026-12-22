@@ -57,9 +57,9 @@ export class Pulses {
     this.requestUpcoming();
   }
 
-  /* El póster muestra el impulso de apertura: sin él no hay relevo. */
+  /* El póster muestra el impulso de apertura: sin él no hay primer fotograma. */
   get opened() {
-    return this.previous !== null;
+    return this.previous !== null || this.upcomingDelay !== null;
   }
 
   /* Devuelve `true` si `arrival` cambió y hay que subirlo a la GPU. */

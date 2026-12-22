@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
-import { SURFACE_URL } from "./scene/config";
+import { showPoster } from "./entrance";
+import { SURFACE_URL } from "./scene/surface-url";
 
 const LIVE_MEDIA = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
@@ -18,7 +19,7 @@ function supportsWebgl() {
 
 /* Decide si se carga la escena y si está en marcha.
    `live`: puntero fino y movimiento permitido.
-   `mounted`: además terminó la entrada y hay WebGL 2.
+   `mounted`: además hay WebGL 2.
    `running`: la pieza está en pantalla y la pestaña, delante. */
 export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefObject<HTMLElement | null>) {
   const [visible, setVisible] = useState(false);
@@ -47,19 +48,15 @@ export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefOb
 
   useEffect(() => {
     if (!live || !running || webgl !== null) return;
-    /* Crear el contexto y compilar la escena puede ocupar los primeros
-       fotogramas. El póster ya está en su pose final al hacer el relevo.
-       Si la página se hidrató tarde, no se añade ninguna espera. */
-    let cancelled = false;
-    const opening = stage.current?.getAnimations?.() ?? [];
-    Promise.allSettled(opening.map((animation) => animation.finished)).then(() => {
-      if (cancelled) return;
+    /* La escena forma la pieza con su propio grano: se pide cuanto antes, y el
+       modelo a la vez que el código que lo dibuja. */
+    const request = requestAnimationFrame(() => {
       const supported = supportsWebgl();
-      /* El modelo se pide a la vez que el código que lo dibuja. */
       if (supported) preload(SURFACE_URL, { as: "fetch", crossOrigin: "anonymous" });
+      else showPoster(stage.current);
       setWebgl(supported);
     });
-    return () => { cancelled = true; };
+    return () => cancelAnimationFrame(request);
   }, [live, running, stage, webgl]);
 
   return { live, mounted: live && webgl === true, running };

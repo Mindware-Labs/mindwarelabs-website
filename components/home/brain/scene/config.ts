@@ -2,8 +2,6 @@
    scripts/brain, que generan el modelo y los pósteres para esta misma pose.
    Sin dependencias, para poder importarlo también desde Node. */
 
-export const SURFACE_URL = "/media/hero/brain-surface.bin";
-
 export const CAMERA = { distance: 3.25, fov: 26.7, near: 0.1, far: 10 } as const;
 
 /* Reposo de la pieza: posición en unidades de mundo y giro en radianes. */

@@ -1,5 +1,7 @@
 import Image from "next/image";
-import brainPoster from "@/public/media/hero/brain-poster.webp";
+import posterDesktop from "@/public/media/hero/brain-poster-1280.avif";
+import posterMobile from "@/public/media/hero/brain-poster-960.avif";
+import posterFallback from "@/public/media/hero/brain-poster.webp";
 import { BrainStage } from "./BrainStage";
 import styles from "./brain.module.css";
 
@@ -17,15 +19,17 @@ function Formation() {
 }
 
 /* En móvil basta la versión de 960 px. El WebP original queda como reserva
-   sin AVIF y no se recomprime: diluiría las partículas más pequeñas. */
+   sin AVIF y no se recomprime: diluiría las partículas más pequeñas.
+   Se importan para que su dirección cambie con el contenido: así ninguna
+   visita ve un póster anterior guardado en la caché. */
 function Poster() {
   return (
     <div className={`${styles.layer} ${styles.posterLayer}`}>
       <picture>
-        <source type="image/avif" media="(width < 35rem), (height <= 34rem) and (pointer: coarse)" srcSet="/media/hero/brain-poster-960.avif" />
-        <source type="image/avif" srcSet="/media/hero/brain-poster-1280.avif" />
+        <source type="image/avif" media="(width < 35rem), (height <= 34rem) and (pointer: coarse)" srcSet={posterMobile.src} />
+        <source type="image/avif" srcSet={posterDesktop.src} />
         <Image
-          src={brainPoster}
+          src={posterFallback}
           alt=""
           fill
           unoptimized

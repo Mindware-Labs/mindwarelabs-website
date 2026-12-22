@@ -37,6 +37,23 @@ test("la inclinación llega al puntero sin rebote y a cualquier ritmo", () => {
   assert.ok(Math.abs(settle(30) - settle(120)) < 1e-6);
 });
 
+test("la entrada forma la pieza sin saltos y termina en la pose del póster", () => {
+  const pointer = { x: 0, y: 0, inside: false, taps: 0, tapX: 0, tapY: 0 };
+  assert.equal(new StageMotion().formation, 1, "sin entrada, la pieza está formada");
+  const motion = new StageMotion();
+  motion.gather();
+  assert.equal(motion.formation, 0);
+  assert.ok(motion.time < OPENING.start, "el impulso de apertura sale durante la entrada");
+  let last = 0;
+  for (let i = 0; i < 180; i++) {
+    // Un parón largo a mitad no adelanta el grano de golpe.
+    motion.advance(pointer, i === 60 ? 2 : 1 / 60);
+    assert.ok(motion.formation >= last && motion.formation - last < 0.03);
+    last = motion.formation;
+  }
+  assert.equal(last, 1);
+});
+
 test("un canal no se reutiliza antes de que se apague su impulso", () => {
   let previous = null;
   let current = OPENING;

@@ -83,8 +83,11 @@ test("las vistas auxiliares quedan fuera de la propuesta", async () => {
 test("pósteres, máscara de entrada y geometría del cerebro", async () => {
   // Un `source` ausente no recurre al WebP: la imagen quedaría vacía.
   const html = await (await fetch(base)).text();
-  for (const path of ["/media/hero/brain-poster-960.avif", "/media/hero/brain-poster-1280.avif"]) {
-    assert.ok(html.includes(path), path);
+  // Sin huella en el nombre, la caché mostraría un póster de otro color que la escena.
+  assert.ok(!html.includes("/media/hero/brain-"), "póster sin huella");
+  for (const name of ["brain-poster-960", "brain-poster-1280"]) {
+    const path = html.match(new RegExp(`/_next/static/media/${name}\\.[^"]+\\.avif`))?.[0];
+    assert.ok(path, name);
     const poster = await fetch(new URL(path, base), { method: "HEAD" });
     assert.equal(poster.status, 200, path);
     assert.equal(poster.headers.get("content-type"), "image/avif");

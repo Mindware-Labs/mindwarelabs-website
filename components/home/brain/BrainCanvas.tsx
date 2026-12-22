@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { entranceOf, showPoster } from "./entrance";
 import { BrainScene } from "./scene/brain-scene";
 import { loadSurface } from "./scene/load-surface";
 import { alignToPixelGrid } from "./scene/pixel-grid";
@@ -34,7 +35,9 @@ export default function BrainCanvas({ pointer, running }: BrainCanvasProps) {
     let active = true;
     let stopAligning = () => {};
     const fail = () => {
-      if (active) setStatus("failed");
+      if (!active) return;
+      showPoster(element.parentElement);
+      setStatus("failed");
     };
 
     loadSurface().then((loaded) => {
@@ -43,6 +46,8 @@ export default function BrainCanvas({ pointer, running }: BrainCanvasProps) {
         canvas,
         loaded,
         pointer: pointer.current,
+        /* En pausa se dibuja la pose del póster: así se captura. */
+        entrance: () => wantsToRun.current ? entranceOf(element.parentElement) : "still",
         onReady: () => setStatus("ready"),
         onFailure: fail,
       });

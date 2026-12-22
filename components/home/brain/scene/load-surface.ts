@@ -1,5 +1,5 @@
-import { SURFACE_URL } from "./config";
 import { decodeSurface, type Surface } from "./surface";
+import { SURFACE_URL } from "./surface-url";
 
 export type LoadedSurface = { buffer: ArrayBuffer; surface: Surface };
 

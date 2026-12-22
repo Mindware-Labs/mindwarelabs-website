@@ -6,6 +6,7 @@
    oscuro. En las crestas iluminadas se afina y deja ver el papel. */
 
 import { CHANNELS, GRAINS, PULSE_LIFE } from "../scene/config";
+import { formation } from "./formation";
 import { surface } from "./surface";
 
 const varyings = `
@@ -26,6 +27,7 @@ export const grainsVertex = `
   uniform sampler2D uArrival;
   ${varyings}
   ${surface}
+  ${formation}
 
   /* Los tonos de la página: el surco queda entre el morado y la amatista del
      botón, y la cresta llega a ciruela 300. */
@@ -77,6 +79,11 @@ export const grainsVertex = `
     vec3 local = sampled.xyz
       + (tangent * cos(angle) + bitangent * sin(angle)) * radius
       + normal * ((random.z - 0.5) * 0.0035 + neuron * 0.004);
+
+    /* Llega deprisa y frena hasta posarse. */
+    float landed = uForm < 1.0 ? landing(sampled.xyz, random.w) : 1.0;
+    float away = pow(1.0 - landed, 3.0);
+    if (away > 0.0) local = adrift(local, random.xyz, away);
 
     /* Impulsos: un frente breve y una estela más lenta. */
     vec4 arrival = texelFetch(uArrival, texel, 0);
@@ -140,9 +147,13 @@ export const grainsVertex = `
     vDiameter = max(size, 1.15);
     float coverage = (size * size) / (vDiameter * vDiameter);
     float edge = smoothstep(-0.12, 0.10, facing);
-    vAlpha = edge * coverage * mix(mix(1.0, 0.90, tone), 1.0, max(neuron, front));
+    /* El grano nace transparente y no se corta en el borde del lienzo. */
+    vec2 margin = abs(clip.xy / clip.w);
+    float presence = smoothstep(0.0, 0.58, landed)
+      * mix(1.0, 1.0 - smoothstep(0.58, 0.98, length(margin)), min(1.0, away * 12.0));
+    vAlpha = presence * edge * coverage * mix(mix(1.0, 0.90, tone), 1.0, max(neuron, front));
     vGloss = neuron * (0.82 + 0.18 * key);
-    vHalo = neuron * edge * (0.10 + 0.30 * front + 0.16 * trail);
+    vHalo = presence * neuron * edge * (0.10 + 0.30 * front + 0.16 * trail);
     vSpread = vDiameter + 1.4 + neuron * vDiameter * (1.1 + 1.3 * max(front, trail * 0.6));
     gl_PointSize = vSpread;
     gl_Position = clip;

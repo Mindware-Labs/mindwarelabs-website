@@ -6,6 +6,10 @@ const LENS_FADE = 5;
 /* Un parón no debe traducirse en un salto. */
 const LONGEST_STEP = 0.05;
 
+/* Entrada de la pieza, en segundos. `lead` es lo que falta para la pose del
+   póster cuando empieza: el impulso de apertura sale con el grano en camino. */
+const FORMATION = { duration: 2.3, lead: 1.7 } as const;
+
 export type Spring = { value: number; speed: number };
 
 /* Resorte críticamente amortiguado. Mantiene la velocidad al cambiar el destino. */
@@ -23,19 +27,28 @@ const place = (axis: Spring, value: number) => {
   axis.speed = 0;
 };
 
-/* Reloj, inclinación y lente. Empieza en la pose del póster. */
+/* Reloj, entrada, inclinación y lente. Empieza en la pose del póster, salvo
+   que `gather` lo atrase para formar la pieza. */
 export class StageMotion {
   /* Segundos de movimiento desde el póster. Se detiene con la escena. */
   time = 0;
+  /* De 0, grano disperso, a 1, pieza formada. */
+  formation = 1;
   readonly tiltX = spring();
   readonly tiltY = spring();
   readonly lensX = spring();
   readonly lensY = spring();
   lens = 0;
 
+  gather() {
+    this.time = -FORMATION.lead;
+    this.formation = 0;
+  }
+
   advance(pointer: BrainPointer, delta: number) {
     const step = Math.min(delta, LONGEST_STEP);
     this.time += step;
+    this.formation = Math.min(1, this.formation + step / FORMATION.duration);
     follow(this.tiltX, pointer.x, step, TILT_RATE);
     follow(this.tiltY, pointer.y, step, TILT_RATE);
     /* La lente sigue al puntero mientras está encima. Al salir se apaga

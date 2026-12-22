@@ -1,4 +1,4 @@
-import { BufferGeometry, DataTexture, FloatType, Group, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Vector3 } from "three";
+import { BufferGeometry, DataTexture, FloatType, Group, MathUtils, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Vector3 } from "three";
 import { grainsFragment, grainsVertex } from "../shaders/grains";
 import { occluderFragment, occluderVertex } from "../shaders/occluder";
 import { shadowFragment, shadowVertex } from "../shaders/shadow";
@@ -42,6 +42,7 @@ export class Stage {
     this.arrival = dataTexture(pulses.arrival);
     this.uniforms = {
       uHeight: { value: 1 },
+      uForm: { value: 1 },
       uPosition: { value: position },
       uNormal: { value: normal },
       uArrival: { value: this.arrival },
@@ -51,16 +52,16 @@ export class Stage {
       uLight: { value: new Vector3() },
       uStrength: { value: SHADOW.strength as number },
     };
-    const { uHeight, uPosition, uNormal, uArrival, uTime, uAge, uLens, uLight, uStrength } = this.uniforms;
+    const { uHeight, uForm, uPosition, uNormal, uArrival, uTime, uAge, uLens, uLight, uStrength } = this.uniforms;
 
     const occluder = points(surface.count, new ShaderMaterial({
-      uniforms: { uHeight, uPosition, uNormal },
+      uniforms: { uHeight, uForm, uPosition, uNormal },
       vertexShader: occluderVertex,
       fragmentShader: occluderFragment,
       colorWrite: false,
     }), 1);
     const grains = points(surface.count * GRAINS, new ShaderMaterial({
-      uniforms: { uHeight, uPosition, uNormal, uArrival, uTime, uAge, uLens, uLight },
+      uniforms: { uHeight, uForm, uPosition, uNormal, uArrival, uTime, uAge, uLens, uLight },
       vertexShader: grainsVertex,
       fragmentShader: grainsFragment,
       transparent: true,
@@ -95,8 +96,9 @@ export class Stage {
     this.arrival.needsUpdate = true;
   }
 
-  pose({ time, lens, tiltX: { value: x }, tiltY: { value: y }, lensX, lensY }: StageMotion) {
+  pose({ time, formation, lens, tiltX: { value: x }, tiltY: { value: y }, lensX, lensY }: StageMotion) {
     this.uniforms.uTime.value = REST_TIME + time;
+    this.uniforms.uForm.value = formation;
     this.uniforms.uLens.value.set(lensX.value, lensY.value, lens);
     /* La luz acompaña al puntero y hace correr el brillo por los giros. */
     this.uniforms.uLight.value.set(LIGHT.x + x * LIGHT.follow.x, LIGHT.y + y * LIGHT.follow.y, LIGHT.z).normalize();
@@ -110,7 +112,7 @@ export class Stage {
     /* Al subir la pieza, la sombra se abre y se aclara. */
     this.shadow.position.x = POSE.x + x * 0.03;
     this.shadow.scale.setScalar(1 + lift * 3);
-    this.uniforms.uStrength.value = SHADOW.strength * (1 - lift * 9);
+    this.uniforms.uStrength.value = SHADOW.strength * (1 - lift * 9) * MathUtils.smoothstep(formation, 0.3, 1);
   }
 
   /* Del modelo a coordenadas de recorte, para buscar el punto bajo el puntero. */

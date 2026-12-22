@@ -35,8 +35,8 @@
   pointer-events: none;
 }
 
-/* El póster y WebGL comparten la misma entrada incluso si la GPU está
-   lista a mitad de la secuencia. El origen bajo mantiene la sombra en el suelo. */
+/* Entrada sin escena, en pantallas táctiles: cuatro planos de puntos se reúnen
+   y se funden con el póster. El origen bajo mantiene la sombra en el suelo. */
 @media (prefers-reduced-motion: no-preference) {
   .stage {
     /* La silueta de puntos se ve sola hasta que entra el párrafo. */
@@ -56,8 +56,9 @@
   .formation > span {
     position: absolute;
     inset: 0;
-    background: var(--secondary-hover);
-    mask: url("/media/hero/brain-depth.webp") var(--slice) / 200% 200% no-repeat;
+    /* El mismo morado que los surcos del póster y de la escena. */
+    background: var(--secondary);
+    mask: url("../../../public/media/hero/brain-depth.webp") var(--slice) / 200% 200% no-repeat;
     opacity: 0;
     --delay: calc(var(--plane) * var(--opening-step) / 2);
     animation:
@@ -69,7 +70,6 @@
     --slice: 0 0;
     --plane: 1;
     --orbit: translate(-10%, -6%) rotate(-14deg) scale(1.22);
-    background: var(--secondary);
   }
 
   .formation > span:nth-child(2) {
@@ -110,6 +110,22 @@
 
   .visual::before {
     animation: illuminate var(--opening-end) var(--opening-ease) backwards;
+  }
+}
+
+/* Con puntero fino la pieza se forma con el grano de la escena. El póster
+   queda de reserva: si a este plazo no ha llegado, aparece él. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .stage {
+    animation: none;
+  }
+
+  .formation {
+    display: none;
+  }
+
+  .posterLayer {
+    animation: develop 700ms ease-out 2400ms backwards;
   }
 }
 

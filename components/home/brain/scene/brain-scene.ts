@@ -1,4 +1,5 @@
 import { WebGLRenderer } from "three";
+import type { Entrance } from "../entrance";
 import { FramePacer } from "./frame-pacer";
 import type { LoadedSurface } from "./load-surface";
 import { StageMotion } from "./motion";
@@ -16,7 +17,9 @@ type Options = {
   canvas: HTMLCanvasElement;
   loaded: LoadedSurface;
   pointer: BrainPointer;
-  /* Primer fotograma en pantalla, idéntico al póster. */
+  /* Cómo entra la pieza. Se consulta hasta que deja de ser `wait`. */
+  entrance: () => Entrance;
+  /* Primer fotograma en pantalla: vacío si se forma, o idéntico al póster. */
   onReady: () => void;
   /* Sin worker o sin contexto: se queda el póster. */
   onFailure: () => void;
@@ -32,6 +35,7 @@ export class BrainScene {
   private readonly pointer: BrainPointer;
   private readonly motion = new StageMotion();
   private readonly pacer = new FramePacer();
+  private readonly entrance: () => Entrance;
   private readonly onReady: () => void;
   private readonly onFailure: () => void;
   private readonly compiled: Promise<unknown>;
@@ -45,9 +49,10 @@ export class BrainScene {
   private density = 1;
   private quality = 0;
 
-  constructor({ canvas, loaded: { buffer, surface }, pointer, onReady, onFailure }: Options) {
+  constructor({ canvas, loaded: { buffer, surface }, pointer, entrance, onReady, onFailure }: Options) {
     this.canvas = canvas;
     this.pointer = pointer;
+    this.entrance = entrance;
     this.onReady = onReady;
     this.onFailure = onFailure;
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "high-performance" });
@@ -108,12 +113,17 @@ export class BrainScene {
     this.lastTime = now;
     if (this.running && this.painted) {
       this.motion.advance(this.pointer, delta);
-      if (this.pacer.measure(delta)) this.lowerQuality();
+      if (this.motion.formation === 1 && this.pacer.measure(delta)) this.lowerQuality();
+    }
+    /* Hasta tener el impulso de apertura no se dibuja nada. La respuesta del
+       worker pide el siguiente fotograma. */
+    if (!this.painted) {
+      if (!this.pulses.opened) return;
+      const entrance = this.entrance();
+      if (entrance === "wait") return this.invalidate();
+      if (entrance === "form") this.motion.gather();
     }
     if (this.pulses.update(this.motion.time)) this.stage.uploadPulses();
-    /* Hasta tener el impulso de apertura se sigue viendo el póster. La
-       respuesta del worker pide el siguiente fotograma. */
-    if (!this.pulses.opened) return;
     this.stage.pose(this.motion);
     this.renderer.render(this.stage.scene, this.stage.camera);
     if (!this.painted) {
