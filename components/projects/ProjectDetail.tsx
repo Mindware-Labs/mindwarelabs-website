@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { PROJECT_SLUGS, type ProjectSlug, type ProjectsMessages } from "@/lib/projects";
 import { ProjectDiagram } from "./ProjectDiagram";
@@ -21,10 +22,17 @@ export function ProjectDetail({ slug, projects, query }: {
         </Link>
 
         <header className={styles.detailHeader}>
-          <p className={styles.client}>{project.client}</p>
           <h1 className={styles.detailTitle}>{project.title}</h1>
+          <p className={styles.client}>{project.client}</p>
           <p className={styles.lead}>{project.summary}</p>
         </header>
+
+        <Image src={`/media/projects/${slug}.jpg`} alt="" width={1920} height={1440} sizes="(width >= 90rem) 76rem, 92vw" loading="eager" fetchPriority="high" className={styles.cover} />
+
+        <section className={styles.block}>
+          <h2>{projects.problem}</h2>
+          <p className={styles.prose}>{project.problem}</p>
+        </section>
 
         <figure className={styles.figure}>
           <div className={styles.panel}>
@@ -32,11 +40,6 @@ export function ProjectDetail({ slug, projects, query }: {
           </div>
           <figcaption>{projects.diagramNote}</figcaption>
         </figure>
-
-        <section className={styles.block}>
-          <h2>{projects.problem}</h2>
-          <p className={styles.prose}>{project.problem}</p>
-        </section>
 
         <section className={styles.block}>
           <h2>{projects.built}</h2>

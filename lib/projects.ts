@@ -24,7 +24,6 @@ export type Project = {
 export type ProjectsMessages = {
   heading: string;
   intro: string;
-  view: string;
   back: string;
   problem: string;
   built: string;
@@ -39,7 +38,6 @@ export const projects: Record<Lang, ProjectsMessages> = {
   es: {
     heading: "Proyectos",
     intro: "Cuatro sistemas que hemos construido. Contamos el problema y la solución; los nombres de los clientes quedan en reserva.",
-    view: "Ver el proyecto",
     back: "Todos los proyectos",
     problem: "El problema",
     built: "Qué construimos",
@@ -135,7 +133,6 @@ export const projects: Record<Lang, ProjectsMessages> = {
   en: {
     heading: "Projects",
     intro: "Four systems we have built. We share the problem and the solution, and keep our clients' names private.",
-    view: "View project",
     back: "All projects",
     problem: "The problem",
     built: "What we built",

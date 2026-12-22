@@ -1,4 +1,4 @@
-/* Sección de proyectos y página de cada caso. */
+/* Página de cada caso y esquemas. La sección de la portada: gallery.module.css. */
 
 .root {
   /* Mismo marco que la cabecera y el hero (ver hero.module.css), para que los
@@ -21,23 +21,6 @@
   margin-inline: auto;
 }
 
-/* ── Sección en la portada ─────────────────────────────────────────────── */
-
-.section {
-  padding-block: clamp(4.5rem, 9vw, 9rem);
-}
-
-.intro {
-  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
-}
-
-.heading {
-  font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
-  font-weight: 540;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
-}
-
 .lead {
   max-width: 46ch;
   margin-top: 1.25rem;
@@ -49,88 +32,19 @@
   color: var(--muted-foreground);
 }
 
-.item {
-  position: relative;
-  display: grid;
-  gap: 1.75rem;
-  padding-block: clamp(2rem, 4vw, 3.5rem);
-  border-top: 1px solid var(--secondary-border);
-}
-
-.item:last-child {
-  border-bottom: 1px solid var(--secondary-border);
-}
-
 .client {
+  margin-top: 1.25rem;
   font-size: 1rem;
   font-weight: 515;
   color: var(--secondary);
 }
 
-.itemTitle {
-  margin-top: 0.75rem;
-  font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.75rem);
-  font-weight: 540;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.itemLink::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 1.25rem;
-}
-
-.itemLink:focus-visible {
-  outline: none;
-}
-
-.itemLink:focus-visible::after {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-
-.summary {
-  max-width: 42ch;
-  margin-top: 1rem;
-  font-size: 1.0625rem;
-  text-wrap: pretty;
-  color: var(--muted-foreground);
-}
-
-.view {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  font-weight: 560;
-  color: var(--secondary);
-}
-
-.view svg,
 .back svg {
   width: 1.125rem;
   height: 1.125rem;
 }
 
-.panel {
-  overflow: hidden;
-  border-radius: 1.25rem;
-  background-color: var(--secondary-soft);
-}
-
-@media (width >= 56rem) {
-  .item {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-    align-items: center;
-    column-gap: clamp(3rem, 7vw, 7rem);
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .item:hover .view,
   .back:hover,
   .next:hover strong {
     color: var(--secondary-hover);
@@ -138,15 +52,28 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .view svg,
   .next svg {
     transition: transform 240ms var(--ease-out);
   }
 
-  .item:hover .view svg,
   .next:hover svg {
     transform: translateX(0.25rem);
   }
+}
+
+.cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border-radius: 1.25rem;
+}
+
+.panel {
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background-color: var(--secondary-soft);
 }
 
 /* ── Esquemas ──────────────────────────────────────────────────────────── */

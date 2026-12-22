@@ -75,6 +75,87 @@
   --hero-title-rest: var(--color-ink-700);
 }
 
+/* Marco común de las secciones. Coincide con el de la cabecera y el hero. */
+.page-root {
+  --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
+  --frame: min(100% - 2 * var(--spacing-gutter), 1216 * var(--hu-w));
+  position: relative;
+  color: var(--foreground);
+}
+
+@media (orientation: portrait), (width < 35rem), (pointer: fine) and (height <= 34rem) {
+  .page-root {
+    --frame: calc(100% - 2 * var(--spacing-gutter));
+  }
+}
+
+/* Fondos de sección: van en z −1 para que las partículas pasen por delante. */
+.night,
+.mist {
+  position: relative;
+}
+
+.night::before,
+.mist::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--background);
+}
+
+.mist {
+  --background: var(--color-plum-50);
+}
+
+.night {
+  --background: var(--color-plum-700);
+  --foreground: var(--color-white);
+  --muted-foreground: #dfc8e9;
+  --night-line: color-mix(in oklab, var(--color-white) 26%, var(--color-plum-700));
+  --ring: var(--color-white);
+  --selection: var(--color-white);
+  --selection-foreground: var(--color-plum-700);
+}
+
+@layer components {
+  .page-frame {
+    position: relative;
+    z-index: 1;
+    width: var(--frame);
+    margin-inline: auto;
+  }
+
+  .display {
+    font-size: clamp(2.5rem, 1.5rem + 4.4vw, 6rem);
+    font-weight: 540;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .lead {
+    max-width: 42ch;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+    line-height: 1.54;
+    letter-spacing: -0.009em;
+    text-wrap: pretty;
+    color: var(--muted-foreground);
+  }
+
+  /* Máscara de las palabras del titular: deja sitio a los descendentes. */
+  .rise-mask {
+    padding-block: 0.12em 0.2em;
+    margin-block: -0.12em -0.2em;
+  }
+}
+
+/* Desplazamiento suave (Lenis), solo con puntero fino. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

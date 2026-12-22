@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { Button } from "@/components/ui/button";
 import styles from "./sinapsis.module.css";
 
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
@@ -31,7 +30,7 @@ function SynapseChat() {
   );
 }
 
-export function SinapsisCta({ label }: { label: string }) {
+export function SinapsisCta({ label, href }: { label: string; href: string }) {
   const sheenRef = useRef<HTMLSpanElement>(null);
   const wavesRef = useRef<HTMLSpanElement>(null);
   const chipRef = useRef<HTMLSpanElement>(null);
@@ -53,7 +52,7 @@ export function SinapsisCta({ label }: { label: string }) {
 
   /* Onda desde un punto en coordenadas de pantalla, o desde el centro. Su
      radio llega a la esquina más lejana. */
-  const pulse = (button: HTMLButtonElement, clientX?: number, clientY?: number) => {
+  const pulse = (button: HTMLElement, clientX?: number, clientY?: number) => {
     fire(chipRef.current);
     const layer = wavesRef.current;
     if (!layer) return;
@@ -83,9 +82,9 @@ export function SinapsisCta({ label }: { label: string }) {
   };
 
   return (
-    <Button
-      type="button"
-      className={styles.cta}
+    <a
+      href={href}
+      className={`relative inline-flex shrink-0 items-center justify-center select-none ${styles.cta}`}
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse") return;
         event.currentTarget.dataset.hover = "";
@@ -100,13 +99,13 @@ export function SinapsisCta({ label }: { label: string }) {
       }}
       onBlur={(event) => { delete event.currentTarget.dataset.pressed; }}
       onKeyDown={(event) => {
-        if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
+        if (event.key === "Enter" && !event.repeat) {
           event.currentTarget.dataset.pressed = "";
           pulse(event.currentTarget);
         }
       }}
       onKeyUp={(event) => {
-        if (event.key === "Enter" || event.key === " ") delete event.currentTarget.dataset.pressed;
+        if (event.key === "Enter") delete event.currentTarget.dataset.pressed;
       }}
     >
       <span className={styles.surface}>
@@ -126,6 +125,6 @@ export function SinapsisCta({ label }: { label: string }) {
           <SynapseChat />
         </span>
       </span>
-    </Button>
+    </a>
   );
 }

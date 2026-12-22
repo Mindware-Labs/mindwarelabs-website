@@ -1,6 +1,7 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/home/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ProjectDetail } from "@/components/projects/ProjectDetail";
 import { isProjectSlug } from "@/lib/projects";
 import { langQuery, requestLang } from "@/lib/request-lang";
@@ -26,14 +27,16 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   if (!isProjectSlug(slug)) notFound();
-  const { nav, projects } = messages[await requestLang()];
+  const { nav, projects, footer } = messages[await requestLang()];
+  const query = await langQuery();
 
   return (
     <>
-      <SiteHeader nav={nav} />
+      <SiteHeader nav={nav} query={query} />
       <main>
-        <ProjectDetail slug={slug} projects={projects} query={await langQuery()} />
+        <ProjectDetail slug={slug} projects={projects} query={query} />
       </main>
+      <SiteFooter footer={footer} nav={nav} query={query} />
     </>
   );
 }

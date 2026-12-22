@@ -8,6 +8,8 @@
   z-index: -1;
   overflow: clip;
   pointer-events: none;
+  /* La luz se apaga antes de la sección siguiente. */
+  mask-image: linear-gradient(to top, transparent, black 24%);
   container-type: size;
   /* Centro de la columna visual de HomeHero. La pieza mide hasta 35rem
      aunque la retícula siga creciendo en monitores grandes. */

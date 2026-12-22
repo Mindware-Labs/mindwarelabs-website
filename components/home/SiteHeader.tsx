@@ -4,14 +4,13 @@ import { Navigation } from "./Navigation";
 import type { Messages } from "@/lib/translations";
 import styles from "./hero.module.css";
 
-/* La cabecera comparte el fondo del hero y reserva la acción de contacto
-   para el contenido principal. El idioma lo decide el navegador, así que no
+/* El idioma lo decide el navegador, así que no
    hay selector: a la derecha va la navegación. */
-export function SiteHeader({ nav }: { nav: Messages["nav"] }) {
+export function SiteHeader({ nav, query }: { nav: Messages["nav"]; query: string }) {
   return (
     <header className={`home-hero ${styles.header} ${styles.opening}`}>
       <div className={styles.headerInner}>
-        <Link href="/" prefetch={false} aria-label={nav.home} className={styles.logoLink}>
+        <Link href={`/${query}`} prefetch={false} aria-label={nav.home} className={styles.logoLink}>
           <Image
             src="/images/logos/logo_transparent_background.png"
             width={3400}
@@ -23,7 +22,7 @@ export function SiteHeader({ nav }: { nav: Messages["nav"] }) {
           />
         </Link>
 
-        <Navigation nav={nav} />
+        <Navigation nav={nav} query={query} />
       </div>
     </header>
   );

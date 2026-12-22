@@ -1,21 +1,39 @@
 import { HomeHero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
 import { SiteHeader } from "@/components/home/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { Matter } from "@/components/matter/Matter";
+import { Motion } from "@/components/motion/Motion";
 import { ProjectsSection } from "@/components/projects/ProjectsSection";
+import { Contact } from "@/components/sections/Contact";
+import { Faq } from "@/components/sections/Faq";
+import { Process } from "@/components/sections/Process";
+import { Services } from "@/components/sections/Services";
+import { Studio } from "@/components/sections/Studio";
 import { langQuery, requestLang } from "@/lib/request-lang";
 import { messages } from "@/lib/translations";
 
 export default async function Home() {
-  const { nav, hero, projects } = messages[await requestLang()];
+  const lang = await requestLang();
+  const query = await langQuery();
+  const { nav, hero, services, process, projects, studio, faq, contact, footer } = messages[lang];
 
   return (
     <>
-      <SiteHeader nav={nav} />
+      <Matter />
+      <SiteHeader nav={nav} query={query} />
       <main>
         <HomeHero hero={hero} />
-        <ProjectsSection projects={projects} query={await langQuery()} />
+        <Services services={services} />
+        <Process process={process} />
+        <ProjectsSection projects={projects} query={query} />
+        <Studio studio={studio} lang={lang} />
+        <Faq faq={faq} />
+        <Contact contact={contact} query={query} />
       </main>
+      <SiteFooter footer={footer} nav={nav} query={query} />
       <Opening />
+      <Motion />
     </>
   );
 }

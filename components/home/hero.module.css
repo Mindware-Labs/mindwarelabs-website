@@ -22,15 +22,15 @@
 
 /* ── Escenario ─────────────────────────────────────────────────────────── */
 
+/* Sin contexto de apilamiento propio: la luz (z −1) queda detrás del lienzo
+   compartido de partículas (z 0) y el texto (z 1), delante. */
 .stage {
   position: relative;
-  isolation: isolate;
   overflow: clip;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
   padding-top: var(--header-h);
-  background-color: var(--background);
   /* Grano: una baldosa de ruido fractal teñida de tinta. El canal alfa sale
      del ruido; la opacidad de la capa decide cuánto se nota. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.11 0 0 0 0 0.14 1 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -41,7 +41,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   background-image: var(--grain);
   background-size: 240px;
@@ -51,14 +51,45 @@
 
 /* ── Cabecera ──────────────────────────────────────────────────────────── */
 
+/* Fija y transparente al inicio. Después se retira al bajar, vuelve al subir
+   con el fondo de la sección que tiene debajo (Navigation.tsx). */
 .header {
-  position: absolute;
+  position: fixed;
   inset-inline: 0;
   top: 0;
-  /* Por encima del contenido del hero (z-index 1), para que el menú móvil
-     abierto no quede detrás del titular. */
-  z-index: 2;
+  z-index: 10;
   background-color: transparent;
+}
+
+.header[data-solid] {
+  background-color: var(--background);
+}
+
+.header[data-tone="night"] {
+  --background: var(--color-plum-700);
+  --foreground: var(--color-white);
+  --muted-foreground: var(--color-plum-100);
+  --secondary: var(--color-white);
+  --secondary-hover: var(--color-white);
+  --secondary-soft: var(--color-plum-500);
+  --secondary-soft-foreground: var(--color-white);
+  --secondary-border: var(--color-plum-500);
+  --ring: var(--color-white);
+}
+
+/* El logo es de una sola tinta: en blanco equivale al archivo claro. */
+.header[data-tone="night"] .logo {
+  filter: brightness(0) invert(1);
+}
+
+.header[data-hidden]:not(:focus-within) {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header {
+    transition: translate 420ms var(--ease-out), background-color 220ms ease;
+  }
 }
 
 .headerInner {
@@ -131,9 +162,6 @@
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 
 .hero {
-  /* Por encima de las capas del fondo del escenario. */
-  position: relative;
-  z-index: 1;
   flex: 1;
   width: var(--frame);
   margin-inline: auto;
@@ -148,6 +176,8 @@
 }
 
 .content {
+  position: relative;
+  z-index: 1;
   grid-column: 1;
   grid-row: 1;
   container-type: inline-size;
