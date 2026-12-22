@@ -246,3 +246,13 @@
     --light-x: calc(50cqw + 342 / 994 * var(--luz-frame));
   }
 }
+
+/* Motion.tsx marca el hero cuando sale de pantalla. */
+[data-away] .luzField,
+[data-away] .luzField *,
+[data-away] .luzField::before,
+[data-away] .luzField::after,
+[data-away] .luzField *::before,
+[data-away] .luzField *::after {
+  animation-play-state: paused;
+}

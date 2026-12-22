@@ -64,7 +64,7 @@ export const particlesVertex = `
   /* Alto de la ventana frente al del recuadro que ocupa la pieza. */
   uniform float uZoom;
   uniform sampler2DArray uPlace;
-  uniform sampler2DArray uFlow;
+  uniform sampler2DArray uGrains;
   uniform vec2 uForms;
   uniform float uMix;
   uniform float uFade;
@@ -76,17 +76,13 @@ export const particlesVertex = `
   ${particleVaryings}
   ${lighting}
 
-  /* Punto de una forma: posición animada, tono y grano. */
-  void formAt(float index, float seed, out vec3 spot, out float tone, out float grain, out float shown) {
+  /* Punto de una forma: posición, tono y grano. */
+  void formAt(float index, out vec3 spot, out float tone, out float grain) {
     ivec3 cell = ivec3(gl_VertexID % 512, gl_VertexID / 512, int(index));
     vec4 place = texelFetch(uPlace, cell, 0);
-    vec4 flow = texelFetch(uFlow, cell, 0);
-    float moving = step(0.0001, dot(flow.xyz, flow.xyz));
-    float along = fract(uTime * 0.16 + seed);
-    spot = place.xyz + flow.xyz * along;
-    shown = mix(1.0, smoothstep(0.0, 0.08, along) * (1.0 - smoothstep(0.92, 1.0, along)), moving);
+    spot = place.xyz;
     tone = place.w;
-    grain = flow.w;
+    grain = texelFetch(uGrains, cell, 0).r;
   }
 
   void main() {
@@ -127,9 +123,9 @@ export const particlesVertex = `
     vec2 toBrain = vec2(1.0) - step(0.5, uForms);
     float brain = mix(toBrain.x, toBrain.y, go);
     vec3 spotA = vec3(0.0), spotB = vec3(0.0);
-    float toneA = 0.5, toneB = 0.5, grainA = 0.5, grainB = 0.5, shownA = 1.0, shownB = 1.0;
-    if (toBrain.x < 0.5) formAt(uForms.x, seed, spotA, toneA, grainA, shownA);
-    if (toBrain.y < 0.5) formAt(uForms.y, seed, spotB, toneB, grainB, shownB);
+    float toneA = 0.5, toneB = 0.5, grainA = 0.5, grainB = 0.5;
+    if (toBrain.x < 0.5) formAt(uForms.x, spotA, toneA, grainA);
+    if (toBrain.y < 0.5) formAt(uForms.y, spotB, toneB, grainB);
     vec4 viewA = toBrain.x > 0.5 ? view : uFormView * vec4(spotA, 1.0);
     vec4 viewB = toBrain.y > 0.5 ? view : uFormView * vec4(spotB, 1.0);
     float air = sin(3.14159 * go);
@@ -139,7 +135,6 @@ export const particlesVertex = `
     view.xyz += air * vec3(cos(swirl), sin(swirl * 1.31) * 0.8, sin(swirl)) * (0.05 + 0.2 * fract(seed * 13.7));
     float formTone = mix(toneA, toneB, go);
     float formGrain = mix(grainA, grainB, go);
-    float formShown = mix(shownA, shownB, go);
 
     vec4 clip = projectionMatrix * view;
     view = mix(view, still, step(0.999, brain));
@@ -194,7 +189,7 @@ export const particlesVertex = `
        Un margen de un píxel deja sitio al borde suavizado del disco. */
     vDiameter = max(size, 1.15);
     float coverage = (size * size) / (vDiameter * vDiameter);
-    float cover = mix(formShown * mix(0.8, 1.0, node), presence * mix(0.53, 1.24, node) * (1.0 + glow * 0.18), brain);
+    float cover = mix(mix(0.8, 1.0, node), presence * mix(0.53, 1.24, node) * (1.0 + glow * 0.18), brain);
     vAlpha = min(1.0, coverage * cover) * uFade;
     /* Solo los nodos proyectan halo. Se contrae en la cara oculta para
        evitar tanto la acumulación de tinta como el sobredibujado. */

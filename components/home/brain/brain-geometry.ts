@@ -415,23 +415,21 @@ export function buildBrainGeometry(raw: ArrayBuffer, view: readonly number[], fo
   for (let i = 1; i < layers; i++) offsets[i] += offsets[i - 1];
   for (let i = total - 1; i >= 0; i--) order[--offsets[layer[i]]] = i;
 
-  /* Cada centro y su polvo comparten el instante de llegada. Las cuatro
-     componentes guardan dos impulsos espontáneos y dos del puntero. */
-  function writePulse(arrival: Uint8Array, slot: number, delays: Uint8Array) {
-    for (let i = 0; i < count; i++) {
-      arrival[i * 4 + slot] = delays[i];
-      const first = count + i * DUST_PER_NODE;
-      for (let k = 0; k < DUST_PER_NODE; k++) {
-        arrival[(first + k) * 4 + slot] = delays[i];
-      }
-    }
-  }
-
   return {
     nodes: positions,
     particles: { position: particlePosition, normal: particleNormal, data: particleData, index: order },
     surfaceNode,
     propagate,
-    writePulse,
   };
+}
+
+/* Cada centro y su polvo comparten el instante de llegada. Las cuatro
+   componentes guardan dos impulsos espontáneos y dos del puntero. */
+export function writePulse(arrival: Uint8Array, slot: number, delays: Uint8Array) {
+  const count = delays.length;
+  for (let i = 0; i < count; i++) {
+    arrival[i * 4 + slot] = delays[i];
+    const first = count + i * DUST_PER_NODE;
+    for (let k = 0; k < DUST_PER_NODE; k++) arrival[(first + k) * 4 + slot] = delays[i];
+  }
 }

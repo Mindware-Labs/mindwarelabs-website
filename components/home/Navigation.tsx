@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import type { Messages } from "@/lib/translations";
 import styles from "./navigation.module.css";
 
+type Span = { id: string; top: number; bottom: number };
+type Layout = { height: number; nights: Span[]; sections: Span[] };
+
 /* Una sola lista de enlaces para escritorio y móvil. Señala la sección que se
    está leyendo y ajusta la cabecera a la dirección y al fondo de la página. */
 export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string }) {
@@ -15,21 +18,26 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
-  const sync = useEffectEvent((down: boolean) => {
+  const lookRef = useRef("");
+  const sync = useEffectEvent((down: boolean, layout: Layout) => {
     const header = navRef.current?.closest("header");
     if (!header) return;
     const { scrollY, innerHeight } = window;
-    const line = header.offsetHeight / 2;
-    const under = (element: Element, y: number) => {
-      const box = element.getBoundingClientRect();
-      return box.top <= y && box.bottom > y;
-    };
+    const { height, nights, sections } = layout;
+    const under = ({ top, bottom }: Span, y: number) => top <= scrollY + y && bottom > scrollY + y;
     const hidden = down && !open && scrollY > innerHeight * 0.5;
-    header.toggleAttribute("data-solid", scrollY > 24);
-    header.toggleAttribute("data-hidden", hidden);
-    header.dataset.tone = Array.from(document.querySelectorAll("[data-night]")).some((element) => under(element, line)) ? "night" : "day";
-    document.documentElement.style.setProperty("--header-space", hidden ? "0px" : `${header.offsetHeight}px`);
-    const current = Array.from(document.querySelectorAll("main > section[id]")).find((element) => under(element, innerHeight * 0.45));
+    const solid = scrollY > 24;
+    const tone = nights.some((span) => under(span, height / 2)) ? "night" : "day";
+    /* Escribir solo al cambiar: una variable en `html` recalcula toda la página. */
+    const look = `${solid} ${hidden} ${tone} ${height}`;
+    if (look !== lookRef.current) {
+      lookRef.current = look;
+      header.toggleAttribute("data-solid", solid);
+      header.toggleAttribute("data-hidden", hidden);
+      header.dataset.tone = tone;
+      document.documentElement.style.setProperty("--header-space", hidden ? "0px" : `${height}px`);
+    }
+    const current = sections.find((span) => under(span, innerHeight * 0.45));
     setSelected(nav.links.findIndex(({ id }) => id === current?.id));
   });
 
@@ -37,6 +45,18 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
     let last = window.scrollY;
     let down = false;
     let frame = 0;
+    let layout: Layout | null = null;
+    const measure = (): Layout => {
+      const spans = (selector: string) => Array.from(document.querySelectorAll(selector), (element) => {
+        const box = element.getBoundingClientRect();
+        return { id: element.id, top: box.top + window.scrollY, bottom: box.bottom + window.scrollY };
+      });
+      return {
+        height: navRef.current?.closest("header")?.offsetHeight ?? 0,
+        nights: spans("[data-night]"),
+        sections: spans("main > section[id]"),
+      };
+    };
     const update = () => {
       frame = 0;
       const y = window.scrollY;
@@ -44,16 +64,20 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
         down = y > last;
         last = y;
       }
-      sync(down);
+      layout ??= measure();
+      sync(down, layout);
     };
     const queue = () => { frame ||= requestAnimationFrame(update); };
-    queue();
+    const observer = new ResizeObserver(() => {
+      layout = null;
+      queue();
+    });
+    observer.observe(document.body);
     window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
+      observer.disconnect();
     };
   }, []);
 

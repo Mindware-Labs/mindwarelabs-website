@@ -1,10 +1,11 @@
 import {
   BufferAttribute, BufferGeometry, DataArrayTexture, Euler, FloatType, Group, Matrix4, Mesh, NearestFilter,
-  PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer,
+  PerspectiveCamera, PlaneGeometry, Points, RedFormat, RGBAFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer,
 } from "three";
-import { buildBrainGeometry } from "@/components/home/brain/brain-geometry";
+import { writePulse } from "@/components/home/brain/brain-geometry";
 import { particlesFragment, particlesVertex, shadowFragment, shadowVertex } from "@/components/home/brain/brain-shaders";
-import { createShapes, SHAPES, type ShapeName, TEXTURE_WIDTH } from "./shapes";
+import { layerHeight, SHAPES, type ShapeName, TEXTURE_WIDTH } from "./shapes";
+import type { WorkerReply, WorkerRequest } from "./worker";
 
 /* Escenario único de partículas.
 
@@ -61,46 +62,58 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /* Recuadro en coordenadas de documento. */
 type Anchor = { shape: number; left: number; top: number; size: number; middle: number };
 
-export type StageOptions = { canvas: HTMLCanvasElement; points: ArrayBuffer; mark: ImageData | null; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
+export type StageOptions = { canvas: HTMLCanvasElement; points: string; mark: string; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
 
-export function createStage({ canvas, points, mark, calm, light, onReady, onLost }: StageOptions) {
+export async function createStage({ canvas, points, mark, calm, light, onReady, onLost }: StageOptions) {
+  const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+  const ask = (request: WorkerRequest) => worker.postMessage(request);
+  const brain = await new Promise<Extract<WorkerReply, { type: "brain" }>>((resolve, reject) => {
+    worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => {
+      if (data.type === "brain") resolve(data);
+      else if (data.type === "failed") reject(new Error("Geometría no disponible"));
+    };
+    worker.onerror = reject;
+    ask({ type: "start", options: { view: REST_VIEW.toArray(), focal: FOCAL, light, points, mark, opening: OPENING } });
+  }).catch((error) => {
+    worker.terminate();
+    throw error;
+  });
+
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "high-performance" });
+  /* Consultar errores obliga a esperar a la compilación. */
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA.fov, 1, 0.1, 10);
   camera.position.z = CAMERA.z;
 
   /* ── Nube ─────────────────────────────────────────────────────────── */
-  const brain = buildBrainGeometry(points, REST_VIEW.elements, FOCAL);
-  const nodes = brain.nodes.length / 3;
-  const total = brain.particles.data.length / 4;
-  /* En táctil se dibuja un tercio de los granos, algo mayores. */
-  const keep = (i: number) => !light || i < nodes || i >= nodes * 9 || (i - nodes) % 8 < 2;
+  const total = brain.data.length / 4;
   const geometry = new BufferGeometry();
   const arrival = new BufferAttribute(new Uint8Array(total * 4).fill(255), 4, true);
-  geometry.setAttribute("position", new BufferAttribute(brain.particles.position, 3));
-  geometry.setAttribute("normal", new BufferAttribute(brain.particles.normal, 3));
-  geometry.setAttribute("aData", new BufferAttribute(brain.particles.data, 4));
+  geometry.setAttribute("position", new BufferAttribute(brain.position, 3));
+  geometry.setAttribute("normal", new BufferAttribute(brain.normal, 3));
+  geometry.setAttribute("aData", new BufferAttribute(brain.data, 4));
   geometry.setAttribute("aArrival", arrival);
-  geometry.setIndex(new BufferAttribute(light ? brain.particles.index.filter(keep) : brain.particles.index, 1));
+  geometry.setIndex(new BufferAttribute(brain.index, 1));
 
-  const shapes = createShapes(total, nodes, keep);
-  const texture = (data: Float32Array<ArrayBuffer>) => {
-    const map = new DataArrayTexture(data, TEXTURE_WIDTH, shapes.height, SHAPES.length);
-    map.format = RGBAFormat;
+  const layer = TEXTURE_WIDTH * layerHeight(total);
+  const texture = (data: Float32Array<ArrayBuffer>, format: typeof RGBAFormat | typeof RedFormat) => {
+    const map = new DataArrayTexture(data, TEXTURE_WIDTH, layerHeight(total), SHAPES.length);
+    map.format = format;
     map.type = FloatType;
     map.minFilter = map.magFilter = NearestFilter;
     map.needsUpdate = true;
     return map;
   };
-  const place = texture(shapes.place);
-  const flow = texture(shapes.flow);
+  const place = texture(new Float32Array(layer * 4 * SHAPES.length), RGBAFormat);
+  const grains = texture(new Float32Array(layer * SHAPES.length), RedFormat);
   const built = new Set([0]);
 
   const night = { value: new Vector2(-1, -1) };
   const uniforms = {
     uHeight: { value: 1 }, uTime: { value: REST_TIME }, uAge: { value: new Float32Array(4) },
     uLens: { value: new Vector4(0, 0, 0, 1) }, uZoom: { value: 1 },
-    uPlace: { value: place }, uFlow: { value: flow }, uForms: { value: new Vector2(0, 0) },
+    uPlace: { value: place }, uGrains: { value: grains }, uForms: { value: new Vector2(0, 0) },
     uMix: { value: 0 }, uFade: { value: 1 }, uGrain: { value: light ? 1.55 : 1 },
     uBurst: { value: new Vector3(0, 0, 9) }, uFormView: { value: new Matrix4() }, uNight: night,
   };
@@ -198,20 +211,34 @@ export function createStage({ canvas, points, mark, calm, light, onReady, onLost
   const state = {
     time: REST_TIME, tiltX: { value: 0, speed: 0 }, tiltY: { value: 0, speed: 0 },
     lensX: { value: 0, speed: 0 }, lensY: { value: 0, speed: 0 }, lens: 0,
-    burst: 9, previous: null as Impulse | null, upcoming: OPENING, slot: 1, tapSlot: 0,
+    burst: 9, previous: null as Impulse | null, upcoming: OPENING, delays: brain.opening as Uint8Array | null, slot: 1, tapSlot: 0,
     starts: [-Infinity, -Infinity, -Infinity, -Infinity],
   };
   const scratch = new Vector3();
   const tilt = new Euler();
   let frame = 0, last = 0, painted = false, slow = 0, disposed = false;
 
-  const ensure = (index: number) => {
-    if (built.has(index)) return;
-    shapes.build(index, mark);
-    built.add(index);
-    for (const map of [place, flow]) {
-      map.addLayerUpdate(index);
-      map.needsUpdate = true;
+  /* Respuestas del hilo de geometría: formas (una capa cada una) e impulsos.
+     Con `id` 0 son espontáneos; con 1, del puntero. */
+  worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => {
+    if (data.type === "shape") {
+      (place.image.data as Float32Array).set(data.place, data.index * layer * 4);
+      (grains.image.data as Float32Array).set(data.grains, data.index * layer);
+      for (const map of [place, grains]) {
+        map.addLayerUpdate(data.index);
+        map.needsUpdate = true;
+      }
+      built.add(data.index);
+      wake();
+    } else if (data.type === "pulse") {
+      if (data.id % 2 === 0) state.delays = data.delays;
+      else {
+        const slot = 2 + state.tapSlot;
+        state.tapSlot = 1 - state.tapSlot;
+        state.starts[slot] = state.time - REST_TIME;
+        writePulse(arrival.array as Uint8Array, slot, data.delays);
+        arrival.needsUpdate = true;
+      }
     }
   };
 
@@ -219,7 +246,7 @@ export function createStage({ canvas, points, mark, calm, light, onReady, onLost
     frame = 0;
     if (disposed || !anchors.length) return;
     const view = locate();
-    const shown = view.fade > 0.004 && view.top < height * 1.1 && view.top + view.size > -height * 0.1;
+    const shown = view.fade > 0.004 && built.has(view.from) && built.has(view.to) && view.top < height * 1.1 && view.top + view.size > -height * 0.1;
     const raw = last ? (now - last) / 1000 : 0;
     const dt = painted && !calm ? Math.min(raw, 0.05) : 0;
     last = now;
@@ -228,8 +255,6 @@ export function createStage({ canvas, points, mark, calm, light, onReady, onLost
       last = 0;
       return;
     }
-    ensure(view.from);
-    ensure(view.to);
 
     /* Si el equipo no llega, baja la resolución una vez o dos. */
     if (painted && raw > 0.03 && raw < 0.2) slow++;
@@ -264,14 +289,17 @@ export function createStage({ canvas, points, mark, calm, light, onReady, onLost
 
     const drift = state.time - REST_TIME;
     const brainShare = view.from === 0 ? 1 - view.mix : view.to === 0 ? view.mix : 0;
-    if (brainShare > 0 && drift >= state.upcoming.start) {
+    if (brainShare > 0 && state.delays && drift >= state.upcoming.start) {
       const current = state.upcoming;
-      brain.writePulse(arrival.array as Uint8Array, state.slot, brain.propagate(brain.surfaceNode(current.x, current.y), current.reach));
+      writePulse(arrival.array as Uint8Array, state.slot, state.delays);
       state.starts[state.slot] = Math.max(current.start, drift - 0.77);
       arrival.needsUpdate = true;
       state.slot = 1 - state.slot;
       state.upcoming = nextImpulse({ ...current, start: Math.max(current.start, drift - 0.77) }, state.previous);
       state.previous = current;
+      state.delays = null;
+      const { x: u, y: v, reach } = state.upcoming;
+      ask({ type: "pulse", id: 0, x: u, y: v, reach });
     }
 
     const x = state.tiltX.value, y = state.tiltY.value;
@@ -300,13 +328,7 @@ export function createStage({ canvas, points, mark, calm, light, onReady, onLost
             best = i / 3;
           }
         }
-        if (best >= 0) {
-          const slot = 2 + state.tapSlot;
-          state.tapSlot = 1 - state.tapSlot;
-          state.starts[slot] = drift;
-          brain.writePulse(arrival.array as Uint8Array, slot, brain.propagate(best, 0.64));
-          arrival.needsUpdate = true;
-        }
+        if (best >= 0) ask({ type: "pulse", id: 1, node: best, reach: 0.64 });
       } else {
         uniforms.uBurst.value.set(tap.x, tap.y, 0);
         state.burst = 0;
@@ -333,25 +355,12 @@ export function createStage({ canvas, points, mark, calm, light, onReady, onLost
     if (!painted) {
       painted = true;
       requestAnimationFrame(onReady);
-      prepare();
     }
     if (!calm) wake();
   }
 
   function wake() {
     if (!frame && !disposed && !document.hidden) frame = requestAnimationFrame(render);
-  }
-
-  /* El resto de formas se calcula en huecos libres, una por turno. */
-  function prepare() {
-    const later = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 60));
-    const next = SHAPES.findIndex((_, i) => !built.has(i));
-    if (next < 0 || disposed) return;
-    later(() => {
-      if (disposed) return;
-      ensure(next);
-      prepare();
-    });
   }
 
   const events = new AbortController();
@@ -365,12 +374,15 @@ export function createStage({ canvas, points, mark, calm, light, onReady, onLost
     document.documentElement.addEventListener("pointerleave", onLeave, on);
   }
   canvas.addEventListener("webglcontextlost", onLost, on);
+  /* Compilar en paralelo y dibujar cuando el programa esté listo. */
+  await renderer.compileAsync(scene, camera);
   const layout = new ResizeObserver(measure);
   layout.observe(document.body);
   measure();
 
   return () => {
     disposed = true;
+    worker.terminate();
     cancelAnimationFrame(frame);
     events.abort();
     layout.disconnect();
@@ -379,7 +391,7 @@ export function createStage({ canvas, points, mark, calm, light, onReady, onLost
     shadow.geometry.dispose();
     (shadow.material as ShaderMaterial).dispose();
     place.dispose();
-    flow.dispose();
+    grains.dispose();
     renderer.dispose();
   };
 }
