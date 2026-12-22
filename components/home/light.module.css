@@ -1,3 +1,6 @@
+/* Los planos «blancos» usan el fondo del tema: en oscuro son sombra y la
+   lavanda pasa a ser un resplandor violeta. */
+
 /* ── Luz de marca ────────────────────────────────────────────────────────
    Estudio blanco. La luz entra desde la esquina superior izquierda,
    en la misma dirección que el modelado de la nube. */
@@ -18,8 +21,8 @@
   --light-y: calc(50cqh + var(--header-h) / 2 - 18 * var(--hu));
   --u: calc(min(var(--luz-frame) * 520 / 1216, 35rem) / 520);
   --floor-y: calc(var(--light-y) + 226 * var(--u));
-  --lavender: var(--color-plum-200);
-  --orchid: var(--color-plum-300);
+  --lavender: light-dark(var(--color-plum-200), #5a2f78);
+  --orchid: light-dark(var(--color-plum-300), #7a3a8e);
 }
 
 .luzField,
@@ -92,11 +95,11 @@
   background:
     linear-gradient(
       var(--main),
-      white calc(var(--main-stop) - 140 * var(--u)),
-      rgb(255 255 255 / 0.9) calc(var(--main-stop) - 60 * var(--u)),
-      rgb(255 255 255 / 0.7) var(--main-stop),
-      rgb(255 255 255 / 0.44) calc(var(--main-stop) + 64 * var(--u)),
-      rgb(255 255 255 / 0.18) calc(var(--main-stop) + 140 * var(--u)),
+      var(--ground) calc(var(--main-stop) - 140 * var(--u)),
+      color-mix(in srgb, var(--ground) 90%, transparent) calc(var(--main-stop) - 60 * var(--u)),
+      color-mix(in srgb, var(--ground) 70%, transparent) var(--main-stop),
+      color-mix(in srgb, var(--ground) 44%, transparent) calc(var(--main-stop) + 64 * var(--u)),
+      color-mix(in srgb, var(--ground) 18%, transparent) calc(var(--main-stop) + 140 * var(--u)),
       transparent calc(var(--main-stop) + 220 * var(--u))
     );
 }
@@ -119,17 +122,17 @@
     linear-gradient(
       var(--near),
       transparent calc(var(--near-stop) - 102 * var(--u)),
-      rgb(255 255 255 / 0.54) calc(var(--near-stop) - 68 * var(--u)),
+      color-mix(in srgb, var(--ground) 54%, transparent) calc(var(--near-stop) - 68 * var(--u)),
       transparent calc(var(--near-stop) - 56 * var(--u))
     ),
     linear-gradient(
       var(--near),
       transparent calc(var(--near-stop) - 188 * var(--u)),
-      rgb(255 255 255 / 0.2) calc(var(--near-stop) - 80 * var(--u)),
-      rgb(255 255 255 / 0.28) calc(var(--near-stop) - 50 * var(--u)),
-      rgb(255 255 255 / 0.85) var(--near-stop),
-      rgb(255 255 255 / 0.57) calc(var(--near-stop) + 46 * var(--u)),
-      rgb(255 255 255 / 0.12) calc(var(--near-stop) + 110 * var(--u)),
+      color-mix(in srgb, var(--ground) 20%, transparent) calc(var(--near-stop) - 80 * var(--u)),
+      color-mix(in srgb, var(--ground) 28%, transparent) calc(var(--near-stop) - 50 * var(--u)),
+      color-mix(in srgb, var(--ground) 85%, transparent) var(--near-stop),
+      color-mix(in srgb, var(--ground) 57%, transparent) calc(var(--near-stop) + 46 * var(--u)),
+      color-mix(in srgb, var(--ground) 12%, transparent) calc(var(--near-stop) + 110 * var(--u)),
       transparent calc(var(--near-stop) + 200 * var(--u))
     );
 }
@@ -140,10 +143,10 @@
     linear-gradient(
       var(--far),
       transparent calc(var(--far-stop) - 110 * var(--u)),
-      rgb(255 255 255 / 0.21) calc(var(--far-stop) - 26 * var(--u)),
-      rgb(255 255 255 / 0.73) var(--far-stop),
-      rgb(255 255 255 / 0.47) calc(var(--far-stop) + 70 * var(--u)),
-      rgb(255 255 255 / 0.16) calc(var(--far-stop) + 166 * var(--u)),
+      color-mix(in srgb, var(--ground) 21%, transparent) calc(var(--far-stop) - 26 * var(--u)),
+      color-mix(in srgb, var(--ground) 73%, transparent) var(--far-stop),
+      color-mix(in srgb, var(--ground) 47%, transparent) calc(var(--far-stop) + 70 * var(--u)),
+      color-mix(in srgb, var(--ground) 16%, transparent) calc(var(--far-stop) + 166 * var(--u)),
       transparent calc(var(--far-stop) + 264 * var(--u))
     );
 }
@@ -155,11 +158,11 @@
   background:
     radial-gradient(
       ellipse calc(390 * var(--u)) calc(285 * var(--u)) at var(--light-x) var(--light-y),
-      white 12%, rgb(255 255 255 / 0.88) 49%, rgb(255 255 255 / 0.4) 74%, transparent
+      var(--ground) 12%, color-mix(in srgb, var(--ground) 88%, transparent) 49%, color-mix(in srgb, var(--ground) 40%, transparent) 74%, transparent
     ),
     radial-gradient(
       ellipse calc(760 * var(--u)) calc(92 * var(--u)) at var(--light-x) var(--floor-y),
-      rgb(255 255 255 / 0.83), rgb(255 255 255 / 0.37) 52%, transparent
+      color-mix(in srgb, var(--ground) 83%, transparent), color-mix(in srgb, var(--ground) 37%, transparent) 52%, transparent
     );
 }
 

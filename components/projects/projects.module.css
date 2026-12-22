@@ -62,6 +62,7 @@
 }
 
 .screen {
+  filter: var(--screen-filter);
   width: 100%;
   height: auto;
   border: 1px solid var(--secondary-border-hover);
@@ -109,12 +110,12 @@
 
 .surface {
   fill: var(--background);
-  stroke: var(--color-plum-200);
+  stroke: var(--secondary-border-hover);
 }
 
 .solid { fill: var(--secondary); }
 .mid { fill: var(--color-plum-400); }
-.soft { fill: var(--color-plum-200); }
+.soft { fill: light-dark(var(--color-plum-200), #4a2b5c); }
 .dot { fill: var(--background); }
 
 .line,
@@ -230,7 +231,7 @@
   margin-top: clamp(2.5rem, 4.5vw, 4rem);
   padding: clamp(1.75rem, 4vw, 3.5rem);
   border-radius: clamp(0.75rem, 1.2vw, 1.25rem);
-  background: var(--color-plum-200);
+  background: var(--ground-tint);
 }
 
 .talk h2 {

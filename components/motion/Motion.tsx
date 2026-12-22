@@ -155,13 +155,8 @@ export function Motion() {
           });
         });
         /* El fondo recoge la lavanda de Entrega y la entrega clara a Estudio. */
-        const css = getComputedStyle(document.documentElement);
-        const tint = (name: string) => css.getPropertyValue(`--color-${name}`).trim();
-        gsap.timeline({ defaults: { ease: "none", duration: 1 }, scrollTrigger: { trigger: gallery, start: "top top", end: () => `+=${travel()}`, scrub: true } })
-          .fromTo("[data-gallery-view]", { backgroundColor: tint("plum-200") }, { backgroundColor: tint("plum-200"), duration: 0.6 })
-          .to("[data-gallery-view]", { backgroundColor: tint("white") })
-          .to("[data-gallery-view]", { backgroundColor: tint("plum-100") })
-          .to("[data-gallery-view]", { backgroundColor: tint("plum-50") });
+        gsap.timeline({ scrollTrigger: { trigger: gallery, start: "top top", end: () => `+=${travel()}`, scrub: true } })
+          .to("[data-gallery-tint]", { opacity: 1, ease: "none", duration: 1, stagger: 1 }, 0.6);
         gallery.querySelectorAll<HTMLElement>("[data-gallery-item]").forEach((item) => {
           gsap.from(item, {
             rotate: 5, y: 90, scale: 0.86, transformOrigin: "0% 100%", ease: "power1.out",

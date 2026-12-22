@@ -4,8 +4,8 @@
 
 /* Fondos en z −1, como `.night`: las partículas pasan por delante. */
 .stage {
-  --night-line: var(--color-plum-200);
-  --result: var(--color-plum-700);
+  --night-line: var(--secondary-border-hover);
+  --result: var(--secondary-hover);
   position: relative;
   color: var(--foreground);
 }
@@ -16,14 +16,14 @@
 }
 
 .stage.amethyst {
-  --background: var(--color-plum-500);
+  --background: var(--ground-amethyst);
   --muted-foreground: var(--color-plum-50);
 }
 
 .lavender {
-  --background: var(--color-plum-200);
-  --muted-foreground: var(--color-ink-700);
-  --night-line: var(--color-plum-400);
+  --background: var(--ground-tint);
+  --muted-foreground: var(--muted-on-tint);
+  --night-line: light-dark(var(--color-plum-400), #6a4a7d);
 }
 
 .lavender::before {

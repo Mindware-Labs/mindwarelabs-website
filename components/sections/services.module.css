@@ -36,11 +36,11 @@
 .section > ul {
   position: relative;
   z-index: 1;
-  background: var(--color-plum-700);
+  background: var(--ground-night);
 }
 
 .service {
-  --background: var(--color-white);
+  --background: var(--ground);
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -69,12 +69,12 @@
 }
 
 .software {
-  --background: var(--color-plum-50);
+  --background: var(--ground-soft);
 }
 
 .devices {
-  --background: var(--color-plum-300);
-  --muted-foreground: var(--color-ink-800);
+  --background: var(--ground-orchid);
+  --muted-foreground: light-dark(var(--color-ink-800), #d9c9e2);
 }
 
 .piece {
@@ -116,17 +116,17 @@
 }
 
 .automation {
-  --background: var(--color-plum-200);
+  --background: var(--ground-tint);
 }
 
 .automation .symptom {
-  color: var(--color-ink-700);
+  color: var(--muted-on-tint);
 }
 
 /* Amatista: separa este bloque del morado de Proceso, que viene después. */
 .data {
-  --background: var(--color-plum-500);
-  --night-line: color-mix(in oklab, var(--color-white) 34%, var(--color-plum-500));
+  --background: var(--ground-amethyst);
+  --night-line: color-mix(in oklab, var(--color-white) 34%, var(--ground-amethyst));
   --muted-foreground: var(--color-plum-100);
 }
 

@@ -6,6 +6,7 @@ import { writePulse } from "@/components/home/brain/brain-geometry";
 import { particlesFragment, particlesVertex, shadowFragment, shadowVertex } from "@/components/home/brain/brain-shaders";
 import { layerHeight, SHAPES, type ShapeName, TEXTURE_WIDTH } from "./shapes";
 import { diveSpan, pageTop, portalAt } from "@/components/motion/scenes";
+import { isDark, onThemeChange } from "@/lib/theme";
 import type { WorkerReply, WorkerRequest } from "./worker";
 
 /* Escenario único de partículas.
@@ -110,6 +111,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
   const grains = texture(new Float32Array(layer * SHAPES.length), RedFormat);
   const built = new Set([0]);
 
+  const dark = { value: Number(isDark()) };
   const night = { value: new Vector4(-1, -1, -1, -1) };
   const uniforms = {
     uHeight: { value: 1 }, uTime: { value: REST_TIME }, uAge: { value: new Float32Array(4) },
@@ -117,7 +119,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     uPlace: { value: place }, uGrains: { value: grains }, uForms: { value: new Vector2(0, 0) },
     uMix: { value: 0 }, uFade: { value: 1 }, uGrain: { value: light ? 1.55 : 1 },
     uBurst: { value: new Vector3(0, 0, 9) }, uFormView: { value: new Matrix4() }, uNight: night,
-    uDive: { value: 0 }, uPortal: { value: new Vector3(0, 0, 0) },
+    uDark: dark, uDive: { value: 0 }, uPortal: { value: new Vector3(0, 0, 0) },
   };
   const material = new ShaderMaterial({ uniforms, vertexShader: particlesVertex, fragmentShader: particlesFragment, transparent: true, depthWrite: false, depthTest: false });
   const cloud = new Points(geometry, material);
@@ -408,6 +410,10 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     window.addEventListener("pointerdown", onDown, on);
     document.documentElement.addEventListener("pointerleave", onLeave, on);
   }
+  const offTheme = onThemeChange(() => {
+    dark.value = Number(isDark());
+    wake();
+  });
   canvas.addEventListener("webglcontextlost", onLost, on);
   /* Compilar en paralelo y dibujar cuando el programa esté listo. */
   await renderer.compileAsync(scene, camera);
@@ -421,6 +427,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     live?.removeAttribute("data-live");
     cancelAnimationFrame(frame);
     events.abort();
+    offTheme();
     layout.disconnect();
     geometry.dispose();
     material.dispose();

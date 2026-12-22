@@ -22,6 +22,11 @@
 
 /* La zona pulsable no se desplaza al levantar o comprimir la superficie. */
 .cta {
+  /* Amatista con texto blanco en los dos temas. */
+  --secondary: light-dark(var(--color-plum-500), #8d4ba3);
+  --secondary-hover: light-dark(var(--color-plum-700), #6d3482);
+  --secondary-foreground: var(--color-white);
+  --secondary-soft: var(--color-plum-50);
   color: var(--secondary-foreground);
   max-width: 100%;
   height: auto;

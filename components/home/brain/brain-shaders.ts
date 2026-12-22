@@ -239,6 +239,8 @@ const nightBands = `
 export const particlesFragment = `
   /* Hasta dos franjas de pantalla con fondo oscuro, en píxeles del lienzo. */
   uniform vec4 uNight;
+  /* Tema oscuro: toda la página es fondo oscuro. */
+  uniform float uDark;
   /* Portal del hero: centro y radio. */
   uniform vec3 uPortal;
   ${particleVaryings}
@@ -253,7 +255,7 @@ export const particlesFragment = `
     float alpha = ink + halo * (1.0 - ink);
     if (alpha < 0.004) discard;
     /* Sobre morado la tinta se vuelve luz, justo en el borde de la sección. */
-    float night = max(nightAt(gl_FragCoord.y), step(distance(gl_FragCoord.xy, uPortal.xy), uPortal.z));
+    float night = max(max(uDark, nightAt(gl_FragCoord.y)), step(distance(gl_FragCoord.xy, uPortal.xy), uPortal.z));
     vec3 base = mix(vInk, mix(vec3(0.66, 0.43, 0.8), vec3(0.985, 0.94, 1.0), smoothstep(0.1, 0.85, vTone)), night);
     vec3 haze = mix(base, vec3(0.75, 0.48, 0.97), 0.3);
     if (ink == 0.0) {

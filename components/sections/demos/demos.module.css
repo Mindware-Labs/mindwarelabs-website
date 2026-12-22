@@ -53,27 +53,27 @@
 }
 
 .sheet {
-  background: #fff;
-  color: var(--color-ink-700);
+  background: var(--surface);
+  color: var(--muted-on-tint);
 }
 
 .sheet > p {
-  border-bottom: 1px solid var(--color-ink-300);
+  border-bottom: 1px solid light-dark(var(--color-ink-300), #40344c);
 }
 
 .sheet .row span {
-  border: 0 solid var(--color-ink-300);
+  border: 0 solid light-dark(var(--color-ink-300), #40344c);
   border-width: 0 1px 1px 0;
 }
 
 .sheet .row:nth-child(2) span:nth-child(2),
 .sheet .row:nth-child(3) span:last-child {
-  background: #fff1a8;
+  background: light-dark(#fff1a8, #574816);
 }
 
 .sheet .row:nth-child(4) span:nth-child(3) {
-  background: #ffd9d2;
-  color: #8f1d0c;
+  background: light-dark(#ffd9d2, #5e231c);
+  color: light-dark(#8f1d0c, #ffd3cb);
 }
 
 .app {
@@ -137,8 +137,8 @@
   translate: -50% -50%;
   border-radius: 50%;
   background:
-    linear-gradient(var(--secondary) 0 0) 1.125rem 50% / 2px 1rem no-repeat,
-    linear-gradient(var(--secondary) 0 0) 1.75rem 50% / 2px 1rem no-repeat,
+    linear-gradient(var(--color-plum-500) 0 0) 1.125rem 50% / 2px 1rem no-repeat,
+    linear-gradient(var(--color-plum-500) 0 0) 1.75rem 50% / 2px 1rem no-repeat,
     var(--color-white);
   box-shadow: 0 6px 18px -4px rgb(82 37 102 / 0.45);
 }
@@ -190,16 +190,17 @@
 }
 
 .switch [aria-pressed="true"] {
-  background: var(--color-white);
+  background: light-dark(var(--color-white), var(--color-plum-500));
+  color: light-dark(var(--color-plum-700), var(--color-white));
 }
 
 .viewport {
   width: 100%;
   container-type: inline-size;
   overflow: hidden;
-  border: 0.625rem solid var(--color-ink-900);
+  border: 0.625rem solid light-dark(var(--color-ink-900), #0a070d);
   border-radius: 1.5rem;
-  background: var(--color-white);
+  background: var(--surface);
 }
 
 .viewport[data-mobile] {
@@ -245,7 +246,7 @@
 .days [aria-pressed="true"],
 .slots [aria-pressed="true"] {
   background: var(--secondary);
-  color: var(--color-white);
+  color: var(--secondary-foreground);
 }
 
 .days [aria-pressed="true"] b {
@@ -297,8 +298,8 @@
   min-height: 3rem;
   padding-inline: 1.25rem;
   border-radius: 999px;
-  background: var(--color-ink-900);
-  color: var(--color-white);
+  background: var(--foreground);
+  color: var(--surface);
   font-weight: 560;
 }
 
@@ -380,11 +381,11 @@
   align-content: center;
   padding: clamp(1.5rem, 3vw, 2.5rem);
   border-radius: 1rem;
-  background: var(--color-plum-200);
+  background: light-dark(var(--color-plum-200), #3b204a);
 }
 
 .store p {
-  color: var(--color-ink-700);
+  color: var(--muted-on-tint);
 }
 
 .sync button,
@@ -394,7 +395,7 @@
   margin-top: 1rem;
   padding-inline: 1.5rem;
   border-radius: 999px;
-  background: var(--color-plum-700);
+  background: var(--action);
   color: var(--color-white);
   font-weight: 560;
   cursor: pointer;
@@ -498,11 +499,11 @@
   bottom: 3rem;
   left: calc(1.5rem - 1px);
   width: 2px;
-  background: var(--color-plum-300);
+  background: light-dark(var(--color-plum-300), #6a4a7d);
 }
 
 .flow ol::after {
-  background: var(--color-plum-700);
+  background: var(--secondary-hover);
   transform: scaleY(var(--done));
   transform-origin: 0 0;
 }
@@ -523,7 +524,7 @@
   height: 3rem;
   border: 2px solid var(--color-plum-400);
   border-radius: 50%;
-  background: var(--color-plum-100);
+  background: light-dark(var(--color-plum-100), #3a2549);
 }
 
 .flow li svg {
@@ -532,14 +533,14 @@
 }
 
 .flow li[data-state="now"] i {
-  border-color: var(--color-plum-700);
-  background: var(--color-white);
+  border-color: var(--secondary-hover);
+  background: var(--surface);
 }
 
 .flow li[data-state="done"] i {
-  border-color: var(--color-plum-700);
-  background: var(--color-plum-700);
-  color: var(--color-white);
+  border-color: var(--secondary-hover);
+  background: var(--secondary-hover);
+  color: var(--secondary-foreground);
 }
 
 .flow li[data-state="done"] svg {
@@ -554,7 +555,7 @@
 }
 
 .flow li span {
-  color: var(--color-ink-700);
+  color: var(--muted-on-tint);
 }
 
 .flow button {
@@ -564,7 +565,7 @@
 
 .flow button[aria-disabled="true"] {
   cursor: progress;
-  background: var(--secondary);
+  background: var(--color-plum-500);
 }
 
 @media (width >= 56rem) {
@@ -639,7 +640,7 @@
 }
 
 .servers [data-on] {
-  background: var(--color-plum-200);
+  background: light-dark(var(--color-plum-200), #4a2b5c);
 }
 
 .cloud label {
@@ -662,7 +663,7 @@
   height: 2rem;
   border: 0;
   border-radius: 50%;
-  background: var(--color-plum-700);
+  background: var(--secondary-hover);
 }
 
 .cloud input::-moz-range-thumb {
@@ -670,7 +671,7 @@
   height: 2rem;
   border: 0;
   border-radius: 50%;
-  background: var(--color-plum-700);
+  background: var(--secondary-hover);
 }
 
 .cloud output {

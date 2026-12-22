@@ -19,6 +19,10 @@
   object-fit: contain;
 }
 
+.ink {
+  filter: var(--ink-filter);
+}
+
 @media (orientation: landscape) and (width >= 56rem) {
   :global([data-matter-ready]) .still {
     display: none;

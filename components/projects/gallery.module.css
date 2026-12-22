@@ -27,7 +27,15 @@
   aspect-ratio: 4 / 3;
   border-radius: 1.25rem;
   position: relative;
-  background: var(--color-plum-200);
+  background: light-dark(var(--color-plum-200), var(--color-plum-500));
+}
+
+/* Las pantallas son claras: en oscuro se atenúan un poco. */
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: light-dark(transparent, rgb(18 14 23 / 0.16));
 }
 
 /* Cada sistema tiene su encuadre: panel que sangra, mapa a sangre completa,
@@ -65,7 +73,7 @@
 }
 
 .corporate-site {
-  background: var(--color-plum-400);
+  background: light-dark(var(--color-plum-400), var(--color-plum-450));
 }
 
 .corporate-site .screen {
@@ -180,19 +188,43 @@
 }
 
 .section[data-horizontal] {
-  --muted-foreground: var(--color-ink-700);
-  --secondary: var(--color-plum-700);
-  --secondary-border-hover: var(--color-plum-400);
+  --muted-foreground: var(--muted-on-tint);
+  --secondary: var(--secondary-hover);
+  --secondary-border-hover: light-dark(var(--color-plum-400), #7d5a91);
 }
 
 .section[data-horizontal] .view {
-  background: var(--color-plum-200);
+  isolation: isolate;
+  background: var(--ground-tint);
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: clip;
   display: flex;
   align-items: center;
+}
+
+/* Capas de fondo que se encienden una sobre otra al avanzar: solo cambia su
+   opacidad y siguen al tema sin recalcular nada. */
+.tint {
+  display: none;
+}
+
+.section[data-horizontal] .tint {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: var(--ground);
+}
+
+.section[data-horizontal] .tint + .tint {
+  background: light-dark(var(--color-plum-100), #21182b);
+}
+
+.section[data-horizontal] .tint + .tint + .tint {
+  background: var(--ground-soft);
 }
 
 .section[data-horizontal] .track {
