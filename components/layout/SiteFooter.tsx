@@ -30,6 +30,7 @@ export function SiteFooter({ footer, nav, query }: { footer: Messages["footer"];
         </div>
         <p className={styles.bottom}>© {new Date().getFullYear()} {SITE_NAME}</p>
       </div>
+      <p aria-hidden="true" data-sign className={styles.sign}>{SITE_NAME}</p>
     </footer>
   );
 }

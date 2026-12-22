@@ -1,5 +1,21 @@
 .footer {
-  padding-block: clamp(3rem, 6vw, 5rem) 2rem;
+  overflow: clip;
+  padding-block: clamp(3rem, 6vw, 5rem) 0;
+}
+
+/* Firma a todo el ancho; el borde de la página la corta por la base. */
+.sign {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  font-size: 14.2vw;
+  font-weight: 560;
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-plum-500);
+  user-select: none;
 }
 
 .top {

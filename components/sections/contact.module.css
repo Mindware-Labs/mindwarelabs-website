@@ -214,6 +214,7 @@
 
 .failed,
 .sent,
+.submit,
 .field input,
 .field textarea {
   scroll-margin-block: 7rem 2rem;
@@ -229,4 +230,17 @@
     width: min(76%, 26rem);
     margin: 0 0 0 -4%;
   }
+}
+
+/* El fondo entra como una tarjeta y se abre hasta los bordes. Es un elemento
+   propio para que la animación no recalcule el formulario. */
+.section::before {
+  content: none;
+}
+
+.ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--background);
 }

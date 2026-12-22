@@ -12,7 +12,7 @@ import styles from "./gallery.module.css";
 export function ProjectsSection({ projects, query }: { projects: ProjectsMessages; query: string }) {
   return (
     <section id="projects" data-gallery data-matter="" aria-labelledby="projects-title" className={`page-root ${styles.section}`}>
-      <div className={styles.view}>
+      <div data-gallery-view className={styles.view}>
         <div data-gallery-track className={styles.track}>
           <div className={styles.intro}>
             <h2 id="projects-title" className="display" data-rise>{projects.heading}</h2>
@@ -23,9 +23,9 @@ export function ProjectsSection({ projects, query }: { projects: ProjectsMessage
               const project = projects.items[slug];
               const { main, mobile } = PROJECT_SCREENS[slug];
               return (
-                <li key={slug} className={styles.item}>
+                <li key={slug} data-gallery-item className={styles.item}>
                   <div className={`${styles.cover} ${styles[slug]}`}>
-                    <Image src={main} alt={project.screens[0]} sizes="(width >= 48rem) 66vw, 180vw" quality={90} className={styles.screen} />
+                    <Image src={main} alt={project.screens[0]} sizes="(width >= 48rem) 66vw, 180vw" quality={90} data-gallery-screen className={styles.screen} />
                     {mobile && <Image src={mobile} alt="" sizes="(width >= 56rem) 16vw, 40vw" quality={90} data-gallery-mobile className={styles.mobile} />}
                   </div>
                   <div className={styles.caption}>

@@ -179,7 +179,14 @@
   padding-block: 0;
 }
 
+.section[data-horizontal] {
+  --muted-foreground: var(--color-ink-700);
+  --secondary: var(--color-plum-700);
+  --secondary-border-hover: var(--color-plum-400);
+}
+
 .section[data-horizontal] .view {
+  background: var(--color-plum-200);
   position: sticky;
   top: 0;
   height: 100svh;

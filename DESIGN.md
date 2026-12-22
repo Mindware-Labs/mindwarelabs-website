@@ -146,6 +146,13 @@ Las secciones usan `.page-root` y `.page-frame`: un marco de unos 1216 px a 1440
 
 **Regla del medio propio.** Dos secciones seguidas no usan el mismo recurso visual ni el mismo fondo.
 
+### Recorrido de la portada
+- **Inmersión:** el hero queda fijo, el cerebro se abre y un portal morado lleva a Servicios. Es la escena principal; ninguna otra compite con ella.
+- **Paneles:** cada servicio sube sobre el anterior con un color propio, y su ejemplo se incorpora al llegar.
+- **Galería:** el fondo pasa de la lavanda de Entrega a la niebla del estudio.
+- **Cinta:** hilos de partículas de lado a lado bajo la presentación del estudio.
+- **Cierre:** el fondo de contacto se abre hasta los bordes y el nombre firma la página a todo el ancho.
+
 ## Elevation & Depth
 
 La página es plana. La profundidad la dan las bandas de color, la nube de partículas y la luz del hero. La sombra se reserva para lo que se puede mover o pulsar: el botón principal, el menú móvil y el tirador de la hoja de cálculo.
@@ -170,7 +177,7 @@ Una línea inferior sobre la banda morada, con etiqueta siempre visible. El foco
 Cabecera fija que se retira al bajar y vuelve al subir. Un punto señala la sección actual.
 
 ### Materia de partículas
-Seis formas de una misma nube: cerebro, enredo, plano, bloques, sistema y símbolo. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en hero, proceso y contacto. En el resto descansa para dejar hablar a los demás medios.
+Siete formas de una misma nube: cerebro, enredo, plano, bloques, sistema, cinta y símbolo. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en hero, proceso, estudio y contacto. En el resto descansa para dejar hablar a los demás medios.
 
 ### Etapas del proceso
 Cada etapa tiene su fondo: morado, blanco, amatista y lavanda. La figura cambia de lado y de tinta al cruzar el borde. La pantalla dibujada en Diseño es la que queda funcionando en Entrega.
