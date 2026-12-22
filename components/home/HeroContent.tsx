@@ -11,16 +11,16 @@ export function HeroContent({ hero }: { hero: Messages["hero"] }) {
           {hero.headline.map((line, i) => (
             <Fragment key={line}>
               {i > 0 ? " " : null}
-              <span className={styles.titleLine}>{line}</span>
+              <span data-leave className={styles.titleLine}>{line}</span>
             </Fragment>
           ))}
         </span>{" "}
-        <span className={styles.titleRest}>{hero.headlineRest}</span>
+        <span data-leave className={styles.titleRest}>{hero.headlineRest}</span>
       </h1>
 
-      <p className={styles.lead}>{hero.lead}</p>
+      <p data-leave className={styles.lead}>{hero.lead}</p>
 
-      <div className={styles.actions}>
+      <div data-leave className={styles.actions}>
         <SinapsisCta label={hero.cta} href="#contact" />
       </div>
     </div>

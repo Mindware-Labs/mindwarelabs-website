@@ -4,6 +4,7 @@
 /* ── Medidas compartidas por la cabecera y el hero ─────────────────────── */
 
 .stage,
+.ground,
 .header {
   /* Unidades de composición: 1 px a 1440 × 900.
      - `--hu-w` sigue al ancho y fija el marco y la escala principal.
@@ -22,22 +23,39 @@
 
 /* ── Escenario ─────────────────────────────────────────────────────────── */
 
-/* Sin contexto de apilamiento propio: la luz (z −1) queda detrás del lienzo
-   compartido de partículas (z 0) y el texto (z 1), delante. */
-.stage {
+/* La luz (z −1) queda detrás del lienzo compartido de partículas (z 0) y el
+   texto (z 1), delante. */
+.dive {
   position: relative;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.ground {
+  position: relative;
+  height: 100%;
   overflow: clip;
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  padding-top: var(--header-h);
   /* Grano: una baldosa de ruido fractal teñida de tinta. El canal alfa sale
      del ruido; la opacidad de la capa decide cuánto se nota. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.11 0 0 0 0 0.14 1 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+.stage {
+  position: relative;
+  z-index: 1;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: var(--header-h);
+}
+
 /* Grano fino para suavizar las bandas de los degradados en 8 bits. */
-.stage::after {
+.ground::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -59,6 +77,13 @@
   top: 0;
   z-index: 10;
   background-color: transparent;
+}
+
+/* Sin JavaScript no hay quien cambie su fondo: se queda arriba. */
+@media (scripting: none) {
+  .header {
+    position: absolute;
+  }
 }
 
 .header[data-solid] {
@@ -316,6 +341,7 @@
 
 @media (orientation: portrait), (width < 35rem), (pointer: fine) and (height <= 34rem) {
   .stage,
+  .ground,
   .header {
     --hu: clamp(0.5px, 0.267vw, 1.2px);
     --hu-w: var(--hu);
@@ -362,6 +388,7 @@
 /* Móvil girado: composición lateral compacta. */
 @media (orientation: landscape) and (width >= 35rem) and (height <= 34rem) and (pointer: coarse) {
   .stage,
+  .ground,
   .header {
     --col-content: 640fr;
     --col-gap: 64fr;
@@ -391,6 +418,7 @@
 /* Móviles girados muy bajos (568 × 320). */
 @media (orientation: landscape) and (width >= 35rem) and (height <= 22.5rem) and (pointer: coarse) {
   .stage,
+  .ground,
   .header {
     --col-gap: 44fr;
     --col-visual: 310fr;
@@ -431,5 +459,59 @@
 @media (width < 24rem) {
   .headerInner {
     gap: 0.75rem;
+  }
+}
+
+/* ── Inmersión ─────────────────────────────────────────────────────────── */
+
+/* El hero queda fijo mientras se atraviesa el cerebro. Servicios sube sobre
+   su última pantalla, cuando el portal ya la cubre. */
+.portal {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .dive::after {
+    content: "";
+    display: block;
+    height: var(--dive-hold);
+  }
+
+  .stage {
+    position: sticky;
+    top: var(--pin-top, 0px);
+  }
+
+  .ground {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .portal {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  .portal i {
+    --size: calc(hypot(100vw, 100lvh) * 1.04);
+    position: absolute;
+    top: calc(50% - var(--size) / 2);
+    left: calc(50% - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--color-plum-300);
+    transform: scale(0);
+    will-change: transform;
+  }
+
+  .portal i:nth-child(2) {
+    background: var(--color-plum-500);
+  }
+
+  .portal i:nth-child(3) {
+    background: var(--color-plum-700);
   }
 }

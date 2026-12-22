@@ -27,7 +27,7 @@ type Bead = { at: Vec; tone: number; size: number };
 type Cloud = { lines: Bead[]; faces: Bead[] };
 
 export const SHAPES = [
-  "brain", "discovery", "design", "development", "delivery", "mark",
+  "brain", "discovery", "design", "development", "delivery", "mark", "wave",
 ] as const;
 export type ShapeName = (typeof SHAPES)[number];
 
@@ -304,6 +304,21 @@ function symbol(image: ImageData | null, pitch: number): Cloud {
   return cloud;
 }
 
+/* Cinta de hilos para Estudio. El shader la ondula (`ribbon`): aquí solo va la
+   posición a lo largo y el hilo al que pertenece cada grano. */
+function wave(light: boolean): Cloud {
+  const reach = light ? 1.15 : 2.7, threads = light ? 26 : 46, gap = light ? 0.0125 : 0.0088;
+  const cloud: Cloud = { lines: [], faces: [] };
+  for (let i = 0; i < threads; i++) {
+    const across = i / (threads - 1);
+    const strong = i % 9 === 0;
+    for (let x = -reach; x < reach; x += gap) (strong ? cloud.lines : cloud.faces).push({
+      at: [x, across, 0], tone: 0.26 + 0.66 * across, size: (light ? 0.0105 : 0.0068) * (strong ? 1.3 : 1),
+    });
+  }
+  return cloud;
+}
+
 export function layerHeight(total: number) {
   return Math.ceil(total / TEXTURE_WIDTH);
 }
@@ -323,7 +338,7 @@ export function buildShape(index: number, total: number, nodes: number, keep: Ke
     return items;
   };
   const drawn = Array.from({ length: total }, (_, i) => i).filter(keep);
-  const weave = (pitch: number) => name === "discovery" ? tangle(pitch) : name === "mark" ? symbol(mark, pitch * 1.25) : solid(CATALOG[name]!(), pitch);
+  const weave = (pitch: number) => name === "discovery" ? tangle(pitch) : name === "mark" ? symbol(mark, pitch * 1.25) : name === "wave" ? wave(light) : solid(CATALOG[name]!(), pitch);
   let pitch = light ? 0.0195 : 0.0128;
   let cloud = weave(pitch);
   while (cloud.lines.length + cloud.faces.length > drawn.length) cloud = weave((pitch *= 1.08));

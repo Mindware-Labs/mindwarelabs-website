@@ -71,10 +71,21 @@ export const particlesVertex = `
   uniform float uGrain;
   uniform vec3 uBurst;
   uniform mat4 uFormView;
+  uniform float uDive;
   attribute vec4 aArrival;
   attribute vec4 aData;
   ${particleVaryings}
   ${lighting}
+
+  /* Cinta: cada hilo guarda su posición a lo largo y su lugar en el haz. */
+  vec3 ribbon(vec3 thread) {
+    float x = thread.x, across = thread.y - 0.5;
+    float t = uTime * 0.32;
+    float turn = x * 0.95 + t * 0.7 + 0.5;
+    float body = 0.2 + 0.46 * (0.5 + 0.5 * sin(x * 0.8 - t * 0.5));
+    float y = 0.2 * sin(x * 1.35 + t) + 0.08 * sin(x * 2.9 - t * 1.3 + across * 2.0);
+    return vec3(x, y + across * body * cos(turn), across * body * sin(turn) * 1.3 + 0.12 * cos(x * 1.7 + t));
+  }
 
   /* Punto de una forma: posición, tono y grano. */
   void formAt(float index, out vec3 spot, out float tone, out float grain) {
@@ -83,6 +94,7 @@ export const particlesVertex = `
     spot = place.xyz;
     tone = place.w;
     grain = texelFetch(uGrains, cell, 0).r;
+    if (cell.z == 6) spot = ribbon(spot);
   }
 
   void main() {
@@ -136,7 +148,20 @@ export const particlesVertex = `
     float formTone = mix(toneA, toneB, go);
     float formGrain = mix(grainA, grainB, go);
 
+    /* Inmersión: la nube se abre desde su centro y viene hacia la cámara. */
+    float near = 1.0;
+    if (uDive > 0.0) {
+      vec3 ray = view.xyz - vec3(0.05, 0.046, -3.25);
+      float open = uDive * uDive * (0.7 + 0.9 * fract(seed * 17.3));
+      float spin = open * 1.1;
+      ray.xy = mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * ray.xy;
+      view.xyz = vec3(0.05, 0.046, -3.25) + ray * (1.0 + open * 3.4);
+      view.z += uDive * 0.5 + open * 2.6;
+      near = min(5.0, 3.25 / max(0.2, -view.z));
+    }
+
     vec4 clip = projectionMatrix * view;
+    float passing = uDive > 0.0 ? smoothstep(0.25, 0.9, -view.z) : 1.0;
     view = mix(view, still, step(0.999, brain));
     float depth = depthAt(view.z);
     /* El tronco se recoge hacia el centro y necesita luz propia. */
@@ -184,23 +209,23 @@ export const particlesVertex = `
     float scale = 1.0 + excited * mix(0.10, 0.20, node) + glint * 0.30 + lens * 0.21;
     /* El recuadro mide 1,543 unidades de alto a la distancia de la forma. */
     float formSize = formGrain / 1.543 * (1.0 + lens * 0.25 + wave * 0.5);
-    float size = uHeight * mix(formSize, min(0.0098, base * scale) * mix(1.0, uGrain, 0.7), brain);
+    float size = uHeight * mix(formSize, min(0.0098, base * scale) * mix(1.0, uGrain, 0.7), brain) * near;
 
     /* Los granos menores que un píxel conservan su área al moverse.
        Un margen de un píxel deja sitio al borde suavizado del disco. */
     vDiameter = max(size, 1.15);
     float coverage = (size * size) / (vDiameter * vDiameter);
     float cover = mix(1.0, presence * mix(0.53, 1.24, node) * (1.0 + glow * 0.18), brain);
-    vAlpha = min(1.0, coverage * cover) * uFade;
+    vAlpha = min(1.0, coverage * cover) * uFade * passing;
     /* Solo los nodos proyectan halo. Se contrae en la cara oculta para
        evitar tanto la acumulación de tinta como el sobredibujado. */
     float recess = 1.0 - exposure;
     vHalo = node * presence * (0.062 + 0.44 * recess * recess + 0.045 * (1.0 - lit) + glow * 0.18);
-    vHalo *= brain * uFade;
+    vHalo *= brain * uFade * passing * (1.0 - smoothstep(0.0, 0.3, uDive));
     vFlash *= mix(0.55, 1.0, brain);
     vSpread = vDiameter + 1.4 + node * uHeight * (0.022 + 0.004 * glow) * smoothstep(0.0, 0.55, presence) * brain;
     gl_PointSize = vSpread;
-    gl_Position = uFade < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : clip;
+    gl_Position = uFade * passing < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : clip;
   }
 `;
 
@@ -214,6 +239,8 @@ const nightBands = `
 export const particlesFragment = `
   /* Hasta dos franjas de pantalla con fondo oscuro, en píxeles del lienzo. */
   uniform vec4 uNight;
+  /* Portal del hero: centro y radio. */
+  uniform vec3 uPortal;
   ${particleVaryings}
   ${nightBands}
 
@@ -226,7 +253,7 @@ export const particlesFragment = `
     float alpha = ink + halo * (1.0 - ink);
     if (alpha < 0.004) discard;
     /* Sobre morado la tinta se vuelve luz, justo en el borde de la sección. */
-    float night = nightAt(gl_FragCoord.y);
+    float night = max(nightAt(gl_FragCoord.y), step(distance(gl_FragCoord.xy, uPortal.xy), uPortal.z));
     vec3 base = mix(vInk, mix(vec3(0.66, 0.43, 0.8), vec3(0.985, 0.94, 1.0), smoothstep(0.1, 0.85, vTone)), night);
     vec3 haze = mix(base, vec3(0.75, 0.48, 0.97), 0.3);
     if (ink == 0.0) {

@@ -18,22 +18,24 @@ export function Services({ services, demos, lang }: { services: LandingMessages[
   };
   return (
     <section id="services" data-matter="" aria-labelledby="services-title" className={`page-root ${styles.section}`}>
-      <div className={`page-frame ${styles.intro}`}>
-        <h2 id="services-title" className="display" data-rise>{services.heading}</h2>
-        <p className="lead">{services.intro}</p>
+      <div data-night="dive" className={`night ${styles.intro}`}>
+        <div className="page-frame">
+          <h2 id="services-title" data-rise>{services.heading}</h2>
+          <p className="lead">{services.intro}</p>
+        </div>
       </div>
-      <ul>
+      <ul data-stack>
         {services.items.map(({ id, title, text, symptom }) => (
           <li key={id} data-night={id === "data" ? "" : undefined} className={`${styles.service} ${styles[id]} ${id === "data" ? "night" : ""}`}>
             <div className={`page-frame ${styles.layout}`}>
               <div className={styles.text}>
-                <h3>{title}</h3>
+                <h3 data-rise>{title}</h3>
                 <div>
                   <p className={styles.summary}>{text}</p>
                   <p className={styles.symptom}><b>{services.symptom}</b> {symptom}</p>
                 </div>
               </div>
-              {pieces[id]}
+              <div data-piece className={styles.piece}>{pieces[id]}</div>
             </div>
           </li>
         ))}

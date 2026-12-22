@@ -1,20 +1,84 @@
+/* El fondo oscuro es el del portal: asoma cuando un panel se retira. */
 .section {
-  padding-top: clamp(5rem, 10vw, 9rem);
+  margin-top: calc(min(var(--dive-hold), 100svh) * -1);
 }
 
 .intro {
   display: grid;
-  gap: 1.5rem;
-  padding-bottom: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+  padding-block: clamp(6rem, 14vw, 10rem);
+  text-align: center;
+}
+
+.intro h2 {
+  font-size: clamp(3rem, 1rem + 9.6vw, 11.5rem);
+  font-weight: 540;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+
+.intro p {
+  max-width: 48ch;
+  margin: clamp(1.5rem, 3vw, 2.5rem) auto 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .intro {
+    min-height: 100svh;
+  }
+
+  /* El portal hace de fondo hasta que el hero deja de estar fijo. */
+  .intro::before {
+    content: none;
+  }
+}
+
+.section > ul {
+  position: relative;
+  z-index: 1;
+  background: var(--color-plum-700);
 }
 
 .service {
+  --background: var(--color-white);
   position: relative;
-  padding-block: clamp(3.5rem, 8vw, 7.5rem);
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(4rem, 8vw, 7rem);
+  border-radius: clamp(1.75rem, 3.4vw, 3rem) clamp(1.75rem, 3.4vw, 3rem) 0 0;
+  background: var(--background);
+}
+
+/* Cada panel sube sobre el anterior, que se queda y retrocede. */
+.section > ul[data-stacked] .service {
+  position: sticky;
+  top: var(--stick, 0px);
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  will-change: transform;
+}
+
+/* Sin apilar, el siguiente se monta sobre el borde del anterior. */
+.section > ul:not([data-stacked]) .service + .service {
+  margin-top: -2.5rem;
+}
+
+.section > ul:not([data-stacked]) .service:not(:last-child) {
+  padding-bottom: calc(clamp(4rem, 8vw, 7rem) + 2.5rem);
 }
 
 .software {
-  padding-top: 0;
+  --background: var(--color-plum-50);
+}
+
+.devices {
+  --background: var(--color-plum-300);
+  --muted-foreground: var(--color-ink-800);
+}
+
+.piece {
+  min-width: 0;
 }
 
 .layout {
@@ -51,9 +115,8 @@
   color: var(--foreground);
 }
 
-/* La automatización ocupa una franja propia de lado a lado. */
 .automation {
-  background: var(--color-plum-200);
+  --background: var(--color-plum-200);
 }
 
 .automation .symptom {

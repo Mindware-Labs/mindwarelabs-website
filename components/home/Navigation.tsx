@@ -4,10 +4,11 @@ import { Menu } from "lucide-react";
 import { type CSSProperties, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Messages } from "@/lib/translations";
+import { diveSpan, pageTop, PORTAL } from "@/components/motion/scenes";
 import styles from "./navigation.module.css";
 
 type Span = { id: string; top: number; bottom: number };
-type Layout = { height: number; nights: Span[]; sections: Span[] };
+type Layout = { height: number; nights: Span[]; sections: Span[]; clear: number };
 
 /* Una sola lista de enlaces para escritorio y móvil. Señala la sección que se
    está leyendo y ajusta la cabecera a la dirección y al fondo de la página. */
@@ -23,10 +24,11 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
     const header = navRef.current?.closest("header");
     if (!header) return;
     const { scrollY, innerHeight } = window;
-    const { height, nights, sections } = layout;
+    const { height, nights, sections, clear } = layout;
     const under = ({ top, bottom }: Span, y: number) => top <= scrollY + y && bottom > scrollY + y;
-    const hidden = down && !open && scrollY > innerHeight * 0.5;
-    const solid = scrollY > 24;
+    /* Durante la inmersión del hero la cabecera deja ver la escena. */
+    const hidden = down && !open && scrollY > innerHeight * (clear ? 0.08 : 0.5);
+    const solid = scrollY > Math.max(24, clear);
     const tone = nights.some((span) => under(span, height / 2)) ? "night" : "day";
     /* Escribir solo al cambiar: una variable en `html` recalcula toda la página. */
     const look = `${solid} ${hidden} ${tone} ${height}`;
@@ -48,12 +50,17 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
     let layout: Layout | null = null;
     const measure = (): Layout => {
       const spans = (selector: string) => Array.from(document.querySelectorAll(selector), (element) => {
-        const box = element.getBoundingClientRect();
-        return { id: element.id, top: box.top + window.scrollY, bottom: box.bottom + window.scrollY };
+        const top = pageTop(element);
+        return { id: element.id, top, bottom: top + element.getBoundingClientRect().height };
       });
+      const nights = spans("[data-night]");
+      /* El portal del hero oscurece la pantalla antes de llegar a Servicios. */
+      const dive = diveSpan();
+      if (dive && dive.hold > 1) nights.push({ id: "", top: dive.start + dive.hold * PORTAL.to, bottom: dive.start + dive.hold });
       return {
         height: navRef.current?.closest("header")?.offsetHeight ?? 0,
-        nights: spans("[data-night]"),
+        nights,
+        clear: dive && dive.hold > 1 ? dive.start + dive.hold : 0,
         sections: spans("main > section[id]"),
       };
     };

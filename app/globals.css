@@ -68,6 +68,17 @@
   --selection-foreground: var(--color-ink-900);
 }
 
+/* Recorrido fijo del hero antes de Servicios. Lo usan ambas secciones. */
+:root {
+  --dive-hold: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :root {
+    --dive-hold: 150svh;
+  }
+}
+
 /* Portada: grafito para la lectura sobre blanco. La acción, el foco
    y la selección usan los roles comunes. */
 .home-hero {

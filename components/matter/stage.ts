@@ -5,6 +5,7 @@ import {
 import { writePulse } from "@/components/home/brain/brain-geometry";
 import { particlesFragment, particlesVertex, shadowFragment, shadowVertex } from "@/components/home/brain/brain-shaders";
 import { layerHeight, SHAPES, type ShapeName, TEXTURE_WIDTH } from "./shapes";
+import { diveSpan, pageTop, portalAt } from "@/components/motion/scenes";
 import type { WorkerReply, WorkerRequest } from "./worker";
 
 /* Escenario único de partículas.
@@ -116,6 +117,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     uPlace: { value: place }, uGrains: { value: grains }, uForms: { value: new Vector2(0, 0) },
     uMix: { value: 0 }, uFade: { value: 1 }, uGrain: { value: light ? 1.55 : 1 },
     uBurst: { value: new Vector3(0, 0, 9) }, uFormView: { value: new Matrix4() }, uNight: night,
+    uDive: { value: 0 }, uPortal: { value: new Vector3(0, 0, 0) },
   };
   const material = new ShaderMaterial({ uniforms, vertexShader: particlesVertex, fragmentShader: particlesFragment, transparent: true, depthWrite: false, depthTest: false });
   const cloud = new Points(geometry, material);
@@ -132,6 +134,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
   let width = 1, height = 1, ratio = 1, quality = 1, stacked = false;
   let anchors: Anchor[] = [];
   let bands: [number, number][] = [];
+  let dive: { start: number; hold: number } | null = null;
   const measure = () => {
     width = window.innerWidth;
     height = canvas.clientHeight || window.innerHeight;
@@ -140,22 +143,27 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     const { scrollX, scrollY } = window;
+    const scene = diveSpan();
+    dive = scene && scene.hold > 1 ? { start: scene.start, hold: scene.hold } : null;
+    /* Con el hero fijo, medir como si la página estuviera al principio. */
+    const pinned = scene ? scene.pinned.getBoundingClientRect().top + scrollY - pageTop(scene.pinned.parentElement!) : 0;
     anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-matter]"), (element) => {
       const box = element.getBoundingClientRect();
       const name = element.dataset.matter as ShapeName | "";
       const size = Math.min(box.width, box.height);
+      const shift = scene?.pinned.contains(element) ? scrollY - pinned : scrollY;
       return {
         element,
         shape: name ? SHAPES.indexOf(name) : -1,
         size,
         left: box.left + scrollX + (box.width - size) / 2,
-        top: box.top + scrollY + (box.height - size) / 2,
-        middle: box.top + scrollY + box.height / 2,
+        top: box.top + shift + (box.height - size) / 2,
+        middle: box.top + shift + box.height / 2,
       };
     }).filter(({ size }) => size > 0).sort((a, b) => a.middle - b.middle);
-    bands = Array.from(document.querySelectorAll("[data-night]"), (element) => {
-      const box = element.getBoundingClientRect();
-      return [box.top + scrollY, box.bottom + scrollY] as [number, number];
+    bands = Array.from(document.querySelectorAll("[data-night]:not([data-night=dive])"), (element) => {
+      const top = pageTop(element);
+      return [top, top + element.getBoundingClientRect().height] as [number, number];
     }).reduce<[number, number][]>((joined, band) => {
       const previous = joined.at(-1);
       if (previous && band[0] - previous[1] < 2) previous[1] = band[1];
@@ -169,6 +177,19 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
   const locate = () => {
     const y = window.scrollY;
     const focus = y + height / 2;
+    /* Inmersión: el cerebro va al centro, se abre y la cámara lo atraviesa. */
+    if (dive && y < dive.start + dive.hold + height * 0.7) {
+      const brain = anchors[0];
+      const depth = Math.min(1, Math.max(0, (y - dive.start) / dive.hold));
+      const center = ramp(0, 0.34, depth);
+      const top = brain.top - Math.min(y, dive.start);
+      return {
+        live: depth < 0.5 ? brain.element : null, from: 0, to: 0, mix: 0, dive: depth,
+        left: lerp(brain.left, (width - brain.size) / 2, center), top: lerp(top, (window.innerHeight - brain.size) / 2, center),
+        /* Queda un polvo tenue tras el título de Servicios. */
+        size: brain.size, fade: (1 - 0.62 * ramp(0.66, 0.98, depth)) * (1 - ramp(0.1, 0.65, (y - dive.start - dive.hold) / height)),
+      };
+    }
     let i = 0;
     while (i < anchors.length - 1 && anchors[i + 1].middle <= focus) i++;
     const a = anchors[i];
@@ -179,7 +200,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
       const near = a.shape < 0 ? 1 - u : u;
       const span = Math.abs(b.middle - a.middle) / height;
       const fade = solid.shape < 0 ? 0 : 1 - ramp(0.45, 0.85, near * span);
-      return { live: fade > 0.5 ? solid.element : null, from: solid.shape, to: solid.shape, mix: 0, left: solid.left, top: solid.top - y, size: solid.size, fade };
+      return { live: fade > 0.5 ? solid.element : null, from: solid.shape, to: solid.shape, mix: 0, dive: 0, left: solid.left, top: solid.top - y, size: solid.size, fade };
     }
     if (calm) u = u < 0.5 ? 0 : 1;
     /* En columna hay texto entre dos recuadros: la nube se deshace en el
@@ -190,7 +211,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     const mix = stacked ? ramp(0.3, 0.7, u) : ramp(0.2, 0.8, u);
     return {
       live: u < 0.36 ? a.element : u > 0.64 ? b.element : null,
-      from: a.shape, to: b.shape, mix,
+      from: a.shape, to: b.shape, mix, dive: 0,
       left: lerp(a.left, b.left, stacked ? travel : ramp(0.26, 0.74, u)),
       top: lerp(a.top, b.top, travel) - y,
       size: lerp(a.size, b.size, stacked ? travel : ramp(0.1, 0.9, u)),
@@ -319,7 +340,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     group.position.set(POSE.x + x * 0.022, POSE.y + lift, 0);
     shadow.position.x = POSE.x + x * 0.03;
     shadow.scale.setScalar(1 + lift * 3);
-    shadowUniforms.uStrength.value = SHADOW.strength * (1 - lift * 9) * view.fade * ramp(0.55, 1, view.from === 0 || view.to === 0 ? brainShare : 0);
+    shadowUniforms.uStrength.value = SHADOW.strength * (1 - lift * 9) * view.fade * (1 - ramp(0, 0.12, view.dive)) * ramp(0.55, 1, view.from === 0 || view.to === 0 ? brainShare : 0);
     shadow.visible = brainShare > 0.5;
 
     tilt.set(y * 0.2 + Math.sin(drift * 0.5) * 0.018, x * 0.34 + Math.sin(drift * 0.33) * 0.05, 0);
@@ -357,6 +378,9 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     uniforms.uForms.value.set(view.from, view.to);
     uniforms.uMix.value = view.mix;
     uniforms.uFade.value = view.fade;
+    uniforms.uDive.value = view.dive;
+    /* Mismo círculo que el segundo aro del portal: dentro, el grano es luz. */
+    uniforms.uPortal.value.set(width / 2 * ratio, (height - window.innerHeight / 2) * ratio, portalAt(view.dive, 0.035) * Math.hypot(width, height) * 0.52 * ratio);
     const scroll = window.scrollY;
     const [first, second] = bands.filter(([top, bottom]) => top - scroll < height && bottom - scroll > 0)
       .map(([top, bottom]) => [(height - (bottom - scroll)) * ratio, (height - (top - scroll)) * ratio]);
