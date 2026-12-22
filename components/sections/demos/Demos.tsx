@@ -136,7 +136,7 @@ export function FlowDemo({ text }: { text: DemoMessages["flow"] }) {
           </li>
         ))}
       </ol>
-      <button type="button" disabled={running} onClick={() => setStep(0)}>{running ? text.running : text.run}</button>
+      <button type="button" aria-disabled={running} onClick={() => { if (!running) setStep(0); }}>{running ? text.running : text.run}</button>
     </div>
   );
 }

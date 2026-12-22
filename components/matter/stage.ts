@@ -180,16 +180,17 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
       return { from: solid.shape, to: solid.shape, mix: 0, left: solid.left, top: solid.top - y, size: solid.size, fade: solid.shape < 0 ? 0 : 1 - ramp(0.45, 0.85, near * span) };
     }
     if (calm) u = u < 0.5 ? 0 : 1;
-    /* En columna, el texto pasa entre dos recuadros: la nube cruza rápido y
-       tenue. A lo ancho, el tramo lineal la mantiene quieta en pantalla. */
-    const travel = stacked ? ramp(0.32, 0.68, u) : u;
+    /* En columna hay texto entre dos recuadros: la nube se deshace en el
+       primero y se rehace en el segundo, sin cruzarlo. A lo ancho, el tramo
+       lineal la mantiene quieta en pantalla. */
+    const travel = stacked ? Number(u >= 0.5) : u;
     const mix = stacked ? ramp(0.3, 0.7, u) : ramp(0.2, 0.8, u);
     return {
       from: a.shape, to: b.shape, mix,
       left: lerp(a.left, b.left, stacked ? travel : ramp(0.1, 0.9, u)),
       top: lerp(a.top, b.top, travel) - y,
-      size: lerp(a.size, b.size, ramp(0.1, 0.9, u)),
-      fade: stacked ? 1 - 0.86 * Math.sin(Math.PI * mix) : 1,
+      size: lerp(a.size, b.size, stacked ? travel : ramp(0.1, 0.9, u)),
+      fade: stacked ? 1 - ramp(0.24, 0.46, u) + ramp(0.54, 0.76, u) : 1,
     };
   };
 

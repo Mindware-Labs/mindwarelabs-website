@@ -68,6 +68,15 @@
   border-radius: clamp(0.5rem, 1.2vw, 1.25rem);
 }
 
+/* En un teléfono se amplía la esquina principal para que se pueda leer. */
+@media (width < 48rem) {
+  .screen {
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+}
+
 .panel {
   overflow: hidden;
   border-radius: 1.25rem;

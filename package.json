@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/hero.test.mjs tests/projects.test.mjs"
+    "test": "node --test tests/hero.test.mjs tests/projects.test.mjs tests/landing.test.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

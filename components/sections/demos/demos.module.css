@@ -548,7 +548,7 @@
   margin-top: 2.5rem;
 }
 
-.flow button:disabled {
+.flow button[aria-disabled="true"] {
   cursor: progress;
   background: var(--secondary);
 }

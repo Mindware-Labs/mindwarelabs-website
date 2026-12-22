@@ -30,8 +30,8 @@ export function ProjectDetail({ slug, projects, query }: {
         </header>
 
         <figure className={styles.figure}>
-          <Image src={main} alt={project.screens[0]} sizes="(width >= 90rem) 76rem, 92vw" quality={90} loading="eager" fetchPriority="high" className={styles.screen} />
-          <figcaption>{projects.screensNote}</figcaption>
+          <Image src={main} alt={project.screens[0]} sizes="(width >= 90rem) 76rem, (width >= 48rem) 92vw, 160vw" quality={90} loading="eager" fetchPriority="high" className={styles.screen} />
+          <figcaption>{projects.screensNote}{slug === "property-portal" && ` ${projects.mapNote}`}</figcaption>
         </figure>
 
         <section className={styles.block}>
@@ -40,7 +40,7 @@ export function ProjectDetail({ slug, projects, query }: {
         </section>
 
         <figure className={styles.figure}>
-          <Image src={second} alt={project.screens[1]} sizes="(width >= 90rem) 76rem, 92vw" quality={90} className={styles.screen} />
+          <Image src={second} alt={project.screens[1]} sizes="(width >= 90rem) 76rem, (width >= 48rem) 92vw, 160vw" quality={90} className={styles.screen} />
         </figure>
 
         <figure className={styles.figure}>

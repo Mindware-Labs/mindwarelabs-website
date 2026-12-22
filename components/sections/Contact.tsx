@@ -1,3 +1,4 @@
+import { Still } from "@/components/matter/Still";
 import type { LandingMessages } from "@/lib/landing";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { ContactForm } from "./ContactForm";
@@ -14,7 +15,7 @@ export function Contact({ contact, query }: { contact: LandingMessages["contact"
             {contact.emailLabel}
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </p>
-          <div aria-hidden="true" data-matter="mark" className={styles.object} />
+          <div aria-hidden="true" data-matter="mark" className={styles.object}><Still shape="mark" /></div>
         </div>
         <ContactForm contact={contact} query={query} />
       </div>

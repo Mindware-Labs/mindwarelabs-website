@@ -1,3 +1,4 @@
+import { Still } from "@/components/matter/Still";
 import type { LandingMessages } from "@/lib/landing";
 import styles from "./process.module.css";
 
@@ -10,7 +11,7 @@ export function Process({ process }: { process: LandingMessages["process"] }) {
           <p className="lead">{process.intro}</p>
         </div>
         {/* El enredo inicial se ve aquí y pasa a la primera etapa. */}
-        <div aria-hidden="true" data-matter="discovery" className={styles.tangle} />
+        <div aria-hidden="true" data-matter="discovery" className={styles.tangle}><Still shape="discovery" /></div>
       </div>
       <div data-steps>
         <div aria-hidden="true" data-steps-rail className={styles.rail}>
@@ -24,7 +25,7 @@ export function Process({ process }: { process: LandingMessages["process"] }) {
         <ol className="page-frame">
           {process.items.map(({ shape, title, text, result }) => (
             <li key={shape} data-step className={styles.step}>
-              <div aria-hidden="true" data-matter={shape} className={styles.object} />
+              <div aria-hidden="true" data-matter={shape} className={styles.object}><Still shape={shape} /></div>
               <div className={styles.text}>
                 <h3>{title}</h3>
                 <p className={styles.summary}>{text}</p>

@@ -34,6 +34,7 @@ export type ProjectsMessages = {
   next: string;
   diagramNote: string;
   screensNote: string;
+  mapNote: string;
   items: Record<ProjectSlug, Project>;
 };
 
@@ -48,7 +49,8 @@ export const projects: Record<Lang, ProjectsMessages> = {
     stack: "Tecnología",
     next: "Siguiente proyecto",
     diagramNote: "Esquema del funcionamiento. No es una captura del sistema.",
-    screensNote: "Interfaz del sistema con datos de muestra. El nombre, los colores y, en su caso, el mapa se cambiaron para proteger al cliente.",
+    screensNote: "Interfaz del sistema con datos de muestra. El nombre y los colores se cambiaron para proteger al cliente.",
+    mapNote: "El mapa es ficticio.",
     items: {
       "quality-operations": {
         screens: ["Tablero con casos vencidos, por vencer y abiertos, evolución de treinta días, cumplimiento de plazo y carga por responsable.", "Detalle de un caso con su clasificación, el mensaje del cliente y el plazo de resolución."],
@@ -148,7 +150,8 @@ export const projects: Record<Lang, ProjectsMessages> = {
     stack: "Technology",
     next: "Next project",
     diagramNote: "Diagram of how it works. Not a screenshot of the system.",
-    screensNote: "The system interface with sample data. The name, colors and, where shown, the map were changed to protect the client.",
+    screensNote: "The system interface with sample data. The name and colors were changed to protect the client.",
+    mapNote: "The map is fictional.",
     items: {
       "quality-operations": {
         screens: ["Dashboard with overdue, due soon and open cases, a thirty-day trend, deadline compliance and workload per person.", "Case detail with its classification, the customer message and the resolution deadline."],

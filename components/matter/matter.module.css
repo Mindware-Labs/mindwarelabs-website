@@ -12,3 +12,13 @@
 :global([data-matter-ready]) .canvas {
   visibility: visible;
 }
+
+.still {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+:global([data-matter-ready]) .still {
+  display: none;
+}
