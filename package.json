@@ -7,10 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/hero.test.mjs"
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@react-three/fiber": "^9.8.2",
     "lucide-react": "^1.8.0",
     "next": "16.5.3",
     "react": "19.2.4",

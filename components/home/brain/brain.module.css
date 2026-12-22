@@ -89,7 +89,7 @@
     --plane: 4;
     --orbit: translate(10%, 5%) rotate(14deg) scale(1.19);
     /* El núcleo anticipa la luz del impulso de apertura del shader. */
-    background: radial-gradient(ellipse 26% 22% at 36% 44%, #7a05ff, var(--secondary));
+    background: radial-gradient(ellipse 26% 22% at 36% 44%, #9929db, var(--secondary));
   }
 
   /* En la composición apilada, la escena ya ocupa casi todo el ancho
@@ -153,12 +153,23 @@
   pointer-events: none;
 }
 
+/* `fill` se mide contra su padre directo, que aquí es `picture`. */
+.posterLayer picture {
+  position: absolute;
+  inset: 0;
+}
+
 .poster {
   object-fit: contain;
 }
 
 .canvas {
+  inset: auto;
   visibility: hidden;
+}
+
+.canvas > canvas {
+  display: block;
 }
 
 .canvas[data-ready] {

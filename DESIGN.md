@@ -42,7 +42,7 @@ La portada presenta el estudio de ingeniería de software a responsables de nego
 
 ## Ejecución y revisión
 
-El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Tailwind CSS 4, CSS Modules, Three.js y React Three Fiber. El mínimo de Next.js es Node.js 20.9. Para reproducir la validación se usaron Node.js 24.19 y npm 11.17.
+El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Tailwind CSS 4, CSS Modules y Three.js. El mínimo de Next.js es Node.js 20.9. Para reproducir la validación se usaron Node.js 24.19 y npm 11.17.
 
 | Paso | Comando | Resultado |
 |---|---|---|
@@ -51,7 +51,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Diez pruebas de integración con Node.js |
+| Probar con el servidor activo | `npm test` | Diez pruebas de integración y cuatro de la lógica del cerebro. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -150,21 +150,35 @@ Las cuatro opciones de navegación acompañan los cuatro primeros pasos del text
 
 ### Cerebro de partículas
 
-El modelo contiene 8625 centros XYZ en `Float32`, ocho granos por centro y 720 partículas del tronco. En total se dibujan 78 345 partículas. Se calculan normales y exposición local para diferenciar crestas y surcos. La luz principal llega desde arriba a la izquierda. El grano fino es translúcido y los nodos reciben un reflejo blanco y un rebote de luz. El sombreado se calcula en el shader, con borde suavizado por disco y dos muestras por eje en el lienzo.
+La pieza se dibuja como un grabado de puntos: en sombra y dentro de los surcos el grano es más grande y oscuro; en las crestas iluminadas se afina y deja ver el fondo. El modelo contiene 13 807 muestras de la corteza y el shader reparte diez granos alrededor de cada una, 138 070 en total. Algunas crestas llevan neuronas, esferas con reflejo y halo propios.
 
-El pulso sigue la red de vecinos según distancia, normal y relieve. Una lente amplía la zona bajo el puntero, un resorte amortigua la inclinación y cada clic inicia un impulso local. La sombra ajusta su tamaño y opacidad según la altura de la pieza.
+La tinta usa los tonos de la página. El fondo del surco queda entre Morado y Amatista, como el botón principal, y sube por Orquídea hasta Ciruela 300 en las crestas. No oscurecer los surcos por debajo de Morado: a tamaño real se leen casi negros y se separan del resto de la portada. Los impulsos son una versión más viva del mismo morado.
+
+La superficie se esculpe fuera de línea en [scripts/brain/build.mjs](scripts/brain/build.mjs) a partir de los 8625 vértices originales. Un cierre morfológico da una superficie continua. Los surcos trazados a mano (Silvio, central, temporales) sirven de semilla a un patrón de activación e inhibición que completa los giros, y el cerebelo recibe láminas finas. Al final se descartan las muestras que no asoman en ninguna pose permitida.
+
+Cada fotograma tiene dos pasadas. La primera escribe solo profundidad con un disco inclinado por muestra, de modo que los lóbulos se ocultan entre sí desde cualquier ángulo. La segunda dibuja el grano. La luz principal llega desde arriba a la izquierda y acompaña al puntero hasta unos 20°, lo que hace correr el brillo por los giros.
+
+El impulso avanza por el camino más corto sobre la corteza: corre por las crestas y se frena en los surcos. El recorrido se calcula en un worker y solo se suben a la GPU unos 56 KB por impulso. Una lente amplía la zona bajo el puntero, un resorte amortigua la inclinación y cada clic inicia un impulso local. La sombra ajusta su tamaño y opacidad según la altura de la pieza.
+
+**Nitidez.** El lienzo se ajusta a la rejilla de píxeles físicos y su resolución es siempre un múltiplo exacto de ella: dos muestras por píxel por debajo de densidad 1,5 y una a partir de ahí, con un máximo de densidad 2. Así el navegador no lo remuestrea. Los surcos se llenan de tinta y las crestas quedan limpias, porque a densidad 1 el contraste entre ambos define la forma más que el grano. Si la media baja de 45 fps en dos tramos seguidos de 45 fotogramas, la resolución pasa al 75 % y después al 58 %.
 
 | Archivo en `public/media/hero` | Función | Bytes |
 |---|---|---:|
-| `brain-poster.webp` | Original del primer fotograma, de 1280 × 1280 con transparencia. Solo se descarga sin soporte AVIF | 854 122 |
-| `brain-poster-1280.avif` | Póster para escritorio y tableta | 533 593 |
-| `brain-poster-800.avif` | Póster para móvil vertical y apaisado | 228 251 |
-| `brain-depth.webp` | Máscara de cuatro cuadrantes para la formación | 74 052 |
-| `brain-points.bin` | Coordenadas del modelo para la escena interactiva | 103 500 |
+| `brain-poster.webp` | Primer fotograma, de 1280 × 1280 con transparencia. Solo se descarga sin soporte AVIF | 599 712 |
+| `brain-poster-1280.avif` | Póster para escritorio y tableta | 463 064 |
+| `brain-poster-960.avif` | Póster para móvil vertical y apaisado | 208 221 |
+| `brain-depth.webp` | Máscara de cuatro cuadrantes para la formación | 52 474 |
+| `brain-surface.bin` | Superficie esculpida, diez bytes por muestra | 138 070 |
 
-Cada visita descarga un solo póster, elegido con `picture`. Tiene prioridad alta y permanece visible hasta que la escena haya dibujado su primer fotograma. La escena 3D se solicita después de la entrada con puntero fino, capacidad de hover, pestaña visible, cerebro en pantalla, movimiento permitido y WebGL 2 disponible. Al salir de pantalla o cambiar de pestaña, el lienzo pasa a renderizar bajo demanda. La versión táctil, el movimiento reducido y la falta o pérdida de WebGL conservan el póster.
+Cada visita descarga un solo póster, elegido con `picture`. Tiene prioridad alta y permanece visible hasta que la escena haya dibujado su primer fotograma. La escena 3D se solicita después de la entrada con puntero fino, capacidad de hover, pestaña visible, cerebro en pantalla, movimiento permitido y WebGL 2 disponible. Al salir de pantalla o cambiar de pestaña, el lienzo pasa a renderizar bajo demanda. La versión táctil, el movimiento reducido y la falta o pérdida de WebGL o del worker conservan el póster.
 
-**Mantenimiento.** Si cambian la pose, la luz o el impulso de arranque, volver a capturar el primer fotograma transparente con la misma cámara y comparar el relevo en escritorio. Si cambia la geometría o su proyección, regenerar también los cuadrantes de profundidad de atrás hacia delante. Los cortes de referencia en el eje Z de vista son −3,5, −3,22 y −3. Generar las dos versiones AVIF desde el WebP original, con calidad 70 y croma 4:4:4. Conservar juntos el modelo, los pósteres y la máscara.
+**Mantenimiento.** Para cambiar la forma, editar `build.mjs` y ejecutar `node scripts/brain/build.mjs`. El resultado es determinista. Si cambian la forma, la pose, la luz, los shaders o el impulso de apertura:
+
+1. Montar `BrainCanvas` con `running={false}` en una página temporal, en una caja de 640 px a dos muestras por eje, y capturarla con fondo transparente.
+2. Ejecutar `node scripts/brain/assets.mjs captura.png` (Node.js 22.18 o posterior). Genera el WebP, los dos AVIF, la máscara de formación y la tarjeta social.
+3. Comparar el relevo del póster a la escena en escritorio.
+
+La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene/config.ts`, que también leen los scripts. `build.mjs` se detiene sin escribir si el modelo sale casi vacío. Si la inclinación máxima aumenta, ampliar también las poses de visibilidad de `build.mjs`.
 
 ## Organización del proyecto
 
@@ -180,14 +194,26 @@ Cada visita descarga un solo póster, elegido con `picture`. Tiene prioridad alt
 | `components/home/hero.module.css`, `light.module.css`, `navigation.module.css` | Retícula y texto, iluminación de estudio y navegación respectivamente |
 | `components/home/Opening.tsx` | Sincronización de la entrada con la primera pintura |
 | `components/ui/button.tsx`, `components/home/sinapsis/` | Botón nativo compartido, globo, reflejos, onda y estados |
-| `components/home/brain/BrainVisual.tsx` | Visibilidad, eventos del puntero, póster y carga condicional |
-| `components/home/brain/BrainCanvas.tsx` | Cámara, escena, resortes, impulsos y ciclo de renderizado |
-| `components/home/brain/brain-geometry.ts`, `brain-shaders.ts` | Geometría determinista, propagación de actividad, iluminación y sombra |
+| `components/home/brain/BrainVisual.tsx` | Póster y planos de formación, en servidor |
+| `components/home/brain/BrainStage.tsx`, `use-live-scene.ts` | Eventos del puntero y decisión de cargar, pausar o conservar el póster |
+| `components/home/brain/BrainCanvas.tsx` | Une la escena con React: la crea, la pausa y la libera |
+| `components/home/brain/scene/config.ts` | Cámara, pose, luz, sombra y canales de impulso |
+| `components/home/brain/scene/brain-scene.ts`, `stage.ts` | Renderizador, bucle y calidad. Objetos, materiales y pose |
+| `components/home/brain/scene/motion.ts`, `frame-pacer.ts`, `pixel-grid.ts` | Resortes y lente, ritmo de fotogramas, ajuste a píxeles físicos |
+| `components/home/brain/scene/pulses.ts`, `impulses.ts`, `pulse-graph.ts`, `pulse.worker.ts` | Canales, calendario y recorrido de los impulsos por la corteza |
+| `components/home/brain/scene/surface.ts`, `load-surface.ts` | Formato y descarga del modelo |
+| `components/home/brain/shaders/` | Oclusión, grano y sombra |
+| `scripts/brain/` | Vértices originales, escultura de la corteza y recursos derivados |
 | `tests/hero.test.mjs` | Pruebas de integración HTTP sin instalar un navegador |
+| `tests/brain.test.mjs` | Pruebas de la lógica de la escena, sin servidor |
 
 ## Rendimiento y validación
 
 El contenido y la marca se presentan desde el servidor. El cliente recibe las etiquetas necesarias para cada control en el idioma seleccionado. La lógica de puntero y los impulsos se mantienen en referencias para evitar renderizados de React por fotograma. Tailwind analiza los componentes TSX de la aplicación. Los recursos de la propuesta se sirven localmente.
+
+La escena usa Three.js directamente: son tres objetos que se actualizan por fotograma y no necesitan un árbol de React. Respecto a la versión con React Three Fiber, el JavaScript diferido baja de 248 548 a 136 662 bytes (45 %) y la escena aparece unos 0,3 s antes en la misma máquina. El modelo se pide a la vez que el código, los shaders compilan en paralelo cuando el navegador lo permite y no se dibuja nada hasta tener el primer impulso.
+
+Los archivos de `/media/hero` se sirven con un día de caché, definido en `next.config.ts`. No llevan huella en el nombre: si cambia el formato de `brain-surface.bin`, cambiar también su nombre para que ninguna visita combine código nuevo con datos antiguos.
 
 Medición local con Chrome, compilación de producción, caché fría, español, 1440 × 900 y movimiento reducido. Los valores son la suma de `encodedBodySize` por tipo de recurso. La prueba aísla la carga inicial y excluye la escena WebGL diferida, las imágenes y las fuentes. Las cifras dependen del navegador, la compresión y el entorno.
 
@@ -198,11 +224,13 @@ Medición local con Chrome, compilación de producción, caché fría, español,
 
 En una simulación de móvil de 390 × 844 con red de 1,6 Mbps, 150 ms de latencia y CPU cuatro veces más lenta, el cerebro terminó de aparecer a los 3,2 s. Con el póster único de 854 KB tardaba 6,2 s.
 
+Coste de GPU de la escena en una RTX 4050 portátil, mediana por fotograma: 0,9 ms con ventana de 1920 × 953 a densidad 1 (lienzo de 1276 px) y 2,2 ms con 1536 × 730 a densidad 1,25 (1580 px). La frecuencia de la GPU varía entre medidas, así que solo sirven como orden de magnitud. Al terminar la versión inicial de esta escena, el bucle de JavaScript ocupaba 0,2 ms por fotograma.
+
 ### Lista de revisión
 
 - Abrir ambas variantes de idioma. Verificar un único título, dos renglones principales, una frase en cursiva y el botón visible. Se comprobaron 64 combinaciones de tamaño, idioma y tipo de puntero entre 320 y 2560 px de ancho.
 - Revisar la navegación con teclado y ratón, y el panel táctil con rotación y Escape. El foco debe distinguirse en la cabecera y el botón. No depender solo del color para identificar la selección.
 - Comprobar la lectura sobre el fondo efectivo. En capturas estáticas en ambos idiomas, el contraste mínimo medido en el área de texto fue de 12,21∶1 en el titular, 9,96∶1 en la frase y 6,62∶1 en el párrafo. El blanco sobre la base amatista tiene 7,4∶1 antes de los reflejos.
 - Con movimiento reducido, mostrar el contenido directamente, sin desplazamiento de los planos ni descarga del modelo 3D. Sin JavaScript se mantienen el texto, el logo y la imagen. El menú y las reacciones al puntero requieren JavaScript.
-- Comprobar el relevo del póster a la escena, la respuesta al clic y la alternativa sin WebGL. Revisar la pestaña de red al cambiar de dispositivo. En el modo estático no se debe solicitar `brain-points.bin`.
+- Comprobar el relevo del póster a la escena, la respuesta al clic y la alternativa sin WebGL. Revisar la pestaña de red al cambiar de dispositivo. En el modo estático no se debe solicitar `brain-surface.bin`.
 - Instalar desde el paquete en una carpeta limpia, ejecutar lint, compilar y validar el servidor. Las pruebas automáticas comprueban idioma del HTML inicial, prioridad de la URL, rechazo de cabeceras internas externas, ausencia de vistas auxiliares, pósteres, máscara, modelo, iconos y tarjeta social.

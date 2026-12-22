@@ -67,7 +67,7 @@ test("las vistas auxiliares quedan fuera de la propuesta", async () => {
 test("pósteres, máscara de entrada y geometría del cerebro", async () => {
   // Un `source` ausente no recurre al WebP: la imagen quedaría vacía.
   const html = await (await fetch(base)).text();
-  for (const path of ["/media/hero/brain-poster-800.avif", "/media/hero/brain-poster-1280.avif"]) {
+  for (const path of ["/media/hero/brain-poster-960.avif", "/media/hero/brain-poster-1280.avif"]) {
     assert.ok(html.includes(path), path);
     const poster = await fetch(new URL(path, base), { method: "HEAD" });
     assert.equal(poster.status, 200, path);
@@ -77,11 +77,15 @@ test("pósteres, máscara de entrada y geometría del cerebro", async () => {
   assert.equal(mask.status, 200);
   assert.equal(mask.headers.get("content-type"), "image/webp");
   await mask.body?.cancel();
-  const model = await fetch(new URL("/media/hero/brain-points.bin", base));
+  const model = await fetch(new URL("/media/hero/brain-surface.bin", base));
   assert.equal(model.status, 200);
-  const points = new Float32Array(await model.arrayBuffer());
-  assert.equal(points.length, 8625 * 3);
-  assert.ok(points.every(Number.isFinite));
+  // Diez bytes por muestra: posición, normal, altura y semilla.
+  const surface = await model.arrayBuffer();
+  assert.equal(surface.byteLength % 10, 0);
+  const count = surface.byteLength / 10;
+  assert.ok(count > 10_000 && count < 20_000, `${count} muestras`);
+  const heights = new Uint8Array(surface, count * 8, count);
+  assert.ok(heights.some((h) => h < 20) && heights.some((h) => h > 235), "faltan surcos o crestas");
 });
 
 test("iconos de pestaña, acceso directo e instalación", async () => {
