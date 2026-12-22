@@ -186,11 +186,13 @@ La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene
 
 ### Galería de proyectos
 
-- La primera fila reparte siete y cinco columnas y la segunda tres bloques de cuatro. En vertical quedan una imagen ancha y dos parejas. Por debajo de 40 rem hay una sola columna. Los márgenes y las unidades son los del hero.
-- Las imágenes son interfaces dibujadas en HTML y SVG, medidas en `em` sobre un tablero de 64 × 40. Escalan como una imagen y se componen en el servidor.
-- Cada imagen se revela una vez, cuando un cuarto de ella entra en pantalla. Un frente de puntos la recorre en 1200 ms, como el grano del cerebro. La máscara se retira al terminar. Sin JavaScript las imágenes se muestran enteras.
-- Al elegir un proyecto, su imagen crece hasta ocupar la ficha en 520 ms mediante View Transitions. Sin soporte, o con movimiento reducido, la ficha aparece directamente.
-- La ficha es un `dialog` nativo. Las flechas cambian de proyecto y Escape, el botón o un clic fuera la cierran. El foco vuelve a la tarjeta del último proyecto visto.
+- El título combina Geist 540 y Newsreader Italic 430. Una onda de puntos acompaña la entrada en pantallas de al menos 40 rem. El marco se alinea con el hero.
+- En escritorio, la primera fila reparte siete y cinco columnas y la segunda tres bloques de cuatro. En vertical o por debajo de 64 rem quedan una imagen ancha y dos parejas. Por debajo de 40 rem hay una sola columna. El alto de las imágenes sigue el ancho de la galería.
+- Las maquetas de 64 × 40 se componen en el servidor. El marco, la flecha y la respuesta al puntero pertenecen a la tarjeta. Al sustituir cada `picture` en `ProjectsSection.tsx`, revisar también el texto alternativo y el encuadre en la ficha.
+- Las tarjetas entran una vez en 840 ms, con 70 ms entre columnas. Un reflejo de puntos recorre la superficie. Las tarjetas que ya están a la vista al cargar, también al abrir `#projects`, aparecen directamente. El contenido permanece visible sin JavaScript.
+- El botón cubre la tarjeta completa. Con ratón, la superficie sube 4 px y la flecha cruza su círculo. Al pulsar, la tarjeta se comprime. La imagen pasa a la ficha en 440 ms con View Transitions. Con teclado, movimiento reducido o sin esta API la apertura es directa.
+- La ficha usa un `dialog` nativo. Las flechas recorren los proyectos en ambos sentidos y el contador marca la posición. En móvil los controles se mantienen arriba, fuera de la imagen. Escape, el botón de cierre o un clic fuera devuelven el foco a la tarjeta del último proyecto visto.
+- Para revisar la interacción, probar en ambos idiomas la entrada desde el hero, el enlace directo, la pulsación sobre imagen y título, Tab, Enter, Espacio, las flechas y Escape. Cambiar de orientación con la ficha abierta y comprobar que los tres controles siguen disponibles.
 
 ## Organización del proyecto
 

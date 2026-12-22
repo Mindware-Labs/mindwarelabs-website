@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Button } from "@/components/ui/button";
 import { ProjectCard } from "./ProjectCard";
 import styles from "./projects.module.css";
 
@@ -16,45 +17,79 @@ type Project = {
   picture: ReactNode;
 };
 
-type Props = { projects: readonly Project[]; labels: { previous: string; next: string; close: string } };
+type Props = {
+  children: ReactNode;
+  projects: readonly Project[];
+  labels: { previous: string; next: string; close: string };
+};
 
-/* Hace el cambio dentro de una transición de vista, si el navegador la ofrece
-   y la persona acepta movimiento. */
-function morph(change: () => void) {
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (calm || !document.startViewTransition) return change();
-  document.startViewTransition(() => flushSync(change));
+function morph(animate: boolean, change: () => void) {
+  if (animate && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.startViewTransition(change);
+  } else {
+    change();
+  }
 }
 
-/* Al elegir un proyecto, su imagen crece hasta ocupar la ficha. Al cerrarla,
-   vuelve a la tarjeta del último proyecto visto. */
-export function Gallery({ projects, labels }: Props) {
+export function Gallery({ projects, labels, children }: Props) {
+  const intro = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLUListElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [current, setCurrent] = useState(0);
-  const [origin, setOrigin] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
+  const [direction, setDirection] = useState(0);
   const project = projects[current];
 
-  const show = (index: number) => {
-    flushSync(() => { setCurrent(index); setOrigin(index); });
-    morph(() => { setOpen(true); dialog.current?.showModal(); });
+  /* Solo preparamos las tarjetas fuera de pantalla. Una visita directa al
+     ancla, una restauración de scroll o una carga sin JS conserva la imagen. */
+  useEffect(() => {
+    const list = grid.current;
+    if (!list || !window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const item = entry.target as HTMLElement;
+        if (!entry.isIntersecting) {
+          item.dataset.entry = "waiting";
+          continue;
+        }
+        observer.unobserve(item);
+        if (item.dataset.entry === "waiting") item.dataset.entry = "playing";
+      }
+    });
+    if (intro.current) observer.observe(intro.current);
+    for (const card of list.children) observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
+  const show = (index: number, animate: boolean) => {
+    dialog.current?.toggleAttribute("data-gutter", window.innerWidth > document.documentElement.clientWidth);
+    flushSync(() => { setCurrent(index); setDirection(0); });
+    morph(animate, () => {
+      flushSync(() => setOpen(true));
+      dialog.current?.showModal();
+    });
   };
-  const hide = () => {
-    flushSync(() => setOrigin(current));
-    morph(() => {
-      setOpen(false);
+
+  const hide = (animate: boolean) => {
+    morph(animate, () => {
       dialog.current?.close();
+      flushSync(() => setOpen(false));
       const button = buttons.current[current];
       button?.closest("li")?.scrollIntoView({ block: "nearest", behavior: "instant" });
       button?.focus({ preventScroll: true });
     });
   };
-  const step = (offset: number) => setCurrent((index) => (index + offset + projects.length) % projects.length);
+
+  const step = (offset: number, animate: boolean) => {
+    setDirection(animate ? offset : 0);
+    setCurrent((index) => (index + offset + projects.length) % projects.length);
+  };
 
   return (
     <>
-      <ul className={styles.grid}>
+      <div ref={intro} className={styles.intro}>{children}</div>
+      <ul ref={grid} className={styles.grid}>
         {projects.map(({ id, title, kind, alt, picture }, index) => (
           <ProjectCard
             key={id}
@@ -62,9 +97,9 @@ export function Gallery({ projects, labels }: Props) {
             kind={kind}
             alt={alt}
             picture={picture}
-            morphing={!open && origin === index}
+            morphing={!open && current === index}
             buttonRef={(element) => { buttons.current[index] = element; }}
-            onOpen={() => show(index)}
+            onOpen={(animate) => show(index, animate)}
           />
         ))}
       </ul>
@@ -73,29 +108,41 @@ export function Gallery({ projects, labels }: Props) {
         ref={dialog}
         aria-labelledby="project-title"
         className={styles.dialog}
-        onCancel={(event) => { event.preventDefault(); hide(); }}
-        onClick={(event) => { if (event.target === event.currentTarget) hide(); }}
+        onCancel={(event) => { event.preventDefault(); hide(false); }}
+        onClick={(event) => { if (event.target === event.currentTarget) hide(true); }}
         onKeyDown={(event) => {
-          if (event.key === "ArrowLeft") step(-1);
-          if (event.key === "ArrowRight") step(1);
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            step(event.key === "ArrowLeft" ? -1 : 1, false);
+          }
         }}
       >
         {open && (
-          <div className={styles.sheet}>
-            <div role="img" aria-label={project.alt} className={styles.large} style={{ viewTransitionName: "project-picture" }}>
-              <div key={current} data-reveal={current === origin ? "done" : "playing"} className={styles.zoom}>{project.picture}</div>
+          <div className={styles.sheet} data-direction={direction}>
+            <div className={styles.toolbar}>
+              <Button className={styles.close} aria-label={labels.close} onClick={(event) => hide(event.detail > 0)}>
+                <X aria-hidden="true" />
+              </Button>
+              <div className={styles.controls}>
+                <Button aria-label={labels.previous} onClick={(event) => step(-1, event.detail > 0)}>
+                  <ArrowLeft aria-hidden="true" />
+                </Button>
+                <span>{current + 1} <span>/</span> {projects.length}</span>
+                <Button aria-label={labels.next} onClick={(event) => step(1, event.detail > 0)}>
+                  <ArrowRight aria-hidden="true" />
+                </Button>
+              </div>
             </div>
-            <div className={styles.about}>
-              <div aria-live="polite">
+            <div role="img" aria-label={project.alt} className={styles.large} style={{ viewTransitionName: "project-picture" }}>
+              <div key={current} className={styles.zoom}>{project.picture}</div>
+            </div>
+            <div className={styles.about} aria-live="polite" aria-atomic="true">
+              <div key={current}>
                 <h3 id="project-title">{project.title}</h3>
                 <p className={styles.kind}>{project.kind}</p>
                 <p className={styles.summary}>{project.summary}</p>
                 <ul className={styles.scope}>{project.scope.map((item) => <li key={item}>{item}</li>)}</ul>
-              </div>
-              <div className={styles.controls}>
-                <button type="button" aria-label={labels.previous} onClick={() => step(-1)}><ArrowLeft aria-hidden="true" /></button>
-                <button type="button" aria-label={labels.next} onClick={() => step(1)}><ArrowRight aria-hidden="true" /></button>
-                <button type="button" aria-label={labels.close} onClick={hide}><X aria-hidden="true" /></button>
               </div>
             </div>
           </div>

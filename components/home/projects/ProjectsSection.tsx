@@ -16,7 +16,6 @@ export function ProjectsSection({ projects }: { projects: ProjectsMessages }) {
 
   return (
     <section id="projects" aria-labelledby="projects-title" className={`${styles.section} ${newsreader.variable}`}>
-      <h2 id="projects-title" className={styles.heading}>{title} <em>{titleRest}</em></h2>
       <Gallery
         labels={{ previous, next, close }}
         projects={[
@@ -26,7 +25,19 @@ export function ProjectsSection({ projects }: { projects: ProjectsMessages }) {
           { id: "approvals", ...summaryOf(approvals), picture: <Approvals text={approvals.screen} /> },
           { id: "assistant", ...summaryOf(assistant), picture: <Assistant text={assistant.screen} /> },
         ]}
-      />
+      >
+        <svg className={styles.wave} aria-hidden="true" viewBox="0 0 760 180" fill="none">
+          {Array.from({ length: 30 }, (_, i) => (
+            <path
+              key={i}
+              d={`M0 110 C220 ${-70 + i * 8} ${275 + i * 5} ${300 - i * 10} 536 ${95 - i * 2} S710 ${80 + i * 4} 760 80`}
+              strokeDasharray={`0.1 ${(4 + i * 0.035).toFixed(2)}`}
+              strokeWidth={(1.8 - i * 0.04).toFixed(2)}
+            />
+          ))}
+        </svg>
+        <h2 id="projects-title" className={styles.heading}>{title} <em>{titleRest}</em></h2>
+      </Gallery>
     </section>
   );
 }
