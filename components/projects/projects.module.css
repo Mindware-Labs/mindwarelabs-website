@@ -1,0 +1,323 @@
+/* Sección de proyectos y página de cada caso. */
+
+.root {
+  /* Mismo marco que la cabecera y el hero (ver hero.module.css), para que los
+     bordes coincidan con el logo. */
+  --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
+  --frame: min(100% - 2 * var(--spacing-gutter), 1216 * var(--hu-w));
+  position: relative;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@media (orientation: portrait), (width < 35rem), (pointer: fine) and (height <= 34rem) {
+  .root {
+    --frame: calc(100% - 2 * var(--spacing-gutter));
+  }
+}
+
+.frame {
+  width: var(--frame);
+  margin-inline: auto;
+}
+
+/* ── Sección en la portada ─────────────────────────────────────────────── */
+
+.section {
+  padding-block: clamp(4.5rem, 9vw, 9rem);
+}
+
+.intro {
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.heading {
+  font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
+  font-weight: 540;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.lead {
+  max-width: 46ch;
+  margin-top: 1.25rem;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  font-weight: 415;
+  line-height: 1.54;
+  letter-spacing: -0.009em;
+  text-wrap: pretty;
+  color: var(--muted-foreground);
+}
+
+.item {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--secondary-border);
+}
+
+.item:last-child {
+  border-bottom: 1px solid var(--secondary-border);
+}
+
+.client {
+  font-size: 1rem;
+  font-weight: 515;
+  color: var(--secondary);
+}
+
+.itemTitle {
+  margin-top: 0.75rem;
+  font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.75rem);
+  font-weight: 540;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.itemLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+}
+
+.itemLink:focus-visible {
+  outline: none;
+}
+
+.itemLink:focus-visible::after {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.summary {
+  max-width: 42ch;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+  color: var(--muted-foreground);
+}
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  font-weight: 560;
+  color: var(--secondary);
+}
+
+.view svg,
+.back svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.panel {
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background-color: var(--secondary-soft);
+}
+
+@media (width >= 56rem) {
+  .item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: center;
+    column-gap: clamp(3rem, 7vw, 7rem);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .view,
+  .back:hover,
+  .next:hover strong {
+    color: var(--secondary-hover);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .view svg,
+  .next svg {
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .item:hover .view svg,
+  .next:hover svg {
+    transform: translateX(0.25rem);
+  }
+}
+
+/* ── Esquemas ──────────────────────────────────────────────────────────── */
+
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.diagram text {
+  font-size: 13px;
+  font-weight: 515;
+  letter-spacing: -0.01em;
+  fill: var(--foreground);
+}
+
+.diagram .strong {
+  font-weight: 620;
+  fill: var(--secondary-hover);
+}
+
+.diagram .textOnSolid {
+  fill: var(--secondary-foreground);
+}
+
+.surface {
+  fill: var(--background);
+  stroke: var(--color-plum-200);
+}
+
+.solid { fill: var(--secondary); }
+.mid { fill: var(--color-plum-400); }
+.soft { fill: var(--color-plum-200); }
+.dot { fill: var(--background); }
+
+.line,
+.lineStrong,
+.wave,
+.onSolid,
+.deadline {
+  fill: none;
+  stroke: var(--color-plum-400);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lineStrong { stroke-width: 2; }
+.wave { stroke: var(--secondary-hover); stroke-width: 3; }
+.onSolid { stroke: var(--secondary-foreground); stroke-width: 2; }
+.deadline { stroke: var(--secondary-hover); stroke-dasharray: 4 5; }
+
+/* ── Página del caso ───────────────────────────────────────────────────── */
+
+.detail {
+  padding-block: clamp(6rem, 9vw, 8.5rem) clamp(4rem, 7vw, 7rem);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 515;
+  color: var(--secondary);
+}
+
+.detailHeader {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.detailTitle {
+  max-width: 18ch;
+  margin-top: 0.75rem;
+  font-size: clamp(2.375rem, 1.5rem + 3.6vw, 4.75rem);
+  font-weight: 540;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.figure {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.figure .diagram {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.figure figcaption {
+  margin-top: 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+}
+
+.block {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: clamp(2.5rem, 4.5vw, 4rem);
+  border-bottom: 1px solid var(--secondary-border);
+}
+
+.block h2 {
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  font-weight: 540;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.prose {
+  max-width: 62ch;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+
+.features {
+  display: grid;
+  gap: 2rem clamp(2rem, 4vw, 4rem);
+}
+
+.features h3 {
+  font-size: 1.125rem;
+  font-weight: 580;
+  letter-spacing: -0.015em;
+}
+
+.features p {
+  max-width: 44ch;
+  margin-top: 0.5rem;
+  text-wrap: pretty;
+  color: var(--muted-foreground);
+}
+
+.next {
+  display: block;
+  margin-top: clamp(2.5rem, 4.5vw, 4rem);
+}
+
+.next span {
+  color: var(--muted-foreground);
+}
+
+.next strong {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.75rem);
+  font-weight: 540;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--secondary);
+}
+
+.next svg {
+  flex-shrink: 0;
+  width: 0.9em;
+  height: 0.9em;
+}
+
+@media (width >= 40rem) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 56rem) {
+  .block {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  }
+}

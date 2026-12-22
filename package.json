@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/hero.test.mjs"
+    "test": "node --test tests/hero.test.mjs tests/projects.test.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

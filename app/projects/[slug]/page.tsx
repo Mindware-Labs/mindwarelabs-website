@@ -1,0 +1,39 @@
+import type { Metadata, ResolvingMetadata } from "next";
+import { notFound } from "next/navigation";
+import { SiteHeader } from "@/components/home/SiteHeader";
+import { ProjectDetail } from "@/components/projects/ProjectDetail";
+import { isProjectSlug } from "@/lib/projects";
+import { langQuery, requestLang } from "@/lib/request-lang";
+import { messages } from "@/lib/translations";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
+  const { slug } = await params;
+  if (!isProjectSlug(slug)) return {};
+  const { title, summary: description } = messages[await requestLang()].projects.items[slug];
+  const { openGraph, twitter } = await parent;
+  const url = `/projects/${slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "article", url, title, description, images: openGraph?.images },
+    twitter: { card: "summary_large_image", title, description, images: twitter?.images },
+  };
+}
+
+export default async function ProjectPage({ params }: Props) {
+  const { slug } = await params;
+  if (!isProjectSlug(slug)) notFound();
+  const { nav, projects } = messages[await requestLang()];
+
+  return (
+    <>
+      <SiteHeader nav={nav} />
+      <main>
+        <ProjectDetail slug={slug} projects={projects} query={await langQuery()} />
+      </main>
+    </>
+  );
+}

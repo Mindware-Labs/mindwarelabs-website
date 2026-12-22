@@ -38,7 +38,7 @@ spacing:
 
 La portada presenta el estudio de ingeniería de software a responsables de negocio y tecnología en Latinoamérica y Estados Unidos. El mensaje principal explica qué hace el equipo. La segunda frase expresa el alcance de principio a fin. El párrafo concreta las capacidades y el botón propone iniciar una conversación.
 
-**Alcance de la entrega.** La única página es `/`. La cabecera, el hero y el cerebro funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. No hay páginas de destino, formulario, envío de datos ni agenda conectada. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
+**Alcance de la entrega.** Las páginas son `/` y `/projects/[slug]`, una por proyecto. La cabecera, el hero y el cerebro funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. No hay páginas de destino, formulario, envío de datos ni agenda conectada. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
 
 ## Ejecución y revisión
 
@@ -51,13 +51,13 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Diez pruebas de integración con Node.js |
+| Probar con el servidor activo | `npm test` | Pruebas de integración con Node.js |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
 - [Español](http://localhost:3000/?lang=es) y [English](http://localhost:3000/?lang=en) son variantes de la misma portada. El parámetro válido tiene prioridad solo en esa petición. Si falta o es inválido, se usa la preferencia compatible del navegador según `Accept-Language`. El idioma de reserva es inglés.
 - El servidor entrega el idioma, el titular, la descripción y el marcado estructurado desde el HTML inicial. La cabecera interna de idioma se limpia en `proxy.ts`. Al colocar un CDN delante, conservar la distinción entre idiomas y evitar una única respuesta HTML compartida para todas las visitas.
-- La URL canónica y el correo de la organización están en `lib/site.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa solo enumera la raíz. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
+- La URL canónica y el correo de la organización están en `lib/site.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa enumera la raíz y las páginas de proyectos. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
 - La configuración conserva la indexación del dominio de la marca. Para una revisión privada, usar un entorno de acceso restringido. El paquete no contiene credenciales, directorios de herramientas locales ni artefactos de compilación.
 
 ### Iconos y enlaces compartidos
@@ -166,11 +166,21 @@ Cada visita descarga un solo póster, elegido con `picture`. Tiene prioridad alt
 
 **Mantenimiento.** Si cambian la pose, la luz o el impulso de arranque, volver a capturar el primer fotograma transparente con la misma cámara y comparar el relevo en escritorio. Si cambia la geometría o su proyección, regenerar también los cuadrantes de profundidad de atrás hacia delante. Los cortes de referencia en el eje Z de vista son −3,5, −3,22 y −3. Generar las dos versiones AVIF desde el WebP original, con calidad 70 y croma 4:4:4. Conservar juntos el modelo, los pósteres y la máscara.
 
+## Proyectos
+
+La sección va después del hero y lista cuatro casos en filas separadas por una línea lavanda. Cada fila enlaza a su página, que explica el problema, lo construido, lo que permite y la tecnología. La sección usa solo Geist y el mismo marco horizontal que la cabecera.
+
+- **Casos anónimos.** No se publican nombre, logo, cifras ni capturas del cliente sin su aprobación. Los textos describen funciones comprobadas, no resultados medidos.
+- **Esquemas.** Cada caso lleva un SVG del mecanismo del sistema con la paleta de marca. En la página se indica que no es una captura. Se sustituirán por capturas con datos de prueba cuando el cliente las apruebe.
+- **Idioma.** Los enlaces internos conservan `?lang` cuando la petición lo trae.
+
 ## Organización del proyecto
 
 | Archivo o módulo | Responsabilidad |
 |---|---|
-| `app/page.tsx` | Composición de la única página en el servidor |
+| `app/page.tsx` | Composición de la portada en el servidor |
+| `app/projects/[slug]/page.tsx`, `components/projects/` | Página de cada caso, sección de la portada y esquemas |
+| `lib/projects.ts` | Textos de los proyectos en ambos idiomas |
 | `app/layout.tsx`, `lib/site.ts` | Tipografía general, metadatos, dominio y datos estructurados de la organización |
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
@@ -183,7 +193,7 @@ Cada visita descarga un solo póster, elegido con `picture`. Tiene prioridad alt
 | `components/home/brain/BrainVisual.tsx` | Visibilidad, eventos del puntero, póster y carga condicional |
 | `components/home/brain/BrainCanvas.tsx` | Cámara, escena, resortes, impulsos y ciclo de renderizado |
 | `components/home/brain/brain-geometry.ts`, `brain-shaders.ts` | Geometría determinista, propagación de actividad, iluminación y sombra |
-| `tests/hero.test.mjs` | Pruebas de integración HTTP sin instalar un navegador |
+| `tests/hero.test.mjs`, `tests/projects.test.mjs` | Pruebas de integración HTTP sin instalar un navegador |
 
 ## Rendimiento y validación
 
