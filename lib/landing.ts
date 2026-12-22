@@ -23,7 +23,11 @@ export type LandingMessages = {
 
 /* Personas que se muestran en «Estudio», en este orden. Añadir solo nombres y
    cargos confirmados. Con la lista incompleta no se muestra ninguno. */
-export const FOUNDERS: readonly { name: string; role: Record<Lang, string> }[] = [];
+export const FOUNDERS: readonly { name: string; role: Record<Lang, string> }[] = [
+  { name: "Sebastián López", role: { es: "Cofundador, desarrollo de negocio", en: "Co-Founder & Business Development Lead" } },
+  { name: "Richard De Leon", role: { es: "Cofundador", en: "Co-Founder" } },
+  { name: "Yordy Acosta", role: { es: "Cofundador", en: "Co-Founder" } },
+];
 
 export const landing: Record<Lang, LandingMessages> = {
   es: {

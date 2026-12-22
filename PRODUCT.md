@@ -18,4 +18,4 @@ Directa y concreta. Se nombra el problema antes que la tecnología. Sin superlat
 
 - No publicar clientes, resultados, cifras, testimonios ni nombres sin confirmar.
 - La propiedad del código se define por contrato. El soporte se acuerda en cada proyecto.
-- El estudio lo dirigen tres fundadores. Sus nombres y cargos se añaden en `FOUNDERS`, en `lib/landing.ts`, cuando se confirmen.
+- El estudio lo dirigen tres fundadores. Sebastián López (desarrollo de negocio), Richard De Leon y Yordy Acosta. Los datos visibles están en `FOUNDERS`, en `lib/landing.ts`.

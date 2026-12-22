@@ -22,8 +22,7 @@
   gap: 2.5rem;
 }
 
-.principles li,
-.founders li {
+.principles li {
   padding-block: 1.5rem;
   border-top: 1px solid var(--secondary-border-hover);
 }
@@ -42,14 +41,31 @@
   color: var(--muted-foreground);
 }
 
-.founders li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+.founders {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(3.5rem, 7vw, 7rem);
+}
+
+.founders strong {
+  display: block;
+  font-size: clamp(1.875rem, 1.2rem + 2vw, 3.25rem);
+  font-weight: 540;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--secondary-hover);
+}
+
+.founders span {
+  display: block;
+  margin-top: 0.625rem;
+  font-size: 1.0625rem;
+  color: var(--muted-foreground);
 }
 
 @media (width >= 56rem) {
-  .principles {
+  .principles,
+  .founders {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: clamp(2rem, 4vw, 4rem);
