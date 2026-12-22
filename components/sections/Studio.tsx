@@ -1,0 +1,33 @@
+import type { Lang } from "@/lib/detect-lang";
+import { FOUNDERS, type LandingMessages } from "@/lib/landing";
+import styles from "./studio.module.css";
+
+export function Studio({ studio, lang }: { studio: LandingMessages["studio"]; lang: Lang }) {
+  return (
+    <section id="studio" aria-label={studio.heading} className={`page-root mist ${styles.section}`}>
+      <div className="page-frame">
+        <h2 className={styles.statement} data-ink>{studio.statement}</h2>
+        <div className={styles.body}>
+          <div aria-hidden="true" data-matter="studio" className={styles.object} />
+          <div>
+            <ul className={styles.principles}>
+              {studio.principles.map(({ title, text }) => (
+                <li key={title}>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ul>
+            {FOUNDERS.length > 0 && (
+              <ul aria-label={studio.founders} className={styles.founders}>
+                {FOUNDERS.map(({ name, role }) => (
+                  <li key={name}><strong>{name}</strong><span>{role[lang]}</span></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

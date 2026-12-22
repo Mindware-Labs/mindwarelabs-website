@@ -1,0 +1,207 @@
+.section {
+  padding-top: clamp(6rem, 11vw, 10rem);
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.layout {
+  display: grid;
+  gap: 3rem;
+}
+
+.aside {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+.direct a {
+  display: block;
+  width: fit-content;
+  min-height: 2.75rem;
+  padding-block: 0.25rem;
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  font-weight: 540;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.section a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-plum-400);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.object {
+  width: min(78%, 20rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.form {
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field label {
+  font-weight: 560;
+}
+
+.field label span {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-plum-400);
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  caret-color: var(--color-plum-200);
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.field ::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-bottom-color: var(--color-white);
+  box-shadow: 0 1px 0 0 var(--color-white);
+}
+
+.field [aria-invalid="true"] {
+  border-bottom-color: #ffb4a8;
+}
+
+.error {
+  color: #ffc4ba;
+}
+
+.failed {
+  padding: 1rem 1.25rem;
+  border: 1px solid #ffb4a8;
+  border-radius: 0.75rem;
+}
+
+.trap {
+  position: absolute;
+  left: -100vw;
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.75rem;
+  padding-inline: 2rem;
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-plum-700);
+  font-size: 1.125rem;
+  font-weight: 580;
+  letter-spacing: -0.014em;
+  cursor: pointer;
+}
+
+.submit svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.submit:disabled {
+  cursor: progress;
+  background: var(--color-plum-200);
+}
+
+.privacy {
+  color: var(--muted-foreground);
+}
+
+.privacy a {
+  color: var(--foreground);
+}
+
+.sent {
+  align-self: center;
+  outline: none;
+}
+
+.sent svg {
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-plum-200);
+}
+
+.sent h3 {
+  margin-top: 1rem;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  font-weight: 540;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.sent p {
+  max-width: 36ch;
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+  color: var(--muted-foreground);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .submit {
+    transition: background-color 200ms ease;
+  }
+
+  .submit svg {
+    transition: translate 300ms var(--ease-out);
+  }
+
+  .submit:hover:enabled {
+    background: var(--color-plum-100);
+  }
+
+  .submit:hover svg {
+    translate: 0.25rem 0;
+  }
+}
+
+@media (width >= 48rem) {
+  .submit {
+    justify-self: start;
+  }
+}
+
+@media (width >= 56rem) and (orientation: landscape) {
+  .layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: clamp(3rem, 8vw, 8rem);
+  }
+
+  .object {
+    width: min(76%, 26rem);
+    margin: 0 0 0 -4%;
+  }
+}

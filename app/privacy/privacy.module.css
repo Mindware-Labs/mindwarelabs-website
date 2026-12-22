@@ -1,0 +1,32 @@
+.main {
+  padding-block: clamp(8rem, 12vw, 11rem) clamp(4rem, 8vw, 7rem);
+}
+
+.updated {
+  margin: 1rem 0 clamp(2rem, 5vw, 4rem);
+  color: var(--muted-foreground);
+}
+
+.block {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--secondary-border-hover);
+}
+
+.block h2 {
+  font-size: 1.375rem;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+
+.block p {
+  max-width: 62ch;
+  font-size: 1.125rem;
+}
+
+@media (width >= 56rem) {
+  .block {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}

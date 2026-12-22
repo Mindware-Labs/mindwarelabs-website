@@ -1,0 +1,79 @@
+.footer {
+  padding-block: clamp(3rem, 6vw, 5rem) 2rem;
+}
+
+.top {
+  display: grid;
+  gap: 2.5rem 2rem;
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--night-line);
+}
+
+.logo {
+  width: 13rem;
+  height: auto;
+  margin: -1.25rem 0 0 -0.75rem;
+}
+
+.line {
+  max-width: 40ch;
+  font-size: 1.125rem;
+  color: var(--muted-foreground);
+}
+
+.top h2 {
+  font-weight: 580;
+  color: var(--color-plum-200);
+}
+
+.top li {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+.top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline transparent 1px;
+  text-underline-offset: 0.3em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .top a {
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .top a:hover {
+    text-decoration-color: var(--color-plum-200);
+  }
+}
+
+.bottom {
+  margin-top: 3rem;
+  color: var(--muted-foreground);
+}
+
+@media (width >= 35rem) {
+  .top {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
+  .top > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width >= 64rem) {
+  .top {
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, auto);
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .top > :first-child {
+    grid-column: auto;
+  }
+}

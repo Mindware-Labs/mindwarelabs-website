@@ -1,0 +1,89 @@
+.section {
+  padding-top: clamp(5rem, 10vw, 9rem);
+}
+
+.intro {
+  display: grid;
+  gap: 1.5rem;
+  padding-bottom: clamp(2rem, 6vw, 5rem);
+}
+
+.service {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 2.5rem;
+}
+
+.object {
+  width: min(100%, 27rem, 58svh);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.text h3 {
+  font-size: clamp(2.25rem, 1.35rem + 4vw, 5.25rem);
+  font-weight: 540;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.summary {
+  max-width: 34ch;
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+
+.symptom {
+  max-width: 36ch;
+  margin-top: 1.75rem;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.symptom span {
+  display: block;
+  font-weight: 580;
+  color: var(--secondary);
+}
+
+@media (width >= 56rem) and (orientation: landscape) {
+  /* El cerebro cruza por la derecha mientras se lee la introducción. */
+  .intro > * {
+    max-width: 46%;
+  }
+
+  .service {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 0;
+  }
+
+  .text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .object {
+    grid-column: 2;
+    grid-row: 1;
+    width: min(112%, 88svh);
+  }
+
+  /* Las piezas con ramas o en altura ganan escala y salen del encuadre. */
+  .object:is([data-matter="integrations"], [data-matter="data"]) {
+    width: min(142%, 122svh);
+    margin-inline: 0 -34%;
+    justify-self: end;
+  }
+
+  .object[data-matter="cloud"] {
+    width: min(126%, 108svh);
+    margin-inline-end: -14%;
+    justify-self: end;
+  }
+}

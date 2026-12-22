@@ -1,12 +1,13 @@
 import type { Lang } from "./detect-lang";
+import { landing, type LandingMessages } from "./landing";
 import { projects, type ProjectsMessages } from "./projects";
 
 export type Messages = {
-  nav: { home: string; label: string; menu: string; options: readonly string[] };
+  nav: { home: string; label: string; menu: string; links: readonly { id: string; label: string }[] };
   meta: { title: string; description: string; socialAlt: string };
   hero: { headline: [string, string]; headlineRest: string; lead: string; cta: string };
   projects: ProjectsMessages;
-};
+} & LandingMessages;
 
 /* El servidor selecciona un único idioma por petición. */
 export const messages: Record<Lang, Messages> = {
@@ -15,7 +16,13 @@ export const messages: Record<Lang, Messages> = {
       home: "Mindware Labs, home",
       label: "Main",
       menu: "Menu",
-      options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+      links: [
+        { id: "services", label: "Services" },
+        { id: "process", label: "Process" },
+        { id: "projects", label: "Projects" },
+        { id: "studio", label: "Studio" },
+        { id: "contact", label: "Contact" },
+      ],
     },
     meta: {
       title: "Mindware Labs — Software Engineering Studio",
@@ -30,13 +37,20 @@ export const messages: Record<Lang, Messages> = {
       cta: "Let's discuss your project",
     },
     projects: projects.en,
+    ...landing.en,
   },
   es: {
     nav: {
       home: "Mindware Labs, inicio",
       label: "Principal",
       menu: "Menú",
-      options: ["Opción 1", "Opción 2", "Opción 3", "Opción 4"],
+      links: [
+        { id: "services", label: "Servicios" },
+        { id: "process", label: "Proceso" },
+        { id: "projects", label: "Proyectos" },
+        { id: "studio", label: "Estudio" },
+        { id: "contact", label: "Contacto" },
+      ],
     },
     meta: {
       title: "Mindware Labs — Estudio de ingeniería de software",
@@ -51,5 +65,6 @@ export const messages: Record<Lang, Messages> = {
       cta: "Hablemos de tu proyecto",
     },
     projects: projects.es,
+    ...landing.es,
   },
 };
