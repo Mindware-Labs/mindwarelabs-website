@@ -1,3 +1,49 @@
+# Mindware Labs · web
+
+Web bilingüe de un estudio de ingeniería de software. Debe convencer a responsables de negocio y tecnología de que el equipo sabe construir, enseñándolo: ejemplos que se manejan y sistemas reales. Es una pieza de autor, no una plantilla.
+
+- [PRODUCT.md](PRODUCT.md): público, voz y qué se puede afirmar. Leer antes de escribir textos.
+- [DESIGN.md](DESIGN.md): sistema visual. Leer antes de cambiar o crear interfaz.
+
+## Tecnología
+
+Next.js 16 (App Router), React 19, TypeScript estricto, Tailwind CSS 4 con CSS Modules, Three.js sin envoltorio de React, GSAP con ScrollTrigger y SplitText, Lenis.
+
+## Mapa
+
+| Lugar | Contenido |
+|---|---|
+| `app/` | Rutas: portada, `projects/[slug]`, `privacy`, metadatos y la acción `actions.ts` del formulario |
+| `components/home/` | Cabecera, hero, luces y póster del cerebro |
+| `components/sections/` | Servicios y sus ejemplos (`demos/`), proceso, estudio, preguntas y contacto |
+| `components/projects/` | Galería de la portada y página de cada caso |
+| `components/matter/` | Partículas WebGL que recorren la página |
+| `components/motion/Motion.tsx` | Todo el movimiento ligado al desplazamiento |
+| `lib/` | Textos en ambos idiomas, idioma de la petición y datos del sitio |
+
+## Comandos
+
+```bash
+npm run dev      # desarrollo en :3000
+npm run lint
+npm run build    # incluye el chequeo de tipos
+npm start        # sirve la compilación
+npm test         # necesita un servidor activo; HERO_URL cambia la dirección
+```
+
+El formulario usa las variables de `.env.example`. Sin ellas la web funciona y el envío avisa del fallo.
+
+## Lo que no se ve en el código
+
+- **Los clientes son anónimos.** Ni su nombre ni sus datos reales entran en el repositorio: tampoco en comentarios, nombres de archivo, commits o capturas. Lo acordó el estudio hasta tener su aprobación.
+- **El idioma se decide en el servidor.** `?lang=es` o `?lang=en` mandan en esa petición; después, `Accept-Language`. Los enlaces internos conservan el parámetro. Todo texto nuevo va en los dos idiomas.
+- **La página tiene que funcionar sin adornos.** El contenido llega en el HTML; movimiento y WebGL se suman si el equipo puede. Hay personas con móviles modestos, movimiento reducido o WebGL bloqueado.
+- **El rendimiento al desplazar es un requisito del dueño.** Una animación infinita fuera de pantalla bastó para duplicar el tiempo por fotograma en toda la página.
+
+## Pruebas
+
+`npm test` comprueba el HTML del servidor: idioma, enlaces, metadatos, formulario y recursos. No ve la página, así que un cambio visual se juzga en el navegador, en los dos idiomas y en móvil.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -7,19 +53,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
-
-# Mindware Labs · portada
-
-La web contiene la portada en `app/page.tsx`, una página por proyecto en `app/projects/[slug]/page.tsx` y la privacidad en `app/privacy/page.tsx`. [DESIGN.md](DESIGN.md) reúne el alcance, el sistema visual, el comportamiento esperado, la instalación y las pruebas.
-
-## Criterios de implementación
-
-1. Mantener un único `h1`, el hero claro, el logo original y una acción principal en amatista que lleva a `#contact`. Cada sección tiene su propia idea visual. No repetir la misma tarjeta entre secciones.
-2. Resolver el idioma en el servidor. Mantener los textos en `lib/translations.ts` los de las secciones en `lib/landing.ts` y `lib/demos.ts`, y los de proyectos en `lib/projects.ts`, y revisar `/?lang=es` y `/?lang=en` con igual prioridad. Usar solo datos verificados.
-3. Usar Geist en la interfaz y Newsreader Italic en la segunda frase. No publicar nombres de clientes ni pantallas con datos reales. Reservar Space Mono para datos y código. Centralizar los colores y medidas comunes en `app/globals.css`. Documentar los cambios de diseño en `DESIGN.md`.
-4. Componer la página con componentes de servidor. Limitar el código de cliente a navegación, botón, ejemplos de servicios, formulario, movimiento y partículas. Mantener la carga diferida de Three.js, la geometría en su hilo y las imágenes de respaldo. Pausar fuera de pantalla toda animación sin fin. Reutilizar `components/ui/button.tsx` para los controles principales y Lucide para el menú.
-5. Conservar contraste WCAG AA, foco visible, controles de al menos 44 × 44 px y compatibilidad con movimiento reducido. Probar teclado, ratón, móvil vertical y horizontal. No introducir degradados de texto, etiquetas decorativas ni cifras sin verificar.
-6. Ejecutar `npm run lint`, `npm run build` y las pruebas de `DESIGN.md` antes de entregar. Si cambia el modelo, su pose o los shaders, revisar el póster y las máscaras contra la escena.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

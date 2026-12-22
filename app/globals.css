@@ -48,7 +48,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Roles. Contraste comprobado (WCAG AA) en DESIGN.md. */
+/* Roles. Todos los pares de texto cumplen WCAG AA. */
 :root {
   --background: var(--color-white);
   --foreground: var(--color-ink-900);
