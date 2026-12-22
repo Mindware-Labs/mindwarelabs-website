@@ -1,10 +1,12 @@
 import type { Lang } from "./detect-lang";
 import type { ShapeName } from "@/components/matter/shapes";
 
+export type ServiceId = "software" | "devices" | "integrations" | "automation" | "cloud" | "data";
+
 type Item = { title: string; text: string };
 
 export type LandingMessages = {
-  services: { heading: string; intro: string; symptom: string; items: readonly (Item & { shape: ShapeName; symptom: string })[] };
+  services: { heading: string; intro: string; symptom: string; items: readonly (Item & { id: ServiceId; symptom: string })[] };
   process: { heading: string; intro: string; items: readonly (Item & { shape: ShapeName; result: string })[]; result: string };
   studio: { heading: string; statement: string; principles: readonly Item[]; founders: string };
   faq: { heading: string; intro: string; items: readonly { question: string; answer: string }[] };
@@ -27,15 +29,15 @@ export const landing: Record<Lang, LandingMessages> = {
   es: {
     services: {
       heading: "Qué construimos",
-      intro: "Seis formas de resolver un problema de negocio con software. Muchas veces, un proyecto combina varias.",
-      symptom: "Cuándo hace falta",
+      intro: "Seis formas de resolver un problema de negocio con software. Muchas veces, un proyecto combina varias. Prueba los ejemplos: usan datos de muestra.",
+      symptom: "Hace falta cuando",
       items: [
-        { shape: "software", title: "Software a medida", text: "Sistemas internos y aplicaciones hechos para la forma en que trabaja tu empresa.", symptom: "Todo vive en Excel y cada área tiene su propia versión." },
-        { shape: "devices", title: "Productos web y móviles", text: "Llevamos una idea de producto desde el primer boceto hasta las manos de sus usuarios.", symptom: "Tienes una idea de app y no sabes por dónde empezar." },
-        { shape: "integrations", title: "Integración de APIs y sistemas", text: "Conectamos las herramientas que ya usas para que compartan los mismos datos.", symptom: "Alguien copia información a mano de un sistema a otro." },
-        { shape: "automation", title: "Automatización de procesos", text: "Las tareas repetitivas pasan a un flujo que se ejecuta, avisa y deja registro.", symptom: "Los pedidos se pierden entre mensajes de WhatsApp." },
-        { shape: "cloud", title: "Nube y plataformas", text: "Preparamos la base donde corre tu software: despliegues, bases de datos y monitoreo.", symptom: "Hay un sistema viejo que nadie quiere tocar." },
-        { shape: "data", title: "Inteligencia artificial y datos", text: "Ordenamos tus datos y aplicamos IA donde ayuda a decidir o ahorra trabajo.", symptom: "Quieres usar IA, pero no está claro para qué." },
+        { id: "software", title: "Software a medida", text: "Sistemas internos y aplicaciones hechos para la forma en que trabaja tu empresa.", symptom: "todo vive en Excel y cada área tiene su propia versión." },
+        { id: "devices", title: "Productos web y móviles", text: "Llevamos una idea de producto desde el primer boceto hasta las manos de sus usuarios.", symptom: "tienes una idea de app y no sabes por dónde empezar." },
+        { id: "integrations", title: "Integración de APIs y sistemas", text: "Conectamos las herramientas que ya usas para que compartan los mismos datos.", symptom: "alguien copia información a mano de un sistema a otro." },
+        { id: "automation", title: "Automatización de procesos", text: "Las tareas repetitivas pasan a un flujo que se ejecuta, avisa y deja registro.", symptom: "los pedidos se pierden entre mensajes de WhatsApp." },
+        { id: "cloud", title: "Nube y plataformas", text: "Preparamos la base donde corre tu software: despliegues, bases de datos y monitoreo.", symptom: "hay un sistema viejo que nadie quiere tocar." },
+        { id: "data", title: "Inteligencia artificial y datos", text: "Ordenamos tus datos y aplicamos IA donde ayuda a decidir o ahorra trabajo.", symptom: "quieres usar IA, pero no está claro para qué." },
       ],
     },
     process: {
@@ -102,15 +104,15 @@ export const landing: Record<Lang, LandingMessages> = {
   en: {
     services: {
       heading: "What we build",
-      intro: "Six ways to solve a business problem with software. A project often combines several.",
-      symptom: "When you need it",
+      intro: "Six ways to solve a business problem with software. A project often combines several. Try the examples: they use sample data.",
+      symptom: "You need it when",
       items: [
-        { shape: "software", title: "Custom software", text: "Internal systems and applications made for the way your company works.", symptom: "Everything lives in Excel, and each team has its own version." },
-        { shape: "devices", title: "Web and mobile products", text: "We take a product idea from the first sketch into the hands of its users.", symptom: "You have an app idea and don't know where to start." },
-        { shape: "integrations", title: "API and systems integration", text: "We connect the tools you already use so they share the same data.", symptom: "Someone copies information by hand between systems." },
-        { shape: "automation", title: "Process automation", text: "Repetitive tasks move to a workflow that runs, notifies and keeps a record.", symptom: "Orders get lost in WhatsApp messages." },
-        { shape: "cloud", title: "Cloud and platforms", text: "We set up the foundation your software runs on: deployments, databases and monitoring.", symptom: "There is an old system nobody wants to touch." },
-        { shape: "data", title: "Artificial intelligence and data", text: "We organize your data and apply AI where it helps you decide or saves work.", symptom: "You want to use AI, but it isn't clear what for." },
+        { id: "software", title: "Custom software", text: "Internal systems and applications made for the way your company works.", symptom: "everything lives in Excel, and each team has its own version." },
+        { id: "devices", title: "Web and mobile products", text: "We take a product idea from the first sketch into the hands of its users.", symptom: "you have an app idea and don't know where to start." },
+        { id: "integrations", title: "API and systems integration", text: "We connect the tools you already use so they share the same data.", symptom: "someone copies information by hand between systems." },
+        { id: "automation", title: "Process automation", text: "Repetitive tasks move to a workflow that runs, notifies and keeps a record.", symptom: "orders get lost in WhatsApp messages." },
+        { id: "cloud", title: "Cloud and platforms", text: "We set up the foundation your software runs on: deployments, databases and monitoring.", symptom: "there is an old system nobody wants to touch." },
+        { id: "data", title: "Artificial intelligence and data", text: "We organize your data and apply AI where it helps you decide or saves work.", symptom: "you want to use AI, but it isn't clear what for." },
       ],
     },
     process: {

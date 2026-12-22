@@ -10,6 +10,7 @@ import { Faq } from "@/components/sections/Faq";
 import { Process } from "@/components/sections/Process";
 import { Services } from "@/components/sections/Services";
 import { Studio } from "@/components/sections/Studio";
+import { demos } from "@/lib/demos";
 import { langQuery, requestLang } from "@/lib/request-lang";
 import { messages } from "@/lib/translations";
 
@@ -24,7 +25,7 @@ export default async function Home() {
       <SiteHeader nav={nav} query={query} />
       <main>
         <HomeHero hero={hero} />
-        <Services services={services} />
+        <Services services={services} demos={demos[lang]} lang={lang} />
         <Process process={process} />
         <ProjectsSection projects={projects} query={query} />
         <Studio studio={studio} lang={lang} />

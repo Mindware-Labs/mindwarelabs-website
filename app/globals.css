@@ -93,6 +93,7 @@
 .night,
 .mist {
   position: relative;
+  color: var(--foreground);
 }
 
 .night::before,

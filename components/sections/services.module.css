@@ -5,25 +5,27 @@
 .intro {
   display: grid;
   gap: 1.5rem;
-  padding-bottom: clamp(2rem, 6vw, 5rem);
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
 }
 
 .service {
-  display: grid;
-  gap: 1.5rem;
-  padding-block: 2.5rem;
+  position: relative;
+  padding-block: clamp(3.5rem, 8vw, 7.5rem);
 }
 
-.object {
-  width: min(100%, 27rem, 58svh);
-  aspect-ratio: 1;
-  margin-inline: auto;
+.software {
+  padding-top: 0;
+}
+
+.layout {
+  display: grid;
+  gap: 2.5rem;
 }
 
 .text h3 {
-  font-size: clamp(2.25rem, 1.35rem + 4vw, 5.25rem);
+  font-size: clamp(2.125rem, 1.4rem + 3vw, 4.25rem);
   font-weight: 540;
-  line-height: 1;
+  line-height: 1.02;
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
@@ -38,52 +40,70 @@
 }
 
 .symptom {
-  max-width: 36ch;
-  margin-top: 1.75rem;
+  max-width: 40ch;
+  margin-top: 1rem;
   color: var(--muted-foreground);
   text-wrap: pretty;
 }
 
-.symptom span {
-  display: block;
+.symptom b {
   font-weight: 580;
-  color: var(--secondary);
+  color: var(--foreground);
 }
 
-@media (width >= 56rem) and (orientation: landscape) {
-  /* El cerebro cruza por la derecha mientras se lee la introducción. */
-  .intro > * {
-    max-width: 46%;
+/* La automatización ocupa una franja propia de lado a lado. */
+.automation {
+  background: var(--color-plum-200);
+}
+
+.automation .symptom {
+  color: var(--color-ink-700);
+}
+
+/* Amatista: separa este bloque del morado de Proceso, que viene después. */
+.data {
+  --background: var(--color-plum-500);
+  --night-line: color-mix(in oklab, var(--color-white) 34%, var(--color-plum-500));
+  --muted-foreground: var(--color-plum-100);
+}
+
+@media (width >= 56rem) {
+  .layout {
+    gap: 3.5rem clamp(3rem, 6vw, 6rem);
   }
 
-  .service {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+  /* Título y explicación en paralelo, con la pieza a todo el ancho. */
+  .software .text,
+  .automation .text,
+  .data .text {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: clamp(3rem, 6vw, 6rem);
+    align-items: end;
+  }
+
+  .software .summary,
+  .automation .summary,
+  .data .summary {
+    margin-top: 0;
+  }
+
+  .devices .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
     align-items: center;
-    min-height: 100svh;
-    padding-block: 0;
   }
 
-  .text {
-    grid-column: 1;
-    grid-row: 1;
+  .integrations .layout {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: center;
   }
 
-  .object {
-    grid-column: 2;
-    grid-row: 1;
-    width: min(112%, 88svh);
+  .integrations .text {
+    order: 2;
   }
 
-  /* Las piezas con ramas o en altura ganan escala y salen del encuadre. */
-  .object:is([data-matter="integrations"], [data-matter="data"]) {
-    width: min(142%, 122svh);
-    margin-inline: 0 -34%;
-    justify-self: end;
-  }
-
-  .object[data-matter="cloud"] {
-    width: min(126%, 108svh);
-    margin-inline-end: -14%;
-    justify-self: end;
+  .cloud .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: end;
   }
 }

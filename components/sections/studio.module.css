@@ -17,12 +17,6 @@
   margin-top: clamp(2rem, 6vw, 5rem);
 }
 
-.object {
-  width: min(100%, 25rem, 56svh);
-  aspect-ratio: 1;
-  margin-inline: auto;
-}
-
 .principles li,
 .founders li {
   padding-block: 1.5rem;
@@ -49,14 +43,10 @@
   gap: 1rem;
 }
 
-@media (width >= 56rem) and (orientation: landscape) {
-  .body {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: center;
-    column-gap: clamp(3rem, 7vw, 7rem);
-  }
-
-  .object {
-    width: min(100%, 80svh);
+@media (width >= 56rem) {
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(2rem, 4vw, 4rem);
   }
 }

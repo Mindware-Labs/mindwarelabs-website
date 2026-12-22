@@ -4,11 +4,10 @@ import styles from "./studio.module.css";
 
 export function Studio({ studio, lang }: { studio: LandingMessages["studio"]; lang: Lang }) {
   return (
-    <section id="studio" aria-label={studio.heading} className={`page-root mist ${styles.section}`}>
+    <section id="studio" data-matter="" aria-label={studio.heading} className={`page-root mist ${styles.section}`}>
       <div className="page-frame">
         <h2 className={styles.statement} data-ink>{studio.statement}</h2>
         <div className={styles.body}>
-          <div aria-hidden="true" data-matter="studio" className={styles.object} />
           <div>
             <ul className={styles.principles}>
               {studio.principles.map(({ title, text }) => (
