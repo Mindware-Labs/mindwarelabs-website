@@ -1,6 +1,37 @@
-.section {
+.opening {
   padding-top: clamp(6rem, 11vw, 10rem);
-  padding-bottom: clamp(2rem, 6vw, 5rem);
+}
+
+/* Fondos en z −1, como `.night`: las partículas pasan por delante. */
+.stage {
+  --night-line: var(--color-plum-200);
+  --result: var(--color-plum-700);
+  position: relative;
+  color: var(--foreground);
+}
+
+.stage:global(.night) {
+  --night-line: color-mix(in oklab, var(--color-white) 30%, var(--background));
+  --result: var(--color-white);
+}
+
+.stage.amethyst {
+  --background: var(--color-plum-500);
+  --muted-foreground: var(--color-plum-50);
+}
+
+.lavender {
+  --background: var(--color-plum-200);
+  --muted-foreground: var(--color-ink-700);
+  --night-line: var(--color-plum-400);
+}
+
+.lavender::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--background);
 }
 
 .intro {
@@ -16,14 +47,14 @@
   display: none;
 }
 
-.rail {
+.window {
   display: none;
 }
 
 .step {
   display: grid;
   gap: 1.5rem;
-  padding-block: 2.5rem;
+  padding-block: 3.5rem 4rem;
 }
 
 .object {
@@ -59,7 +90,7 @@
 .result span {
   display: block;
   font-weight: 580;
-  color: var(--color-plum-200);
+  color: var(--result);
 }
 
 @media (width >= 56rem) and (orientation: landscape) {
@@ -77,27 +108,21 @@
     justify-self: end;
   }
 
-  .rail {
+  .window {
     display: block;
-    position: sticky;
-    top: var(--header-space, 0px);
-    transition: top 420ms var(--ease-out);
-    z-index: 2;
-    padding-block: 1.75rem 1.25rem;
-  }
-
-  /* Fondo solo cuando la barra está fija y el texto pasa por debajo. */
-  .rail::before {
-    content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(var(--background) 78%, transparent);
-    opacity: 0;
-    transition: opacity 200ms ease;
+    z-index: 2;
+    clip-path: inset(0);
+    pointer-events: none;
   }
 
-  .rail[data-stuck]::before {
-    opacity: 1;
+  .rail {
+    position: fixed;
+    inset: var(--header-space, 0px) 0 auto;
+    padding-block: 1.75rem 1.5rem;
+    background: linear-gradient(var(--background) 80%, transparent);
+    transition: top 420ms var(--ease-out);
   }
 
   .names {
@@ -108,7 +133,6 @@
   .names span {
     font-weight: 540;
     color: var(--muted-foreground);
-    transition: color 260ms ease;
   }
 
   .names span[data-on] {
@@ -123,7 +147,7 @@
 
   .track > div {
     height: 100%;
-    background: var(--color-plum-200);
+    background: var(--foreground);
     transform-origin: 0 50%;
   }
 
@@ -131,11 +155,20 @@
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: center;
     column-gap: clamp(2rem, 6vw, 6rem);
-    min-height: 96svh;
+    min-height: 112svh;
     padding-block: 0;
   }
 
+  /* La figura cambia de lado en cada etapa. */
+  .stage:nth-child(even) .step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .stage:nth-child(even) .object {
+    order: 1;
+  }
+
   .object {
-    width: min(104%, 84svh);
+    width: min(100%, 84svh);
   }
 }

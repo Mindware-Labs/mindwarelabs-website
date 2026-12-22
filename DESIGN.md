@@ -106,7 +106,7 @@ Un morado de marca con tonos de ciruela y neutros teñidos del mismo matiz.
 
 ### Primary
 - **Amatista** (#7A3A8E): acción principal, foco y la banda de inteligencia artificial.
-- **Morado** (#522566): bandas de proceso, contacto y pie; estado señalado y nombres sobre claro.
+- **Morado** (#522566): bandas de contacto, pie e inicio del proceso; estado señalado y nombres sobre claro.
 
 ### Secondary
 - **Lavanda intensa** (#D9B8E6): bandas claras, fondos de pantallas y selección de texto.
@@ -170,7 +170,10 @@ Una línea inferior sobre la banda morada, con etiqueta siempre visible. El foco
 Cabecera fija que se retira al bajar y vuelve al subir. Un punto señala la sección actual.
 
 ### Materia de partículas
-Seis formas de una misma nube: cerebro, enredo, plano, bloques, sistema y símbolo. Aparece en hero, proceso y contacto. En el resto descansa para dejar hablar a los demás medios.
+Seis formas de una misma nube: cerebro, enredo, plano, bloques, sistema y símbolo. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en hero, proceso y contacto. En el resto descansa para dejar hablar a los demás medios.
+
+### Etapas del proceso
+Cada etapa tiene su fondo: morado, blanco, amatista y lavanda. La figura cambia de lado y de tinta al cruzar el borde. La pantalla dibujada en Diseño es la que queda funcionando en Entrega.
 
 ### Pantalla de proyecto
 Interfaz real sobre color plano. Puede sangrar por un lado, ocupar todo el marco o acompañarse de su versión móvil.

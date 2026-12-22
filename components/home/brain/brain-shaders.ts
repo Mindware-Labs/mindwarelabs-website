@@ -168,7 +168,7 @@ export const particlesVertex = `
     vInk = mix(ink, INK_VIVID, glow * (0.78 + 0.22 * exposure));
     vInk = mix(vInk, vec3(0.32, 0.075, 1.0), (glint * 0.3 + accent * 0.7) * front);
     float formLight = clamp(formTone + (seed - 0.5) * 0.1, 0.0, 1.0);
-    vec3 formInk = mix(mix(INK_SHADE, INK_MID, smoothstep(0.05, 0.5, formLight)), INK_PALE, smoothstep(0.5, 1.0, formLight) * 0.8);
+    vec3 formInk = mix(mix(INK_SHADE, INK_MID, smoothstep(0.05, 0.5, formLight)), vec3(0.6, 0.34, 0.84), smoothstep(0.5, 1.0, formLight));
     formInk = mix(formInk, INK_VIVID, clamp(lens * 0.6 + wave * 0.9, 0.0, 1.0));
     vInk = mix(formInk, vInk, brain);
     vTone = mix(formLight, max(mix(lit, exposure, 0.5), glow), brain);
@@ -182,14 +182,15 @@ export const particlesVertex = `
     base *= mix(1.12, 0.73, exposure) * mix(0.87, 1.42, node);
     base *= 1.0 + 0.07 * (1.0 - smoothstep(-0.47, -0.36, position.y));
     float scale = 1.0 + excited * mix(0.10, 0.20, node) + glint * 0.30 + lens * 0.21;
-    float formSize = 0.0066 * formGrain * uGrain * (1.0 + lens * 0.25 + wave * 0.5);
+    /* El recuadro mide 1,543 unidades de alto a la distancia de la forma. */
+    float formSize = formGrain / 1.543 * (1.0 + lens * 0.25 + wave * 0.5);
     float size = uHeight * mix(formSize, min(0.0098, base * scale) * mix(1.0, uGrain, 0.7), brain);
 
     /* Los granos menores que un píxel conservan su área al moverse.
        Un margen de un píxel deja sitio al borde suavizado del disco. */
     vDiameter = max(size, 1.15);
     float coverage = (size * size) / (vDiameter * vDiameter);
-    float cover = mix(mix(0.8, 1.0, node), presence * mix(0.53, 1.24, node) * (1.0 + glow * 0.18), brain);
+    float cover = mix(1.0, presence * mix(0.53, 1.24, node) * (1.0 + glow * 0.18), brain);
     vAlpha = min(1.0, coverage * cover) * uFade;
     /* Solo los nodos proyectan halo. Se contrae en la cara oculta para
        evitar tanto la acumulación de tinta como el sobredibujado. */
@@ -203,10 +204,18 @@ export const particlesVertex = `
   }
 `;
 
+const nightBands = `
+  float nightAt(float y) {
+    vec2 inside = step(uNight.xz, vec2(y)) * step(vec2(y), uNight.yw);
+    return max(inside.x, inside.y);
+  }
+`;
+
 export const particlesFragment = `
-  /* Franja de pantalla con fondo oscuro, en píxeles del lienzo. */
-  uniform vec2 uNight;
+  /* Hasta dos franjas de pantalla con fondo oscuro, en píxeles del lienzo. */
+  uniform vec4 uNight;
   ${particleVaryings}
+  ${nightBands}
 
   void main() {
     vec2 p = gl_PointCoord * 2.0 - 1.0;
@@ -217,8 +226,8 @@ export const particlesFragment = `
     float alpha = ink + halo * (1.0 - ink);
     if (alpha < 0.004) discard;
     /* Sobre morado la tinta se vuelve luz, justo en el borde de la sección. */
-    float night = step(uNight.x, gl_FragCoord.y) * step(gl_FragCoord.y, uNight.y);
-    vec3 base = mix(vInk, mix(vec3(0.53, 0.29, 0.68), vec3(0.985, 0.94, 1.0), smoothstep(0.1, 0.85, vTone)), night);
+    float night = nightAt(gl_FragCoord.y);
+    vec3 base = mix(vInk, mix(vec3(0.66, 0.43, 0.8), vec3(0.985, 0.94, 1.0), smoothstep(0.1, 0.85, vTone)), night);
     vec3 haze = mix(base, vec3(0.75, 0.48, 0.97), 0.3);
     if (ink == 0.0) {
       gl_FragColor = vec4(haze, alpha);
@@ -254,8 +263,9 @@ export const shadowVertex = `
 
 export const shadowFragment = `
   uniform float uStrength;
-  uniform vec2 uNight;
+  uniform vec4 uNight;
   varying vec2 vUv;
+  ${nightBands}
 
   void main() {
     float distanceSq = dot(vUv, vUv);
@@ -264,6 +274,6 @@ export const shadowFragment = `
     float falloff = mix(penumbra, contact, 0.54) * (1.0 - smoothstep(0.64, 1.0, distanceSq));
     /* Tramado mínimo contra las bandas del degradado. */
     float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-    gl_FragColor = vec4(0.283, 0.125, 0.45, falloff * uStrength * (1.0 - step(uNight.x, gl_FragCoord.y) * step(gl_FragCoord.y, uNight.y)) + grain / 255.0 * step(0.02, falloff));
+    gl_FragColor = vec4(0.283, 0.125, 0.45, falloff * uStrength * (1.0 - nightAt(gl_FragCoord.y)) + grain / 255.0 * step(0.02, falloff));
   }
 `;

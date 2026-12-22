@@ -46,7 +46,7 @@ async function start({ view, focal, light, points, mark, opening }: StartMessage
     opening: brain.propagate(brain.surfaceNode(opening.x, opening.y), opening.reach),
   }, [position.buffer, normal.buffer, data.buffer, drawn.buffer]);
   for (let shape = 1; shape < SHAPES.length; shape++) {
-    const { place, grains } = buildShape(shape, total, nodes, keep, symbol);
+    const { place, grains } = buildShape(shape, total, nodes, keep, symbol, light);
     scope.postMessage({ type: "shape", index: shape, place, grains }, [place.buffer, grains.buffer]);
   }
 }

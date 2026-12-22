@@ -109,7 +109,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
   const grains = texture(new Float32Array(layer * SHAPES.length), RedFormat);
   const built = new Set([0]);
 
-  const night = { value: new Vector2(-1, -1) };
+  const night = { value: new Vector4(-1, -1, -1, -1) };
   const uniforms = {
     uHeight: { value: 1 }, uTime: { value: REST_TIME }, uAge: { value: new Float32Array(4) },
     uLens: { value: new Vector4(0, 0, 0, 1) }, uZoom: { value: 1 },
@@ -191,7 +191,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     return {
       live: u < 0.36 ? a.element : u > 0.64 ? b.element : null,
       from: a.shape, to: b.shape, mix,
-      left: lerp(a.left, b.left, stacked ? travel : ramp(0.1, 0.9, u)),
+      left: lerp(a.left, b.left, stacked ? travel : ramp(0.26, 0.74, u)),
       top: lerp(a.top, b.top, travel) - y,
       size: lerp(a.size, b.size, stacked ? travel : ramp(0.1, 0.9, u)),
       fade: stacked ? 1 - ramp(0.24, 0.46, u) + ramp(0.54, 0.76, u) : 1,
@@ -358,9 +358,9 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     uniforms.uMix.value = view.mix;
     uniforms.uFade.value = view.fade;
     const scroll = window.scrollY;
-    const band = bands.find(([top, bottom]) => top - scroll < height && bottom - scroll > 0);
-    if (band) night.value.set((height - (band[1] - scroll)) * ratio, (height - (band[0] - scroll)) * ratio);
-    else night.value.set(-1, -1);
+    const [first, second] = bands.filter(([top, bottom]) => top - scroll < height && bottom - scroll > 0)
+      .map(([top, bottom]) => [(height - (bottom - scroll)) * ratio, (height - (top - scroll)) * ratio]);
+    night.value.set(first?.[0] ?? -1, first?.[1] ?? -1, second?.[0] ?? -1, second?.[1] ?? -1);
 
     renderer.render(scene, camera);
     if (!painted) {

@@ -38,19 +38,11 @@ export function Motion() {
 
     /* Progreso del proceso: informa de la etapa, también sin animaciones. */
     media.add("(width >= 56rem) and (orientation: landscape)", () => {
-      const names = gsap.utils.toArray<HTMLElement>("[data-step-name]");
       const steps = document.querySelector("[data-steps]");
       if (!steps) return;
-      ScrollTrigger.create({
-        trigger: steps, start: "top 5rem", end: "bottom top",
-        onToggle: ({ isActive }) => steps.querySelector("[data-steps-rail]")?.toggleAttribute("data-stuck", isActive),
-      });
       gsap.fromTo("[data-step-line]", { scaleX: 0 }, {
         scaleX: 1, ease: "none",
-        scrollTrigger: {
-          trigger: steps, start: "top 60%", end: "bottom 60%", scrub: true,
-          onUpdate: ({ progress }) => names.forEach((name, i) => name.toggleAttribute("data-on", progress >= i / names.length && progress > 0)),
-        },
+        scrollTrigger: { trigger: steps, start: "top top", end: "bottom bottom", scrub: true },
       });
     });
 
