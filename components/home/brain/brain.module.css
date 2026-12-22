@@ -1,6 +1,5 @@
 .visual {
   position: relative;
-  isolation: isolate;
   width: 100%;
   max-width: 35rem;
   aspect-ratio: 1;
@@ -157,15 +156,8 @@
   object-fit: contain;
 }
 
-.canvas {
-  visibility: hidden;
-}
-
-.canvas[data-ready] {
-  visibility: visible;
-}
-
-.visual:has(.canvas[data-ready]) .posterLayer {
+/* Relevo: el escenario ya dibuja el mismo fotograma en la misma caja. */
+:global([data-matter-ready]) .posterLayer {
   visibility: hidden;
 }
 

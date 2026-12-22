@@ -1,0 +1,385 @@
+import {
+  BufferAttribute, BufferGeometry, DataArrayTexture, Euler, FloatType, Group, Matrix4, Mesh, NearestFilter,
+  PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer,
+} from "three";
+import { buildBrainGeometry } from "@/components/home/brain/brain-geometry";
+import { particlesFragment, particlesVertex, shadowFragment, shadowVertex } from "@/components/home/brain/brain-shaders";
+import { createShapes, SHAPES, type ShapeName, TEXTURE_WIDTH } from "./shapes";
+
+/* Escenario único de partículas.
+
+   El lienzo cubre la ventana y no se mueve. Cada sección declara un recuadro
+   con `data-matter="<forma>"`; al desplazar la página, la nube interpola entre
+   los recuadros vecinos y cambia de forma. `data-matter=""` marca un descanso
+   donde la nube desaparece. `data-night` marca un fondo oscuro. */
+
+/* La cámara encuadra el recuadro activo como si fuera todo el lienzo. Con la
+   del hero, la escena coincide con el póster estático. */
+const CAMERA = { z: 3.25, fov: 26.7 };
+const POSE = { x: 0.05, y: 0.046, pitch: 0.245, yaw: -0.95, roll: 0.066 };
+const SHADOW = { y: -0.596, size: [1.22, 0.2] as const, strength: 0.19 };
+const REST_VIEW = new Matrix4().makeRotationFromEuler(new Euler(POSE.pitch, POSE.yaw, POSE.roll)).setPosition(POSE.x, POSE.y, -CAMERA.z);
+const FOCAL = 0.5 / Math.tan((CAMERA.fov * Math.PI) / 360);
+const MAX_PIXELS = 5_400_000;
+const REST_TIME = 64;
+
+type Impulse = { start: number; x: number; y: number; reach: number };
+const OPENING: Impulse = { start: -0.77, x: 0.34, y: 0.42, reach: 0.56 };
+const REGIONS = [
+  [0.53, 0.32], [0.72, 0.49], [0.62, 0.6], [0.26, 0.5], [0.42, 0.37], [0.64, 0.25],
+  [0.77, 0.4], [0.5, 0.53], [0.33, 0.28], [0.68, 0.55], [0.47, 0.64], [0.34, 0.42],
+] as const;
+
+function nextImpulse(current: Impulse, previous: Impulse | null): Impulse {
+  const candidates = REGIONS.filter(([x, y]) =>
+    Math.hypot(x - current.x, y - current.y) > 0.18 && (!previous || Math.hypot(x - previous.x, y - previous.y) > 0.13));
+  const [x, y] = candidates[Math.floor(Math.random() * candidates.length)];
+  const earliest = Math.max(current.start + 0.94, previous ? previous.start + 2.5 : 0);
+  return {
+    start: earliest + Math.random() * (current.start + 2.32 - earliest),
+    x: x + (Math.random() - 0.5) * 0.08,
+    y: y + (Math.random() - 0.5) * 0.07,
+    reach: 0.38 + Math.random() * 0.23,
+  };
+}
+
+type Spring = { value: number; speed: number };
+function follow(axis: Spring, target: number, delta: number, rate: number) {
+  const decay = Math.exp(-rate * delta);
+  const offset = axis.value - target;
+  const tangent = axis.speed + rate * offset;
+  axis.value = target + (offset + tangent * delta) * decay;
+  axis.speed = (axis.speed - rate * tangent * delta) * decay;
+}
+
+const ramp = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/* Recuadro en coordenadas de documento. */
+type Anchor = { shape: number; left: number; top: number; size: number; middle: number };
+
+export type StageOptions = { canvas: HTMLCanvasElement; points: ArrayBuffer; mark: ImageData | null; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
+
+export function createStage({ canvas, points, mark, calm, light, onReady, onLost }: StageOptions) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "high-performance" });
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(CAMERA.fov, 1, 0.1, 10);
+  camera.position.z = CAMERA.z;
+
+  /* ── Nube ─────────────────────────────────────────────────────────── */
+  const brain = buildBrainGeometry(points, REST_VIEW.elements, FOCAL);
+  const nodes = brain.nodes.length / 3;
+  const total = brain.particles.data.length / 4;
+  /* En táctil se dibuja un tercio de los granos, algo mayores. */
+  const keep = (i: number) => !light || i < nodes || i >= nodes * 9 || (i - nodes) % 8 < 2;
+  const geometry = new BufferGeometry();
+  const arrival = new BufferAttribute(new Uint8Array(total * 4).fill(255), 4, true);
+  geometry.setAttribute("position", new BufferAttribute(brain.particles.position, 3));
+  geometry.setAttribute("normal", new BufferAttribute(brain.particles.normal, 3));
+  geometry.setAttribute("aData", new BufferAttribute(brain.particles.data, 4));
+  geometry.setAttribute("aArrival", arrival);
+  geometry.setIndex(new BufferAttribute(light ? brain.particles.index.filter(keep) : brain.particles.index, 1));
+
+  const shapes = createShapes(total, nodes, keep);
+  const texture = (data: Float32Array<ArrayBuffer>) => {
+    const map = new DataArrayTexture(data, TEXTURE_WIDTH, shapes.height, SHAPES.length);
+    map.format = RGBAFormat;
+    map.type = FloatType;
+    map.minFilter = map.magFilter = NearestFilter;
+    map.needsUpdate = true;
+    return map;
+  };
+  const place = texture(shapes.place);
+  const flow = texture(shapes.flow);
+  const built = new Set([0]);
+
+  const night = { value: new Vector2(-1, -1) };
+  const uniforms = {
+    uHeight: { value: 1 }, uTime: { value: REST_TIME }, uAge: { value: new Float32Array(4) },
+    uLens: { value: new Vector4(0, 0, 0, 1) }, uZoom: { value: 1 },
+    uPlace: { value: place }, uFlow: { value: flow }, uForms: { value: new Vector2(0, 0) },
+    uMix: { value: 0 }, uFade: { value: 1 }, uGrain: { value: light ? 1.55 : 1 },
+    uBurst: { value: new Vector3(0, 0, 9) }, uFormView: { value: new Matrix4() }, uNight: night,
+  };
+  const material = new ShaderMaterial({ uniforms, vertexShader: particlesVertex, fragmentShader: particlesFragment, transparent: true, depthWrite: false, depthTest: false });
+  const cloud = new Points(geometry, material);
+  cloud.frustumCulled = false;
+  cloud.renderOrder = 1;
+  const group = new Group();
+  group.add(cloud);
+  const shadowUniforms = { uStrength: { value: SHADOW.strength }, uNight: night };
+  const shadow = new Mesh(new PlaneGeometry(...SHADOW.size), new ShaderMaterial({ uniforms: shadowUniforms, vertexShader: shadowVertex, fragmentShader: shadowFragment, transparent: true, depthWrite: false, depthTest: false }));
+  shadow.position.y = SHADOW.y;
+  scene.add(shadow, group);
+
+  /* ── Medidas ──────────────────────────────────────────────────────── */
+  let width = 1, height = 1, ratio = 1, quality = 1, stacked = false;
+  let anchors: Anchor[] = [];
+  let bands: [number, number][] = [];
+  const measure = () => {
+    width = window.innerWidth;
+    height = canvas.clientHeight || window.innerHeight;
+    stacked = window.matchMedia("(orientation: portrait), (width < 56rem)").matches;
+    ratio = Math.min(light ? Math.min(2, window.devicePixelRatio) : 2, Math.sqrt(MAX_PIXELS / (width * height))) * quality;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width, height, false);
+    const { scrollX, scrollY } = window;
+    anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-matter]"), (element) => {
+      const box = element.getBoundingClientRect();
+      const name = element.dataset.matter as ShapeName | "";
+      const size = Math.min(box.width, box.height);
+      return {
+        shape: name ? SHAPES.indexOf(name) : -1,
+        size,
+        left: box.left + scrollX + (box.width - size) / 2,
+        top: box.top + scrollY + (box.height - size) / 2,
+        middle: box.top + scrollY + box.height / 2,
+      };
+    }).filter(({ size }) => size > 0).sort((a, b) => a.middle - b.middle);
+    bands = Array.from(document.querySelectorAll("[data-night]"), (element) => {
+      const box = element.getBoundingClientRect();
+      return [box.top + scrollY, box.bottom + scrollY] as [number, number];
+    }).reduce<[number, number][]>((joined, band) => {
+      const previous = joined.at(-1);
+      if (previous && band[0] - previous[1] < 2) previous[1] = band[1];
+      else joined.push(band);
+      return joined;
+    }, []);
+    wake();
+  };
+
+  /* Forma, recuadro y presencia para el desplazamiento actual. */
+  const locate = () => {
+    const y = window.scrollY;
+    const focus = y + height / 2;
+    let i = 0;
+    while (i < anchors.length - 1 && anchors[i + 1].middle <= focus) i++;
+    const a = anchors[i];
+    const b = anchors[i + 1] ?? a;
+    let u = a === b ? 0 : Math.min(1, Math.max(0, (focus - a.middle) / (b.middle - a.middle)));
+    if (a.shape < 0 || b.shape < 0) {
+      const solid = a.shape < 0 ? b : a;
+      const near = a.shape < 0 ? 1 - u : u;
+      const span = Math.abs(b.middle - a.middle) / height;
+      return { from: solid.shape, to: solid.shape, mix: 0, left: solid.left, top: solid.top - y, size: solid.size, fade: solid.shape < 0 ? 0 : 1 - ramp(0.45, 0.85, near * span) };
+    }
+    if (calm) u = u < 0.5 ? 0 : 1;
+    /* En columna, el texto pasa entre dos recuadros: la nube cruza rápido y
+       tenue. A lo ancho, el tramo lineal la mantiene quieta en pantalla. */
+    const travel = stacked ? ramp(0.32, 0.68, u) : u;
+    const mix = stacked ? ramp(0.3, 0.7, u) : ramp(0.2, 0.8, u);
+    return {
+      from: a.shape, to: b.shape, mix,
+      left: lerp(a.left, b.left, stacked ? travel : ramp(0.1, 0.9, u)),
+      top: lerp(a.top, b.top, travel) - y,
+      size: lerp(a.size, b.size, ramp(0.1, 0.9, u)),
+      fade: stacked ? 1 - 0.86 * Math.sin(Math.PI * mix) : 1,
+    };
+  };
+
+  /* ── Puntero ──────────────────────────────────────────────────────── */
+  const pointer = { x: 0, y: 0, inside: false };
+  let tap: { x: number; y: number } | null = null;
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    pointer.x = (event.clientX / width) * 2 - 1;
+    pointer.y = 1 - (event.clientY / height) * 2;
+    pointer.inside = true;
+  };
+  const onLeave = () => { pointer.inside = false; };
+  const onDown = (event: PointerEvent) => {
+    if (event.button === 0) tap = { x: (event.clientX / width) * 2 - 1, y: 1 - (event.clientY / height) * 2 };
+  };
+
+  /* ── Bucle ────────────────────────────────────────────────────────── */
+  const state = {
+    time: REST_TIME, tiltX: { value: 0, speed: 0 }, tiltY: { value: 0, speed: 0 },
+    lensX: { value: 0, speed: 0 }, lensY: { value: 0, speed: 0 }, lens: 0,
+    burst: 9, previous: null as Impulse | null, upcoming: OPENING, slot: 1, tapSlot: 0,
+    starts: [-Infinity, -Infinity, -Infinity, -Infinity],
+  };
+  const scratch = new Vector3();
+  const tilt = new Euler();
+  let frame = 0, last = 0, painted = false, slow = 0, disposed = false;
+
+  const ensure = (index: number) => {
+    if (built.has(index)) return;
+    shapes.build(index, mark);
+    built.add(index);
+    for (const map of [place, flow]) {
+      map.addLayerUpdate(index);
+      map.needsUpdate = true;
+    }
+  };
+
+  function render(now: number) {
+    frame = 0;
+    if (disposed || !anchors.length) return;
+    const view = locate();
+    const shown = view.fade > 0.004 && view.top < height * 1.1 && view.top + view.size > -height * 0.1;
+    const raw = last ? (now - last) / 1000 : 0;
+    const dt = painted && !calm ? Math.min(raw, 0.05) : 0;
+    last = now;
+    if (!shown) {
+      renderer.clear();
+      last = 0;
+      return;
+    }
+    ensure(view.from);
+    ensure(view.to);
+
+    /* Si el equipo no llega, baja la resolución una vez o dos. */
+    if (painted && raw > 0.03 && raw < 0.2) slow++;
+    else slow = Math.max(0, slow - 0.5);
+    if (slow > 40 && quality > 0.5) {
+      slow = 0;
+      quality *= 0.75;
+      measure();
+    }
+
+    const aspect = width / height;
+    const zoom = height / view.size;
+    camera.setViewOffset(view.size, view.size, -view.left, -view.top, width, height);
+    /* Puntero relativo al centro del recuadro, de −1 a 1. */
+    const centerX = ((view.left + view.size / 2) / width) * 2 - 1;
+    const centerY = 1 - ((view.top + view.size / 2) / height) * 2;
+    const reach = (value: number) => Math.max(-1, Math.min(1, value));
+    const aimX = pointer.inside ? reach((pointer.x - centerX) * aspect * zoom * 0.6) : 0;
+    const aimY = pointer.inside ? reach((centerY - pointer.y) * zoom * 0.6) : 0;
+    state.time += dt;
+    follow(state.tiltX, aimX, dt, 7);
+    follow(state.tiltY, aimY, dt, 7);
+    if (pointer.inside) {
+      if (state.lens < 0.02) {
+        state.lensX.value = pointer.x;
+        state.lensY.value = pointer.y;
+      }
+      follow(state.lensX, pointer.x, dt, 16);
+      follow(state.lensY, pointer.y, dt, 16);
+    }
+    state.lens += ((pointer.inside ? 1 : 0) - state.lens) * (1 - Math.exp(-5 * dt));
+
+    const drift = state.time - REST_TIME;
+    const brainShare = view.from === 0 ? 1 - view.mix : view.to === 0 ? view.mix : 0;
+    if (brainShare > 0 && drift >= state.upcoming.start) {
+      const current = state.upcoming;
+      brain.writePulse(arrival.array as Uint8Array, state.slot, brain.propagate(brain.surfaceNode(current.x, current.y), current.reach));
+      state.starts[state.slot] = Math.max(current.start, drift - 0.77);
+      arrival.needsUpdate = true;
+      state.slot = 1 - state.slot;
+      state.upcoming = nextImpulse({ ...current, start: Math.max(current.start, drift - 0.77) }, state.previous);
+      state.previous = current;
+    }
+
+    const x = state.tiltX.value, y = state.tiltY.value;
+    group.rotation.set(POSE.pitch + y * 0.15, POSE.yaw + x * 0.22 + Math.sin(drift * 0.28) * 0.048, POSE.roll - x * 0.035);
+    const lift = Math.sin(drift * 0.7) * 0.012 - y * 0.018;
+    group.position.set(POSE.x + x * 0.022, POSE.y + lift, 0);
+    shadow.position.x = POSE.x + x * 0.03;
+    shadow.scale.setScalar(1 + lift * 3);
+    shadowUniforms.uStrength.value = SHADOW.strength * (1 - lift * 9) * view.fade * ramp(0.55, 1, view.from === 0 || view.to === 0 ? brainShare : 0);
+    shadow.visible = brainShare > 0.5;
+
+    tilt.set(y * 0.2 + Math.sin(drift * 0.5) * 0.018, x * 0.34 + Math.sin(drift * 0.33) * 0.05, 0);
+    uniforms.uFormView.value.makeRotationFromEuler(tilt).setPosition(0, lift, -CAMERA.z);
+    group.updateMatrixWorld();
+    camera.updateMatrixWorld();
+
+    if (tap) {
+      let best = -1, nearest = Infinity;
+      if (brainShare > 0.9) {
+        for (let i = 0; i < brain.nodes.length; i += 3) {
+          scratch.fromArray(brain.nodes, i).applyMatrix4(group.matrixWorld).project(camera);
+          const dx = (scratch.x - tap.x) * aspect * zoom, dy = (scratch.y - tap.y) * zoom;
+          const gap = dx * dx + dy * dy;
+          if (gap < 0.0049 && scratch.z + 1.6 * gap < nearest) {
+            nearest = scratch.z + 1.6 * gap;
+            best = i / 3;
+          }
+        }
+        if (best >= 0) {
+          const slot = 2 + state.tapSlot;
+          state.tapSlot = 1 - state.tapSlot;
+          state.starts[slot] = drift;
+          brain.writePulse(arrival.array as Uint8Array, slot, brain.propagate(best, 0.64));
+          arrival.needsUpdate = true;
+        }
+      } else {
+        uniforms.uBurst.value.set(tap.x, tap.y, 0);
+        state.burst = 0;
+      }
+      tap = null;
+    }
+    state.burst = Math.min(9, state.burst + dt);
+    uniforms.uBurst.value.z = state.burst;
+    state.starts.forEach((start, slot) => { uniforms.uAge.value[slot] = Math.min(3, drift - start); });
+
+    uniforms.uTime.value = state.time;
+    uniforms.uHeight.value = view.size * ratio;
+    uniforms.uZoom.value = zoom;
+    uniforms.uLens.value.set(state.lensX.value, state.lensY.value, state.lens, aspect);
+    uniforms.uForms.value.set(view.from, view.to);
+    uniforms.uMix.value = view.mix;
+    uniforms.uFade.value = view.fade;
+    const scroll = window.scrollY;
+    const band = bands.find(([top, bottom]) => top - scroll < height && bottom - scroll > 0);
+    if (band) night.value.set((height - (band[1] - scroll)) * ratio, (height - (band[0] - scroll)) * ratio);
+    else night.value.set(-1, -1);
+
+    renderer.render(scene, camera);
+    if (!painted) {
+      painted = true;
+      requestAnimationFrame(onReady);
+      prepare();
+    }
+    if (!calm) wake();
+  }
+
+  function wake() {
+    if (!frame && !disposed && !document.hidden) frame = requestAnimationFrame(render);
+  }
+
+  /* El resto de formas se calcula en huecos libres, una por turno. */
+  function prepare() {
+    const later = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 60));
+    const next = SHAPES.findIndex((_, i) => !built.has(i));
+    if (next < 0 || disposed) return;
+    later(() => {
+      if (disposed) return;
+      ensure(next);
+      prepare();
+    });
+  }
+
+  const events = new AbortController();
+  const on = { signal: events.signal, passive: true };
+  window.addEventListener("scroll", wake, on);
+  window.addEventListener("resize", measure, on);
+  document.addEventListener("visibilitychange", () => { last = 0; wake(); }, on);
+  if (!calm) {
+    window.addEventListener("pointermove", onMove, on);
+    window.addEventListener("pointerdown", onDown, on);
+    document.documentElement.addEventListener("pointerleave", onLeave, on);
+  }
+  canvas.addEventListener("webglcontextlost", onLost, on);
+  const layout = new ResizeObserver(measure);
+  layout.observe(document.body);
+  measure();
+
+  return () => {
+    disposed = true;
+    cancelAnimationFrame(frame);
+    events.abort();
+    layout.disconnect();
+    geometry.dispose();
+    material.dispose();
+    shadow.geometry.dispose();
+    (shadow.material as ShaderMaterial).dispose();
+    place.dispose();
+    flow.dispose();
+    renderer.dispose();
+  };
+}

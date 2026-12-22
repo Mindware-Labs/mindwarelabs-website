@@ -32,9 +32,9 @@ const lighting = `
   /* Atención: el puntero abomba apenas la zona que tiene debajo, como una
      lente. Devuelve la intensidad y desplaza la posición en pantalla. */
   float lensOf(vec4 lens, float depth, float facing, inout vec4 clip) {
-    vec2 toLens = (clip.xy / clip.w - lens.xy) * vec2(lens.w, 1.0);
+    vec2 toLens = (clip.xy / clip.w - lens.xy) * vec2(lens.w, 1.0) * uZoom;
     float amount = lens.z * exp(-dot(toLens, toLens) / 0.034) * depth * smoothstep(-0.2, 0.4, facing);
-    clip.xy += toLens / vec2(lens.w, 1.0) * amount * 0.07 * clip.w;
+    clip.xy += toLens / vec2(lens.w, 1.0) / uZoom * amount * 0.07 * clip.w;
     return amount;
   }
 
@@ -53,6 +53,7 @@ const particleVaryings = `
   varying float vSpread;
   varying float vHalo;
   varying float vFlash;
+  varying float vTone;
 `;
 
 export const particlesVertex = `
@@ -60,10 +61,33 @@ export const particlesVertex = `
   uniform float uTime;
   uniform vec4 uAge;
   uniform vec4 uLens;
+  /* Alto de la ventana frente al del recuadro que ocupa la pieza. */
+  uniform float uZoom;
+  uniform sampler2DArray uPlace;
+  uniform sampler2DArray uFlow;
+  uniform vec2 uForms;
+  uniform float uMix;
+  uniform float uFade;
+  uniform float uGrain;
+  uniform vec3 uBurst;
+  uniform mat4 uFormView;
   attribute vec4 aArrival;
   attribute vec4 aData;
   ${particleVaryings}
   ${lighting}
+
+  /* Punto de una forma: posición animada, tono y grano. */
+  void formAt(float index, float seed, out vec3 spot, out float tone, out float grain, out float shown) {
+    ivec3 cell = ivec3(gl_VertexID % 512, gl_VertexID / 512, int(index));
+    vec4 place = texelFetch(uPlace, cell, 0);
+    vec4 flow = texelFetch(uFlow, cell, 0);
+    float moving = step(0.0001, dot(flow.xyz, flow.xyz));
+    float along = fract(uTime * 0.16 + seed);
+    spot = place.xyz + flow.xyz * along;
+    shown = mix(1.0, smoothstep(0.0, 0.08, along) * (1.0 - smoothstep(0.92, 1.0, along)), moving);
+    tone = place.w;
+    grain = flow.w;
+  }
 
   void main() {
     float seed = aData.x;
@@ -94,13 +118,43 @@ export const particlesVertex = `
 
     vec3 normalView = normalize(normalMatrix * normal);
     vec4 view = modelViewMatrix * vec4(position + normal * (energy * 0.014 + glint * 0.007), 1.0);
+
+    /* Tránsito. Cada partícula sale con su propio retraso y se abre en
+       remolino a mitad de camino antes de ocupar su nuevo sitio. */
+    float order = 0.62 * fract(seed * 7.31) + 0.38 * clamp(position.x + 0.5, 0.0, 1.0);
+    float step1 = clamp(uMix * 1.7 - order * 0.7, 0.0, 1.0);
+    float go = step1 * step1 * (3.0 - 2.0 * step1);
+    vec2 toBrain = vec2(1.0) - step(0.5, uForms);
+    float brain = mix(toBrain.x, toBrain.y, go);
+    vec3 spotA = vec3(0.0), spotB = vec3(0.0);
+    float toneA = 0.5, toneB = 0.5, grainA = 0.5, grainB = 0.5, shownA = 1.0, shownB = 1.0;
+    if (toBrain.x < 0.5) formAt(uForms.x, seed, spotA, toneA, grainA, shownA);
+    if (toBrain.y < 0.5) formAt(uForms.y, seed, spotB, toneB, grainB, shownB);
+    vec4 viewA = toBrain.x > 0.5 ? view : uFormView * vec4(spotA, 1.0);
+    vec4 viewB = toBrain.y > 0.5 ? view : uFormView * vec4(spotB, 1.0);
+    float air = sin(3.14159 * go);
+    vec4 still = view;
+    view = mix(viewA, viewB, go);
+    float swirl = seed * 6.2832 + view.y * 4.0;
+    view.xyz += air * vec3(cos(swirl), sin(swirl * 1.31) * 0.8, sin(swirl)) * (0.05 + 0.2 * fract(seed * 13.7));
+    float formTone = mix(toneA, toneB, go);
+    float formGrain = mix(grainA, grainB, go);
+    float formShown = mix(shownA, shownB, go);
+
     vec4 clip = projectionMatrix * view;
+    view = mix(view, still, step(0.999, brain));
     float depth = depthAt(view.z);
     /* El tronco se recoge hacia el centro y necesita luz propia. */
     depth = max(depth, 0.82 * (1.0 - smoothstep(-0.43, -0.31, position.y)));
     float facing = normalView.z;
 
-    float lens = lensOf(uLens, depth, facing, clip);
+    float lens = lensOf(uLens, mix(0.8, depth, brain), mix(1.0, facing, brain), clip);
+
+    /* Pulsación sobre una forma: una onda corta que la atraviesa. */
+    vec2 fromBurst = (clip.xy / clip.w - uBurst.xy) * vec2(uLens.w, 1.0) * uZoom;
+    float reach = length(fromBurst);
+    float wave = exp(-pow((reach - uBurst.z * 1.5) * 5.5, 2.0)) * exp(-uBurst.z * 2.4) * (1.0 - brain);
+    clip.xy += fromBurst / max(reach, 0.02) / vec2(uLens.w, 1.0) / uZoom * wave * 0.13 * clip.w;
     float excited = clamp(energy + lens * 0.3, 0.0, 1.0);
 
     float lit = toneOf(normalView);
@@ -118,6 +172,11 @@ export const particlesVertex = `
     ink = mix(ink, vec3(0.35, 0.08, 0.605), node * front * (0.17 + 0.29 * lit));
     vInk = mix(ink, INK_VIVID, glow * (0.78 + 0.22 * exposure));
     vInk = mix(vInk, vec3(0.32, 0.075, 1.0), (glint * 0.3 + accent * 0.7) * front);
+    float formLight = clamp(formTone + (seed - 0.5) * 0.1, 0.0, 1.0);
+    vec3 formInk = mix(mix(INK_SHADE, INK_MID, smoothstep(0.05, 0.5, formLight)), INK_PALE, smoothstep(0.5, 1.0, formLight) * 0.8);
+    formInk = mix(formInk, INK_VIVID, clamp(lens * 0.6 + wave * 0.9, 0.0, 1.0));
+    vInk = mix(formInk, vInk, brain);
+    vTone = mix(formLight, max(mix(lit, exposure, 0.5), glow), brain);
     float highlight = smoothstep(0.63, 0.91, seed) * (glint * 1.3 + glow * 1.15);
     vFlash = min(1.0, node * depth * (0.79 + 0.21 * lit * exposure + highlight));
 
@@ -128,24 +187,30 @@ export const particlesVertex = `
     base *= mix(1.12, 0.73, exposure) * mix(0.87, 1.42, node);
     base *= 1.0 + 0.07 * (1.0 - smoothstep(-0.47, -0.36, position.y));
     float scale = 1.0 + excited * mix(0.10, 0.20, node) + glint * 0.30 + lens * 0.21;
-    float size = uHeight * min(0.0098, base * scale);
+    float formSize = 0.0066 * formGrain * uGrain * (1.0 + lens * 0.25 + wave * 0.5);
+    float size = uHeight * mix(formSize, min(0.0098, base * scale) * mix(1.0, uGrain, 0.7), brain);
 
     /* Los granos menores que un píxel conservan su área al moverse.
        Un margen de un píxel deja sitio al borde suavizado del disco. */
     vDiameter = max(size, 1.15);
     float coverage = (size * size) / (vDiameter * vDiameter);
-    vAlpha = min(1.0, presence * coverage * mix(0.53, 1.24, node) * (1.0 + glow * 0.18));
+    float cover = mix(formShown * mix(0.8, 1.0, node), presence * mix(0.53, 1.24, node) * (1.0 + glow * 0.18), brain);
+    vAlpha = min(1.0, coverage * cover) * uFade;
     /* Solo los nodos proyectan halo. Se contrae en la cara oculta para
        evitar tanto la acumulación de tinta como el sobredibujado. */
     float recess = 1.0 - exposure;
     vHalo = node * presence * (0.062 + 0.44 * recess * recess + 0.045 * (1.0 - lit) + glow * 0.18);
-    vSpread = vDiameter + 1.4 + node * uHeight * (0.022 + 0.004 * glow) * smoothstep(0.0, 0.55, presence);
+    vHalo *= brain * uFade;
+    vFlash *= mix(0.55, 1.0, brain);
+    vSpread = vDiameter + 1.4 + node * uHeight * (0.022 + 0.004 * glow) * smoothstep(0.0, 0.55, presence) * brain;
     gl_PointSize = vSpread;
-    gl_Position = clip;
+    gl_Position = uFade < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : clip;
   }
 `;
 
 export const particlesFragment = `
+  /* Franja de pantalla con fondo oscuro, en píxeles del lienzo. */
+  uniform vec2 uNight;
   ${particleVaryings}
 
   void main() {
@@ -156,7 +221,10 @@ export const particlesFragment = `
     float halo = exp(-5.8 * r2) * vHalo;
     float alpha = ink + halo * (1.0 - ink);
     if (alpha < 0.004) discard;
-    vec3 haze = mix(vInk, vec3(0.75, 0.48, 0.97), 0.3);
+    /* Sobre morado la tinta se vuelve luz, justo en el borde de la sección. */
+    float night = step(uNight.x, gl_FragCoord.y) * step(gl_FragCoord.y, uNight.y);
+    vec3 base = mix(vInk, mix(vec3(0.53, 0.29, 0.68), vec3(0.985, 0.94, 1.0), smoothstep(0.1, 0.85, vTone)), night);
+    vec3 haze = mix(base, vec3(0.75, 0.48, 0.97), 0.3);
     if (ink == 0.0) {
       gl_FragColor = vec4(haze, alpha);
       return;
@@ -166,7 +234,7 @@ export const particlesFragment = `
        reflejo principal y el rebote de luz para los nodos. */
     vec2 local = p * (vSpread / vDiameter);
     float shade = 1.0 - 0.29 * clamp(local.x + local.y, 0.0, 1.0);
-    vec3 coreColor = vInk * shade;
+    vec3 coreColor = base * shade;
     if (vFlash > 0.0) {
       vec2 highlight = local + vec2(0.26, 0.33);
       vec2 bounce = local - vec2(0.36, 0.48);
@@ -191,6 +259,7 @@ export const shadowVertex = `
 
 export const shadowFragment = `
   uniform float uStrength;
+  uniform vec2 uNight;
   varying vec2 vUv;
 
   void main() {
@@ -200,6 +269,6 @@ export const shadowFragment = `
     float falloff = mix(penumbra, contact, 0.54) * (1.0 - smoothstep(0.64, 1.0, distanceSq));
     /* Tramado mínimo contra las bandas del degradado. */
     float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-    gl_FragColor = vec4(0.283, 0.125, 0.45, falloff * uStrength + grain / 255.0 * step(0.02, falloff));
+    gl_FragColor = vec4(0.283, 0.125, 0.45, falloff * uStrength * (1.0 - step(uNight.x, gl_FragCoord.y) * step(gl_FragCoord.y, uNight.y)) + grain / 255.0 * step(0.02, falloff));
   }
 `;
