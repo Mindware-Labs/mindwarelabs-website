@@ -120,6 +120,17 @@ Un morado de marca con tonos de ciruela y neutros teñidos del mismo matiz.
 
 Los tres colores `sheet-*` solo imitan celdas marcadas a mano en el ejemplo de la hoja de cálculo. Los `night-error` son los avisos del formulario. Las pantallas de proyectos conservan los colores de cada sistema.
 
+### Temas
+Claro y oscuro son dos versiones de la misma marca. Cada rol de `app/globals.css` declara sus dos valores con `light-dark()`, y los componentes usan roles, no tonos sueltos.
+
+- **Claro:** blanco, niebla y lavandas; el grano es tinta morada y la luz del hero es blanca.
+- **Oscuro:** ciruela casi negro (#120E17) con superficies que suben de luz (#1B1523, #1F1829, #2A1936). El morado de texto se aclara (#CC9BE0), el grano se vuelve luz y los haces del hero pasan a violeta.
+- **Las bandas conservan su orden:** noche, amatista, orquídea y lavanda siguen distinguiéndose entre sí en los dos temas.
+- **Pantallas de proyectos:** siguen claras, como los sistemas reales, con un poco menos de brillo en oscuro.
+- **Cambio:** el tema nuevo se abre en círculo desde el selector. Con movimiento reducido es inmediato.
+
+**Regla de los dos temas.** Un color nuevo se define y se comprueba en ambos antes de darse por bueno.
+
 ## Typography
 
 **Display y texto:** Geist. **Acento:** Newsreader Italic. Ambas se alojan en `app/fonts`.
@@ -155,7 +166,7 @@ Las secciones usan `.page-root` y `.page-frame`: un marco de unos 1216 px a 1440
 
 ## Elevation & Depth
 
-La página es plana. La profundidad la dan las bandas de color, la nube de partículas y la luz del hero. La sombra se reserva para lo que se puede mover o pulsar: el botón principal, el menú móvil y el tirador de la hoja de cálculo.
+La página es plana. La profundidad la dan las bandas de color, la nube de partículas y la luz del hero. La sombra se reserva para lo que se puede mover o pulsar: el botón principal, los menús y el tirador de la hoja de cálculo.
 
 ## Shapes
 
@@ -174,7 +185,7 @@ Radios de 0,75 a 1,25 rem en superficies y píldora en botones. Los marcos de di
 Una línea inferior sobre la banda morada, con etiqueta siempre visible. El foco aclara la línea y el error añade texto.
 
 ### Navigation
-Cabecera fija que se retira al bajar y vuelve al subir. Un punto señala la sección actual.
+Cabecera fija que se retira al bajar y vuelve al subir. Un punto señala la sección actual. A la derecha, un botón abre las tres opciones de tema: claro, oscuro y sistema.
 
 ### Materia de partículas
 Siete formas de una misma nube: cerebro, enredo, plano, bloques, sistema, cinta y símbolo. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en hero, proceso, estudio y contacto. En el resto descansa para dejar hablar a los demás medios.
@@ -193,7 +204,7 @@ Interfaz real sobre color plano. Puede sangrar por un lado, ocupar todo el marco
 - **Do** dar a cada control 44 px de lado y un foco visible.
 - **Do** mantener el contraste AA sobre el fondo real, también en los estados.
 - **Do** diseñar aparte la versión vertical. En móvil el formulario precede al símbolo y las pantallas se amplían.
-- **Do** dejar el logo como está: morado sobre claro, blanco sobre oscuro.
+- **Do** dejar el logo como está: morado sobre claro, blanco sobre oscuro (`--logo-filter`).
 
 ### Don't:
 - **Don't** poner etiquetas pequeñas encima de los titulares. El titular ya nombra la sección.

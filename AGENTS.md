@@ -37,12 +37,13 @@ El formulario usa las variables de `.env.example`. Sin ellas la web funciona y e
 
 - **Los clientes son anónimos.** Ni su nombre ni sus datos reales entran en el repositorio: tampoco en comentarios, nombres de archivo, commits o capturas. Lo acordó el estudio hasta tener su aprobación.
 - **El idioma se decide en el servidor.** `?lang=es` o `?lang=en` mandan en esa petición; después, `Accept-Language`. Los enlaces internos conservan el parámetro. Todo texto nuevo va en los dos idiomas.
+- **El tema se decide antes de pintar.** Un script en `layout.tsx` lee la elección guardada o la del dispositivo y escribe `data-theme`. La lógica está en `lib/theme.ts` y los colores en `globals.css`. Todo cambio visual se revisa en claro y oscuro.
 - **La página tiene que funcionar sin adornos.** El contenido llega en el HTML; movimiento y WebGL se suman si el equipo puede. Hay personas con móviles modestos, movimiento reducido o WebGL bloqueado.
 - **El rendimiento al desplazar es un requisito del dueño.** Una animación infinita fuera de pantalla bastó para duplicar el tiempo por fotograma en toda la página.
 
 ## Pruebas
 
-`npm test` comprueba el HTML del servidor: idioma, enlaces, metadatos, formulario y recursos. No ve la página, así que un cambio visual se juzga en el navegador, en los dos idiomas y en móvil.
+`npm test` comprueba el HTML del servidor: idioma, enlaces, metadatos, formulario y recursos. No ve la página, así que un cambio visual se juzga en el navegador, en los dos idiomas, los dos temas y en móvil.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
