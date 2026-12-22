@@ -34,15 +34,17 @@ spacing:
   gutter: "clamp(1.25rem, 0.55rem + 3vw, 3rem)"
 ---
 
-# Mindware Labs · Propuesta de portada
+# Mindware Labs · Portada y proyectos
 
-La portada presenta el estudio de ingeniería de software a responsables de negocio y tecnología en Latinoamérica y Estados Unidos. El mensaje principal explica qué hace el equipo. La segunda frase expresa el alcance de principio a fin. El párrafo concreta las capacidades y el botón propone iniciar una conversación.
+La portada presenta el estudio de ingeniería de software a responsables de negocio y tecnología en Latinoamérica y Estados Unidos. Explica qué construye el equipo, cómo trabaja y qué sistemas ha hecho, y termina en un formulario de contacto. [PRODUCT.md](PRODUCT.md) reúne el público, la voz y los límites de contenido.
 
-**Alcance de la entrega.** Las páginas son `/` y `/projects/[slug]`, una por proyecto. La cabecera, el hero y el cerebro funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. No hay páginas de destino, formulario, envío de datos ni agenda conectada. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
+**Alcance.** Las páginas son `/`, `/projects/[slug]` (una por proyecto) y `/privacy`, en español e inglés. La portada tiene hero, servicios, proceso, proyectos, estudio, preguntas frecuentes, contacto y pie.
+
+**Antes de publicar.** Definir `RESEND_API_KEY` y un remitente verificado en `CONTACT_FROM` (ver `.env.example`). Sin la clave, el formulario avisa del fallo, conserva el texto y ofrece el correo. Confirmar los nombres de los fundadores, el texto de privacidad y la publicación de las pantallas con cada cliente.
 
 ## Ejecución y revisión
 
-El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Tailwind CSS 4, CSS Modules, Three.js y React Three Fiber. El mínimo de Next.js es Node.js 20.9. Para reproducir la validación se usaron Node.js 24.19 y npm 11.17.
+El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Tailwind CSS 4, CSS Modules, Three.js, GSAP y Lenis. El mínimo de Next.js es Node.js 20.9. Para reproducir la validación se usaron Node.js 24.19 y npm 11.17.
 
 | Paso | Comando | Resultado |
 |---|---|---|
@@ -53,7 +55,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
 | Probar con el servidor activo | `npm test` | Pruebas de integración con Node.js |
 
-Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
+Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API para ver la web; solo el envío del formulario las necesita.
 
 - [Español](http://localhost:3000/?lang=es) y [English](http://localhost:3000/?lang=en) son variantes de la misma portada. El parámetro válido tiene prioridad solo en esa petición. Si falta o es inválido, se usa la preferencia compatible del navegador según `Accept-Language`. El idioma de reserva es inglés.
 - El servidor entrega el idioma, el titular, la descripción y el marcado estructurado desde el HTML inicial. La cabecera interna de idioma se limpia en `proxy.ts`. Al colocar un CDN delante, conservar la distinción entre idiomas y evitar una única respuesta HTML compartida para todas las visitas.
@@ -79,7 +81,7 @@ La tarjeta usa el póster del cerebro sobre la luz blanca y lavanda del hero. Do
 
 ## Dirección visual
 
-El fondo blanco deja espacio para el texto y se tiñe de lavanda alrededor del cerebro. El centro de atención se reparte entre las dos líneas de Geist y la escultura de partículas. El logo funciona como firma de marca. La única superficie sólida de color en reposo es el botón principal.
+El fondo blanco deja espacio para el texto y se tiñe de lavanda alrededor del cerebro. El centro de atención se reparte entre las dos líneas de Geist y la escultura de partículas. El logo funciona como firma de marca. En el hero, la única superficie sólida de color en reposo es el botón principal. El resto de la página alterna blanco, niebla, lavanda, amatista y morado para que cada sección se distinga.
 
 ### Paleta aplicada
 
@@ -113,7 +115,7 @@ El texto conserva colores sólidos. La iluminación usa tres haces diagonales de
 | Opciones de escritorio | Geist 515 | 15,4 px | 1,3 | −0,015 em |
 | Botón principal | Geist 560 | 17 px | 1,6 | −0,014 em |
 
-Las familias variables latinas de Fontsource se alojan en [app/fonts](app/fonts) junto a sus licencias SIL OFL. Geist se registra en el layout. Solo el hero declara Newsreader Italic, reservada a «De principio a fin.» y «End to end.». Los dos archivos suman 93 920 bytes. Se reserva Space Mono como referencia para datos y código, sin descargarla en esta portada.
+Las familias variables latinas de Fontsource se alojan en [app/fonts](app/fonts) junto a sus licencias SIL OFL. Geist se registra en el layout. El resto de titulares usa `.display` en Geist 540, con un tope de 6 rem y espaciado de −0,04 em. Solo el hero declara Newsreader Italic, reservada a «De principio a fin.» y «End to end.». Los dos archivos suman 93 920 bytes. Se reserva Space Mono como referencia para datos y código, sin descargarla en esta portada.
 
 El titular es un solo `h1` con dos renglones explícitos y una continuación al 55,5 % del cuerpo principal, separada por 0,45 em de la cursiva. La «I» y la «S» tienen compensaciones ópticas propias. El párrafo se equilibra dentro de 42 ch. Los espacios de no separación mantienen unidos «tu empresa», «productos web y móviles» y «e IA» cuando hay espacio. En vertical se aligera el espaciado negativo del título a −0,045 em y el del párrafo a −0,006 em.
 
@@ -143,16 +145,36 @@ Las cuatro opciones de navegación acompañan los cuatro primeros pasos del text
 
 ### Navegación y acción
 
-- El indicador combina un punto de 6 px con una línea difuminada de 1 px. El punto se desplaza en 420 ms y la línea en 460 ms. Las celdas iguales evitan medir el texto con JavaScript. El estado activo se comunica mediante `aria-pressed`.
-- Por debajo de 48 rem la lista se abre con un control de 44 × 44 px. Las filas miden al menos 52 px. Escape devuelve el foco al botón. Seleccionar, salir con el teclado, tocar fuera o cruzar el umbral de escritorio cierra el panel. La selección se conserva al rotar.
-- El botón principal tiene una superficie de amatista, borde fino, reflejo diagonal y sombra. La altura normal va de 60 a 68 px con un margen interior de 8 px. En móvil compacto se reduce a 52 px y 6 px de margen. Al señalarlo, la superficie se eleva 2 px sin mover el área activa.
-- El icono del globo reúne dos nodos y al activarse muestra un tercero. Una onda parte del punto pulsado o del centro al usar Enter o Espacio. El foco tiene 2 px de contorno y 4 px de separación. El control actual es de tipo `button` y no envía información.
+- La cabecera es fija, se oculta al bajar y vuelve al subir. Cambia a blanco sobre las bandas marcadas con `data-night`. Los enlaces llevan a las secciones y la actual se comunica con `aria-current="location"`.
+- Las medidas de las secciones se guardan y solo se renuevan al cambiar el tamaño. La cabecera escribe atributos únicamente cuando algo cambia.
+- Por debajo de 48 rem la lista se abre con un control de 44 × 44 px. Las filas miden al menos 52 px. Escape devuelve el foco al botón. Seleccionar, salir con el teclado, tocar fuera o cruzar el umbral de escritorio cierra el panel.
+- El botón principal enlaza a `#contact`. Tiene superficie de amatista, borde fino, reflejo diagonal y sombra. La altura va de 60 a 68 px, y a 52 px en móvil compacto. El icono del globo reúne dos nodos y al activarse muestra un tercero.
 
-### Cerebro de partículas
+### Movimiento al desplazar
 
-El modelo contiene 8625 centros XYZ en `Float32`, ocho granos por centro y 720 partículas del tronco. En total se dibujan 78 345 partículas. Se calculan normales y exposición local para diferenciar crestas y surcos. La luz principal llega desde arriba a la izquierda. El grano fino es translúcido y los nodos reciben un reflejo blanco y un rebote de luz. El sombreado se calcula en el shader, con borde suavizado por disco y dos muestras por eje en el lienzo.
+`components/motion/Motion.tsx` concentra GSAP y Lenis. Las secciones solo declaran atributos y el contenido es visible sin JavaScript.
 
-El pulso sigue la red de vecinos según distancia, normal y relieve. Una lente amplía la zona bajo el puntero, un resorte amortigua la inclinación y cada clic inicia un impulso local. La sombra ajusta su tamaño y opacidad según la altura de la pieza.
+| Atributo | Efecto |
+|---|---|
+| `data-rise` | El titular sube por palabras, una vez |
+| `data-ink` | El texto del estudio se entinta al leer |
+| `data-steps` | Línea de avance del proceso |
+| `data-gallery` | Recorrido horizontal de proyectos, solo con puntero fino, desde 56 rem y en horizontal |
+
+- El recorrido usa `position: sticky` y `transform`, sin fijar elementos con GSAP. Con teclado, el proyecto enfocado se lleva a la vista.
+- Lenis solo actúa en escritorio con puntero fino. En táctil se conserva el desplazamiento nativo.
+- Toda animación sin fin se pausa fuera de pantalla. Las luces del hero lo hacen con `data-away`: si siguen activas, obligan a recalcular estilos en cada fotograma.
+
+### Materia de partículas
+
+Un único lienzo WebGL fijo (`components/matter/`) recorre la página. Las secciones reservan un recuadro con `data-matter="<forma>"` y la nube pasa de uno a otro: cerebro, enredo del descubrimiento, plano del diseño, bloques del desarrollo, sistema entregado y símbolo del logo. `data-matter=""` marca un descanso: la nube se disuelve y el bucle se detiene. En columna, la nube se deshace en un recuadro y se rehace en el siguiente para no cruzar el texto.
+
+El modelo del cerebro contiene 8625 centros, ocho granos por centro y 720 partículas del tronco: 78 345 en total. En táctil se dibuja un cuarto del polvo. El pulso sigue la red de vecinos, una lente amplía la zona bajo el puntero y cada clic inicia un impulso local.
+
+- **Hilo aparte.** `worker.ts` calcula la geometría, las formas y los impulsos. El hilo principal solo dibuja.
+- **Calidad.** El shader se compila en paralelo. Si el equipo no mantiene el ritmo, baja la resolución.
+- **Movimiento reducido.** Cada forma aparece quieta y se dibuja bajo demanda.
+- **Respaldo.** Sin WebGL o JavaScript se ven el póster del cerebro y las imágenes de `public/media/matter`, capturadas de la propia escena. Con la escena lista no se descargan.
 
 | Archivo en `public/media/hero` | Función | Bytes |
 |---|---|---:|
@@ -160,18 +182,30 @@ El pulso sigue la red de vecinos según distancia, normal y relieve. Una lente a
 | `brain-poster-1280.avif` | Póster para escritorio y tableta | 533 593 |
 | `brain-poster-800.avif` | Póster para móvil vertical y apaisado | 228 251 |
 | `brain-depth.webp` | Máscara de cuatro cuadrantes para la formación | 74 052 |
-| `brain-points.bin` | Coordenadas del modelo para la escena interactiva | 103 500 |
+| `brain-points.bin` | Coordenadas del modelo para la escena | 103 500 |
 
-Cada visita descarga un solo póster, elegido con `picture`. Tiene prioridad alta y permanece visible hasta que la escena haya dibujado su primer fotograma. La escena 3D se solicita después de la entrada con puntero fino, capacidad de hover, pestaña visible, cerebro en pantalla, movimiento permitido y WebGL 2 disponible. Al salir de pantalla o cambiar de pestaña, el lienzo pasa a renderizar bajo demanda. La versión táctil, el movimiento reducido y la falta o pérdida de WebGL conservan el póster.
+**Mantenimiento.** Si cambian la pose, la luz o el impulso de arranque, volver a capturar el primer fotograma transparente con la misma cámara y comparar el relevo en escritorio. Si cambia la geometría o su proyección, regenerar también los cuadrantes de profundidad de atrás hacia delante. Los cortes de referencia en el eje Z de vista son −3,5, −3,22 y −3. Generar las dos versiones AVIF desde el WebP original, con calidad 70 y croma 4:4:4. Si cambia una forma, repetir su imagen de respaldo.
 
-**Mantenimiento.** Si cambian la pose, la luz o el impulso de arranque, volver a capturar el primer fotograma transparente con la misma cámara y comparar el relevo en escritorio. Si cambia la geometría o su proyección, regenerar también los cuadrantes de profundidad de atrás hacia delante. Los cortes de referencia en el eje Z de vista son −3,5, −3,22 y −3. Generar las dos versiones AVIF desde el WebP original, con calidad 70 y croma 4:4:4. Conservar juntos el modelo, los pósteres y la máscara.
+## Secciones
+
+| Sección | Idea visual |
+|---|---|
+| Servicios | Seis ejemplos que se manejan: hoja de cálculo frente a aplicación, reserva en web y móvil, venta que sincroniza, flujo automático, servidores según visitas y mensaje convertido en datos. Son HTML, no imágenes |
+| Proceso | Banda morada. La nube pasa del enredo al sistema terminado en cuatro etapas |
+| Proyectos | Pantallas de los sistemas, cada una con su fondo y encuadre |
+| Estudio | Solo tipografía sobre niebla |
+| Preguntas frecuentes | Lista nativa con `details`, en blanco |
+| Contacto y pie | Banda morada, símbolo del logo y formulario |
+
+La demostración de la hoja de cálculo usa tres colores fuera de la paleta para imitar celdas marcadas a mano: `#FFF1A8`, `#FFD9D2` y `#8F1D0C`.
 
 ## Proyectos
 
-La sección va después del hero y lista cuatro casos en filas separadas por una línea lavanda. Cada fila enlaza a su página, que explica el problema, lo construido, lo que permite y la tecnología. La sección usa solo Geist y el mismo marco horizontal que la cabecera.
-
-- **Casos anónimos.** No se publican nombre, logo, cifras ni capturas del cliente sin su aprobación. Los textos describen funciones comprobadas, no resultados medidos.
-- **Esquemas.** Cada caso lleva un SVG del mecanismo del sistema con la paleta de marca. En la página se indica que no es una captura. Se sustituirán por capturas con datos de prueba cuando el cliente las apruebe.
+- **Casos anónimos.** No se publican nombre, logo ni cifras del cliente sin su aprobación. Los textos describen funciones comprobadas, no resultados medidos.
+- **Pantallas.** Son la interfaz de cada sistema con datos de muestra. Se cambiaron el nombre, el color de marca y las etiquetas que identificaban al cliente. La cartografía del portal de inmuebles es ficticia. La página lo indica bajo la imagen.
+- **Esquemas.** Cada página conserva un SVG del mecanismo, con la nota de que no es una captura.
+- **Imagen social.** Cada proyecto usa `public/media/projects/<slug>.jpg`, una ilustración generada que no aparece en la página.
+- **Añadir un proyecto.** Textos en `lib/projects.ts`, pantallas en `lib/project-screens.ts`, esquema en `components/projects/` y encuadre en `gallery.module.css`.
 - **Idioma.** Los enlaces internos conservan `?lang` cuando la petición lo trae.
 
 ## Organización del proyecto
@@ -184,35 +218,37 @@ La sección va después del hero y lista cuatro casos en filas separadas por una
 | `app/layout.tsx`, `lib/site.ts` | Tipografía general, metadatos, dominio y datos estructurados de la organización |
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
-| `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección y foco. Contiene solo lo que usa la portada |
-| `components/home/SiteHeader.tsx`, `Navigation.tsx` | Logo en servidor, controles y estado del menú en cliente |
-| `components/home/Hero.tsx`, `HeroContent.tsx` | Estructura del hero, frase editorial y contenido del servidor |
-| `components/home/hero.module.css`, `light.module.css`, `navigation.module.css` | Retícula y texto, iluminación de estudio y navegación respectivamente |
-| `components/home/Opening.tsx` | Sincronización de la entrada con la primera pintura |
-| `components/ui/button.tsx`, `components/home/sinapsis/` | Botón nativo compartido, globo, reflejos, onda y estados |
-| `components/home/brain/BrainVisual.tsx` | Visibilidad, eventos del puntero, póster y carga condicional |
-| `components/home/brain/BrainCanvas.tsx` | Cámara, escena, resortes, impulsos y ciclo de renderizado |
-| `components/home/brain/brain-geometry.ts`, `brain-shaders.ts` | Geometría determinista, propagación de actividad, iluminación y sombra |
-| `tests/hero.test.mjs`, `tests/projects.test.mjs` | Pruebas de integración HTTP sin instalar un navegador |
+| `app/globals.css` | Paleta, roles, familias, márgenes y clases comunes (`.night`, `.mist`, `.display`, `.lead`) |
+| `app/actions.ts` | Validación y envío del formulario con Resend |
+| `app/privacy/page.tsx`, `components/layout/SiteFooter.tsx` | Privacidad y pie |
+| `lib/landing.ts`, `lib/demos.ts` | Textos de las secciones y de los ejemplos |
+| `components/home/` | Cabecera, hero, luces y póster |
+| `components/sections/` | Servicios y sus ejemplos, proceso, estudio, preguntas y contacto |
+| `components/matter/` | Lienzo de partículas, formas, hilo de geometría e imágenes de respaldo |
+| `components/home/brain/brain-geometry.ts`, `brain-shaders.ts` | Geometría del cerebro, iluminación y sombra |
+| `components/motion/Motion.tsx` | Desplazamiento suave y animaciones ligadas a él |
+| `components/ui/button.tsx`, `components/home/sinapsis/` | Botón compartido y acción principal |
+| `tests/` | Pruebas de integración HTTP sin instalar un navegador |
 
 ## Rendimiento y validación
 
-El contenido y la marca se presentan desde el servidor. El cliente recibe las etiquetas necesarias para cada control en el idioma seleccionado. La lógica de puntero y los impulsos se mantienen en referencias para evitar renderizados de React por fotograma. Tailwind analiza los componentes TSX de la aplicación. Los recursos de la propuesta se sirven localmente.
+Los textos se presentan desde el servidor. Medición local con Chrome y compilación de producción, recorriendo la portada completa. Las cifras dependen del equipo.
 
-Medición local con Chrome, compilación de producción, caché fría, español, 1440 × 900 y movimiento reducido. Los valores son la suma de `encodedBodySize` por tipo de recurso. La prueba aísla la carga inicial y excluye la escena WebGL diferida, las imágenes y las fuentes. Las cifras dependen del navegador, la compresión y el entorno.
-
-| Recurso | Antes | Entrega | Reducción |
-|---|---:|---:|---:|
-| JavaScript inicial | 168 251 B | 149 440 B | 11,2 % |
-| CSS | 19 760 B | 9257 B | 53,2 % |
-
-En una simulación de móvil de 390 × 844 con red de 1,6 Mbps, 150 ms de latencia y CPU cuatro veces más lenta, el cerebro terminó de aparecer a los 3,2 s. Con el póster único de 854 KB tardaba 6,2 s.
+| Medida | Resultado |
+|---|---|
+| Desplazamiento a 1440 × 900 con CPU cuatro veces más lenta | 17–20 ms de media por sección, p95 de 33 ms |
+| Lo mismo antes de pausar las luces y mover la geometría | 36–47 ms de media, p95 de 83 ms |
+| Desplazamiento de diseño acumulado (CLS) | 0 |
+| JavaScript transferido, con GSAP y Three.js | 345 KB |
+| Imágenes de toda la portada en escritorio | 903 KB |
 
 ### Lista de revisión
 
 - Abrir ambas variantes de idioma. Verificar un único título, dos renglones principales, una frase en cursiva y el botón visible. Se comprobaron 64 combinaciones de tamaño, idioma y tipo de puntero entre 320 y 2560 px de ancho.
 - Revisar la navegación con teclado y ratón, y el panel táctil con rotación y Escape. El foco debe distinguirse en la cabecera y el botón. No depender solo del color para identificar la selección.
 - Comprobar la lectura sobre el fondo efectivo. En capturas estáticas en ambos idiomas, el contraste mínimo medido en el área de texto fue de 12,21∶1 en el titular, 9,96∶1 en la frase y 6,62∶1 en el párrafo. El blanco sobre la base amatista tiene 7,4∶1 antes de los reflejos.
-- Con movimiento reducido, mostrar el contenido directamente, sin desplazamiento de los planos ni descarga del modelo 3D. Sin JavaScript se mantienen el texto, el logo y la imagen. El menú y las reacciones al puntero requieren JavaScript.
-- Comprobar el relevo del póster a la escena, la respuesta al clic y la alternativa sin WebGL. Revisar la pestaña de red al cambiar de dispositivo. En el modo estático no se debe solicitar `brain-points.bin`.
-- Instalar desde el paquete en una carpeta limpia, ejecutar lint, compilar y validar el servidor. Las pruebas automáticas comprueban idioma del HTML inicial, prioridad de la URL, rechazo de cabeceras internas externas, ausencia de vistas auxiliares, pósteres, máscara, modelo, iconos y tarjeta social.
+- Con movimiento reducido, las formas aparecen quietas y los proyectos en lista vertical. Sin JavaScript se mantienen textos, imágenes y formas de respaldo.
+- Comprobar el relevo del póster a la escena, la respuesta al clic y la alternativa sin WebGL. Al pasar por una sección de descanso, el bucle debe detenerse.
+- Enviar el formulario vacío y sin clave: el foco va al primer error o al aviso y el texto se conserva.
+- Recorrer la página con el tabulador: ningún control debe quedar fuera de pantalla ni perder el foco.
+- Instalar desde el paquete en una carpeta limpia, ejecutar lint, compilar y validar el servidor. Las pruebas automáticas comprueban idioma del HTML inicial, prioridad de la URL, rechazo de cabeceras internas externas, ausencia de vistas auxiliares, pósteres, máscara, modelo, iconos y tarjeta social, secciones, enlaces internos, privacidad, formulario e imágenes de respaldo.

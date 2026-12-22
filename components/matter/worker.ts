@@ -38,7 +38,7 @@ async function start({ view, focal, light, points, mark, opening }: StartMessage
   const { position, normal, data, index } = brain.particles;
   const nodes = brain.nodes.length / 3;
   const total = data.length / 4;
-  /* En táctil se dibuja un tercio de los granos, algo mayores. */
+  /* En táctil se dibuja un cuarto de los granos, algo mayores. */
   const keep = (i: number) => !light || i < nodes || i >= nodes * 9 || (i - nodes) % 8 < 2;
   const drawn = light ? index.filter(keep) : index;
   scope.postMessage({
