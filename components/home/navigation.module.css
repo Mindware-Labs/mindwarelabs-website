@@ -95,7 +95,6 @@
 @media (width >= 48rem) {
   .nav {
     position: relative;
-    margin-inline-end: -1.25em;
   }
 
   .list {
@@ -232,7 +231,7 @@
     border-radius: 0 0 1.625rem 1.625rem;
     background: linear-gradient(160deg, var(--background) 46%,
       color-mix(in oklab, var(--secondary-soft) 62%, var(--background)));
-    box-shadow: 0 18px 48px -16px color-mix(in oklab, var(--secondary-hover) 24%, transparent);
+    box-shadow: 0 18px 48px -16px color-mix(in oklab, var(--shadow) 24%, transparent);
     pointer-events: none;
   }
 

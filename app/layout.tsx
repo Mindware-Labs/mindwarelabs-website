@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/detect-lang";
 import "./globals.css";
 import { requestLang } from "@/lib/request-lang";
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 import { messages } from "@/lib/translations";
 
 /* El archivo latino variable cubre los dos idiomas de la web. */
@@ -103,7 +104,10 @@ const BASE_METADATA = {
 
 /* Coincide con el fondo de la cabecera de portada en .home-hero. */
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+  ],
 };
 
 function structuredData(description: string) {
@@ -154,9 +158,12 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
+      /* El script de tema escribe `data-theme` antes de hidratar. */
+      suppressHydrationWarning
       className={`${geist.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(messages[lang].meta.description)) }}

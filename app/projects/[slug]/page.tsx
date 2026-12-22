@@ -28,12 +28,12 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   if (!isProjectSlug(slug)) notFound();
-  const { nav, projects, footer } = messages[await requestLang()];
+  const { nav, theme, projects, footer } = messages[await requestLang()];
   const query = await langQuery();
 
   return (
     <>
-      <SiteHeader nav={nav} query={query} />
+      <SiteHeader nav={nav} theme={theme} query={query} />
       <main>
         <ProjectDetail slug={slug} projects={projects} query={query} />
       </main>

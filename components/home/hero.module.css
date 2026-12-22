@@ -91,7 +91,7 @@
 }
 
 .header[data-tone="night"] {
-  --background: var(--color-plum-700);
+  --background: var(--ground-night);
   --foreground: var(--color-white);
   --muted-foreground: var(--color-plum-100);
   --secondary: var(--color-white);
@@ -129,6 +129,12 @@
   gap: 1.5rem;
 }
 
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* El logo trae aire transparente: el dibujo ocupa el 65,8 % del alto y deja
    un 5,9 % del ancho a cada lado (17 % del alto). El margen negativo lleva
    su borde visible a la línea del texto del hero. */
@@ -142,6 +148,7 @@
 }
 
 .logo {
+  filter: var(--logo-filter);
   height: var(--logo-h);
   width: auto;
   max-width: none;
@@ -163,7 +170,7 @@
     inset: var(--header-h) 0 0;
     z-index: -1;
     pointer-events: none;
-    background: color-mix(in oklab, var(--foreground) 12%, transparent);
+    background: light-dark(rgb(48 44 53 / 0.12), rgb(0 0 0 / 0.5));
     backdrop-filter: blur(2px);
     opacity: 0;
   }
@@ -502,16 +509,16 @@
     width: var(--size);
     height: var(--size);
     border-radius: 50%;
-    background: var(--color-plum-300);
+    background: light-dark(var(--color-plum-300), #7a3a8e);
     transform: scale(0);
     will-change: transform;
   }
 
   .portal i:nth-child(2) {
-    background: var(--color-plum-500);
+    background: var(--ground-amethyst);
   }
 
   .portal i:nth-child(3) {
-    background: var(--color-plum-700);
+    background: var(--ground-night);
   }
 }

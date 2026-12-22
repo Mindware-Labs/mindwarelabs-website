@@ -48,24 +48,92 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Roles. Todos los pares de texto cumplen WCAG AA. */
+/* Roles. Cada color declara sus dos valores, claro y oscuro, una sola vez.
+   Sin elección manda el dispositivo; `data-theme` (lib/theme.ts) lo fija.
+   Todos los pares de texto cumplen WCAG AA en ambos temas. */
 :root {
-  --background: var(--color-white);
-  --foreground: var(--color-ink-900);
-  --muted-foreground: var(--color-ink-600);
+  color-scheme: light dark;
 
-  /* El morado de marca: sólido para la acción y suave para la selección. */
-  --secondary: var(--color-plum-500);
-  --secondary-hover: var(--color-plum-700);
-  --secondary-foreground: var(--color-white);
-  --secondary-soft: var(--color-plum-50);
-  --secondary-soft-foreground: var(--color-plum-700);
-  --secondary-border: var(--color-plum-100);
-  --secondary-border-hover: var(--color-plum-200);
+  /* Fondos de sección, del neutro al más intenso. */
+  --ground: light-dark(var(--color-white), #120e17);
+  --ground-soft: light-dark(var(--color-plum-50), #1b1523);
+  --ground-tint: light-dark(var(--color-plum-200), #2a1936);
+  --ground-orchid: light-dark(var(--color-plum-300), #3b204a);
+  --ground-amethyst: light-dark(var(--color-plum-500), #5b2a6d);
+  --ground-night: light-dark(var(--color-plum-700), #2c133a);
+  /* Piezas que se apoyan en un fondo: ventanas, menús y celdas. */
+  --surface: light-dark(var(--color-white), #1f1829);
+  --shadow: light-dark(var(--color-plum-700), #000);
 
-  --ring: var(--color-plum-500);
-  --selection: var(--color-plum-200);
-  --selection-foreground: var(--color-ink-900);
+  --background: var(--ground);
+  --foreground: light-dark(var(--color-ink-900), #f4eff7);
+  --muted-foreground: light-dark(var(--color-ink-600), #b9adc3);
+  /* Texto secundario sobre lavanda u orquídea. */
+  --muted-on-tint: light-dark(var(--color-ink-700), #cdbcd8);
+
+  /* El morado de marca. En oscuro sube de luz para leerse como texto. */
+  --secondary: light-dark(var(--color-plum-500), #cc9be0);
+  --secondary-hover: light-dark(var(--color-plum-700), #e2c6ee);
+  --secondary-foreground: light-dark(var(--color-white), #210f2b);
+  --secondary-soft: light-dark(var(--color-plum-50), #2b1e37);
+  --secondary-soft-foreground: light-dark(var(--color-plum-700), #e2c6ee);
+  --secondary-border: light-dark(var(--color-plum-100), #382945);
+  --secondary-border-hover: light-dark(var(--color-plum-200), #533c63);
+  /* Botones llenos con texto blanco en los dos temas. */
+  --action: light-dark(var(--color-plum-700), #8d4ba3);
+
+  --ring: light-dark(var(--color-plum-500), #cc9be0);
+  --selection: light-dark(var(--color-plum-200), var(--color-plum-500));
+  --selection-foreground: light-dark(var(--color-ink-900), var(--color-white));
+
+  /* Imágenes de una tinta: el logo pasa a blanco y el grano se aclara. */
+  --logo-filter: none;
+  --ink-filter: none;
+  /* Las capturas son claras: en oscuro bajan un poco de brillo. */
+  --screen-filter: none;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --logo-filter: brightness(0) invert(1);
+  --ink-filter: invert(1) hue-rotate(180deg);
+  --screen-filter: brightness(0.86);
+}
+
+@media (scripting: none) and (prefers-color-scheme: dark) {
+  :root {
+    --logo-filter: brightness(0) invert(1);
+    --ink-filter: invert(1) hue-rotate(180deg);
+  --screen-filter: brightness(0.86);
+  }
+}
+
+/* Cambio de tema: el nuevo se abre en círculo sobre el anterior. */
+[data-theme-shift]::view-transition {
+  pointer-events: none;
+}
+
+[data-theme-shift]::view-transition-old(root),
+[data-theme-shift]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+[data-theme-shift]::view-transition-new(root) {
+  animation: theme-open 620ms cubic-bezier(0.5, 0, 0.12, 1) both;
+}
+
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
+  }
 }
 
 /* Recorrido fijo del hero antes de Servicios. Lo usan ambas secciones. */
@@ -82,8 +150,8 @@
 /* Portada: grafito para la lectura sobre blanco. La acción, el foco
    y la selección usan los roles comunes. */
 .home-hero {
-  --foreground: var(--color-ink-800);
-  --hero-title-rest: var(--color-ink-700);
+  --foreground: light-dark(var(--color-ink-800), #f4eff7);
+  --hero-title-rest: light-dark(var(--color-ink-700), #d9c9e2);
 }
 
 /* Marco común de las secciones. Coincide con el de la cabecera y el hero. */
@@ -117,14 +185,14 @@
 }
 
 .mist {
-  --background: var(--color-plum-50);
+  --background: var(--ground-soft);
 }
 
 .night {
-  --background: var(--color-plum-700);
+  --background: var(--ground-night);
   --foreground: var(--color-white);
   --muted-foreground: #dfc8e9;
-  --night-line: color-mix(in oklab, var(--color-white) 26%, var(--color-plum-700));
+  --night-line: color-mix(in oklab, var(--color-white) 26%, var(--ground-night));
   --ring: var(--color-white);
   --selection: var(--color-white);
   --selection-foreground: var(--color-plum-700);
@@ -171,7 +239,7 @@ html.lenis body {
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scrollbar-color: var(--color-ink-300) transparent;
+    scrollbar-color: light-dark(var(--color-ink-300), #533c63) transparent;
     /* Sin el destello gris del navegador al tocar: los controles ya tienen
        su propio estado pulsado. */
     -webkit-tap-highlight-color: transparent;

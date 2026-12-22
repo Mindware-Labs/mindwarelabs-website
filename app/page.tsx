@@ -17,12 +17,12 @@ import { messages } from "@/lib/translations";
 export default async function Home() {
   const lang = await requestLang();
   const query = await langQuery();
-  const { nav, hero, services, process, projects, studio, faq, contact, footer } = messages[lang];
+  const { nav, theme, hero, services, process, projects, studio, faq, contact, footer } = messages[lang];
 
   return (
     <>
       <Matter />
-      <SiteHeader nav={nav} query={query} />
+      <SiteHeader nav={nav} theme={theme} query={query} />
       <main>
         <HomeHero hero={hero} />
         <Services services={services} demos={demos[lang]} lang={lang} />

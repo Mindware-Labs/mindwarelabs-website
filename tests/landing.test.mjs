@@ -42,3 +42,12 @@ test("las formas de respaldo existen", async () => {
     assert.equal(image.status, 200, shape);
   }
 });
+
+test("el tema se decide antes del contenido y el selector ofrece tres opciones", async () => {
+  for (const [lang, names] of [["es", ["Claro", "Oscuro", "Sistema"]], ["en", ["Light", "Dark", "System"]]]) {
+    const html = await (await fetch(new URL(`/?lang=${lang}`, base))).text();
+    const script = html.indexOf("mindware-theme");
+    assert.ok(script > 0 && script < html.indexOf("<header"));
+    for (const name of names) assert.ok(html.includes(`<span>${name}</span>`), name);
+  }
+});

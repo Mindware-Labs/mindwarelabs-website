@@ -11,11 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PrivacyPage() {
-  const { nav, privacy, footer } = messages[await requestLang()];
+  const { nav, theme, privacy, footer } = messages[await requestLang()];
   const query = await langQuery();
   return (
     <>
-      <SiteHeader nav={nav} query={query} />
+      <SiteHeader nav={nav} theme={theme} query={query} />
       <main className={`page-root ${styles.main}`}>
         <div className="page-frame">
           <h1 className="display">{privacy.title}</h1>

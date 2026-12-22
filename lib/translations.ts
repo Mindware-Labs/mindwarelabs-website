@@ -1,9 +1,11 @@
 import type { Lang } from "./detect-lang";
+import type { ThemeChoice } from "./theme";
 import { landing, type LandingMessages } from "./landing";
 import { projects, type ProjectsMessages } from "./projects";
 
 export type Messages = {
   nav: { home: string; label: string; menu: string; links: readonly { id: string; label: string }[] };
+  theme: Record<ThemeChoice | "label", string>;
   meta: { title: string; description: string; socialAlt: string };
   hero: { headline: [string, string]; headlineRest: string; lead: string; cta: string };
   projects: ProjectsMessages;
@@ -24,6 +26,7 @@ export const messages: Record<Lang, Messages> = {
         { id: "contact", label: "Contact" },
       ],
     },
+    theme: { label: "Theme", light: "Light", dark: "Dark", system: "System" },
     meta: {
       title: "Mindware Labs — Software Engineering Studio",
       socialAlt: "A brain made of violet particles floats above the Mindware Labs logo on a white and lavender background.",
@@ -52,6 +55,7 @@ export const messages: Record<Lang, Messages> = {
         { id: "contact", label: "Contacto" },
       ],
     },
+    theme: { label: "Tema", light: "Claro", dark: "Oscuro", system: "Sistema" },
     meta: {
       title: "Mindware Labs — Estudio de ingeniería de software",
       socialAlt: "Un cerebro de partículas violetas flota sobre el logo de Mindware Labs en un fondo blanco y lavanda.",
