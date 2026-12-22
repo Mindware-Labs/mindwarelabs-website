@@ -30,8 +30,8 @@ for (const [path, language, expected, heading] of [
 
 test("la sección de proyectos llega completa desde el servidor en cada idioma", async () => {
   for (const [lang, heading, first, last] of [
-    ["es", "Proyectos,", "Tienda en línea", "Asistente de documentos"],
-    ["en", "Projects,", "Online store", "Document assistant"],
+    ["es", "Proyectos,", "Center Quest", "Sistema de solicitudes y reclamos"],
+    ["en", "Projects,", "Center Quest", "Requests and claims system"],
   ]) {
     const html = await (await fetch(new URL(`/?lang=${lang}`, base))).text();
     const section = html.match(/<section id="projects".*?<\/section>/s)?.[0] ?? "";
@@ -40,6 +40,13 @@ test("la sección de proyectos llega completa desde el servidor en cada idioma",
     assert.equal(titles.length, 5);
     assert.equal(titles[0], first);
     assert.equal(titles[4], last);
+    // Los dos sistemas internos se muestran sin nombrar a la empresa.
+    assert.doesNotMatch(section, /rig.?hut|plastifar/i);
+    for (const name of ["center-quest", "manos-que-ayudan", "fdi", "operaciones", "solicitudes"]) {
+      const image = section.match(new RegExp(`srcSet="([^" ]*${name}-web[^" ]*\\.avif)`, "i"))?.[1];
+      assert.ok(image, `falta la captura de ${name}`);
+      assert.equal((await fetch(new URL(image, base))).headers.get("content-type"), "image/avif");
+    }
     assert.equal(section.match(/role="img" aria-label="[^"]+"/g)?.length, 5);
   }
 });

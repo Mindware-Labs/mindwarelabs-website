@@ -1,18 +1,14 @@
 import type { Lang } from "./detect-lang";
 
 /* Lo que se lee de cada proyecto en la tarjeta y en su ficha. */
-type Project<Screen> = {
+type Project = {
   title: string;
   kind: string;
   summary: string;
   scope: readonly string[];
   /* Descripción de la imagen para lectores de pantalla. */
   alt: string;
-  /* Textos de la interfaz dibujada. */
-  screen: Screen;
 };
-
-type Entry = readonly [title: string, detail: string];
 
 export type ProjectsMessages = {
   title: string;
@@ -20,42 +16,21 @@ export type ProjectsMessages = {
   previous: string;
   next: string;
   close: string;
+  visit: string;
+  newTab: string;
+  /* Aviso de los sistemas internos, sin dirección pública. */
+  internal: string;
   items: {
-    store: Project<{
-      sections: readonly [string, string, string];
-      lead: readonly [string, string];
-      goods: { lamp: string; vase: string; stool: string };
-      cart: string;
-      total: string;
-      pay: string;
-    }>;
-    field: Project<{ offline: string; route: string; stops: readonly [Entry, Entry, Entry, Entry]; start: string }>;
-    hub: Project<{ sales: string; payments: string; support: string; stock: string; billing: string; shipping: string }>;
-    approvals: Project<{
-      invoice: string;
-      supplier: string;
-      order: readonly [string, string];
-      lines: readonly (readonly [string, string])[];
-      total: string;
-      steps: readonly [Entry, Entry, Entry, Entry];
-      approve: string;
-      sendBack: string;
-    }>;
-    assistant: Project<{
-      document: string;
-      clause: string;
-      quote: string;
-      nextClause: string;
-      question: string;
-      answer: string;
-      source: string;
-      prompt: string;
-    }>;
+    centerQuest: Project;
+    manosQueAyudan: Project;
+    fdi: Project;
+    operations: Project;
+    requests: Project;
   };
 };
 
-/* Contenido de muestra: sin clientes ni resultados. Sustituirlo por los
-   proyectos reales antes de publicar. */
+/* Proyectos en producción. Cada función descrita está comprobada en su sitio
+   o en su código. Sin cifras ni resultados que no se puedan verificar. */
 export const projectsMessages: Record<Lang, ProjectsMessages> = {
   en: {
     title: "Projects,",
@@ -63,86 +38,44 @@ export const projectsMessages: Record<Lang, ProjectsMessages> = {
     previous: "Previous project",
     next: "Next project",
     close: "Close",
+    visit: "Visit the site",
+    newTab: "opens in a new tab",
+    internal: "Demo with mock data. The live system is private.",
     items: {
-      store: {
-        title: "Online store",
-        kind: "Web and mobile",
-        summary: "Catalog, cart and payment in a single flow, as comfortable on a phone as on a desktop.",
-        scope: ["Product design", "Web store", "Inventory dashboard"],
-        alt: "A homeware store in a browser, with the cart open on a phone.",
-        screen: {
-          sections: ["Lighting", "Table", "Seating"],
-          lead: ["Objects made", "to stay home"],
-          goods: { lamp: "Alba lamp", vase: "Duna vase", stool: "Olmo stool" },
-          cart: "Your cart",
-          total: "Total",
-          pay: "Pay",
-        },
+      centerQuest: {
+        title: "Center Quest",
+        kind: "Corporate website",
+        summary: "The commercial site of a Dominican call center, operations and systems company. It explains each line of business and leads to a quote request.",
+        scope: ["Service pages", "Quote requests", "Job openings and blog, with their own admin panel"],
+        alt: "Center Quest home page, with its robot on a dark background.",
       },
-      field: {
-        title: "Field operations",
-        kind: "Mobile app",
-        summary: "The day's route, visits and signatures on the team's phones. It keeps working offline.",
-        scope: ["Mobile app", "Offline mode", "Route map"],
-        alt: "A map with a four-stop route and a phone showing the list of visits.",
-        screen: {
-          offline: "Offline, everything saved",
-          route: "Today's route",
-          stops: [
-            ["North Workshop", "Equipment check"],
-            ["Central Warehouse", "Delivery and signature"],
-            ["Park Clinic", "Maintenance"],
-            ["South Office", "Installation"],
-          ],
-          start: "Start visit",
-        },
+      manosQueAyudan: {
+        title: "Fundación Manos que Ayudan",
+        kind: "Nonprofit website",
+        summary: "The foundation's health and community aid drives, told with their own photographs and a clear way to donate.",
+        scope: ["Aid drive stories", "Photo galleries", "Donation details"],
+        alt: "The story of an aid drive in Juan Santiago on a desktop and the foundation's home page on a phone.",
       },
-      hub: {
-        title: "Integration hub",
-        kind: "APIs and systems",
-        summary: "Six tools that never talked to each other now share the same data through a single point.",
-        scope: ["Central API", "Data sync", "Event log"],
-        alt: "Six systems connected to a central core.",
-        screen: { sales: "Sales", payments: "Payments", support: "Support", stock: "Inventory", billing: "Billing", shipping: "Shipping" },
+      fdi: {
+        title: "FDI",
+        kind: "Property portal",
+        summary: "The public property catalog of the Dominican Infrastructure Development Fund. Each lot can be found by filter or on a national map, and the team updates the inventory itself.",
+        scope: ["Catalog with filters", "National map", "Content management"],
+        alt: "National map of FDI properties on a desktop and a lot in La Romana on a phone.",
       },
-      approvals: {
-        title: "Approval workflow",
-        kind: "Automation",
-        summary: "Every invoice arrives, gets checked and reaches the right approver without emails or spreadsheets.",
-        scope: ["Business rules", "Invoice reading", "Audit trail"],
-        alt: "An invoice next to the four steps of its approval.",
-        screen: {
-          invoice: "Invoice",
-          supplier: "Papelería Andina",
-          order: ["Order", "PO-218"],
-          lines: [["Paper reams", "$240"], ["Cartridges", "$310"], ["Shipping", "$20"]],
-          total: "Total",
-          steps: [
-            ["Invoice received", "Read from email"],
-            ["Details validated", "Matches the purchase order"],
-            ["Finance approval", "Assigned to Elena R."],
-            ["Accounting entry", "Once approved"],
-          ],
-          approve: "Approve",
-          sendBack: "Send back",
-        },
+      operations: {
+        title: "Calls and tickets system",
+        kind: "Internal system demo",
+        summary: "Calls, tickets and campaigns for a support operation in one place. Built-in phone service keeps every call next to its case.",
+        scope: ["Aircall phone integration", "Tickets and follow-ups", "Campaign reports"],
+        alt: "Operations dashboard with sample data: call volume, agent activity and follow-ups.",
       },
-      assistant: {
-        title: "Document assistant",
-        kind: "Data and AI",
-        summary: "Plain-language questions about company documents. Every answer shows where it comes from.",
-        scope: ["Semantic search", "Source citations", "Team permissions"],
-        alt: "An answer from the assistant linked to the contract paragraph it comes from.",
-        screen: {
-          document: "Service agreement",
-          clause: "8. Renewal",
-          quote: "The agreement renews every twelve months unless notice is given in writing thirty days in advance.",
-          nextClause: "9. Support",
-          question: "When do we have to give notice if we don't want to renew?",
-          answer: "Thirty days in advance and in writing. Without notice, it renews for twelve months.",
-          source: "Service agreement, clause 8",
-          prompt: "Ask about your documents",
-        },
+      requests: {
+        title: "Requests and claims system",
+        kind: "Internal system demo",
+        summary: "Every request and complaint reaches the right department and is measured against its deadline. Email and quality processes live in the same system.",
+        scope: ["Tickets with deadlines", "Shared inbox", "Claims and corrective actions"],
+        alt: "Requests dashboard on a desktop and the ticket list on a phone, with sample data.",
       },
     },
   },
@@ -152,86 +85,44 @@ export const projectsMessages: Record<Lang, ProjectsMessages> = {
     previous: "Proyecto anterior",
     next: "Proyecto siguiente",
     close: "Cerrar",
+    visit: "Visitar el sitio",
+    newTab: "se abre en otra pestaña",
+    internal: "Demostración con datos ficticios. El sistema real es de acceso privado.",
     items: {
-      store: {
-        title: "Tienda en línea",
-        kind: "Web y móvil",
-        summary: "Catálogo, carrito y pago en un mismo recorrido, igual de cómodo en el teléfono que en el escritorio.",
-        scope: ["Diseño de producto", "Tienda web", "Panel de inventario"],
-        alt: "Tienda de objetos para el hogar en un navegador, con el carrito abierto en un teléfono.",
-        screen: {
-          sections: ["Iluminación", "Mesa", "Asientos"],
-          lead: ["Objetos para", "quedarse en casa"],
-          goods: { lamp: "Lámpara Alba", vase: "Jarrón Duna", stool: "Banco Olmo" },
-          cart: "Tu carrito",
-          total: "Total",
-          pay: "Pagar",
-        },
+      centerQuest: {
+        title: "Center Quest",
+        kind: "Sitio web corporativo",
+        summary: "El sitio comercial de una empresa dominicana de call center, operaciones y sistemas. Explica cada línea de negocio y conduce a la solicitud de cotización.",
+        scope: ["Páginas de servicio", "Solicitud de cotización", "Vacantes y blog, con panel propio"],
+        alt: "Portada de Center Quest, con su robot sobre fondo oscuro.",
       },
-      field: {
-        title: "Operaciones de campo",
-        kind: "Aplicación móvil",
-        summary: "La ruta del día, las visitas y las firmas en el teléfono del equipo. Sigue funcionando sin conexión.",
-        scope: ["App móvil", "Modo sin conexión", "Mapa de rutas"],
-        alt: "Mapa con una ruta de cuatro paradas y un teléfono con la lista de visitas.",
-        screen: {
-          offline: "Sin conexión, todo guardado",
-          route: "Ruta de hoy",
-          stops: [
-            ["Taller Norte", "Revisión de equipo"],
-            ["Bodega Central", "Entrega y firma"],
-            ["Clínica del Parque", "Mantenimiento"],
-            ["Oficina Sur", "Instalación"],
-          ],
-          start: "Iniciar visita",
-        },
+      manosQueAyudan: {
+        title: "Fundación Manos que Ayudan",
+        kind: "Sitio web institucional",
+        summary: "Las jornadas de salud y ayuda comunitaria de la fundación, contadas con sus propias fotografías y una vía clara para donar.",
+        scope: ["Crónicas de jornadas", "Galerías de fotos", "Datos para donar"],
+        alt: "Crónica de una jornada en Juan Santiago en escritorio y la portada de la fundación en un teléfono.",
       },
-      hub: {
-        title: "Centro de integraciones",
-        kind: "APIs y sistemas",
-        summary: "Seis herramientas que no se hablaban comparten los mismos datos a través de un único punto.",
-        scope: ["API central", "Sincronización", "Registro de eventos"],
-        alt: "Seis sistemas conectados a un núcleo central.",
-        screen: { sales: "Ventas", payments: "Pagos", support: "Soporte", stock: "Inventario", billing: "Facturación", shipping: "Envíos" },
+      fdi: {
+        title: "FDI",
+        kind: "Portal de inmuebles",
+        summary: "El catálogo público del Fondo de Desarrollo de Infraestructuras. Cada inmueble se encuentra por filtros o en el mapa nacional, y el propio equipo actualiza el inventario.",
+        scope: ["Catálogo con filtros", "Mapa nacional", "Gestión de contenido"],
+        alt: "Mapa nacional de inmuebles del FDI en escritorio y la ficha de un terreno en La Romana en un teléfono.",
       },
-      approvals: {
-        title: "Flujo de aprobaciones",
-        kind: "Automatización",
-        summary: "Cada factura llega, se valida y encuentra a quien debe aprobarla sin pasar por correos ni hojas de cálculo.",
-        scope: ["Reglas de negocio", "Lectura de facturas", "Historial"],
-        alt: "Una factura junto a los cuatro pasos de su aprobación.",
-        screen: {
-          invoice: "Factura",
-          supplier: "Papelería Andina",
-          order: ["Orden", "OC-218"],
-          lines: [["Resmas de papel", "$240"], ["Cartuchos", "$310"], ["Envío", "$20"]],
-          total: "Total",
-          steps: [
-            ["Factura recibida", "Leída desde el correo"],
-            ["Datos validados", "Coincide con la orden de compra"],
-            ["Aprobación de Finanzas", "Asignada a Elena R."],
-            ["Registro contable", "Al aprobar"],
-          ],
-          approve: "Aprobar",
-          sendBack: "Devolver",
-        },
+      operations: {
+        title: "Sistema de llamadas y tickets",
+        kind: "Demo de sistema interno",
+        summary: "Llamadas, tickets y campañas de una operación de soporte en un mismo lugar. La telefonía integrada mantiene cada llamada junto a su caso.",
+        scope: ["Telefonía con Aircall", "Tickets y seguimientos", "Reportes por campaña"],
+        alt: "Panel de operaciones con datos de muestra: volumen de llamadas, actividad de agentes y seguimientos.",
       },
-      assistant: {
-        title: "Asistente de documentos",
-        kind: "Datos e IA",
-        summary: "Preguntas en lenguaje natural sobre los documentos de la empresa. Cada respuesta señala de dónde sale.",
-        scope: ["Búsqueda semántica", "Citas a la fuente", "Permisos por equipo"],
-        alt: "Una respuesta del asistente enlazada al párrafo del contrato del que procede.",
-        screen: {
-          document: "Contrato de servicio",
-          clause: "8. Renovación",
-          quote: "El contrato se renueva cada doce meses, salvo aviso por escrito con treinta días de antelación.",
-          nextClause: "9. Soporte",
-          question: "¿Cuándo hay que avisar si no queremos renovar?",
-          answer: "Con treinta días de antelación y por escrito. Si no hay aviso, se renueva por doce meses.",
-          source: "Contrato de servicio, cláusula 8",
-          prompt: "Pregunta sobre tus documentos",
-        },
+      requests: {
+        title: "Sistema de solicitudes y reclamos",
+        kind: "Demo de sistema interno",
+        summary: "Cada solicitud o reclamo llega al departamento correcto y se mide contra su plazo. El correo y los procesos de calidad viven en el mismo sistema.",
+        scope: ["Tickets con plazos", "Bandeja de correo compartida", "Reclamaciones y acciones correctivas"],
+        alt: "Panel de solicitudes en escritorio y lista de tickets en un teléfono, con datos de muestra.",
       },
     },
   },

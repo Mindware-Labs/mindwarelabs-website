@@ -40,7 +40,7 @@ La portada presenta el estudio de ingeniería de software a responsables de nego
 
 **Alcance de la entrega.** La única página es `/`. La cabecera, el hero, el cerebro y los proyectos funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. No hay páginas de destino, formulario, envío de datos ni agenda conectada. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
 
-**Proyectos en prueba.** La portada incluye la propuesta Galería con cinco proyectos de muestra. Los nombres, precios y pantallas son inventados: sustituirlos en `lib/projects.ts` por proyectos reales antes de publicar. Las tres maquetas originales, Recorrido, Persianas y Galería, siguen en `/prototypes/proyectos` (`?v=1`, `?v=2` y `?v=3`), solo en español. Esa ruta no se indexa y devuelve 404 en la producción de Vercel. Al cerrar la elección, borrar `app/prototypes`.
+**Proyectos.** La galería muestra cinco trabajos en producción: tres sitios públicos (Center Quest, Fundación Manos que Ayudan y FDI), que enlazan a su dirección, y dos sistemas internos. Los sistemas se presentan por su función. No se nombra a la empresa en textos, capturas, nombres de archivo ni documentación. Se ve su interfaz real con datos ficticios, y la tarjeta y la ficha lo indican. Las tres maquetas originales, Recorrido, Persianas y Galería, siguen en `/prototypes/proyectos` (`?v=1`, `?v=2` y `?v=3`), solo en español. Esa ruta no se indexa y devuelve 404 en la producción de Vercel. Al cerrar la elección, borrar `app/prototypes`.
 
 ## Ejecución y revisión
 
@@ -187,8 +187,10 @@ La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene
 ### Galería de proyectos
 
 - El título combina Geist 540 y Newsreader Italic 430. Una onda de puntos acompaña la entrada en pantallas de al menos 40 rem. El marco se alinea con el hero.
-- En escritorio, la primera fila reparte siete y cinco columnas y la segunda tres bloques de cuatro. En vertical o por debajo de 64 rem quedan una imagen ancha y dos parejas. Por debajo de 40 rem hay una sola columna. El alto de las imágenes sigue el ancho de la galería.
-- Las maquetas de 64 × 40 se componen en el servidor. El marco, la flecha y la respuesta al puntero pertenecen a la tarjeta. Al sustituir cada `picture` en `ProjectsSection.tsx`, revisar también el texto alternativo y el encuadre en la ficha.
+- En escritorio, la primera fila tiene dos bloques iguales y la segunda tres. En vertical o por debajo de 64 rem quedan una imagen ancha y dos parejas. Por debajo de 40 rem hay una sola columna. Todas las imágenes miden 3∶2, la proporción de la ventana más un margen parejo.
+- `Showcase.tsx` compone cada imagen en el servidor: una ventana con la captura, un teléfono opcional y un fondo de la paleta que une marcas distintas. La ventana se ve entera en la tarjeta y en la ficha. El teléfono solo aparece en la ficha, donde no tapa lo importante.
+- La ventana de un sitio público lleva su dirección y la ficha ofrece «Visitar el sitio» en otra pestaña, con contorno para no competir con la acción de amatista. Un proyecto sin `url` muestra el aviso de acceso privado.
+- Para cambiar una captura, guardar `<proyecto>-web.png` (1440 × 900 o 1280 × 800) y `<proyecto>-phone.png` (390 × 844) a densidad 2 y ejecutar `node scripts/projects/assets.mjs carpeta`. Genera un AVIF por densidad y un WebP de reserva en `public/media/projects`. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects.ts`.
 - Las tarjetas entran una vez en 840 ms, con 70 ms entre columnas. Un reflejo de puntos recorre la superficie. Las tarjetas que ya están a la vista al cargar, también al abrir `#projects`, aparecen directamente. El contenido permanece visible sin JavaScript.
 - El botón cubre la tarjeta completa. Con ratón, la superficie sube 4 px y la flecha cruza su círculo. Al pulsar, la tarjeta se comprime. La imagen pasa a la ficha en 440 ms con View Transitions. Con teclado, movimiento reducido o sin esta API la apertura es directa.
 - La ficha usa un `dialog` nativo. Las flechas recorren los proyectos en ambos sentidos y el contador marca la posición. En móvil los controles se mantienen arriba, fuera de la imagen. Escape, el botón de cierre o un clic fuera devuelven el foco a la tarjeta del último proyecto visto.
@@ -203,7 +205,7 @@ La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
 | `lib/projects.ts` | Textos de los proyectos y de sus imágenes, en ambos idiomas |
-| `components/home/projects/ProjectsSection.tsx`, `screens/` | Título e imágenes de los proyectos, en servidor |
+| `components/home/projects/ProjectsSection.tsx`, `Showcase.tsx`, `shots.ts` | Título, composición y capturas de los proyectos, en servidor |
 | `components/home/projects/Gallery.tsx`, `ProjectCard.tsx` | Ficha, transición y revelado, en cliente |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección y foco. Contiene solo lo que usa la portada |
 | `components/home/SiteHeader.tsx`, `Navigation.tsx` | Logo en servidor, controles y estado del menú en cliente |
@@ -221,6 +223,7 @@ La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene
 | `components/home/brain/scene/pulses.ts`, `impulses.ts`, `pulse-graph.ts`, `pulse.worker.ts` | Canales, calendario y recorrido de los impulsos por la corteza |
 | `components/home/brain/scene/surface.ts`, `surface-url.ts`, `load-surface.ts` | Formato y descarga del modelo |
 | `components/home/brain/shaders/` | Formación, oclusión, grano y sombra |
+| `scripts/projects/assets.mjs` | Compresión de las capturas de proyectos |
 | `scripts/brain/` | Vértices originales, escultura de la corteza y recursos derivados |
 | `tests/hero.test.mjs` | Pruebas de integración HTTP sin instalar un navegador |
 | `tests/brain.test.mjs` | Pruebas de la lógica de la escena, sin servidor |

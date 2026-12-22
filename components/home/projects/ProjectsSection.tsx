@@ -1,29 +1,75 @@
 import type { ProjectsMessages } from "@/lib/projects";
 import { newsreader } from "../newsreader";
 import { Gallery } from "./Gallery";
-import { Approvals } from "./screens/Approvals";
-import { Assistant } from "./screens/Assistant";
-import { FieldApp } from "./screens/FieldApp";
-import { Integrations } from "./screens/Integrations";
-import { Store } from "./screens/Store";
+import { Showcase } from "./Showcase";
+import { shots } from "./shots";
 import styles from "./projects.module.css";
 
 /* Las imágenes se componen en el servidor. El cliente recibe el resultado y
    solo decide cuál se abre. */
 export function ProjectsSection({ projects }: { projects: ProjectsMessages }) {
-  const { title, titleRest, previous, next, close, items } = projects;
-  const { store, field, hub, approvals, assistant } = items;
+  const { title, titleRest, items, ...labels } = projects;
 
   return (
     <section id="projects" aria-labelledby="projects-title" className={`${styles.section} ${newsreader.variable}`}>
       <Gallery
-        labels={{ previous, next, close }}
+        labels={labels}
         projects={[
-          { id: "store", ...summaryOf(store), picture: <Store text={store.screen} /> },
-          { id: "field", ...summaryOf(field), picture: <FieldApp text={field.screen} /> },
-          { id: "hub", ...summaryOf(hub), picture: <Integrations text={hub.screen} /> },
-          { id: "approvals", ...summaryOf(approvals), picture: <Approvals text={approvals.screen} /> },
-          { id: "assistant", ...summaryOf(assistant), picture: <Assistant text={assistant.screen} /> },
+          {
+            id: "center-quest",
+            ...items.centerQuest,
+            url: "https://www.cquest.do/",
+            picture: (
+              <Showcase
+                ground="plum"
+                dark
+                address="cquest.do"
+                web={shots.centerQuestWeb}
+              />
+            ),
+          },
+          {
+            id: "manos-que-ayudan",
+            ...items.manosQueAyudan,
+            url: "https://fundacionmanosqueayudan.org/",
+            picture: (
+              <Showcase
+                ground="mist"
+                address="fundacionmanosqueayudan.org"
+                web={shots.manosWeb}
+                phone={shots.manosPhone}
+              />
+            ),
+          },
+          {
+            id: "fdi",
+            ...items.fdi,
+            url: "https://www.fdi.com.do/",
+            picture: (
+              <Showcase
+                ground="mist"
+                address="fdi.com.do"
+                web={shots.fdiWeb}
+                phone={shots.fdiPhone}
+              />
+            ),
+          },
+          {
+            id: "operations",
+            ...items.operations,
+            picture: <Showcase ground="deep" web={shots.operationsWeb} />,
+          },
+          {
+            id: "requests",
+            ...items.requests,
+            picture: (
+              <Showcase
+                ground="plum"
+                web={shots.requestsWeb}
+                phone={shots.requestsPhone}
+              />
+            ),
+          },
         ]}
       >
         <svg className={styles.wave} aria-hidden="true" viewBox="0 0 760 180" fill="none">
@@ -40,9 +86,4 @@ export function ProjectsSection({ projects }: { projects: ProjectsMessages }) {
       </Gallery>
     </section>
   );
-}
-
-/* Sin los textos de la imagen, que el cliente no necesita por separado. */
-function summaryOf({ title, kind, summary, scope, alt }: ProjectsMessages["items"][keyof ProjectsMessages["items"]]) {
-  return { title, kind, summary, scope, alt };
 }

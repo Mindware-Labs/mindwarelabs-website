@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, LockKeyhole, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,15 @@ type Project = {
   summary: string;
   scope: readonly string[];
   alt: string;
+  /* Sin dirección, el proyecto es un sistema interno. */
+  url?: string;
   picture: ReactNode;
 };
 
 type Props = {
   children: ReactNode;
   projects: readonly Project[];
-  labels: { previous: string; next: string; close: string };
+  labels: { previous: string; next: string; close: string; visit: string; newTab: string; internal: string };
 };
 
 function morph(animate: boolean, change: () => void) {
@@ -35,6 +37,8 @@ export function Gallery({ projects, labels, children }: Props) {
   const intro = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLUListElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const previous = useRef<HTMLButtonElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState(false);
@@ -82,8 +86,14 @@ export function Gallery({ projects, labels, children }: Props) {
   };
 
   const step = (offset: number, animate: boolean) => {
-    setDirection(animate ? offset : 0);
-    setCurrent((index) => (index + offset + projects.length) % projects.length);
+    flushSync(() => {
+      setDirection(animate ? offset : 0);
+      setCurrent((index) => (index + offset + projects.length) % projects.length);
+    });
+    // El enlace al sitio cambia con cada proyecto: si tenía el foco, pasa a la flecha usada.
+    if (!dialog.current?.contains(document.activeElement)) {
+      (offset < 0 ? previous : next).current?.focus();
+    }
   };
 
   return (
@@ -125,11 +135,11 @@ export function Gallery({ projects, labels, children }: Props) {
                 <X aria-hidden="true" />
               </Button>
               <div className={styles.controls}>
-                <Button aria-label={labels.previous} onClick={(event) => step(-1, event.detail > 0)}>
+                <Button ref={previous} aria-label={labels.previous} onClick={(event) => step(-1, event.detail > 0)}>
                   <ArrowLeft aria-hidden="true" />
                 </Button>
                 <span>{current + 1} <span>/</span> {projects.length}</span>
-                <Button aria-label={labels.next} onClick={(event) => step(1, event.detail > 0)}>
+                <Button ref={next} aria-label={labels.next} onClick={(event) => step(1, event.detail > 0)}>
                   <ArrowRight aria-hidden="true" />
                 </Button>
               </div>
@@ -143,6 +153,18 @@ export function Gallery({ projects, labels, children }: Props) {
                 <p className={styles.kind}>{project.kind}</p>
                 <p className={styles.summary}>{project.summary}</p>
                 <ul className={styles.scope}>{project.scope.map((item) => <li key={item}>{item}</li>)}</ul>
+                {project.url ? (
+                  <a className={styles.visit} href={project.url} target="_blank" rel="noopener">
+                    {labels.visit}
+                    <span className="sr-only"> ({labels.newTab})</span>
+                    <ArrowUpRight aria-hidden="true" strokeWidth={1.8} />
+                  </a>
+                ) : (
+                  <p className={styles.internal}>
+                    <LockKeyhole aria-hidden="true" strokeWidth={1.8} />
+                    {labels.internal}
+                  </p>
+                )}
               </div>
             </div>
           </div>
