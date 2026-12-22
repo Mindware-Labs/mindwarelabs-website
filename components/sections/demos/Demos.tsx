@@ -42,6 +42,7 @@ export function BookingDemo({ text }: { text: DemoMessages["booking"] }) {
   const [mobile, setMobile] = useState(false);
   const [day, setDay] = useState(3);
   const [slot, setSlot] = useState(1);
+  const [booked, setBooked] = useState(false);
   return (
     <div className={styles.booking}>
       <div role="group" aria-label={text.view} className={styles.switch}>
@@ -53,17 +54,20 @@ export function BookingDemo({ text }: { text: DemoMessages["booking"] }) {
           <p className={styles.pageTitle}>{text.title}</p>
           <div className={styles.days}>
             {text.days.map((name, i) => (
-              <button key={name} type="button" aria-pressed={i === day} onClick={() => setDay(i)}>{name}<b>{text.dates[i]}</b></button>
+              <button key={name} type="button" aria-pressed={i === day} onClick={() => { setDay(i); setBooked(false); }}>{name}<b>{text.dates[i]}</b></button>
             ))}
           </div>
           <div className={styles.slots} role="group" aria-label={text.hours}>
             {text.slots.map((time, i) => (
-              <button key={time} type="button" aria-pressed={i === slot} onClick={() => setSlot(i)}>{time}</button>
+              <button key={time} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); setBooked(false); }}>{time}</button>
             ))}
           </div>
           <div className={styles.summary}>
-            <p>{text.summary}<b>{text.days[day]} {text.dates[day]}, {text.slots[slot]}</b></p>
-            <span aria-hidden="true">{text.confirm}</span>
+            <p aria-live="polite">{booked ? text.booked : text.summary}<b>{text.days[day]} {text.dates[day]}, {text.slots[slot]}</b></p>
+            <button type="button" aria-pressed={booked} onClick={() => setBooked((value) => !value)}>
+              {booked && <Check aria-hidden="true" strokeWidth={2.2} />}
+              {booked ? text.undo : text.confirm}
+            </button>
           </div>
         </div>
       </div>

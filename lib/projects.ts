@@ -32,6 +32,8 @@ export type ProjectsMessages = {
   outcome: string;
   stack: string;
   next: string;
+  talk: string;
+  cta: string;
   diagramNote: string;
   screensNote: string;
   mapNote: string;
@@ -48,9 +50,11 @@ export const projects: Record<Lang, ProjectsMessages> = {
     outcome: "Qué permite",
     stack: "Tecnología",
     next: "Siguiente proyecto",
+    talk: "¿Tienes un problema parecido?",
+    cta: "Hablemos de tu proyecto",
     diagramNote: "Esquema del funcionamiento. No es una captura del sistema.",
     screensNote: "Interfaz del sistema con datos de muestra. El nombre y los colores se cambiaron para proteger al cliente.",
-    mapNote: "El mapa es ficticio.",
+    mapNote: "El mapa es una recreación ficticia; el sistema usa Mapbox.",
     items: {
       "quality-operations": {
         screens: ["Tablero con casos vencidos, por vencer y abiertos, evolución de treinta días, cumplimiento de plazo y carga por responsable.", "Detalle de un caso con su clasificación, el mensaje del cliente y el plazo de resolución."],
@@ -149,9 +153,11 @@ export const projects: Record<Lang, ProjectsMessages> = {
     outcome: "What it makes possible",
     stack: "Technology",
     next: "Next project",
+    talk: "Facing a similar problem?",
+    cta: "Let's discuss your project",
     diagramNote: "Diagram of how it works. Not a screenshot of the system.",
     screensNote: "The system interface with sample data. The name and colors were changed to protect the client.",
-    mapNote: "The map is fictional.",
+    mapNote: "The map is a fictional recreation; the system uses Mapbox.",
     items: {
       "quality-operations": {
         screens: ["Dashboard with overdue, due soon and open cases, a thirty-day trend, deadline compliance and workload per person.", "Case detail with its classification, the customer message and the resolution deadline."],

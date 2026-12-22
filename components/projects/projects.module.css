@@ -217,6 +217,30 @@
   color: var(--muted-foreground);
 }
 
+/* El botón toma sus medidas y sus tiempos del hero. */
+.talk {
+  --hu: 1px;
+  --opening-step: 0s;
+  --opening-ease: ease;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: clamp(2.5rem, 4.5vw, 4rem);
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  border-radius: clamp(0.75rem, 1.2vw, 1.25rem);
+  background: var(--color-plum-200);
+}
+
+.talk h2 {
+  max-width: 16ch;
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 3rem);
+  font-weight: 540;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+
 .next {
   display: block;
   margin-top: clamp(2.5rem, 4.5vw, 4rem);

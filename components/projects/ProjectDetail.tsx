@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { PROJECT_SLUGS, type ProjectSlug, type ProjectsMessages } from "@/lib/projects";
+import { SinapsisCta } from "@/components/home/sinapsis/Sinapsis";
 import { PROJECT_SCREENS } from "@/lib/project-screens";
 import { ProjectDiagram } from "./ProjectDiagram";
 import styles from "./projects.module.css";
@@ -71,6 +72,11 @@ export function ProjectDetail({ slug, projects, query }: {
           <h2>{projects.stack}</h2>
           <p className={styles.prose}>{project.stack.join(", ")}</p>
         </section>
+
+        <div className={styles.talk}>
+          <h2>{projects.talk}</h2>
+          <SinapsisCta label={projects.cta} href={`/${query}#contact`} />
+        </div>
 
         <Link href={`/projects/${nextSlug}${query}`} prefetch={false} className={styles.next}>
           <span>{projects.next}</span>

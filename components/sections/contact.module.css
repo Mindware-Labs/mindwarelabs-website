@@ -5,7 +5,7 @@
 
 .layout {
   display: grid;
-  gap: 3rem;
+  gap: 1.5rem;
 }
 
 .aside {
@@ -192,6 +192,31 @@
   .submit {
     justify-self: start;
   }
+}
+
+/* En columna, el formulario va antes que el símbolo. */
+@media (orientation: portrait), (width < 56rem) {
+  .aside {
+    display: contents;
+  }
+
+  .form,
+  .sent {
+    order: 1;
+    margin-top: 1.5rem;
+  }
+
+  .object {
+    order: 2;
+    margin-top: 2rem;
+  }
+}
+
+.failed,
+.sent,
+.field input,
+.field textarea {
+  scroll-margin-block: 7rem 2rem;
 }
 
 @media (width >= 56rem) and (orientation: landscape) {

@@ -3,7 +3,7 @@ import type { Lang } from "./detect-lang";
 /* Textos y datos de muestra de las demostraciones de «Servicios». */
 export type DemoMessages = {
   sheet: { label: string; file: string; app: string; columns: readonly string[]; messy: readonly (readonly string[])[]; clean: readonly (readonly string[])[]; note: string };
-  booking: { view: string; web: string; mobile: string; title: string; days: readonly string[]; dates: readonly string[]; hours: string; slots: readonly string[]; summary: string; confirm: string };
+  booking: { view: string; web: string; mobile: string; title: string; days: readonly string[]; dates: readonly string[]; hours: string; slots: readonly string[]; summary: string; booked: string; confirm: string; undo: string };
   sync: { store: string; stock: string; books: string; product: string; left: string; units: string; sales: string; sell: string; restock: string; sold: string };
   flow: { run: string; running: string; steps: readonly { title: string; done: string }[]; idle: string };
   cloud: { label: string; unit: string; active: string; server: string };
@@ -19,7 +19,7 @@ export const demos: Record<Lang, DemoMessages> = {
       clean: [["1042", "Café Luna", "40", "Vie 18", "Listo"], ["1043", "Café Luna", "12", "Jue 17", "En preparación"], ["1044", "Taller Sur", "60", "Lun 21", "Pagado"], ["1045", "Marta Gil", "8", "Mié 16", "Urgente"], ["1046", "Nueva Era", "24", "Mar 22", "Recibido"]],
       note: "Arrastra para comparar",
     },
-    booking: { view: "Tamaño de pantalla", web: "Web", mobile: "Móvil", title: "Reserva tu visita", days: ["Lun", "Mar", "Mié", "Jue", "Vie"], dates: ["14", "15", "16", "17", "18"], hours: "Horas libres", slots: ["9:00", "10:30", "12:00", "15:00", "16:30", "18:00"], summary: "Visita", confirm: "Confirmar" },
+    booking: { view: "Tamaño de pantalla", web: "Web", mobile: "Móvil", title: "Reserva tu visita", days: ["Lun", "Mar", "Mié", "Jue", "Vie"], dates: ["14", "15", "16", "17", "18"], hours: "Horas libres", slots: ["9:00", "10:30", "12:00", "15:00", "16:30", "18:00"], summary: "Visita", booked: "Visita reservada", confirm: "Confirmar", undo: "Reservada" },
     sync: { store: "Tienda en línea", stock: "Inventario", books: "Contabilidad", product: "Lámpara de mesa", left: "Quedan", units: "unidades", sales: "Ventas de hoy", sell: "Vender una", restock: "Reponer", sold: "vendidas" },
     flow: {
       run: "Simular un pedido", running: "En curso…", idle: "En espera",
@@ -40,7 +40,7 @@ export const demos: Record<Lang, DemoMessages> = {
       clean: [["1042", "Café Luna", "40", "Fri 18", "Ready"], ["1043", "Café Luna", "12", "Thu 17", "In progress"], ["1044", "South Works", "60", "Mon 21", "Paid"], ["1045", "Marta Gil", "8", "Wed 16", "Urgent"], ["1046", "New Era", "24", "Tue 22", "Received"]],
       note: "Drag to compare",
     },
-    booking: { view: "Screen size", web: "Web", mobile: "Mobile", title: "Book your visit", days: ["Mon", "Tue", "Wed", "Thu", "Fri"], dates: ["14", "15", "16", "17", "18"], hours: "Open times", slots: ["9:00", "10:30", "12:00", "15:00", "16:30", "18:00"], summary: "Visit", confirm: "Confirm" },
+    booking: { view: "Screen size", web: "Web", mobile: "Mobile", title: "Book your visit", days: ["Mon", "Tue", "Wed", "Thu", "Fri"], dates: ["14", "15", "16", "17", "18"], hours: "Open times", slots: ["9:00", "10:30", "12:00", "15:00", "16:30", "18:00"], summary: "Visit", booked: "Visit booked", confirm: "Confirm", undo: "Booked" },
     sync: { store: "Online store", stock: "Inventory", books: "Accounting", product: "Table lamp", left: "In stock:", units: "units", sales: "Sales today", sell: "Sell one", restock: "Restock", sold: "sold" },
     flow: {
       run: "Simulate an order", running: "Running…", idle: "Waiting",

@@ -60,7 +60,7 @@ const ramp = (from: number, to: number, value: number) => {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /* Recuadro en coordenadas de documento. */
-type Anchor = { shape: number; left: number; top: number; size: number; middle: number };
+type Anchor = { element: HTMLElement; shape: number; left: number; top: number; size: number; middle: number };
 
 export type StageOptions = { canvas: HTMLCanvasElement; points: string; mark: string; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
 
@@ -145,6 +145,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
       const name = element.dataset.matter as ShapeName | "";
       const size = Math.min(box.width, box.height);
       return {
+        element,
         shape: name ? SHAPES.indexOf(name) : -1,
         size,
         left: box.left + scrollX + (box.width - size) / 2,
@@ -177,15 +178,18 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
       const solid = a.shape < 0 ? b : a;
       const near = a.shape < 0 ? 1 - u : u;
       const span = Math.abs(b.middle - a.middle) / height;
-      return { from: solid.shape, to: solid.shape, mix: 0, left: solid.left, top: solid.top - y, size: solid.size, fade: solid.shape < 0 ? 0 : 1 - ramp(0.45, 0.85, near * span) };
+      const fade = solid.shape < 0 ? 0 : 1 - ramp(0.45, 0.85, near * span);
+      return { live: fade > 0.5 ? solid.element : null, from: solid.shape, to: solid.shape, mix: 0, left: solid.left, top: solid.top - y, size: solid.size, fade };
     }
     if (calm) u = u < 0.5 ? 0 : 1;
     /* En columna hay texto entre dos recuadros: la nube se deshace en el
-       primero y se rehace en el segundo, sin cruzarlo. A lo ancho, el tramo
+       primero y se rehace en el segundo, sin cruzarlo; en los recuadros sin
+       nube queda la imagen fija. A lo ancho, el tramo
        lineal la mantiene quieta en pantalla. */
     const travel = stacked ? Number(u >= 0.5) : u;
     const mix = stacked ? ramp(0.3, 0.7, u) : ramp(0.2, 0.8, u);
     return {
+      live: u < 0.36 ? a.element : u > 0.64 ? b.element : null,
       from: a.shape, to: b.shape, mix,
       left: lerp(a.left, b.left, stacked ? travel : ramp(0.1, 0.9, u)),
       top: lerp(a.top, b.top, travel) - y,
@@ -217,6 +221,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
   };
   const scratch = new Vector3();
   const tilt = new Euler();
+  let live: HTMLElement | null = null;
   let frame = 0, last = 0, painted = false, slow = 0, disposed = false;
 
   /* Respuestas del hilo de geometría: formas (una capa cada una) e impulsos.
@@ -247,6 +252,11 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     frame = 0;
     if (disposed || !anchors.length) return;
     const view = locate();
+    if (view.live !== live) {
+      live?.removeAttribute("data-live");
+      live = view.live;
+      live?.setAttribute("data-live", "");
+    }
     const shown = view.fade > 0.004 && built.has(view.from) && built.has(view.to) && view.top < height * 1.1 && view.top + view.size > -height * 0.1;
     const raw = last ? (now - last) / 1000 : 0;
     const dt = painted && !calm ? Math.min(raw, 0.05) : 0;
@@ -384,6 +394,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
   return () => {
     disposed = true;
     worker.terminate();
+    live?.removeAttribute("data-live");
     cancelAnimationFrame(frame);
     events.abort();
     layout.disconnect();

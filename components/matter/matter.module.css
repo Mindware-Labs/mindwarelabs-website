@@ -19,6 +19,19 @@
   object-fit: contain;
 }
 
-:global([data-matter-ready]) .still {
-  display: none;
+@media (orientation: landscape) and (width >= 56rem) {
+  :global([data-matter-ready]) .still {
+    display: none;
+  }
+}
+
+/* En columna la nube solo ocupa un recuadro: los demás muestran su imagen. */
+@media (orientation: portrait), (width < 56rem) {
+  .still {
+    transition: opacity 260ms ease;
+  }
+
+  :global([data-matter-ready] [data-live]) .still {
+    opacity: 0;
+  }
 }

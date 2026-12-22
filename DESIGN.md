@@ -167,14 +167,14 @@ Las cuatro opciones de navegación acompañan los cuatro primeros pasos del text
 
 ### Materia de partículas
 
-Un único lienzo WebGL fijo (`components/matter/`) recorre la página. Las secciones reservan un recuadro con `data-matter="<forma>"` y la nube pasa de uno a otro: cerebro, enredo del descubrimiento, plano del diseño, bloques del desarrollo, sistema entregado y símbolo del logo. `data-matter=""` marca un descanso: la nube se disuelve y el bucle se detiene. En columna, la nube se deshace en un recuadro y se rehace en el siguiente para no cruzar el texto.
+Un único lienzo WebGL fijo (`components/matter/`) recorre la página. Las secciones reservan un recuadro con `data-matter="<forma>"` y la nube pasa de uno a otro: cerebro, enredo del descubrimiento, plano del diseño, bloques del desarrollo, sistema entregado y símbolo del logo. `data-matter=""` marca un descanso: la nube se disuelve y el bucle se detiene. En columna, la nube se deshace en un recuadro y se rehace en el siguiente para no cruzar el texto; los recuadros sin nube muestran su imagen de respaldo.
 
 El modelo del cerebro contiene 8625 centros, ocho granos por centro y 720 partículas del tronco: 78 345 en total. En táctil se dibuja un cuarto del polvo. El pulso sigue la red de vecinos, una lente amplía la zona bajo el puntero y cada clic inicia un impulso local.
 
 - **Hilo aparte.** `worker.ts` calcula la geometría, las formas y los impulsos. El hilo principal solo dibuja.
 - **Calidad.** El shader se compila en paralelo. Si el equipo no mantiene el ritmo, baja la resolución.
 - **Movimiento reducido.** Cada forma aparece quieta y se dibuja bajo demanda.
-- **Respaldo.** Sin WebGL o JavaScript se ven el póster del cerebro y las imágenes de `public/media/matter`, capturadas de la propia escena. Con la escena lista no se descargan.
+- **Respaldo.** Sin WebGL o JavaScript se ven el póster del cerebro y las imágenes de `public/media/matter`, capturadas de la propia escena. En escritorio, con la escena lista, no se descargan.
 
 | Archivo en `public/media/hero` | Función | Bytes |
 |---|---|---:|

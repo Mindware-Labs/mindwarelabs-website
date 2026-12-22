@@ -30,7 +30,7 @@ export function Motion() {
           type: "words", autoSplit: true,
           onSplit: ({ words }) => gsap.from(words, {
             opacity: 0.16, ease: "none", stagger: 0.1,
-            scrollTrigger: { trigger: text, start: "top 78%", end: "bottom 52%", scrub: 0.4 },
+            scrollTrigger: { trigger: text, start: "top 88%", end: "bottom 70%", scrub: 0.4 },
           }),
         });
       });
