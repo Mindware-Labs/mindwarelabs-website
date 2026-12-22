@@ -1,9 +1,11 @@
 import type { Lang } from "./detect-lang";
+import { type ProjectsMessages, projectsMessages } from "./projects";
 
 export type Messages = {
   nav: { home: string; label: string; menu: string; options: readonly string[] };
   meta: { title: string; description: string; socialAlt: string };
   hero: { headline: [string, string]; headlineRest: string; lead: string; cta: string };
+  projects: ProjectsMessages;
 };
 
 /* El servidor selecciona un único idioma por petición. */
@@ -27,6 +29,7 @@ export const messages: Record<Lang, Messages> = {
       lead: "We design and build the software your business runs on: web\u00A0and\u00A0mobile products, integrations, automation, cloud, data and\u00A0AI.",
       cta: "Let's discuss your project",
     },
+    projects: projectsMessages.en,
   },
   es: {
     nav: {
@@ -47,5 +50,6 @@ export const messages: Record<Lang, Messages> = {
       lead: "Diseñamos y construimos el software con el que opera tu\u00A0empresa: productos\u00A0web\u00A0y\u00A0móviles, integraciones, automatización, nube, datos e\u00A0IA.",
       cta: "Hablemos de tu proyecto",
     },
+    projects: projectsMessages.es,
   },
 };

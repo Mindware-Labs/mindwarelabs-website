@@ -1,0 +1,58 @@
+/* Medidas del hero, para que la sección comparta sus márgenes. */
+.section {
+  --hu: clamp(0.62px, min(0.0694vw, 0.111svh), 1.36px);
+  --frame: min(100% - 2 * var(--spacing-gutter), 1216 * clamp(0.62px, 0.0694vw, 1.36px));
+  --radius: 1.25rem;
+  position: relative;
+  background: var(--background);
+  color: var(--color-ink-800);
+}
+
+.frame { width: var(--frame); margin-inline: auto; }
+
+.heading {
+  font-size: clamp(2.25rem, calc(60 * var(--hu)), 5rem);
+  font-weight: 540;
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+  margin-inline-start: -0.05em;
+}
+
+.heading em {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 0.88em;
+  font-weight: 430;
+  letter-spacing: -0.027em;
+  color: var(--color-ink-700);
+}
+
+.kind { color: var(--secondary); font-weight: 515; }
+.summary { color: var(--muted-foreground); line-height: 1.54; text-wrap: pretty; }
+.scope { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-weight: 500; }
+.scope li { display: flex; align-items: center; gap: 0.5rem; }
+.scope li::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--color-plum-450); }
+
+/* ── Revelado en grano ──────────────────────────────────────────────────
+   Un frente de puntos cruza la imagen y se cierra detrás, como el grabado
+   del cerebro. En reposo, el frente ya ha pasado y la imagen está entera. */
+@property --front {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 170%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    mask-image:
+      linear-gradient(105deg, #000 calc(var(--front) - 60%), transparent calc(var(--front) - 38%)),
+      radial-gradient(circle, #000 32%, transparent 38%),
+      linear-gradient(105deg, #000 calc(var(--front) - 40%), transparent var(--front));
+    mask-size: 100% 100%, 0.5rem 0.5rem, 100% 100%;
+    mask-composite: add, intersect;
+    animation: grain 1200ms cubic-bezier(0.35, 0.1, 0.25, 1) backwards;
+  }
+}
+
+@keyframes grain {
+  from { --front: 0%; }
+}

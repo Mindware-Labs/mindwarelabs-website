@@ -1,17 +1,9 @@
-import localFont from "next/font/local";
 import { BrainVisual } from "./brain/BrainVisual";
 import { HeroContent } from "./HeroContent";
+import { newsreader } from "./newsreader";
 import type { Messages } from "@/lib/translations";
 import styles from "./hero.module.css";
 import light from "./light.module.css";
-
-const newsreader = localFont({
-  src: "../../app/fonts/newsreader-latin-italic.woff2",
-  variable: "--font-newsreader",
-  weight: "200 800",
-  style: "italic",
-  adjustFontFallback: "Times New Roman",
-});
 
 /* La cabecera va fuera de <main> y comparte la paleta de la portada. */
 export function HomeHero({ hero }: { hero: Messages["hero"] }) {

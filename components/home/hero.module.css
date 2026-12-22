@@ -45,6 +45,7 @@
   pointer-events: none;
   background-image: var(--grain);
   background-size: 240px;
+  mask-image: linear-gradient(to top, transparent, black 20%);
   opacity: 0.032;
   mix-blend-mode: multiply;
 }

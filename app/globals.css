@@ -32,8 +32,8 @@
   --color-plum-500: #7a3a8e;
   --color-plum-700: #522566;
 
-  /* Geist es la familia general. Newsreader se carga solo en el hero y
-     Space Mono queda reservada para datos y código. */
+  /* Geist es la familia general. Newsreader se reserva a la
+     segunda frase de los títulos y Space Mono queda reservada para datos y código. */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 

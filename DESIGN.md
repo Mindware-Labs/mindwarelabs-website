@@ -38,7 +38,9 @@ spacing:
 
 La portada presenta el estudio de ingeniería de software a responsables de negocio y tecnología en Latinoamérica y Estados Unidos. El mensaje principal explica qué hace el equipo. La segunda frase expresa el alcance de principio a fin. El párrafo concreta las capacidades y el botón propone iniciar una conversación.
 
-**Alcance de la entrega.** La única página es `/`. La cabecera, el hero y el cerebro funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. No hay páginas de destino, formulario, envío de datos ni agenda conectada. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
+**Alcance de la entrega.** La única página es `/`. La cabecera, el hero, el cerebro y los proyectos funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. No hay páginas de destino, formulario, envío de datos ni agenda conectada. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
+
+**Proyectos en prueba.** La portada incluye la propuesta Galería con cinco proyectos de muestra. Los nombres, precios y pantallas son inventados: sustituirlos en `lib/projects.ts` por proyectos reales antes de publicar. Las tres maquetas originales, Recorrido, Persianas y Galería, siguen en `/prototypes/proyectos` (`?v=1`, `?v=2` y `?v=3`), solo en español. Esa ruta no se indexa y devuelve 404 en la producción de Vercel. Al cerrar la elección, borrar `app/prototypes`.
 
 ## Ejecución y revisión
 
@@ -51,7 +53,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Diez pruebas de integración y cuatro de la lógica del cerebro. Requiere Node.js 22.18 o posterior |
+| Probar con el servidor activo | `npm test` | Once pruebas de integración y cuatro de la lógica del cerebro. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -101,7 +103,7 @@ Los valores se declaran en [app/globals.css](app/globals.css). La clase `.home-h
 | Lavanda | `#EADFF0` | Bordes y halo detrás del cerebro |
 | Niebla | `#F8EDFB` | Fondo de selección y menú móvil |
 
-El texto conserva colores sólidos. La iluminación usa tres haces diagonales de 58°, 49° y 41°. El primero permanece fijo. Los otros dos se desplazan en ciclos alternos de 22 y 18 segundos. El reflejo de orquídea respira en 26 segundos. Un grano al 3,2 % suaviza las bandas de los degradados. La zona de lectura conserva una base blanca.
+El texto conserva colores sólidos. La iluminación usa tres haces diagonales de 58°, 49° y 41°. El primero permanece fijo. Los otros dos se desplazan en ciclos alternos de 22 y 18 segundos. El reflejo de orquídea respira en 26 segundos. Un grano al 3,2 % suaviza las bandas de los degradados. La zona de lectura conserva una base blanca. La luz se disuelve en el último cuarto del hero para dar paso a los proyectos sin un corte.
 
 ### Tipografía
 
@@ -113,7 +115,7 @@ El texto conserva colores sólidos. La iluminación usa tres haces diagonales de
 | Opciones de escritorio | Geist 515 | 15,4 px | 1,3 | −0,015 em |
 | Botón principal | Geist 560 | 17 px | 1,6 | −0,014 em |
 
-Las familias variables latinas de Fontsource se alojan en [app/fonts](app/fonts) junto a sus licencias SIL OFL. Geist se registra en el layout. Solo el hero declara Newsreader Italic, reservada a «De principio a fin.» y «End to end.». Los dos archivos suman 93 920 bytes. Se reserva Space Mono como referencia para datos y código, sin descargarla en esta portada.
+Las familias variables latinas de Fontsource se alojan en [app/fonts](app/fonts) junto a sus licencias SIL OFL. Geist se registra en el layout. Newsreader Italic se declara en `components/home/newsreader.ts` y se reserva a la segunda frase del hero y del título de proyectos. Los dos archivos suman 93 920 bytes. Se reserva Space Mono como referencia para datos y código, sin descargarla en esta portada.
 
 El titular es un solo `h1` con dos renglones explícitos y una continuación al 55,5 % del cuerpo principal, separada por 0,45 em de la cursiva. La «I» y la «S» tienen compensaciones ópticas propias. El párrafo se equilibra dentro de 42 ch. Los espacios de no separación mantienen unidos «tu empresa», «productos web y móviles» y «e IA» cuando hay espacio. En vertical se aligera el espaciado negativo del título a −0,045 em y el del párrafo a −0,006 em.
 
@@ -180,6 +182,14 @@ Cada visita descarga un solo póster, elegido con `picture`. Tiene prioridad alt
 
 La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene/config.ts`, que también leen los scripts. `build.mjs` se detiene sin escribir si el modelo sale casi vacío. Si la inclinación máxima aumenta, ampliar también las poses de visibilidad de `build.mjs`.
 
+### Galería de proyectos
+
+- La primera fila reparte siete y cinco columnas y la segunda tres bloques de cuatro. En vertical quedan una imagen ancha y dos parejas. Por debajo de 40 rem hay una sola columna. Los márgenes y las unidades son los del hero.
+- Las imágenes son interfaces dibujadas en HTML y SVG, medidas en `em` sobre un tablero de 64 × 40. Escalan como una imagen y se componen en el servidor.
+- Cada imagen se revela una vez, cuando un cuarto de ella entra en pantalla. Un frente de puntos la recorre en 1200 ms, como el grano del cerebro. La máscara se retira al terminar. Sin JavaScript las imágenes se muestran enteras.
+- Al elegir un proyecto, su imagen crece hasta ocupar la ficha en 520 ms mediante View Transitions. Sin soporte, o con movimiento reducido, la ficha aparece directamente.
+- La ficha es un `dialog` nativo. Las flechas cambian de proyecto y Escape, el botón o un clic fuera la cierran. El foco vuelve a la tarjeta del último proyecto visto.
+
 ## Organización del proyecto
 
 | Archivo o módulo | Responsabilidad |
@@ -188,6 +198,9 @@ La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene
 | `app/layout.tsx`, `lib/site.ts` | Tipografía general, metadatos, dominio y datos estructurados de la organización |
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
+| `lib/projects.ts` | Textos de los proyectos y de sus imágenes, en ambos idiomas |
+| `components/home/projects/ProjectsSection.tsx`, `screens/` | Título e imágenes de los proyectos, en servidor |
+| `components/home/projects/Gallery.tsx`, `ProjectCard.tsx` | Ficha, transición y revelado, en cliente |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección y foco. Contiene solo lo que usa la portada |
 | `components/home/SiteHeader.tsx`, `Navigation.tsx` | Logo en servidor, controles y estado del menú en cliente |
 | `components/home/Hero.tsx`, `HeroContent.tsx` | Estructura del hero, frase editorial y contenido del servidor |
@@ -215,7 +228,7 @@ La escena usa Three.js directamente: son tres objetos que se actualizan por foto
 
 Los archivos de `/media/hero` se sirven con un día de caché, definido en `next.config.ts`. No llevan huella en el nombre: si cambia el formato de `brain-surface.bin`, cambiar también su nombre para que ninguna visita combine código nuevo con datos antiguos.
 
-Medición local con Chrome, compilación de producción, caché fría, español, 1440 × 900 y movimiento reducido. Los valores son la suma de `encodedBodySize` por tipo de recurso. La prueba aísla la carga inicial y excluye la escena WebGL diferida, las imágenes y las fuentes. Las cifras dependen del navegador, la compresión y el entorno.
+Medición local anterior a la sección de proyectos, con Chrome, compilación de producción, caché fría, español, 1440 × 900 y movimiento reducido. Los valores son la suma de `encodedBodySize` por tipo de recurso. La prueba aísla la carga inicial y excluye la escena WebGL diferida, las imágenes y las fuentes. Las cifras dependen del navegador, la compresión y el entorno.
 
 | Recurso | Antes | Entrega | Reducción |
 |---|---:|---:|---:|

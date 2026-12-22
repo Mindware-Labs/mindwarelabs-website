@@ -9,6 +9,8 @@
   overflow: clip;
   pointer-events: none;
   container-type: size;
+  /* Se disuelve antes del borde para dar paso a la sección siguiente. */
+  mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.2) 6%, rgb(0 0 0 / 0.75) 17%, black 26%);
   /* Centro de la columna visual de HomeHero. La pieza mide hasta 35rem
      aunque la retícula siga creciendo en monitores grandes. */
   --luz-frame: min(100cqw - 2 * var(--spacing-gutter), 1216 * var(--hu-w));

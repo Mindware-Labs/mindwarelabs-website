@@ -28,6 +28,22 @@ for (const [path, language, expected, heading] of [
   });
 }
 
+test("la sección de proyectos llega completa desde el servidor en cada idioma", async () => {
+  for (const [lang, heading, first, last] of [
+    ["es", "Proyectos,", "Tienda en línea", "Asistente de documentos"],
+    ["en", "Projects,", "Online store", "Document assistant"],
+  ]) {
+    const html = await (await fetch(new URL(`/?lang=${lang}`, base))).text();
+    const section = html.match(/<section id="projects".*?<\/section>/s)?.[0] ?? "";
+    assert.ok(section.match(/<h2\b.*?<\/h2>/s)?.[0].includes(heading));
+    const titles = [...section.matchAll(/<h3><button[^>]*>(.*?)<\/button>/g)].map(([, title]) => title);
+    assert.equal(titles.length, 5);
+    assert.equal(titles[0], first);
+    assert.equal(titles[4], last);
+    assert.equal(section.match(/role="img" aria-label="[^"]+"/g)?.length, 5);
+  }
+});
+
 test("WhatsApp y X reciben la misma tarjeta en el HTML inicial de cada idioma", async () => {
   for (const [lang, subject] of [["es", "cerebro"], ["en", "brain"]]) {
     const response = await fetch(new URL(`/?lang=${lang}`, base), {
