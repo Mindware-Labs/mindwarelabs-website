@@ -13,14 +13,15 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
   const { slug } = await params;
   if (!isProjectSlug(slug)) return {};
   const { title, summary: description } = messages[await requestLang()].projects.items[slug];
-  const { openGraph, twitter } = await parent;
+  const { openGraph } = await parent;
+  const images = [{ url: `/media/projects/${slug}.jpg`, width: 1920, height: 1440, alt: title }];
   const url = `/projects/${slug}`;
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, title, description, images: openGraph?.images },
-    twitter: { card: "summary_large_image", title, description, images: twitter?.images },
+    openGraph: { type: "article", url, title, description, locale: openGraph?.locale, images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 

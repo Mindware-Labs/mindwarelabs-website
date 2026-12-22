@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { PROJECT_SLUGS, type ProjectSlug, type ProjectsMessages } from "@/lib/projects";
+import { PROJECT_SCREENS } from "@/lib/project-screens";
 import { ProjectDiagram } from "./ProjectDiagram";
 import styles from "./projects.module.css";
 
@@ -11,6 +12,7 @@ export function ProjectDetail({ slug, projects, query }: {
   query: string;
 }) {
   const project = projects.items[slug];
+  const { main, second } = PROJECT_SCREENS[slug];
   const nextSlug = PROJECT_SLUGS[(PROJECT_SLUGS.indexOf(slug) + 1) % PROJECT_SLUGS.length];
 
   return (
@@ -27,12 +29,19 @@ export function ProjectDetail({ slug, projects, query }: {
           <p className={styles.lead}>{project.summary}</p>
         </header>
 
-        <Image src={`/media/projects/${slug}.jpg`} alt="" width={1920} height={1440} sizes="(width >= 90rem) 76rem, 92vw" loading="eager" fetchPriority="high" className={styles.cover} />
+        <figure className={styles.figure}>
+          <Image src={main} alt={project.screens[0]} sizes="(width >= 90rem) 76rem, 92vw" quality={90} loading="eager" fetchPriority="high" className={styles.screen} />
+          <figcaption>{projects.screensNote}</figcaption>
+        </figure>
 
         <section className={styles.block}>
           <h2>{projects.problem}</h2>
           <p className={styles.prose}>{project.problem}</p>
         </section>
+
+        <figure className={styles.figure}>
+          <Image src={second} alt={project.screens[1]} sizes="(width >= 90rem) 76rem, 92vw" quality={90} className={styles.screen} />
+        </figure>
 
         <figure className={styles.figure}>
           <div className={styles.panel}>

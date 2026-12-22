@@ -1,12 +1,14 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { PROJECT_SCREENS } from "@/lib/project-screens";
 import { PROJECT_SLUGS, type ProjectsMessages } from "@/lib/projects";
 import styles from "./gallery.module.css";
 
 /* En escritorio, la capa de movimiento convierte la lista en un recorrido
    horizontal (`data-gallery`). Sin ella es una lista vertical. Para añadir un
-   caso basta con sumarlo a lib/projects.ts y su imagen a public/media. */
+   caso basta con sumarlo a lib/projects.ts y sus pantallas a
+   lib/project-screens.ts. */
 export function ProjectsSection({ projects, query }: { projects: ProjectsMessages; query: string }) {
   return (
     <section id="projects" data-gallery data-matter="" aria-labelledby="projects-title" className={`page-root ${styles.section}`}>
@@ -19,10 +21,12 @@ export function ProjectsSection({ projects, query }: { projects: ProjectsMessage
           <ul className={styles.list}>
             {PROJECT_SLUGS.map((slug) => {
               const project = projects.items[slug];
+              const { main, mobile } = PROJECT_SCREENS[slug];
               return (
                 <li key={slug} className={styles.item}>
-                  <div className={styles.cover}>
-                    <Image src={`/media/projects/${slug}.jpg`} alt="" width={1920} height={1440} sizes="(width >= 56rem) 62vw, 92vw" data-gallery-image />
+                  <div className={`${styles.cover} ${styles[slug]}`}>
+                    <Image src={main} alt={project.screens[0]} sizes="(width >= 48rem) 66vw, 180vw" quality={90} className={styles.screen} />
+                    {mobile && <Image src={mobile} alt="" sizes="(width >= 56rem) 16vw, 40vw" quality={90} data-gallery-mobile className={styles.mobile} />}
                   </div>
                   <div className={styles.caption}>
                     <h3>

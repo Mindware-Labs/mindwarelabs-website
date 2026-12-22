@@ -17,6 +17,8 @@ export type Project = {
   built: readonly { title: string; text: string }[];
   outcome: string;
   stack: readonly string[];
+  /* Texto alternativo de la pantalla principal y de la secundaria. */
+  screens: readonly [string, string];
   /* Etiquetas del esquema, en el orden en que lo dibuja su componente. */
   diagram: { alt: string; labels: readonly string[] };
 };
@@ -31,13 +33,14 @@ export type ProjectsMessages = {
   stack: string;
   next: string;
   diagramNote: string;
+  screensNote: string;
   items: Record<ProjectSlug, Project>;
 };
 
 export const projects: Record<Lang, ProjectsMessages> = {
   es: {
     heading: "Proyectos",
-    intro: "Cuatro sistemas que hemos construido. Contamos el problema y la solución; los nombres de los clientes quedan en reserva.",
+    intro: "Cuatro sistemas que hemos construido. Contamos el problema y la solución; los nombres de los clientes quedan en reserva. Las pantallas usan datos de muestra.",
     back: "Todos los proyectos",
     problem: "El problema",
     built: "Qué construimos",
@@ -45,8 +48,10 @@ export const projects: Record<Lang, ProjectsMessages> = {
     stack: "Tecnología",
     next: "Siguiente proyecto",
     diagramNote: "Esquema del funcionamiento. No es una captura del sistema.",
+    screensNote: "Interfaz del sistema con datos de muestra. El nombre, los colores y, en su caso, el mapa se cambiaron para proteger al cliente.",
     items: {
       "quality-operations": {
+        screens: ["Tablero con casos vencidos, por vencer y abiertos, evolución de treinta días, cumplimiento de plazo y carga por responsable.", "Detalle de un caso con su clasificación, el mensaje del cliente y el plazo de resolución."],
         client: "Empresa de manufactura",
         title: "Reclamos y calidad en un solo panel",
         summary: "Las solicitudes entran, llegan al departamento correcto y su plazo de respuesta queda a la vista.",
@@ -69,6 +74,7 @@ export const projects: Record<Lang, ProjectsMessages> = {
         },
       },
       "property-portal": {
+        screens: ["Mapa con inmuebles marcados, una parcela seleccionada y capas de infraestructura.", "Ficha de una parcela con vista aérea, precio y descripción."],
         client: "Entidad con cartera de inmuebles",
         title: "Un catálogo de inmuebles sobre el mapa",
         summary: "Cada propiedad se consulta junto a lo que la rodea, y el propio equipo mantiene el inventario.",
@@ -89,6 +95,7 @@ export const projects: Record<Lang, ProjectsMessages> = {
         },
       },
       "support-center": {
+        screens: ["Panel de operación con llamadas atendidas, tiempos de espera y actividad por agente.", "Ticket con la llamada de origen, los datos del cliente y el historial de seguimiento."],
         client: "Operación de atención telefónica",
         title: "La llamada, el cliente y el ticket, juntos",
         summary: "Al entrar una llamada, el agente la atiende y la documenta sin cambiar de herramienta.",
@@ -109,6 +116,7 @@ export const projects: Record<Lang, ProjectsMessages> = {
         },
       },
       "corporate-site": {
+        screens: ["Editor de artículos por bloques con título, párrafo, lista, imagen y columnas.", "Lista de artículos en español e inglés con su estado de publicación."],
         client: "Empresa de servicios empresariales",
         title: "Un sitio bilingüe que el equipo publica solo",
         summary: "Servicios, blog y cotización en dos idiomas, con un editor propio para el contenido.",
@@ -132,7 +140,7 @@ export const projects: Record<Lang, ProjectsMessages> = {
   },
   en: {
     heading: "Projects",
-    intro: "Four systems we have built. We share the problem and the solution, and keep our clients' names private.",
+    intro: "Four systems we have built. We share the problem and the solution, and keep our clients' names private. Screens use sample data.",
     back: "All projects",
     problem: "The problem",
     built: "What we built",
@@ -140,8 +148,10 @@ export const projects: Record<Lang, ProjectsMessages> = {
     stack: "Technology",
     next: "Next project",
     diagramNote: "Diagram of how it works. Not a screenshot of the system.",
+    screensNote: "The system interface with sample data. The name, colors and, where shown, the map were changed to protect the client.",
     items: {
       "quality-operations": {
+        screens: ["Dashboard with overdue, due soon and open cases, a thirty-day trend, deadline compliance and workload per person.", "Case detail with its classification, the customer message and the resolution deadline."],
         client: "Manufacturing company",
         title: "Claims and quality in one panel",
         summary: "Requests come in, reach the right department, and show how much response time is left.",
@@ -164,6 +174,7 @@ export const projects: Record<Lang, ProjectsMessages> = {
         },
       },
       "property-portal": {
+        screens: ["Map with marked properties, a selected parcel and infrastructure layers.", "Parcel page with an aerial view, price and description."],
         client: "Organization with a property portfolio",
         title: "A property catalog on the map",
         summary: "Every property is shown with what surrounds it, and the client's own team maintains the inventory.",
@@ -184,6 +195,7 @@ export const projects: Record<Lang, ProjectsMessages> = {
         },
       },
       "support-center": {
+        screens: ["Operations panel with answered calls, waiting times and activity per agent.", "Ticket with its source call, customer details and follow-up history."],
         client: "Phone support operation",
         title: "The call, the customer and the ticket, together",
         summary: "When a call comes in, the agent answers and documents it without switching tools.",
@@ -204,6 +216,7 @@ export const projects: Record<Lang, ProjectsMessages> = {
         },
       },
       "corporate-site": {
+        screens: ["Block-based article editor with heading, paragraph, list, image and columns.", "List of articles in Spanish and English with their publishing status."],
         client: "Business services company",
         title: "A bilingual site the team publishes itself",
         summary: "Services, blog and quotes in two languages, with a custom editor for the content.",

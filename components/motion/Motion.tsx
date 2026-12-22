@@ -74,9 +74,9 @@ export function Motion() {
           x: () => -travel(), ease: "none",
           scrollTrigger: { trigger: gallery, start: "top top", end: () => `+=${travel()}`, scrub: true, invalidateOnRefresh: true },
         });
-        gallery.querySelectorAll<HTMLElement>("[data-gallery-image]").forEach((image) => {
-          gsap.fromTo(image, { xPercent: 0 }, {
-            xPercent: -7.4, ease: "none",
+        gallery.querySelectorAll<HTMLElement>("[data-gallery-mobile]").forEach((image) => {
+          gsap.fromTo(image, { yPercent: 26 }, {
+            yPercent: -8, ease: "none",
             scrollTrigger: { trigger: image.parentElement, containerAnimation: slide, start: "left right", end: "right left", scrub: true },
           });
         });
@@ -102,11 +102,20 @@ export function Motion() {
       };
     });
 
+    /* Las luces del hero no terminan nunca: fuera de pantalla obligarían a
+       recalcular estilos en cada fotograma del desplazamiento. */
+    const hero = document.querySelector<HTMLElement>("main > .home-hero");
+    const watcher = new IntersectionObserver(([entry]) => hero?.toggleAttribute("data-away", !entry.isIntersecting));
+    if (hero) watcher.observe(hero);
+
     ScrollTrigger.sort();
     ScrollTrigger.refresh();
     /* Al llegar con ancla, el recorrido horizontal cambia la altura previa. */
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    return () => media.revert();
+    return () => {
+      watcher.disconnect();
+      media.revert();
+    };
   }, []);
 
   return null;
