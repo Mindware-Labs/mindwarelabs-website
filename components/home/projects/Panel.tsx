@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Capture, type Shot } from "./Capture";
 import { nearestPosition } from "./rotation";
+import { webSizes } from "./shots";
 import styles from "./projects.module.css";
 
 /* La captura es el panel: sin marco, sin fondo y sin barra de navegador. */
@@ -15,7 +16,7 @@ export function Panel({ index, initial, eager, count, alt, web }: { index: numbe
       style={{ "--i": index, "--slot": slot } as CSSProperties}
     >
       <div role="img" aria-label={alt} className={styles.screen}>
-        <Capture {...web} eager={eager} width={840} sizes="(width >= 60rem) 64vw, 88vw" />
+        <Capture {...web} eager={eager} sizes={webSizes} />
       </div>
     </div>
   );

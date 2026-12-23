@@ -202,7 +202,9 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 - **Otras condiciones.** El muro es el mismo en móvil y escritorio. Con movimiento reducido cambia sin giro ni grano. Sin JavaScript los paneles van uno debajo de otro, con su propio enlace al artículo.
 - **Medidas.** El panel ocupa hasta el 64 % del ancho en escritorio y el 88 % en móvil, y cede para que todo quepa en una pantalla. Los ajustes son `--step` (ángulo), `--cap` y `--w` (ancho), en `projects.module.css`. Al añadir o quitar un proyecto no hay que tocar el giro.
 - Un sitio público ofrece «Visitar el sitio» en otra pestaña, con contorno para no competir con la acción de amatista.
-- Para cambiar una captura, guardar `<proyecto>-web.png` (1440 × 900 o 1280 × 800) y `<proyecto>-phone.png` (390 × 844) a densidad 2 y ejecutar `node scripts/projects/assets.mjs carpeta`. Genera los AVIF de cada tamaño y un WebP de reserva en `public/media/projects`. Los AVIF de 1260 px actuales se obtuvieron de los de 1680 px, porque los PNG originales no están en el repositorio. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects.ts`.
+- **Qué muestra cada captura.** Center Quest, la fundación y FDI enseñan la primera pantalla de su portada. La de la fundación no lleva personas. El sistema de llamadas tiene abiertos los grupos Campaigns y Yards del menú, y el de solicitudes, el de Correo.
+- **Nitidez.** Cada captura de escritorio existe en seis anchos, de 960 a 3840 px. `webSizes`, en `shots.ts`, pide un archivo más ancho que el panel, y el muro y el artículo lo comparten para descargarlo una sola vez. El script añade un enfoque leve que compensa el suavizado del navegador al reducir la imagen.
+- Para cambiar una captura, guardar `<proyecto>-web.png` a 3840 × 2400 (una ventana de 1440 × 900 o de 1280 × 800 a la densidad que dé ese ancho) o `<proyecto>-phone.png` (390 × 844 a densidad 2) y ejecutar `node scripts/projects/assets.mjs carpeta`. Basta con incluir las que cambian. Genera los AVIF de cada tamaño y un WebP en `public/media/projects`, que sirve de reserva y de imagen social del artículo. Partir siempre del PNG: un AVIF obtenido de otro AVIF se ve borroso. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects.ts`.
 - Para revisar la interacción, probar en ambos idiomas que se puede bajar sin detenerse, el enlace directo a `#projects`, las flechas, los puntos, el arrastre con ratón y dedo, la pulsación sobre un plano lateral, el teclado y la vista de detalles.
 
 ### Artículos de proyecto
@@ -276,7 +278,7 @@ Medición local de la versión del muro ligada al desplazamiento, frente a la ga
 | Móvil de 390 × 844 a densidad 3, inicial | 544 642 B | 419 868 B | −23 % |
 | Móvil, página completa | 638 947 B | 528 374 B | −17 % |
 
-La captura móvil de cada proyecto se descarga al aproximarse a ella en su artículo y no cuenta en la tabla. Falta repetir la medición con el muro sin desplazamiento fijo.
+La captura móvil de cada proyecto se descarga al aproximarse a ella en su artículo y no cuenta en la tabla. Falta repetir la medición con el muro sin desplazamiento fijo y con las capturas actuales, que pesan más: entre 53 y 250 KB cada una en una ventana de 1920 × 953 a densidad 1, y entre 37 y 179 KB en un teléfono de 390 px a densidad 3.
 
 En una simulación de móvil de 390 × 844 con red de 1,6 Mbps, 150 ms de latencia y CPU cuatro veces más lenta, el cerebro terminó de aparecer a los 3,2 s. Con el póster único de 854 KB tardaba 6,2 s.
 

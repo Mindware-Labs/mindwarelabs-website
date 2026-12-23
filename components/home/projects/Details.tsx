@@ -7,7 +7,7 @@ import { newsreader } from "../newsreader";
 import { Capture } from "./Capture";
 import { Visit } from "./Note";
 import { projectIndex } from "./rotation";
-import { projectShots } from "./shots";
+import { projectShots, webSizes } from "./shots";
 import { TurnArrow } from "./TurnArrow";
 import styles from "./details.module.css";
 
@@ -49,7 +49,7 @@ export function Details({ index, lang }: { index: number; lang: Lang }) {
             <p>{kind}</p>
           </div>
           <div className={styles.cover} role="img" aria-label={alt} data-shot="">
-            <Capture {...web} eager width={840} sizes="(width >= 60rem) 64vw, 88vw" />
+            <Capture {...web} eager sizes={webSizes} />
           </div>
           <div className={styles.lead}>
             <h2>{headline}</h2>
@@ -86,7 +86,7 @@ export function Details({ index, lang }: { index: number; lang: Lang }) {
           )}
           {phone && phoneCaption && (
             <figure className={styles.mobile}>
-              <div><Capture {...phone} width={260} sizes="(width < 34rem) 57vw, 260px" /></div>
+              <div><Capture {...phone} sizes="(width < 34rem) 57vw, 260px" /></div>
               <figcaption><em>{labels.mobile}</em>{phoneCaption}</figcaption>
             </figure>
           )}
