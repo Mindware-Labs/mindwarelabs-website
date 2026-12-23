@@ -9,22 +9,10 @@ type Drag = { id: number; x: number; y: number; time: number; width: number; mov
 
 const closest = (target: EventTarget, name: Name) => (target as Element).closest<HTMLElement>(`[data-${name}]`);
 
-/* El segundo trazo sustituye al primero dentro del mismo visor. Si se pulsa
-   muy rápido, se completa el recorrido en curso sin retrasar el giro. */
-function animateTurn(button: HTMLElement) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const glyph = button.querySelector("g");
-  if (glyph && !glyph.getAnimations().length) {
-    glyph.animate({ transform: ["translateX(0)", "translateX(100%)"] }, {
-      duration: 390, easing: "cubic-bezier(0.3, 0.08, 0.18, 1)",
-    });
-  }
-  const pulse = button.querySelector("[data-pulse]");
-  pulse?.getAnimations().forEach(animation => animation.cancel());
-  pulse?.animate([
-    { transform: "scale(0.92)", opacity: 0.85 },
-    { transform: "scale(1.42)", opacity: 0 },
-  ], { duration: 520, easing: "cubic-bezier(0.22, 0.7, 0.3, 1)" });
+/* La flecha cruza su disco una vez por pulsación. Aquí solo se cuentan: el
+   recorrido es una transición CSS y dos pulsaciones seguidas lo alargan. */
+function shoot(arrow: HTMLElement) {
+  arrow.style.setProperty("--shots", String(Number(arrow.style.getPropertyValue("--shots")) + 1));
 }
 
 /* El desplazamiento de la página nunca mueve el muro: solo lo hace quien lo
@@ -150,7 +138,7 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
         }
         const arrow = closest(target, "turn");
         if (arrow) {
-          animateTurn(arrow);
+          shoot(arrow);
           return goTo(current.current + Number(arrow.dataset.turn));
         }
         const stop = closest(target, "stop");
@@ -168,7 +156,7 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
         if (!offset) return;
         event.preventDefault();
         const arrow = find("turn", offset);
-        if (arrow) animateTurn(arrow);
+        if (arrow && !event.repeat) shoot(arrow);
         goTo(current.current + offset);
         /* El foco acompaña: el texto del proyecto anterior ya no está. */
         const from = closest(event.target, "stop") ? "stop" : closest(event.target, "note") ? "open" : null;

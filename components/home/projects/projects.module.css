@@ -11,6 +11,7 @@
 /* ── Panel ─────────────────────────────────────────────────────────────── */
 
 .panel {
+  --radius: clamp(0.75rem, 1.5cqi, 1.375rem);
   position: relative;
   container-type: inline-size;
   aspect-ratio: 8 / 5;
@@ -23,7 +24,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: clamp(0.75rem, 1.5cqi, 1.375rem);
+  border-radius: var(--radius);
   box-shadow:
     0 0 0 1px rgb(82 37 102 / 0.12),
     0 0.6cqi 1.4cqi -0.8cqi rgb(52 25 64 / 0.24),
@@ -35,7 +36,7 @@
   inset: 0;
   overflow: clip;
   background: var(--background);
-  border-radius: clamp(0.75rem, 1.5cqi, 1.375rem);
+  border-radius: var(--radius);
 }
 
 .panel img {
@@ -89,7 +90,7 @@
 }
 
 .heading { margin: 0 0 2.25rem; text-align: center; }
-.controls { display: none; }
+.controls, .rest { display: none; }
 
 /* Cada texto queda bajo su panel sin duplicar el marcado. */
 .wall, .ring, .notes { display: contents; }
@@ -116,7 +117,9 @@
     --depth: calc((var(--w) + var(--gap)) / 2 / tan(var(--step) / 2));
   }
 
-  .track { --at: 0; }
+  /* `--at` es el proyecto que está delante. `--lean` inclina el muro sin
+     cambiar de proyecto. */
+  .track { --at: 0; --lean: 0; }
 
   .stage {
     position: relative;
@@ -146,10 +149,15 @@
   .ring {
     display: grid;
     transform-style: preserve-3d;
-    transform: translateZ(calc(-1 * var(--depth))) rotateY(calc(var(--at) * -1 * var(--step)));
+    transform: translateZ(calc(-1 * var(--depth))) rotateY(calc((var(--lean) - var(--at)) * var(--step)));
   }
 
   .panel {
+    /* Pasos que lo separan del centro y cuánto se aparta hacia cada lado. */
+    --away: calc(var(--slot) - var(--at) + var(--lean));
+    --right: clamp(0, var(--away), 1);
+    --left: clamp(0, -1 * var(--away), 1);
+    --hint: 0;
     order: 0;
     grid-area: 1 / 1;
     width: var(--w);
@@ -162,24 +170,69 @@
 
   .track[data-dragging] .panel { cursor: grabbing; }
 
-  /* La trama se pierde en profundidad hacia los bordes exteriores. */
+  /* La sombra se aligera al apartarse y vuelve cuando el panel se anticipa. */
+  .panel::before {
+    z-index: -1;
+    opacity: calc(1 - 0.38 * (var(--right) + var(--left)) * (1 - var(--hint)));
+  }
+
+  /* El canto es la misma pieza, un poco detrás. Se abre hacia el centro con
+     el giro y se cierra al quedar de frente. El límite evita que la tangente
+     se dispare cuando el panel está casi de perfil. */
   .panel::after {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 1px;
     z-index: -1;
-    border-radius: clamp(0.75rem, 1.5cqi, 1.375rem);
-    background: radial-gradient(circle, var(--color-plum-400) 1.1px, transparent 1.65px) center / 0.5rem 0.5rem;
-    opacity: 0.54;
+    border-radius: var(--radius);
+    background: linear-gradient(var(--color-plum-50), var(--color-plum-200) 45%, var(--color-plum-300));
+    box-shadow: inset 0 0 0 1px rgb(173 116 195 / 0.5);
+    transform: translateX(calc(-1 * max(1.1cqi, 0.3125rem) * tan(clamp(-1.2, var(--away), 1.2) * var(--step))));
   }
 
-  .panel[data-side="left"]::after { mask-image: linear-gradient(to left, black, transparent 85%); }
-  .panel[data-side="right"]::after { mask-image: linear-gradient(to right, black, transparent 85%); }
+  /* Pantalla en reposo: lo que se ve a los lados y mientras llega la captura.
+     Blanca arriba, lavanda abajo, con un filo claro por dentro. */
+  .rest {
+    --light:
+      linear-gradient(90deg, transparent 42%, rgb(255 255 255 / 0.5)),
+      linear-gradient(58deg, transparent 20%,
+        rgb(255 255 255 / 0.4) 34%, rgb(255 255 255 / 0.68) 49%, rgb(255 255 255 / 0.18) 49.8%,
+        rgb(255 255 255 / 0.05) 60%, rgb(255 255 255 / 0.12) 64%,
+        rgb(255 255 255 / 0.34) 70%, rgb(255 255 255 / 0.05) 70.7%, transparent 82%);
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(70% 60% at 50% 104%, rgb(193 144 213 / 0.36), transparent),
+      linear-gradient(var(--background), var(--color-plum-50) 45%, var(--color-plum-100));
+    box-shadow:
+      inset 0 -1px var(--color-plum-300),
+      inset 0 0 0 1px var(--color-plum-200),
+      inset 0 0 0 2px rgb(255 255 255 / 0.9);
+  }
 
-  .screen { visibility: hidden; }
-  .panel::before { opacity: 0; }
+  /* Reflejos y onda, una capa por lado. Su intensidad sale del giro: al cruzar
+     el centro, una releva a la otra. El 12 % sobrante les permite deslizarse. */
+  .rest::before, .rest::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -12%;
+    background: var(--light);
+    opacity: var(--right);
+    transform: translateX(calc((1 - var(--right)) * 10%));
+  }
+
+  .rest::after {
+    inset: 0 -12% 0 0;
+    opacity: var(--left);
+    transform: scaleX(-1) translateX(calc((1 - var(--left)) * 10%));
+  }
+
+  /* Mientras la captura se descarga se ve la pantalla en reposo. */
+  .screen { visibility: hidden; background: none; }
   .panel[data-active] > .screen { visibility: visible; }
-  .panel[data-active]::before { opacity: 1; }
 
   .notes { display: grid; grid-area: 3 / 1; }
   .note { order: 0; grid-area: 1 / 1; margin: 0; align-content: start; }
@@ -311,6 +364,11 @@
       grid-area: 2 / 1;
       margin: 0;
     }
+
+    /* En pantallas menores bastan los reflejos y la onda no se descarga. */
+    .rest::before, .rest::after {
+      background: var(--light), url("../../../public/media/projects/rest-wave.avif") center / 100% 100% no-repeat;
+    }
   }
 
   @media (width >= 60rem) and (height >= 40rem) {
@@ -325,19 +383,36 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .panel:not([data-active]):hover::after { opacity: 0.9; }
+    /* La flecha y su panel responden juntos. */
+    .panel:not([data-active]):hover,
+    .stage:has([data-turn="-1"]:hover) .panel[data-side="left"],
+    .stage:has([data-turn="1"]:hover) .panel[data-side="right"] { --hint: 1; }
+
     .rail button:not([data-active]):hover::before { transform: scale(1.4); }
     .rail button:hover::after { opacity: 1; }
   }
 
+  .panel:not([data-active]):active { --hint: 2; }
+
   @media (prefers-reduced-motion: no-preference) {
-    .track { --turn-ease: cubic-bezier(0.26, 0.72, 0.18, 1); }
-    .ring { transition: transform 720ms var(--turn-ease); }
-    .marker::before { transition: --project-cursor 720ms var(--turn-ease); }
-    .marker::after { transition: --project-cursor 655ms var(--turn-ease); }
-    .track[data-dragging] .ring,
-    .track[data-dragging] .marker::before,
-    .track[data-dragging] .marker::after { transition: none; }
+    /* Todo lo que depende del giro comparte reloj. La primera llegada es más
+       lenta y el arrastre sigue a la mano. */
+    .track { --turn: 720ms; --turn-ease: cubic-bezier(0.26, 0.72, 0.18, 1); }
+    .track:where([data-seen]:not([data-touched])) { --turn: 1200ms; }
+    .track[data-dragging] { --turn: 0ms; }
+
+    .ring, .panel::after { transition: transform var(--turn) var(--turn-ease); }
+    .panel::before { transition: opacity var(--turn) var(--turn-ease); }
+    .marker::before { transition: --project-cursor var(--turn) var(--turn-ease); }
+    .marker::after { transition: --project-cursor calc(var(--turn) * 0.91) var(--turn-ease); }
+
+    /* El reflejo se queda atrás, como el entorno sobre un cristal que gira. */
+    .rest::before, .rest::after {
+      translate: calc(var(--hint) * 5%);
+      transition: transform var(--turn) var(--turn-ease), opacity var(--turn) var(--turn-ease), translate 720ms var(--ease-out);
+    }
+
+    .rest::after { translate: calc(var(--hint) * -5%); }
 
     /* El frente entra por el canto que llega al centro. Los puntos dejan
        ver primero el color de la captura y se funden en la imagen. */
@@ -361,15 +436,10 @@
     }
 
     .track[data-touched] .panel[data-active] > .screen { transition-duration: 800ms; }
-    .panel::before { transition: opacity 220ms ease; }
-    .panel[data-active]::before { transition: opacity 520ms ease 140ms; }
-    .panel::after { transition: opacity 260ms ease; }
 
-    /* Antes de llegar, el muro espera algo girado y sin imagen. */
-    .track:not([data-seen]) .ring { transform: translateZ(calc(-1 * var(--depth))) rotateY(calc(0.35 * var(--step))); }
+    /* Antes de llegar, el muro espera algo girado y con la pantalla en reposo. */
+    .track:not([data-seen]) { --lean: 0.35; }
     .track:not([data-seen]) .panel > .screen { --project-front: 0%; }
-    .track:not([data-seen]) .panel::before { opacity: 0; }
-    .track[data-seen]:not([data-touched]) .ring { transition-duration: 1200ms; }
 
     .note { transition: opacity 260ms ease 100ms, transform 440ms var(--ease-out) 100ms; }
     .note:not([data-active]) { transform: translateY(0.5rem); transition: opacity 100ms ease, transform 0s 100ms, visibility 0s 100ms; }
@@ -386,8 +456,9 @@
 }
 
 @media (forced-colors: active) {
-  .screen { border: 1px solid CanvasText; }
-  .marker { display: none; }
+  .screen, .rest { border: 1px solid CanvasText; }
+  .rest { background: Canvas; }
+  .panel::after, .rest::before, .rest::after, .marker { display: none; }
   .rail button::before { background: ButtonText; }
   .rail button[data-active]::before { outline: 2px solid Highlight; outline-offset: 4px; }
 }

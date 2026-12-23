@@ -37,7 +37,7 @@
   border-radius: 999px;
 }
 
-.page :is(a:not(.arrow), summary) svg { flex: none; width: 1.25rem; height: 1.25rem; stroke-width: 1.8; }
+.page :is(.lead a, summary) svg { flex: none; width: 1.25rem; height: 1.25rem; stroke-width: 1.8; }
 .arrow { width: clamp(2.75rem, 5.5svh, 3rem); aspect-ratio: 1; }
 .back:hover { color: var(--secondary-hover); }
 
@@ -164,10 +164,23 @@
 
 .footer { margin-block: var(--space) 3rem; }
 .footer nav { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.5rem; padding-top: 2.5rem; border-top: var(--rule); }
-.footer nav a { padding-inline: 1rem; font-size: clamp(1.25rem, 2.5vw, 2rem); line-height: 1.18; letter-spacing: -0.035em; text-wrap: balance; }
+
+/* Como en el muro, cada flecha queda a su lado y el texto en el eje. */
+.footer nav a {
+  --disc: clamp(2.75rem, 4vw, 3.25rem);
+  display: grid;
+  grid-template-columns: var(--disc) minmax(0, 1fr) var(--disc);
+  align-items: center;
+  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+  font-size: clamp(1.25rem, 2.5vw, 2rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.footer nav a > :last-child { grid-area: 1 / 2; }
 .footer nav a + a { border-left: var(--rule); }
-.footer nav span { display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9375rem; color: var(--secondary); margin-bottom: 0.75rem; letter-spacing: -0.01em; }
-.footer nav a:last-child span { flex-direction: row-reverse; }
+.footer nav a + a > :first-child { grid-area: 1 / 3; }
+.footer nav small { display: block; margin-bottom: 0.5rem; font-size: 0.9375rem; line-height: 1.5; letter-spacing: -0.01em; color: var(--secondary); }
 .footer nav a:hover { color: var(--secondary); }
 
 @media (width < 60rem) {
@@ -178,7 +191,7 @@
   .header { width: calc(100% - 1.5rem); font-size: 0.875rem; }
   .header .back { gap: 0.25rem; }
   .header nav { gap: clamp(0rem, 10vw - 2rem, 0.625rem); }
-  .arrow { width: 2.75rem; --disc-inset: 0.125rem; }
+  .arrow { --disc: calc(100% - 0.25rem); width: 2.75rem; }
   .private { flex-direction: column; }
   .lead > p:first-of-type { text-wrap: balance; }
   .modules dl { grid-template-columns: 1fr; gap: 1.5rem; }
@@ -190,9 +203,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page :is(a:not(.arrow), summary) svg { transition: transform 280ms var(--ease-out); }
+  .page :is(.lead a, summary) svg { transition: transform 280ms var(--ease-out); }
   .page a:not(.arrow), .modules summary { transition: color 180ms ease, background-color 180ms ease; }
-  .back:hover svg { transform: translateX(-3px); }
   /* La rejilla mide el contenido real, también al apilar las dos columnas.
      El navegador conserva el contenido visible hasta terminar el cierre. */
   @supports selector(details::details-content) and (transition-behavior: allow-discrete) {

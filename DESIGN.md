@@ -95,10 +95,10 @@ Los valores se declaran en [app/globals.css](app/globals.css). La clase `.home-h
 | Grafito suave | `#443E4B` | Frase en cursiva |
 | Pizarra | `#5B5563` | Párrafo y mezcla de navegación inactiva |
 | Morado | `#522566` | Selección de navegación, sombras, botón al señalar |
-| Amatista | `#7A3A8E` | Acción principal, foco de teclado e indicador |
-| Ciruela 450 | `#9451AA` | Centro luminoso del indicador |
-| Orquídea | `#AD74C3` | Reflejos del botón |
-| Ciruela 300 | `#C190D5` | Reflejo exterior del fondo |
+| Amatista | `#7A3A8E` | Acción principal, trazo y tinta de las flechas, foco de teclado e indicador |
+| Ciruela 450 | `#9451AA` | Centro luminoso del indicador, media luna de las flechas y onda de las pantallas en reposo |
+| Orquídea | `#AD74C3` | Reflejos del botón y de las flechas |
+| Ciruela 300 | `#C190D5` | Reflejo exterior del fondo y canto de las pantallas en reposo |
 | Ciruela 200 | `#D9B8E6` | Luz de estudio, selección de texto y línea del menú |
 | Lavanda | `#EADFF0` | Bordes y halo detrás del cerebro |
 | Niebla | `#F8EDFB` | Fondo de selección y menú móvil |
@@ -188,14 +188,17 @@ La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene
 
 Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la persona lo pide. Solo se ve la imagen del proyecto actual. La captura es el panel: sin tarjeta, sin fondo de color y sin barra de navegador.
 
-- **Un protagonista.** El muro es convexo: el proyecto actual es el punto más cercano y los vecinos se alejan. Los vecinos y los extremos son la misma trama de puntos, sin imagen, así que el actual queda siempre entre dos planos idénticos. No volver a mostrar las capturas laterales: compiten con la del centro.
+- **Un protagonista.** El muro es convexo: el proyecto actual es el punto más cercano y los vecinos se alejan. A los lados solo hay pantallas en reposo, iguales y sin imagen ni nombre, así que el actual queda siempre entre dos planos idénticos. No volver a mostrar las capturas laterales: compiten con la del centro.
+- **Pantallas en reposo.** Son cristales claros, blancos arriba y lavanda abajo, con un filo blanco por dentro y dos reflejos diagonales. Una onda de partículas, como la de la tarjeta social, nace junto al canto interior y se abre hacia afuera. El canto es una segunda capa detrás del cristal: se abre con el giro y se cierra al quedar de frente. Canto, sombra, reflejos y onda salen del ángulo de cada panel (`--away`). Los reflejos tienen una capa por lado, espejo de la otra, y se relevan al cruzar el centro, así que un giro interrumpido no da saltos. La captura actual lleva debajo la misma pantalla, visible mientras la imagen se descarga.
+- **Anticipación.** Al señalar un panel lateral o su flecha, los reflejos y la onda se deslizan un 5 % hacia afuera en 720 ms y la sombra gana cuerpo. Al pulsar avanzan el doble. El área de pulsación no se mueve. Con movimiento reducido solo cambia la sombra.
 - **Un eje.** Título, panel, nombre, tipo, acciones y paradas comparten el centro de la pantalla. Bajo el panel solo van nombre, tipo y acciones. El resto se lee en los detalles.
 - **La página no se detiene.** La sección ocupa una pantalla y se pasa de largo con el desplazamiento normal. No volver a fijarla ni a ligar el giro al desplazamiento: obligaba a recorrer los cinco proyectos para seguir bajando.
 - **Cambiar de proyecto.** Las flechas, el teclado, el arrastre y los paneles laterales permiten dar vueltas completas en ambos sentidos. Retroceder desde Center Quest lleva al sistema de solicitudes y reclamos. Los puntos eligen el recorrido más corto y muestran el nombre del proyecto al señalarlo o enfocarlo. A partir de 60 rem las flechas flanquean el panel. Por debajo acompañan a los puntos. En pantallas táctiles el gesto vertical sigue siendo de la página.
-- **Flechas.** Un aro fino enmarca el disco lavanda. Al señalarlo o enfocarlo, el centro toma el color amatista del indicador activo. Al pulsar, el disco se comprime dentro de un área fija de 52 × 52 px en escritorio y 44 × 44 px en móvil. La flecha atraviesa el disco en el sentido del giro en 390 ms y un aro se desvanece en 520 ms. Cada pulsación cambia de proyecto de inmediato, incluso durante la animación. Con movimiento reducido se conserva el cambio de color.
-- **Giro.** El muro gira en 720 ms. La posición `--at` sigue al puntero durante el arrastre y puede superar una vuelta en ambos sentidos. Cada panel ocupa la posición `--slot` más próxima al recorrido. La trama pierde intensidad hacia los bordes y recupera contraste al señalarla.
+- **Flechas.** Siguen la línea del botón del hero. En reposo son su círculo blanco, con el canto de las pantallas laterales y un trazo amatista de nodo, fibra y punta. Al señalarlas o enfocarlas, la superficie del botón brota del nodo y cubre el disco: el trazo pasa a blanco justo en el borde de la tinta, la fibra se estira y el disco se eleva 2 px. Al salir, la tinta vuelve al nodo. No dejarlas amatista en reposo: esa superficie pertenece al botón principal.
+- **Pulsar una flecha.** El disco se comprime y la fibra se recoge. Al soltar, la flecha cruza el disco en 520 ms mientras entra la siguiente, y una media luna sale hacia el lado del giro. Cada pulsación cambia de proyecto de inmediato. Varias seguidas alargan el mismo recorrido, sin reiniciarlo. En pantallas táctiles la tinta cubre el disco al tocar y se retira cuando la flecha ha cruzado. Con el teclado, la flecha del lado elegido cruza su disco sin encenderlo. El área de pulsación queda fija en 52 × 52 px en escritorio y 44 × 44 px en móvil. Con movimiento reducido solo cambia el color.
+- **Giro.** El muro gira en 720 ms. La posición `--at` sigue al puntero durante el arrastre y puede superar una vuelta en ambos sentidos. Cada panel ocupa la posición `--slot` más próxima al recorrido. El canto, la sombra y los reflejos comparten su reloj, `--turn`: 1200 ms en la primera llegada, 720 ms en cada giro y seguimiento directo durante el arrastre.
 - **Indicadores.** Cinco puntos conservan sus áreas de pulsación de 44 × 44 px. El centro amatista recorre la línea en 655 ms y el aro lo alcanza al terminar el giro de 720 ms. Ambos siguen el arrastre directamente. Al pasar del quinto al primero, el indicador sale por la derecha y reaparece por la izquierda. Al retroceder hace el recorrido inverso. El nombre se muestra al señalar o enfocar cada punto. Con movimiento reducido, la selección cambia de inmediato.
-- **Revelado en grano.** La primera vez que se ve el muro, la captura se forma en 1200 ms. En cada giro, los puntos revelan la nueva captura desde el borde que se acerca al centro en 800 ms. La anterior se disuelve en 360 ms.
+- **Revelado en grano.** La primera vez que se ve el muro, la captura se forma sobre la pantalla en reposo en 1200 ms. En cada giro, los puntos revelan la nueva captura desde el borde que se acerca al centro en 800 ms. La anterior se disuelve en 360 ms y deja ver su pantalla en reposo.
 - **Acciones.** «Ver detalles» lleva un icono de ampliación sobre un círculo blanco. Al señalarlo o enfocarlo, el fondo pasa de lavanda a amatista. «Visitar el sitio» mantiene el contorno y la flecha diagonal atraviesa el icono al señalarlo. Ambas superficies se elevan sin desplazar el área de pulsación.
 - **Detalles.** El panel central y «Ver detalles» llevan al artículo del proyecto. Los enlaces mantienen el idioma. Los paneles laterales siguen girando el muro.
 - **Teclado y lectores.** Solo se lee y se tabula el proyecto que está delante. Al cambiar, se anuncia su nombre. Con las teclas de flecha, el foco pasa al mismo control del proyecto nuevo.
@@ -205,7 +208,8 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 - **Qué muestra cada captura.** Center Quest, la fundación y FDI enseñan la primera pantalla de su portada. La de la fundación no lleva personas. El sistema de llamadas tiene abiertos los grupos Campaigns y Yards del menú, y el de solicitudes, el de Correo.
 - **Nitidez.** Cada captura de escritorio existe en seis anchos, de 960 a 3840 px. `webSizes`, en `shots.ts`, pide un archivo más ancho que el panel, y el muro y el artículo lo comparten para descargarlo una sola vez. El script añade un enfoque leve que compensa el suavizado del navegador al reducir la imagen.
 - Para cambiar una captura, guardar `<proyecto>-web.png` a 3840 × 2400 (una ventana de 1440 × 900 o de 1280 × 800 a la densidad que dé ese ancho) o `<proyecto>-phone.png` (390 × 844 a densidad 2) y ejecutar `node scripts/projects/assets.mjs carpeta`. Basta con incluir las que cambian. Genera los AVIF de cada tamaño y un WebP en `public/media/projects`, que sirve de reserva y de imagen social del artículo. Partir siempre del PNG: un AVIF obtenido de otro AVIF se ve borroso. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects.ts`.
-- Para revisar la interacción, probar en ambos idiomas que se puede bajar sin detenerse, el enlace directo a `#projects`, las flechas, los puntos, el arrastre con ratón y dedo, la pulsación sobre un plano lateral, el teclado y la vista de detalles.
+- Para cambiar la onda de las pantallas en reposo, editar `scripts/projects/rest-wave.mjs` y ejecutar `node scripts/projects/rest-wave.mjs`. Genera `rest-wave.avif`, de 1600 × 893 px y 34 321 bytes, con el color de Ciruela 450 declarado en `app/globals.css`. Sirve para los dos lados y solo se descarga desde 60 rem de ancho. En pantallas menores quedan el cristal y sus reflejos.
+- Para revisar la interacción, probar en ambos idiomas que se puede bajar sin detenerse, el enlace directo a `#projects`, las flechas, los puntos, el arrastre con ratón y dedo, el cursor y la pulsación sobre un panel lateral, el teclado y la vista de detalles.
 
 ### Artículos de proyecto
 
@@ -215,6 +219,7 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 - **Ver detalles.** Al abrir desde la portada, el muro retrocede y la captura viaja con su sombra durante 700 ms. Se amplía un 3,5 % durante el primer tercio del recorrido y se asienta en la portada del artículo. La cabecera, el título, la categoría y la introducción aparecen de forma escalonada. En pantallas de menos de 40 rem de alto se deja más tiempo para que la captura despeje el título.
 - **Navegación.** El salto entre muro y artículo usa enlaces de documento. El navegador puede anticipar la carga al señalar un enlace. Si se abre el artículo mientras el panel aún gira, se usa un fundido. Los navegadores sin soporte para View Transitions y las personas que reducen el movimiento acceden al documento directamente.
 - **Entre artículos.** Las flechas superiores y los enlaces del pie siguen el mismo ciclo. El logo mantiene su posición y el título acompaña el sentido de la navegación. La imagen anterior se disuelve en 425 ms y los puntos del muro revelan la nueva en 715 ms. El navegador puede conservar el fotograma anterior hasta 450 ms mientras decodifica la captura. Con movimiento reducido, el cambio es directo.
+- **Flechas del artículo.** Son las del muro. En el pie, cada una ocupa el borde exterior de su mitad, el texto queda en el eje y al señalar el enlace se enciende su disco. «Proyectos» lleva el mismo trazo sin disco, y la fibra se estira al señalarlo. Al cambiar de artículo, la cabecera nueva llega con la flecha encendida y completa el cruce.
 - **Desplegables.** Los 22 módulos conservan los controles nativos de apertura y cierre. El espacio se abre en 420 ms y se recoge en 320 ms. El texto y el signo de apertura acompañan el movimiento. Sin soporte para animar el contenido de `details`, la lectura y el teclado siguen disponibles.
 - **Regreso.** «Proyectos» devuelve la captura al muro en 700 ms con la misma elevación y desaceleración de la entrada. El título de la sección, la ficha y los controles aparecen por etapas. En móvil vertical el título espera a que la imagen deje espacio. Si la captura está fuera de pantalla al volver desde el pie, aparece directamente en el muro con un fundido ascendente.
 - **Posición.** El parámetro `project` permite al servidor componer el muro en la posición correcta sin repetir el revelado, incluso desde un enlace externo. Antes de medir el regreso por «Proyectos», se coloca el muro en su ancla. Atrás conserva el historial y la posición de lectura del navegador. Las flechas de la cabecera y los enlaces del pie recorren los artículos en círculo.
@@ -232,7 +237,8 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 | `components/home/projects/ProjectsSection.tsx`, `Panel.tsx`, `Capture.tsx`, `Note.tsx`, `Details.tsx`, `shots.ts` | Orden, pantallas, textos, detalles y capturas de los proyectos, en servidor |
 | `app/proyectos/[slug]/page.tsx`, `components/home/projects/details.module.css` | Dirección, metadatos y composición editorial del proyecto |
 | `components/home/projects/Wall.tsx`, `rotation.ts` | Giro circular, arrastre, teclado, revelado y apertura de los detalles |
-| `components/home/projects/projects.module.css`, `actions.module.css`, `transitions.css` | Paneles, controles, acciones, revelado en grano y transiciones entre documentos |
+| `components/home/projects/TurnArrow.tsx`, `turn.module.css` | Flecha del muro y de los artículos: trazo, disco, tinta y recorrido |
+| `components/home/projects/projects.module.css`, `actions.module.css`, `transitions.css` | Paneles, pantallas en reposo, controles, acciones, revelado en grano y transiciones entre documentos |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección y foco. Contiene solo lo que usa la portada |
 | `components/home/SiteHeader.tsx`, `Navigation.tsx` | Logo en servidor, controles y estado del menú en cliente |
 | `components/home/Hero.tsx`, `HeroContent.tsx` | Estructura del hero, frase editorial y contenido del servidor |
@@ -250,6 +256,7 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 | `components/home/brain/scene/surface.ts`, `surface-url.ts`, `load-surface.ts` | Formato y descarga del modelo |
 | `components/home/brain/shaders/` | Formación, oclusión, grano y sombra |
 | `scripts/projects/assets.mjs` | Compresión de las capturas de proyectos |
+| `scripts/projects/rest-wave.mjs` | Onda de partículas de las pantallas en reposo |
 | `scripts/brain/` | Vértices originales, escultura de la corteza y recursos derivados |
 | `tests/hero.test.mjs` | Pruebas de integración HTTP sin instalar un navegador |
 | `tests/brain.test.mjs` | Pruebas de la lógica de la escena, sin servidor |
@@ -278,7 +285,7 @@ Medición local de la versión del muro ligada al desplazamiento, frente a la ga
 | Móvil de 390 × 844 a densidad 3, inicial | 544 642 B | 419 868 B | −23 % |
 | Móvil, página completa | 638 947 B | 528 374 B | −17 % |
 
-La captura móvil de cada proyecto se descarga al aproximarse a ella en su artículo y no cuenta en la tabla. Falta repetir la medición con el muro sin desplazamiento fijo y con las capturas actuales, que pesan más: entre 53 y 250 KB cada una en una ventana de 1920 × 953 a densidad 1, y entre 37 y 179 KB en un teléfono de 390 px a densidad 3.
+La captura móvil de cada proyecto se descarga al aproximarse a ella en su artículo y no cuenta en la tabla. Falta repetir la medición con el muro sin desplazamiento fijo, con la onda de las pantallas en reposo y con las capturas actuales, que pesan más: entre 53 y 250 KB cada una en una ventana de 1920 × 953 a densidad 1, y entre 37 y 179 KB en un teléfono de 390 px a densidad 3.
 
 En una simulación de móvil de 390 × 844 con red de 1,6 Mbps, 150 ms de latencia y CPU cuatro veces más lenta, el cerebro terminó de aparecer a los 3,2 s. Con el póster único de 854 KB tardaba 6,2 s.
 

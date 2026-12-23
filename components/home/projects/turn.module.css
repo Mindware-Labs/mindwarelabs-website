@@ -1,116 +1,183 @@
-.arrow {
+/* El control da tres órdenes y cada pieza de la flecha las sigue a su manera:
+   `--lit` la enciende, `--held` guarda la luz tras pulsar y `--shots` cuenta
+   las pulsaciones. */
+@property --ink-lit { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ink-held { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --flight { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+.control {
   --direction: 1;
-  position: relative;
-  border-radius: 50%;
-  color: var(--secondary-hover);
+  --lit: 0;
+  --held: 0;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
-.arrow:is([data-turn="-1"], [rel="prev"]) { --direction: -1; }
+.control:is([data-turn="-1"], [rel="prev"], [data-return]) { --direction: -1; }
+.control:active { --held: 1; }
+.control:focus-visible { --lit: 1; outline-offset: 4px; }
 
-/* La superficie responde a la presión sin mover el botón. */
-.pulse, .disc {
-  position: absolute;
-  inset: var(--disc-inset, 0);
-  border-radius: inherit;
+@media (hover: hover) and (pointer: fine) {
+  .control:hover { --lit: 1; }
+}
+
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+/* El trazo apunta a la derecha. La luz del disco no se refleja con él. */
+.arrow { flex: none; width: 1.3125em; scale: var(--direction) 1; }
+
+/* El círculo blanco del botón del hero, con el canto de las pantallas en
+   reposo. Se mueve el disco y el área de pulsación queda fija. */
+.disc {
+  --edge: color-mix(in oklab, var(--secondary-hover) 24%, transparent);
+  position: relative;
+  flex: none;
+  width: var(--disc, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--background) 48%, var(--secondary-soft));
+  box-shadow:
+    inset 0 -1px var(--color-plum-300),
+    inset 0 0 0 1px var(--secondary-border-hover),
+    0 2px 3px -1px rgb(82 37 102 / 0.12),
+    0 8px 16px -8px rgb(82 37 102 / 0.34);
+  color: var(--secondary);
   pointer-events: none;
 }
 
-.pulse {
-  border: 1px solid var(--color-plum-400);
-  box-shadow: 0 0 0.375rem rgb(173 116 195 / 0.28);
-  opacity: 0;
-}
+.disc .arrow { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: circle(); }
 
-.disc {
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--background), var(--background)) padding-box,
-    linear-gradient(145deg, var(--secondary-border-hover), var(--color-plum-400)) border-box;
-  box-shadow: 0 2px 4px rgb(82 37 102 / 0.08), 0 6px 16px -6px rgb(82 37 102 / 0.34);
-}
-
-.disc::before, .disc::after {
+/* Al elevarse gana la sombra del botón del hero. */
+.disc::before {
   content: "";
   position: absolute;
-  inset: 0.1875rem;
+  inset: 0;
   border-radius: inherit;
-  z-index: -1;
+  box-shadow: 0 3px 4px -2px var(--edge), 0 14px 26px -12px rgb(82 37 102 / 0.44);
+  opacity: var(--lit);
+  transition: opacity 320ms ease;
 }
 
-.disc::before {
-  background: radial-gradient(circle at 36% 24%, var(--background) 12%, var(--secondary-soft) 72%, var(--secondary-border));
-  box-shadow: inset 0 0 0 1px rgb(173 116 195 / 0.15);
+/* La superficie del botón del hero. Con movimiento reducido solo se funde. */
+.ink {
+  --ink-lit: var(--lit);
+  --ink-held: var(--held);
+  --ink: min(max(var(--ink-lit), var(--ink-held)), 1);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 74% 6%,
+      color-mix(in oklab, var(--color-plum-400) 80%, transparent), transparent 44%),
+    linear-gradient(123deg,
+      color-mix(in oklab, var(--secondary-hover) 46%, transparent), transparent 26%,
+      color-mix(in oklab, var(--color-plum-400) 14%, transparent) 37%,
+      color-mix(in oklab, var(--secondary-hover) 53%, transparent) 76%, transparent 96%),
+    var(--secondary);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.26),
+    inset 0 -1px 2px var(--edge),
+    inset 0 0 0 1px var(--edge);
+  color: var(--secondary-foreground);
+  opacity: var(--ink);
+  transition: --ink-lit 180ms ease, --ink-held 180ms ease;
 }
 
-.disc::after {
-  background: radial-gradient(circle at 36% 24%, var(--color-plum-450), var(--secondary) 46%, var(--secondary-hover) 92%);
-  box-shadow: inset 0 1px 2px rgb(255 255 255 / 0.3), 0 2px 10px rgb(122 58 142 / 0.38);
+/* Media luna que sale hacia el lado del giro. */
+.pulse {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--color-plum-450);
+  border-radius: inherit;
+  mask-image: linear-gradient(90deg, transparent 38%, #000);
   opacity: 0;
-}
-
-.disc svg {
-  width: 52%;
-  overflow: hidden;
   scale: var(--direction) 1;
-  mask-image: linear-gradient(90deg, transparent, black 11% 89%, transparent);
-}
-
-.arrow:is(:active, :focus-visible) .disc { color: var(--secondary-foreground); }
-.arrow:is(:active, :focus-visible) .disc::after { opacity: 1; }
-
-@media (hover: hover) and (pointer: fine) {
-  .arrow:hover .disc { color: var(--secondary-foreground); }
-  .arrow:hover .disc::after { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .disc { transition: transform 360ms var(--ease-out), color 180ms ease; }
-  .disc::after { transition: opacity 200ms ease, transform 360ms var(--ease-out); transform: scale(0.88); }
-  .disc svg { transition: transform 340ms var(--ease-out); }
-  .arrow:is(:active, :focus-visible) .disc::after { transform: none; }
-
-  @media (hover: hover) and (pointer: fine) {
-    .arrow:hover .disc { transform: scale(1.06); }
-    .arrow:hover .disc::after { transform: none; }
-    .arrow:hover svg { transform: translateX(2px); }
+  .disc {
+    translate: 0 calc(var(--lit) * -2px);
+    transition: translate 420ms var(--ease-out), scale 420ms var(--ease-out);
   }
 
-  .arrow:active .disc { transform: scale(0.93); transition-duration: 85ms; }
-  .arrow:active svg { transform: none; transition-duration: 85ms; }
+  /* La tinta brota del nodo hasta cubrir el disco y al salir vuelve a él.
+     Tras un toque breve, la curva de `--ink-held` termina de llenar el disco,
+     espera a que cruce la flecha y se retira. */
+  .ink {
+    clip-path: circle(max(0%, var(--ink) * 75% - 9%) at calc(50% - var(--direction) * 13.8%) 50%);
+    opacity: 1;
+    transition:
+      --ink-lit calc(460ms + var(--lit) * 140ms) var(--ease-out) calc(40ms - var(--lit) * 40ms),
+      --ink-held 900ms linear(0, -1.2 14%, -1.2 52%, 0.5 68%, 0.85 82%, 1);
+  }
 
-  /* La cabecera nueva completa la pulsación durante el cambio de artículo. */
-  :global(html:active-view-transition-type(project-previous)) .arrow[rel="prev"],
-  :global(html:active-view-transition-type(project-change):not(:active-view-transition-type(project-previous))) .arrow[rel="next"] {
-    .disc { animation: release 340ms var(--ease-out); }
-    .disc::after { animation: light 340ms ease-out; }
-    .disc g { animation: pass 390ms cubic-bezier(0.3, 0.08, 0.18, 1); }
-    .pulse { animation: ripple 520ms cubic-bezier(0.22, 0.7, 0.3, 1); }
+  /* El trazo blanco aparece cuando la tinta ya es mayor que el nodo. */
+  .ink .arrow { opacity: calc(var(--ink) * 3 - 0.6); }
+
+  /* Al encenderse, la punta avanza y el nodo cede. */
+  .tip { translate: calc(var(--lit) * 2px); }
+  .tail { translate: calc(var(--lit) * -1.2px); }
+  .tip, .tail { transition: translate 600ms var(--ease-out); }
+
+  /* Al pulsar, la fibra se recoge antes de salir. */
+  .control:active {
+    .disc { translate: 0 0; scale: 0.95; transition-duration: 90ms; }
+    .ink { transition-duration: 600ms, 300ms; transition-timing-function: var(--ease-out); }
+    .tip { translate: 0.6px; }
+    .tail { translate: -0.6px; }
+    .tip, .tail { transition-duration: 120ms; }
+  }
+
+  /* Cada pulsación suma una vuelta. La punta sale primero, el nodo la sigue
+     y la media luna nace cuando la punta cruza el borde. Pulsar otra vez
+     alarga el recorrido en curso, sin reiniciarlo. */
+  @supports (transform: translateX(mod(1px, 2px))) {
+    .tip, .tail, .pulse { --flight: var(--shots, 0); --lap: mod(var(--flight), 1); }
+
+    .tip, .tail {
+      transform: translateX(calc(var(--lap) * 40px));
+      transition: translate 600ms var(--ease-out), --flight 520ms cubic-bezier(0.3, 0.08, 0.18, 1);
+    }
+
+    .tail { transition-delay: 0s, 24ms; }
+
+    .pulse {
+      opacity: min(var(--lap) * 12, 1 - var(--lap));
+      transform: translateX(calc(var(--lap) * 7px)) scale(calc(1 + var(--lap) * 0.3));
+      transition: --flight 560ms var(--ease-out) 90ms;
+    }
+
+    .control:active :is(.tip, .tail) { transition-duration: 120ms, 520ms; }
+  }
+
+  /* La cabecera nueva llega con la flecha ya encendida y completa la
+     pulsación durante el cambio de artículo. */
+  :global(html:active-view-transition-type(project-previous)) .round[rel="prev"],
+  :global(html:active-view-transition-type(project-change):not(:active-view-transition-type(project-previous))) .round[rel="next"] {
+    --lit: 1;
+    *, ::before { transition: none; }
+    .disc { animation: release 420ms var(--ease-out); }
+    .tip, .tail { animation: flight 520ms cubic-bezier(0.3, 0.08, 0.18, 1); }
+    .tail { animation-delay: 24ms; }
+    .pulse { animation: flight 560ms var(--ease-out) 90ms; }
   }
 }
 
 @keyframes release {
-  from { transform: scale(0.93); color: var(--secondary-foreground); }
+  from { scale: 0.95; }
 }
 
-@keyframes light {
-  from { opacity: 1; transform: none; }
-}
-
-@keyframes pass {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
-}
-
-@keyframes ripple {
-  from { transform: scale(0.92); opacity: 0.85; }
-  to { transform: scale(1.42); opacity: 0; }
+@keyframes flight {
+  from { --flight: 0; }
+  to { --flight: 1; }
 }
 
 @media (forced-colors: active) {
-  .disc { border-color: ButtonText; }
-  .disc::before, .disc::after { display: none; }
+  .disc { border: 1px solid ButtonText; }
+  .ink, .pulse { display: none; }
 }
