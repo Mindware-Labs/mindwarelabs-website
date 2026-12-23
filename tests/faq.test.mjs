@@ -6,6 +6,7 @@ import { es } from "../lib/faq/es.ts";
 import { faqKeys } from "../lib/faq/types.ts";
 
 const { figureOf } = await import("../components/home/faq/relief/shapes.ts");
+const { Illustration } = await import("../components/home/faq/relief/illustration.ts");
 const { Surface } = await import("../components/home/faq/relief/surface.ts");
 
 const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
@@ -95,4 +96,51 @@ test("el hundimiento de la garantía se corrige y la onda de soporte reacciona",
   const wave = figureOf("support");
   assert.ok(wave.alive);
   assert.notEqual(wave.shape(0, 0.42, 0), wave.shape(0, 0.42, 1));
+});
+
+const positions = (pen) => pen.data.slice(0, pen.count * 8);
+
+test("las siete escenas terminan como en movimiento reducido y caben bajo cada respuesta", () => {
+  for (const canvas of [view, { width: 320, height: 176, center: 160, half: 140 }]) {
+    const room = canvas.height * 0.78;
+    for (const key of faqKeys) {
+      const pen = new Illustration(canvas);
+      pen.show(key, false);
+      for (let frame = 0; frame < 135; frame++) {
+        const moving = pen.step(1 / 30, room);
+        assert.ok(pen.count * 8 <= pen.data.length, key);
+        if (frame === 134) assert.equal(moving, false);
+        if (frame % 7) continue;
+        for (let at = 0; at < pen.count * 8; at += 8) {
+          const x = pen.data[at], y = pen.data[at + 1];
+          assert.ok(x >= 0 && x <= canvas.width && y >= 0 && y < room, key);
+        }
+      }
+      assert.ok(pen.count > 100, key);
+      const final = positions(pen);
+      pen.show(key, true);
+      assert.equal(pen.step(0, room), false);
+      assert.deepEqual(positions(pen), final, key);
+    }
+  }
+});
+
+test("el puntero atrae los puntos y una nueva pregunta interrumpe la animación anterior", () => {
+  const pen = new Illustration(view);
+  pen.show("support", true);
+  pen.step(0, 400);
+  const idle = positions(pen);
+  pen.touch(idle[0], idle[1]);
+  assert.ok(pen.step(0.1, 400));
+  assert.notDeepEqual(positions(pen), idle);
+  assert.equal(pen.step(0.5, 400), false);
+  assert.deepEqual(positions(pen), idle);
+  pen.leave();
+  assert.equal(pen.step(0.3, 400), false);
+  assert.equal(pen.count, 0);
+  pen.show("privacy", false);
+  assert.ok(pen.step(1, 400));
+  pen.show("errors", true);
+  assert.equal(pen.step(0, 400), false);
+  assert.notDeepEqual(positions(pen), idle);
 });

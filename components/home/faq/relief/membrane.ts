@@ -63,6 +63,8 @@ export class Membrane {
 
   /* La figura ya formada. Con movimiento reducido y al cambiar de tamaño. */
   settle(shape: Height) {
+    this.life = 0;
+    this.ring.fill(-1);
     this.front.fill(-1);
     this.aim(shape);
     this.heights.set(this.goals);

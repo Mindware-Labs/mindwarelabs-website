@@ -50,6 +50,7 @@ export class Relief {
   bow(scene: Scene) {
     if (!this.surface || !scene.place.wide) return;
     const { figure, room } = measure(scene);
+    this.surface.illustration.leave();
     if (room < this.room) this.surface.bow(figure, room);
     this.wake();
   }

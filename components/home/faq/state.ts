@@ -6,7 +6,8 @@ export const TWO_COLUMNS = "(width >= 64rem)";
 
 export const twoColumns = () => window.matchMedia(TWO_COLUMNS).matches;
 
-export const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const REDUCED = "(prefers-reduced-motion: reduce)";
+export const still = () => window.matchMedia(REDUCED).matches;
 
 export const itemsOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>("[data-item]")];
 
@@ -19,8 +20,8 @@ export function describe(root: HTMLElement) {
   for (const item of itemsOf(root)) {
     const question = questionOf(item);
     question.setAttribute("aria-expanded", String(isOpen(item)));
-    /* En dos columnas siempre hay una abierta: pulsarla no la cierra. */
-    if (wide && isOpen(item)) question.setAttribute("aria-disabled", "true");
+    /* Sin animación, la pregunta abierta en escritorio no tiene otra acción. */
+    if (wide && isOpen(item) && (still() || root.hasAttribute("data-flat"))) question.setAttribute("aria-disabled", "true");
     else question.removeAttribute("aria-disabled");
   }
 }

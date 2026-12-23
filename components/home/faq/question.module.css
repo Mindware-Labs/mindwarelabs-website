@@ -97,8 +97,7 @@
     .question { font-size: round(var(--size), 1px); }
   }
 
-  /* Siempre hay una respuesta a la vista: la abierta no se cierra. */
-  [data-open] .question { cursor: default; }
+  .question[aria-disabled="true"] { cursor: default; }
   .question:focus-visible::before { inset: 0.25rem 1.25rem 0.25rem -0.75rem; }
   .text { padding-inline-end: var(--gap); }
 }

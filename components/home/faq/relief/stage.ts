@@ -16,13 +16,13 @@ export type Scene = {
 };
 
 /* Altura disponible bajo el texto para dibujar la figura. */
-export function measure({ key, place: { host, column, wide } }: Scene) {
+export function measure({ key, place: { host, column } }: Scene) {
   const hole = host.getBoundingClientRect();
   const text = column.getBoundingClientRect();
   const half = text.width / 2;
   const middle = text.left + half;
   const view: View = { width: hole.width, height: hole.height, center: middle - hole.left, half };
-  const room = wide ? Math.min(hole.height, hole.bottom - text.bottom) : 1e6;
+  const room = Math.max(0, Math.min(hole.height, hole.bottom - text.bottom));
   return { view, room, figure: figureOf(key) };
 }
 

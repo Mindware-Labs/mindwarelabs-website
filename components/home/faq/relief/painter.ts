@@ -5,6 +5,8 @@ import type { Surface } from "./surface";
    cambian en cada fotograma, 8 bytes por grano. */
 export class Painter {
   private readonly gl: WebGL2RenderingContext;
+  private readonly details: WebGLVertexArrayObject;
+  private readonly dots: WebGLBuffer;
   private readonly program: WebGLProgram;
   private readonly places: WebGLBuffer;
   private readonly heights: WebGLBuffer;
@@ -38,6 +40,16 @@ export class Painter {
     this.heights = attribute(1, 1, gl.FLOAT);
     this.looks = attribute(2, 4, gl.UNSIGNED_BYTE, true);
 
+    /* Segunda pasada con las mismas tintas. Cada punto ya está proyectado. */
+    this.details = gl.createVertexArray();
+    gl.bindVertexArray(this.details);
+    this.dots = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.dots);
+    for (const index of [0, 2]) {
+      gl.enableVertexAttribArray(index);
+      gl.vertexAttribPointer(index, 4, gl.FLOAT, false, 32, index * 8);
+    }
+    gl.bindVertexArray(null);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
@@ -54,7 +66,7 @@ export class Painter {
     }
   }
 
-  draw({ view: { width, height }, heights, looks, roof, bent }: Surface, wide: boolean) {
+  draw({ view: { width, height }, heights, looks, roof, bent, illustration }: Surface, wide: boolean) {
     const { gl, program } = this;
     if (!this.uniforms) {
       /* El primer dibujo espera al compilador. Hasta aquí trabaja aparte. */
@@ -73,6 +85,13 @@ export class Painter {
     gl.uniform4f(this.uniforms.edge, wide ? width * 0.03 : 0, wide ? width * 0.22 : 0, height * 0.06, roof);
     gl.uniform1f(this.uniforms.sky, bent);
     gl.drawArrays(gl.POINTS, 0, this.count);
+    if (!illustration.count) return;
+    gl.bindVertexArray(this.details);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.dots);
+    gl.bufferData(gl.ARRAY_BUFFER, illustration.data, gl.STREAM_DRAW, 0, illustration.count * 8);
+    gl.uniform1f(this.uniforms.sky, 1);
+    gl.drawArrays(gl.POINTS, 0, illustration.count);
+    gl.bindVertexArray(null);
   }
 
   dispose() {

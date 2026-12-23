@@ -53,7 +53,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Dieciséis pruebas de integración, cinco del cerebro, cinco de contenido y relieve de las preguntas y dos del giro de proyectos. Requiere Node.js 22.18 o posterior |
+| Probar con el servidor activo | `npm test` | Dieciséis pruebas de integración, cinco del cerebro, siete de contenido y animación de las preguntas y dos del giro de proyectos. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -236,27 +236,27 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 
 ### Preguntas frecuentes
 
-Siete preguntas cierran la portada. Los textos en español e inglés viven en `lib/faq/`. Describen los servicios, la integración con sistemas existentes, el costo, el cronograma, la confidencialidad, la garantía y el soporte. Cada respuesta se lee sobre un relieve de partículas con los tonos del cerebro.
+Siete preguntas cierran la portada. Los textos en español e inglés viven en `lib/faq/`. Describen los servicios, la integración con sistemas existentes, el costo, el cronograma, la confidencialidad, la garantía y el soporte. En cada respuesta, los puntos del relieve forman una escena que ilustra la idea central. La tinta y la luz conservan los tonos del cerebro.
 
 - **El signo busca la respuesta.** El «?» que cierra cada pregunta se dibuja con un trazo sobre el de Geist, que sigue en su sitio para copiar, buscar y leer en voz alta. Al señalar la pregunta, el gancho baja hasta tocar su punto y se enciende el nodo que la espera en la fibra. Al pulsar, el punto recorre esa línea y otro gancho ocupa el lugar del primero, como en las flechas del muro. El signo nunca falta ni cambia de forma: con un trazo junto al punto se leería «2».
 - **La señal.** El punto llega a la fibra que separa las dos columnas y enciende el tramo que baja al relieve. De su pie sale un frente que recorre los granos. Cada grano cuelga de su propio muelle y toma la altura nueva cuando le llega el frente, así que elegir otra pregunta a mitad del recorrido continúa desde donde esté cada uno. Si la respuesta nueva es más larga, el paisaje se agacha antes de que aparezca el texto.
-- **Una figura por respuesta.** Están en `relief/shapes.ts`. Al cambiar una respuesta, revisar que su figura siga diciendo lo mismo.
+- **Una escena por respuesta.** La superficie de `relief/shapes.ts` ocupa la parte inferior del espacio libre. Sobre ella, las partículas de `software.ts` y `service.ts` se reúnen y dibujan una acción. Al cambiar de pregunta, los puntos vuelven al relieve mientras llega la señal nueva. El movimiento se detiene y queda visible el resultado. El puntero atrae brevemente los puntos cercanos.
 
-| Pregunta | Figura |
+| Pregunta | Escena |
 |---|---|
-| Tipo de proyectos | Un conjunto de cumbres de distintas alturas |
-| Sistema existente | Dos sistemas y el puente que los une |
-| Costo | Una ladera que sube con el alcance y sigue más allá del borde |
-| Plazos | Una serie de escalones representa las etapas del cronograma sin indicar duraciones fijas |
-| Información | Una cumbre rodeada por un muro |
-| Errores | Un hundimiento que se corrige |
-| Soporte | Una superficie que cambia durante unos segundos y otra vez al pasar el puntero |
+| Tipo de proyectos | Aparecen el código en una ventana web y la interfaz de un teléfono. |
+| Sistema existente | Dos pulsos recorren la conexión entre una base de datos y un módulo externo en direcciones opuestas. |
+| Costo | Tres controles se ajustan y se forma una pila de monedas sin importe ni divisa. |
+| Plazos | Las agujas de un reloj avanzan mientras se iluminan los hitos de un cronograma sin fechas. |
+| Información | Dos mitades de un escudo se unen y se cierra un candado. |
+| Errores | Se repara un corte en la señal y una marca de verificación sustituye a la cruz. |
+| Soporte | Dos engranajes giran en sentidos opuestos sobre una superficie ondulada. |
 
-- **Dos columnas.** Desde 64 rem de ancho, el título se centra sobre dos mitades separadas por la fibra. Ambas dejan el mismo margen junto a ella. Las filas de la izquierda comparten altura y se separan con líneas finas. A la derecha, la respuesta comienza a la altura de la primera pregunta. El relieve se ajusta al espacio libre bajo el texto. Siempre hay una respuesta abierta.
+- **Dos columnas.** Desde 64 rem de ancho, el título se centra sobre dos mitades separadas por la fibra. Ambas dejan el mismo margen junto a ella. Las filas de la izquierda comparten altura y se separan con líneas finas. A la derecha, la respuesta comienza a la altura de la primera pregunta. El relieve se ajusta al espacio libre bajo el texto. Siempre hay una respuesta abierta. Pulsar la misma pregunta repite la animación.
 - **Una columna.** La primera pregunta se abre al entrar. Cada botón despliega la respuesta completa con su relieve de borde a borde. Pueden quedar varias abiertas a la vez. El lienzo pasa a la última y deja una copia estática en las anteriores. Al girar el teléfono se recalculan las copias. Por debajo de 38 rem, la segunda frase del título ocupa su propia línea.
 - **Tipografía.** La apertura de cada respuesta va en Newsreader y el resto en Geist.
 - **Teclado y buscador.** En dos columnas, ↑, ↓, Inicio y Fin recorren la lista y abren la respuesta. En una columna son botones normales. Buscar en la página encuentra también lo cerrado y lo abre. Cada pregunta tiene dirección: `/#faq-cost` llega con ella abierta.
-- **Relieve a demanda.** El código WebGL 2 se descarga al acercarse a la sección. Con movimiento habilitado, la figura espera a que se vea la mitad de su hueco. Solo dibuja mientras algo se mueve y el lienzo está en pantalla. Las posiciones se suben una vez y cada fotograma envía ocho bytes por grano.
+- **Relieve a demanda.** El código WebGL 2 se descarga al acercarse a la sección. Con movimiento habilitado, la figura espera a que se vea la mitad de su hueco. Solo dibuja mientras algo se mueve y el lienzo está en pantalla. La rejilla del relieve se sube una sola vez y cada fotograma envía ocho bytes por grano. La segunda pasada reutiliza el programa WebGL con los puntos de la ilustración, proyectados según el tamaño del hueco.
 - **Sin relieve.** Sin WebGL 2, o con colores forzados, queda el texto sin hueco. Con movimiento reducido, las figuras aparecen ya formadas. Sin JavaScript se lee todo abierto, en una columna. Los navegadores que no reconocen `(scripting)`, como Chrome anterior al 120, reciben esa misma versión.
 - **Revisión.** Probar en ambos idiomas la primera llegada a la sección, varias preguntas seguidas sin esperar, el paso del puntero sobre el relieve, ↑ y ↓, la búsqueda del navegador y `/#faq-privacy`. En el teléfono, abrir tres respuestas, cerrar una, volver a abrirla y girarlo. Cambiar el ancho de la ventana a ambos lados de 64 rem.
 - **Propiedades registradas.** `@property` vale para todo el documento, aunque se declare en una hoja con nombre propio. `--reach`, `--flight` e `--impulse` son del muro. No reutilizar esos nombres aquí.
@@ -280,7 +280,7 @@ Siete preguntas cierran la portada. Los textos en español e inglés viven en `l
 | `components/home/projects/shots.ts`, `Capture.tsx`, `rotation.ts` | Capturas y cuenta circular, para el muro y los artículos |
 | `components/home/section-title.module.css` | Título de sección, común a proyectos y preguntas. Sus dos tamaños están en `app/globals.css` |
 | `components/home/faq/` | Las preguntas. `FaqSection.tsx` las compone en el servidor con `Item` y `Mark`. `answers.ts` abre y cierra, `gestures.ts` atiende a ratón, dedo y teclado, `state.ts` escribe en el HTML y `landscape.ts` pide el relieve |
-| `components/home/faq/relief/` | El relieve: figuras en `shapes.ts`, punto de vista en `camera.ts`, granos y muelles en `grid.ts` y `membrane.ts`, luz en `light.ts` y dibujo en `painter.ts` y `grain.ts`. `surface.ts` los une, `stage.ts` mide el hueco, `sight.ts` sabe si se ve y `relief.ts` decide cuándo se dibuja |
+| `components/home/faq/relief/` | El relieve y sus escenas. `illustration.ts` controla la entrada y la salida de los dibujos de `software.ts` y `service.ts` con la proyección de `drawing.ts`. Formas en `shapes.ts`, punto de vista en `camera.ts`, granos y muelles en `grid.ts` y `membrane.ts`, luz en `light.ts` y dibujo en `painter.ts` y `grain.ts`. `surface.ts` los une, `stage.ts` mide el hueco, `sight.ts` sabe si se ve y `relief.ts` decide cuándo se dibuja |
 | `next.config.ts`, `types/avif.d.ts` | Importación de los AVIF con `?url` |
 | `instrumentation-client.ts` | Limpieza de las marcas de extensiones, solo en desarrollo |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección, foco y grano. Contiene solo lo que usan la portada y los artículos |

@@ -4,6 +4,7 @@ import type { FaqKey } from "@/lib/faq";
 export type Height = (x: number, z: number, time: number) => number;
 
 export type Figure = {
+  key: FaqKey;
   shape: Height;
   /* Lo que se ve primero y después se corrige. */
   before?: Height;
@@ -80,5 +81,5 @@ const dent: Height = (x, z, t) =>
   + 0.05 * bell((Math.hypot(x, (z - 0.42) * 1.05) - 0.36) / 0.09);
 
 export function figureOf(key: FaqKey): Figure {
-  return { shape: shapes[key], before: key === "errors" ? dent : undefined, alive: key === "support" };
+  return { key, shape: shapes[key], before: key === "errors" ? dent : undefined, alive: key === "support" };
 }

@@ -1,7 +1,7 @@
 import { shoot } from "../projects/wall/turn";
 import { listen } from "./gestures";
 import { Landscape } from "./landscape";
-import { describe, isOpen, itemsOf, measure, questionOf, reveal, seal, TWO_COLUMNS, twoColumns, unseal } from "./state";
+import { describe, isOpen, itemsOf, measure, questionOf, REDUCED, reveal, seal, TWO_COLUMNS, twoColumns, unseal } from "./state";
 
 /* Milisegundos que tarda la señal en llegar al relieve, y la primera vez. */
 const SIGNAL = 320;
@@ -34,6 +34,10 @@ export class Answers {
     const { signal } = this.stop;
     listen(root, this, signal);
     window.matchMedia(TWO_COLUMNS).addEventListener("change", () => this.arrange(), { signal });
+    window.matchMedia(REDUCED).addEventListener("change", ({ matches }) => {
+      describe(root);
+      if (matches && isOpen(this.current)) this.landscape.call(this.current, 0);
+    }, { signal });
     window.addEventListener("hashchange", () => this.follow(), { signal });
     window.addEventListener("resize", () => this.refresh(), { signal });
     /* Abierta en una pestaña de fondo, la página aún no conoce el alto de las
@@ -57,11 +61,10 @@ export class Answers {
     this.landscape.call(item, SIGNAL);
   }
 
-  /* Pulsar la que ya está abierta la cierra. En dos columnas solo responde. */
+  /* En dos columnas se repite la escena sin cerrar la respuesta. */
   press(item: HTMLElement) {
-    if (!isOpen(item)) return this.open(item);
+    if (!isOpen(item) || twoColumns()) return this.open(item);
     this.root.dataset.touched = "";
-    if (twoColumns()) return shoot(questionOf(item));
     delete item.dataset.open;
     this.update();
   }

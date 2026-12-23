@@ -22,7 +22,8 @@ flat out float radius;
 ${inks}
 void main() {
   float up = (place.y + height * place.z) * sky;
-  float alpha = look.y * smoothstep(0.0, edge.z, up) * (1.0 - smoothstep(edge.w - 40.0, edge.w, up));
+  float margin = place.z == 0.0 ? 12.0 : 40.0;
+  float alpha = look.y * smoothstep(0.0, edge.z, up) * (1.0 - smoothstep(edge.w - margin, edge.w, up));
   if (edge.y > 0.0) alpha *= smoothstep(edge.x, edge.y, place.x);
 
   vec3 tint = mix(INK_DEEP, INK_MID, smoothstep(0.08, 0.34, look.x));

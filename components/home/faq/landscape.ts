@@ -1,7 +1,7 @@
 import type { FaqKey } from "@/lib/faq";
 import type { Relief } from "./relief/relief";
 import type { Scene } from "./relief/stage";
-import { isOpen, itemsOf, still, twoColumns } from "./state";
+import { describe, isOpen, itemsOf, still, twoColumns } from "./state";
 
 /* Carga el relieve al acercarse a la sección y le pide la figura de cada
    respuesta. Sin WebGL 2, o con colores forzados, solo queda el texto. */
@@ -75,6 +75,7 @@ export class Landscape {
   private flatten() {
     if (this.gone) return;
     this.root.dataset.flat = "";
+    describe(this.root);
     this.relief?.dispose();
     this.relief = null;
   }
