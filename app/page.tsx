@@ -1,3 +1,4 @@
+import { FaqSection } from "@/components/home/faq/FaqSection";
 import { HomeHero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
 import { ProjectsSection } from "@/components/home/projects/wall/ProjectsSection";
@@ -16,6 +17,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <main>
         <HomeHero hero={hero} />
         <ProjectsSection lang={lang} selected={typeof project === "string" ? project : undefined} />
+        <FaqSection lang={lang} />
       </main>
       <Opening />
     </>

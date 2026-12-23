@@ -6,8 +6,8 @@
    recibe la posición por herencia: `--at`, `--slot` y `--turn`. */
 
 .section {
-  --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
   --frame: min(100% - 2 * var(--spacing-gutter), 1216 * var(--hu-w));
+  --title: var(--section-title);
   color: var(--color-ink-800);
 }
 
@@ -18,20 +18,10 @@
   padding-block: 4rem 6rem;
 }
 
-.heading {
-  margin: 0 0 2.25rem;
-  font-size: clamp(2.125rem, 0.9rem + 5.2vw, 3.5rem);
-  font-weight: 540;
-  line-height: 1.06;
-  letter-spacing: -0.048em;
-  text-align: center;
-}
+.heading { margin: 0 0 2.25rem; text-align: center; }
 
-.heading em {
-  font: italic 430 0.87em/1.01 var(--font-newsreader), Georgia, serif;
-  letter-spacing: -0.027em;
-  color: var(--color-ink-700);
-}
+/* Recibe el foco al volver de un artículo, pero no es un control. */
+.heading:focus { outline: none; }
 
 /* Cada texto queda bajo su panel sin duplicar el marcado. */
 .wall, .ring { display: contents; }
@@ -96,7 +86,7 @@
       padding-block: clamp(1.25rem, 3.6svh, 3rem) clamp(0.5rem, 1.6svh, 1.25rem);
     }
 
-    .heading { font-size: clamp(2rem, min(3.4vw, 5.6svh), 4rem); }
+    .heading { --title: var(--section-title-wide); }
   }
 
   /* El escenario queda fijo y el recorrido añade un tramo por cada cambio de

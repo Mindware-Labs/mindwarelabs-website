@@ -1,0 +1,73 @@
+/* En una columna cada pregunta despliega su respuesta y su relieve.
+   Sin JavaScript, todo el contenido queda visible. */
+.section {
+  container-type: inline-size;
+  overflow: clip;
+  color: var(--color-ink-800);
+}
+
+.faq {
+  --side: max(var(--spacing-gutter), 50cqi - 23rem);
+  --title: min(var(--section-title), 9.25cqi);
+  --lead: clamp(1.5rem, 1.15rem + 1.6vw, 2rem);
+  --stage: clamp(11rem, 52cqi, 17rem);
+  --wait: 0ms;
+  position: relative;
+  padding: clamp(3rem, 7vw, 5rem) var(--side);
+}
+
+.title {
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  text-align: center;
+}
+
+.title em { display: block; }
+.item + .item { border-top: 1px solid var(--secondary-border); }
+.item { padding-bottom: 1.25rem; }
+.stage { display: none; }
+
+@media (scripting: enabled) and (width < 64rem) {
+  .item { padding-bottom: 0; }
+}
+
+@media (width >= 38rem) and (width < 64rem) {
+  .faq { --title: min(5.7cqi, 3rem); }
+  .title em { display: inline; }
+}
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .faq {
+    --frame: min(100cqi - 2 * var(--spacing-gutter), max(56rem, 1216 * var(--hu-w)));
+    --side: calc(50cqi - var(--frame) / 2);
+    --title: var(--section-title-wide);
+    --lead: clamp(1.875rem, 36 * var(--hu-w), 2.75rem);
+    --copy: clamp(1.0625rem, 18 * var(--hu-w), 1.3125rem);
+    --gap: clamp(2.5rem, 4.2cqi, 5rem);
+    --above: clamp(2.5rem, 8svh, 6rem);
+    --below: clamp(2rem, 6svh, 4.5rem);
+    --list: calc(100svh - 2 * var(--above) - var(--below) - 1.06 * var(--title));
+    --row: clamp(3.5rem, var(--list) / var(--count), max(6.25rem, 100 * var(--hu-w)));
+    --stage: min(72%, 52rem);
+    display: grid;
+    grid-template-columns: 50% var(--gap) minmax(0, 1fr);
+    grid-template-rows: auto repeat(var(--count), minmax(var(--row), auto));
+    padding-block: var(--above);
+  }
+
+  .faq[data-seen]:not([data-touched]) { --wait: 180ms; }
+
+  .title { grid-area: 1 / 1 / auto / -1; margin-bottom: var(--below); }
+  .title em { display: inline; }
+  .item { display: contents; }
+
+  /* El paisaje se funde con la fibra central y llega al borde derecho. */
+  .stage {
+    position: absolute;
+    inset: auto 0 0 calc(50% - 2rem);
+    display: block;
+    height: var(--stage);
+    pointer-events: none;
+  }
+
+  .faq[data-flat] .stage { display: none; }
+}

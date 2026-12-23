@@ -1,0 +1,111 @@
+/* El carácter sigue en su sitio, transparente, para copiar, buscar y leer en
+   voz alta. El trazo se dibuja encima con las medidas de Geist.
+
+   Funciona como las flechas del muro. Al señalar la pregunta, el gancho baja
+   hasta tocar su punto. Al pulsar, la tinta lo recorre, el punto sale con la
+   línea y otro gancho ocupa el lugar del primero: el signo nunca falta. */
+
+.mark {
+  position: relative;
+  color: transparent;
+}
+
+.mark::selection { color: transparent; }
+
+.mark svg {
+  position: absolute;
+  top: 0.279em;
+  left: 0;
+  width: 0.574em;
+  height: 0.726em;
+  overflow: visible;
+}
+
+/* El gancho mide 84,3 y entre dos seguidos hay 50. */
+.mark path {
+  stroke: var(--sign);
+  stroke-width: 8.4;
+  stroke-linecap: round;
+  stroke-dasharray: 84.3 50;
+  stroke-dashoffset: calc((var(--shots, 0) * -134.3 - var(--near) * (1 - var(--out)) * 13) * 1px);
+}
+
+.mark circle { fill: var(--sign); }
+
+/* Del centro del punto al final del recorrido, que mide `--run`. */
+.line,
+.path {
+  position: absolute;
+  left: 0.283em;
+  width: var(--run, 2em);
+  pointer-events: none;
+}
+
+.line {
+  top: calc(0.924em - 0.75px);
+  height: 1.5px;
+  overflow: clip;
+}
+
+.line::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--secondary);
+  translate: calc((var(--out) - 1) * 100%);
+}
+
+/* El punto viaja en el extremo de la línea y crece al llegar. */
+.path {
+  top: 0.924em;
+  height: 0;
+  opacity: var(--out);
+  translate: calc((var(--out) - 1) * 100%);
+}
+
+.path::before {
+  content: "";
+  position: absolute;
+  left: 100%;
+  width: 0.722em;
+  height: 0.722em;
+  margin: -0.361em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 70% 12%, var(--color-plum-400), transparent 80%), var(--secondary);
+  box-shadow: 0 2px 5px -1px rgb(82 37 102 / 0.5);
+  scale: calc(0.144 + 0.856 * var(--out));
+}
+
+/* Sin JavaScript no hay nada que ir a buscar. */
+@media (scripting: none) {
+  .line, .path { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark path { transition: stroke-dashoffset 280ms var(--ease-out), stroke 160ms ease; }
+  .mark circle { transition: fill 160ms ease; }
+  .line::before { transition: translate 320ms cubic-bezier(0.4, 0, 0.2, 1); }
+  .path { transition: translate 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 80ms ease 240ms; }
+  .path::before { transition: scale 240ms cubic-bezier(0.4, 0, 0.2, 1) 40ms; }
+
+  [data-open] .mark path {
+    transition: stroke-dashoffset 620ms cubic-bezier(0.3, 0.08, 0.18, 1) var(--wait), stroke 160ms ease;
+  }
+
+  [data-open] .line::before {
+    transition: translate 420ms cubic-bezier(0.3, 0.08, 0.18, 1) calc(var(--wait) + 60ms);
+  }
+
+  [data-open] .path {
+    transition:
+      translate 420ms cubic-bezier(0.3, 0.08, 0.18, 1) calc(var(--wait) + 60ms),
+      opacity 80ms ease calc(var(--wait) + 60ms);
+  }
+
+  [data-open] .path::before { transition: scale 240ms var(--ease-out) calc(var(--wait) + 240ms); }
+}
+
+/* El navegador devuelve el color al carácter: sobra el dibujo. */
+@media (forced-colors: active) {
+  .mark svg, .line, .path { display: none; }
+}

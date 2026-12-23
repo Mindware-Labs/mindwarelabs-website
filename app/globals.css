@@ -35,8 +35,8 @@
   --color-plum-500: #7a3a8e;
   --color-plum-700: #522566;
 
-  /* Geist es la familia general. Newsreader se reserva a la
-     segunda frase de los títulos y Space Mono queda reservada para datos y código. */
+  /* Geist es la familia general. Newsreader se reserva a la segunda frase de
+     los títulos y a las frases que abren un texto. Space Mono, a datos y código. */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -69,6 +69,13 @@
   --ring: var(--color-plum-500);
   --selection: var(--color-plum-200);
   --selection-foreground: var(--color-ink-900);
+
+  /* Unidad de composición de la portada: 1 px a 1440 px de ancho. */
+  --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
+
+  /* Título de sección: en una columna y cuando la sección ocupa una pantalla. */
+  --section-title: clamp(2.125rem, 0.9rem + 5.2vw, 3.5rem);
+  --section-title-wide: clamp(2rem, min(3.4vw, 5.6svh), 4rem);
 
   /* Luz de estudio del hero y de los artículos: la lavanda de marca y, en la
      parte alta, la misma virada hacia el violeta frío. */

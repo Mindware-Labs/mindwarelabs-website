@@ -1,0 +1,115 @@
+/* La pregunta es el control. Da tres órdenes y cada pieza las sigue a su
+   manera: `--near` la señala, `--out` saca el punto hacia la respuesta y
+   `--shots` cuenta las pulsaciones. */
+
+.heading {
+  position: relative;
+  scroll-margin-top: 1.5rem;
+}
+
+.question {
+  --near: 0;
+  --out: 0;
+  --sign: var(--color-plum-450);
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-block: 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 520;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+  text-align: start;
+  cursor: default;
+  /* Es un control y también lectura: se copia con su respuesta, y Safari la
+     encuentra al buscar en la página. */
+  user-select: text;
+}
+
+.text {
+  position: relative;
+  display: block;
+  padding-inline-end: 2.25rem;
+  text-wrap: balance;
+}
+
+@media (scripting: enabled) {
+  .question { cursor: pointer; }
+  .question:active, .question:focus-visible { --near: 1; }
+  [data-open] .question { --out: 1; }
+
+  [data-open] .question,
+  .question:active,
+  .question:focus-visible {
+    --sign: var(--secondary);
+    color: var(--secondary-hover);
+  }
+
+  /* El contorno rodea la fila sin pisar la fibra. */
+  .question:focus-visible { outline-color: transparent; }
+
+  .question:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: 0.25rem -0.5rem;
+    border: 2px solid var(--ring);
+    border-radius: 0.5rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .question:hover {
+      --near: 1;
+      --sign: var(--secondary);
+      color: var(--secondary-hover);
+    }
+  }
+}
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .heading {
+    z-index: 2;
+    display: grid;
+    grid-area: calc(var(--index) + 2) / 1;
+    /* Al llegar por su dirección se ve la sección entera. */
+    scroll-margin-top: calc(var(--above) + 1.06 * var(--title) + var(--below) + var(--index) * var(--row));
+  }
+
+  [data-item] + [data-item] .heading::before {
+    content: "";
+    position: absolute;
+    inset: 0 var(--gap) auto 0;
+    height: 1px;
+    background: var(--secondary-border);
+  }
+
+  .question {
+    display: grid;
+    align-content: center;
+    justify-content: stretch;
+    padding-block: 0.5rem;
+    color: var(--color-ink-600);
+    --size: calc(1.08 * var(--copy));
+    font-size: var(--size);
+  }
+
+  /* Con un cuerpo entero, el signo dibujado cae en la línea base del texto. */
+  @supports (width: round(1px, 1px)) {
+    .question { font-size: round(var(--size), 1px); }
+  }
+
+  /* Siempre hay una respuesta a la vista: la abierta no se cierra. */
+  [data-open] .question { cursor: default; }
+  .question:focus-visible::before { inset: 0.25rem 1.25rem 0.25rem -0.75rem; }
+  .text { padding-inline-end: var(--gap); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .question { transition: color 160ms ease; }
+
+  /* El punto espera a que se vea la sección para salir por primera vez. */
+  [data-faq]:not([data-seen]) .question { --out: 0; }
+}
+
+@media (forced-colors: active) {
+  [data-open] .question { text-decoration: underline; text-underline-offset: 0.3em; }
+}

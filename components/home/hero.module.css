@@ -6,10 +6,10 @@
 .stage,
 .header {
   /* Unidades de composición: 1 px a 1440 × 900.
-     - `--hu-w` sigue al ancho y fija el marco y la escala principal.
+     - `--hu-w`, en `app/globals.css`, sigue al ancho y fija el marco y la
+       escala principal.
      - `--hu` sigue al lado limitante y fija rellenos y separaciones para que
        ventanas bajas mantengan el mensaje y la acción en primera pantalla. */
-  --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
   --hu: clamp(0.62px, min(0.0694vw, 0.111svh), 1.36px);
   /* Ancho de la composición: 1216 hu entre márgenes (1216 px a 1440). */
   --frame: min(100% - 2 * var(--spacing-gutter), 1216 * var(--hu-w));

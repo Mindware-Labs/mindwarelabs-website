@@ -14,6 +14,10 @@ function remember(slug: string) {
   history.replaceState(history.state, "", url);
 }
 
+/* Al volver de un artículo ningún botón queda señalado. El foco espera en el
+   título, sin contorno: con Tab se sigue por «Ver detalles». */
+const restFocus = (root: HTMLElement) => root.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+
 /* El muro gira con el desplazamiento de la página. También responde a los
    puntos, el arrastre y el teclado. El contenido llega del servidor y no se
    vuelve a renderizar. */
@@ -21,12 +25,22 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
   const track = useRef<HTMLDivElement>(null);
   const { position, goTo } = useScrollTurn(track, initial, returning);
 
+  /* Atrás puede recuperar la página tal como quedó, con el enlace enfocado. */
+  useEffect(() => {
+    const onPageShow = ({ persisted }: PageTransitionEvent) => {
+      const root = track.current;
+      if (persisted && root?.contains(document.activeElement)) restFocus(root);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   /* El proyecto se forma una sola vez, al llegar a la sección. */
   useEffect(() => {
     const root = track.current;
     if (!root) return;
     if (returning) {
-      openerOf(root)?.focus({ preventScroll: true });
+      restFocus(root);
       return;
     }
     const wall = root.querySelector("[data-wall]");

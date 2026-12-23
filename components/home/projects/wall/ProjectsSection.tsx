@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Lang } from "@/lib/detect-lang";
 import { projectHref, projectRoutes, projectsMessages } from "@/lib/projects";
 import { newsreader } from "../../newsreader";
+import heading from "../../section-title.module.css";
 import { TurnArrow } from "../controls/TurnArrow";
 import { projectShots } from "../shots";
 import { Note } from "./Note";
@@ -35,7 +36,7 @@ export function ProjectsSection({ lang, selected }: { lang: Lang; selected?: str
     >
       <Wall initial={initial} returning={match >= 0}>
         <div className={styles.stage}>
-          <h2 id="projects-title" className={styles.heading}>{title} <em>{titleRest}</em></h2>
+          <h2 id="projects-title" tabIndex={-1} className={`${heading.title} ${styles.heading}`}>{title} <em>{titleRest}</em></h2>
           <div className={styles.wall} data-wall="">
             <div className={styles.ring}>
               {wall.map(({ project, web }, index) => (

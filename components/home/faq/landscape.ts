@@ -1,0 +1,93 @@
+import type { FaqKey } from "@/lib/faq";
+import type { Relief } from "./relief/relief";
+import type { Scene } from "./relief/stage";
+import { isOpen, itemsOf, still, twoColumns } from "./state";
+
+/* Carga el relieve al acercarse a la sección y le pide la figura de cada
+   respuesta. Sin WebGL 2, o con colores forzados, solo queda el texto. */
+export class Landscape {
+  private readonly root: HTMLElement;
+  private readonly near: IntersectionObserver;
+  private relief: Relief | null = null;
+  private item: HTMLElement | null = null;
+  private gone = false;
+  private signal = 0;
+
+  constructor(root: HTMLElement) {
+    this.root = root;
+    this.near = new IntersectionObserver((entries) => {
+      if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+      this.near.disconnect();
+      this.load();
+    }, { rootMargin: "50% 0px" });
+    if (window.matchMedia("(forced-colors: active)").matches) this.flatten();
+    else this.near.observe(root);
+  }
+
+  /* La señal tarda en llegar al relieve. Mientras, el paisaje hace sitio. */
+  call(item: HTMLElement, wait: number) {
+    clearTimeout(this.signal);
+    if (still()) return this.show(item);
+    this.relief?.bow(this.sceneOf(item));
+    this.signal = window.setTimeout(() => this.show(item), wait);
+  }
+
+  private show(item: HTMLElement) {
+    this.item = item;
+    for (const next of [...this.bare(item), item]) this.relief?.show(this.sceneOf(next));
+  }
+
+  /* En una columna pueden quedar varias abiertas y solo hay un lienzo. Las demás
+     conservan una copia de su figura. Aquí están las que no la tienen, porque se
+     abrieron deprisa, o la tienen de otra medida, porque giró el teléfono. */
+  private bare(item: HTMLElement) {
+    const { relief } = this;
+    if (!relief || twoColumns()) return [];
+    return itemsOf(this.root).filter((other) => other !== item && isOpen(other) && !relief.holds(this.sceneOf(other)));
+  }
+
+  /* La ventana cambió, o pasó a una pantalla más densa sin cambiar de medida. */
+  fit() {
+    if (!this.item) return;
+    if (this.bare(this.item).length) this.show(this.item);
+    else this.relief?.fit();
+  }
+
+  touch(clientX: number, clientY: number, pressed: boolean) {
+    this.relief?.touch(clientX, clientY, pressed);
+  }
+
+  dispose() {
+    this.gone = true;
+    clearTimeout(this.signal);
+    this.near.disconnect();
+    this.relief?.dispose();
+  }
+
+  private load() {
+    import("./relief/relief").then(({ Relief }) => {
+      if (this.gone) return;
+      this.relief = new Relief(() => this.flatten());
+      if (this.item) this.show(this.item);
+    }).catch(() => this.flatten());
+  }
+
+  private flatten() {
+    if (this.gone) return;
+    this.root.dataset.flat = "";
+    this.relief?.dispose();
+    this.relief = null;
+  }
+
+  private sceneOf(item: HTMLElement): Scene {
+    const wide = twoColumns();
+    return {
+      key: item.dataset.item as FaqKey,
+      place: {
+        host: (wide ? this.root : item).querySelector<HTMLElement>(wide ? "[data-stage]" : "[data-slot]")!,
+        column: item.querySelector<HTMLElement>("[data-copy]")!,
+        wide,
+      },
+    };
+  }
+}

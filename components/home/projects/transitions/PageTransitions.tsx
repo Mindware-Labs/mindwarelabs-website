@@ -1,6 +1,27 @@
 /* El muro y los artículos son documentos distintos. El navegador conserva la
-   vista anterior mientras carga la nueva y estos dos guiones le dicen qué
+   vista anterior mientras carga la nueva y estos guiones le dicen qué
    trayecto es. Los estilos de cada trayecto están en esta misma carpeta. */
+
+/* La animación nunca retiene la lectura: el primer gesto de desplazamiento la
+   termina y la página nueva responde desde ese momento. */
+const yieldToScroll = `
+  addEventListener("pagereveal", ({ viewTransition }) => {
+    if (!viewTransition) return;
+    const listening = new AbortController();
+    const options = { passive: true, capture: true, signal: listening.signal };
+    const finish = () => {
+      listening.abort();
+      viewTransition.skipTransition();
+    };
+    const keys = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "];
+    addEventListener("wheel", finish, options);
+    addEventListener("touchstart", finish, options);
+    addEventListener("keydown", ({ key }) => { if (keys.includes(key)) finish(); }, options);
+    /* Terminarla antes de que empiece rechaza su promesa: no es un error. */
+    viewTransition.ready.catch(() => {});
+    viewTransition.finished.finally(() => listening.abort());
+  });
+`;
 
 /* Al llegar. El salto de ancla nativo puede ocurrir después de medir la
    captura: para el regreso explícito, el muro se coloca antes de la primera
@@ -81,7 +102,7 @@ export function PageTransitions() {
   return (
     <>
       <style>{`@view-transition { navigation: auto; }`}</style>
-      <script dangerouslySetInnerHTML={{ __html: reveal + swap }} />
+      <script dangerouslySetInnerHTML={{ __html: yieldToScroll + reveal + swap }} />
       <script type="speculationrules" dangerouslySetInnerHTML={{ __html: speculation }} />
     </>
   );

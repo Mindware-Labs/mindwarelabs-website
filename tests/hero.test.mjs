@@ -53,12 +53,8 @@ test("la sección de proyectos llega completa desde el servidor en cada idioma",
     assert.equal(section.match(/<a [^>]*target="_blank"[^>]*rel="noopener"/g)?.length, 3);
     assert.doesNotMatch(section, /<dialog|aria-haspopup="dialog"/);
     assert.equal(section.match(/<a [^>]*data-open="\d"/g)?.length, 5);
-    // Ambas direcciones están disponibles desde Center Quest.
-    for (const step of [-1, 1]) {
-      const arrow = section.match(new RegExp(`<button [^>]*data-turn="${step}"[^>]*>`))?.[0];
-      assert.ok(arrow);
-      assert.doesNotMatch(arrow, /\bdisabled\b/);
-    }
+    // Las flechas del muro están ocultas por ahora: ver `showArrows`.
+    assert.doesNotMatch(section, /<button [^>]*data-turn=/);
     // El primer proyecto parte delante, también en la lista de paradas.
     assert.equal(section.match(/aria-pressed="true"/g)?.length, 1);
   }

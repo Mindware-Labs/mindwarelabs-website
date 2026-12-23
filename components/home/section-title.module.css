@@ -1,0 +1,16 @@
+/* El título de una sección: Geist y, en la segunda frase, Newsreader. Cada
+   sección decide su tamaño con `--title`. Los dos tamaños comunes están en
+   `app/globals.css`. */
+
+.title {
+  font-size: var(--title);
+  font-weight: 540;
+  line-height: 1.06;
+  letter-spacing: -0.048em;
+}
+
+.title em {
+  font: italic 430 0.87em/1.01 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -0.027em;
+  color: var(--color-ink-700);
+}

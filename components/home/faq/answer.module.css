@@ -1,0 +1,84 @@
+.lead {
+  color: var(--color-ink-700);
+  font: italic 430 var(--lead)/1.16 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+
+.rest {
+  margin-top: 0.875rem;
+  color: var(--color-ink-600);
+  font-size: 1.03125rem;
+  font-weight: 415;
+  line-height: 1.6;
+  letter-spacing: -0.009em;
+  text-wrap: pretty;
+}
+
+.slot { display: none; }
+
+/* El buscador puede encontrar también las respuestas plegadas. */
+@media (scripting: enabled) and (width < 64rem) {
+  .answer {
+    display: grid;
+    grid-template: 0fr / minmax(0, 1fr);
+    visibility: hidden;
+  }
+
+  [data-open] .answer { grid-template-rows: 1fr; visibility: visible; }
+  .answer[hidden] { visibility: visible; }
+  .body { min-height: 0; overflow: visible clip; }
+  .rest { margin-bottom: 1.25rem; }
+
+  .slot {
+    position: relative;
+    display: block;
+    height: var(--stage);
+    margin: calc(var(--stage) * -0.21 - 1.25rem) calc(-1 * var(--side)) 1.25rem;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .answer { transition: grid-template-rows 320ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 320ms; }
+    [data-open] .answer { transition: grid-template-rows 420ms cubic-bezier(0.22, 0.75, 0.2, 1); }
+    .body { opacity: 0; transition: opacity 180ms ease; }
+    [data-open] .body { opacity: 1; transition: opacity 260ms ease 55ms; }
+  }
+}
+
+@media (scripting: enabled) and (width >= 64rem) {
+  /* Comparten la columna desde la primera pregunta hasta la última.
+     Conservar la medida de las cerradas evita saltos al cambiar de figura. */
+  .answer {
+    z-index: 2;
+    grid-area: 2 / 3 / -1;
+    align-self: start;
+    min-width: 0;
+    padding-block: calc((var(--row) - 1.16 * var(--lead)) / 2) 8rem;
+    contain-intrinsic-block-size: auto 0px;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  [data-open] > .answer { opacity: 1; visibility: visible; }
+  .answer[hidden] { visibility: visible; pointer-events: none; }
+
+  .rest {
+    margin-top: calc(0.5 * var(--lead));
+    font-size: var(--copy);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .answer { transition: opacity 120ms ease, visibility 0s 120ms; }
+    [data-open] > .answer { transition: opacity 240ms ease 90ms; }
+    .lead, .rest { translate: -0.75rem; transition: translate 0s 120ms; }
+    [data-open] .lead { translate: 0; transition: translate 560ms var(--ease-out) 90ms; }
+    [data-open] .rest { translate: 0; transition: translate 560ms var(--ease-out) 140ms; }
+  }
+}
+
+[data-flat] .slot { display: none; }
+
+@media (forced-colors: active) {
+  .slot { display: none; }
+}

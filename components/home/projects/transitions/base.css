@@ -6,6 +6,10 @@
   initial-value: 0%;
 }
 
+/* La capa de la animación cubre la ventana. Sin esto recibiría la rueda, el
+   dedo y las pulsaciones en lugar de la página. */
+::view-transition { pointer-events: none; }
+
 /* El muro y la portada del proyecto comparten la misma captura 8:5.
    El navegador conserva la vista anterior hasta que llega el documento. */
 @media (prefers-reduced-motion: no-preference) {

@@ -38,7 +38,7 @@ spacing:
 
 La portada presenta el estudio de ingeniería de software a responsables de negocio y tecnología en Latinoamérica y Estados Unidos. El mensaje principal explica qué hace el equipo. La segunda frase expresa el alcance de principio a fin. El párrafo concreta las capacidades y el botón propone iniciar una conversación.
 
-**Alcance de la entrega.** La portada vive en `/` y cada proyecto tiene un artículo en `/proyectos/[slug]`. La cabecera, el hero, el cerebro y los proyectos funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. El menú principal y el botón de contacto siguen sin destinos definitivos. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
+**Alcance de la entrega.** La portada vive en `/` y cada proyecto tiene un artículo en `/proyectos/[slug]`. La cabecera, el hero, el cerebro, los proyectos y las preguntas frecuentes funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. El menú principal y el botón de contacto siguen sin destinos definitivos. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
 
 **Proyectos.** El muro muestra cinco trabajos en producción: tres sitios públicos (Center Quest, Fundación Manos que Ayudan y FDI), que enlazan a su dirección, y dos sistemas internos. Los sistemas se presentan por su función. No se nombra a la empresa en textos, capturas, nombres de archivo ni documentación. Se ve su interfaz real con datos ficticios, y el texto del proyecto lo indica.
 
@@ -53,7 +53,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Catorce pruebas de integración, cinco del cerebro y dos del giro de proyectos. Requiere Node.js 22.18 o posterior |
+| Probar con el servidor activo | `npm test` | Dieciséis pruebas de integración, cinco del cerebro, cinco de contenido y relieve de las preguntas y dos del giro de proyectos. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -94,14 +94,14 @@ Los valores se declaran en [app/globals.css](app/globals.css). La clase `.home-h
 | Blanco | `#FFFFFF` | Fondo, círculo del icono y texto del botón |
 | Tinta | `#1E1B22` | Texto general, selección y fondo de la imagen social |
 | Grafito | `#302C35` | Titular y controles de la cabecera |
-| Grafito suave | `#443E4B` | Frase en cursiva |
+| Grafito suave | `#443E4B` | Frase en cursiva y apertura de cada respuesta |
 | Pizarra | `#5B5563` | Párrafo y mezcla de navegación inactiva |
-| Morado | `#522566` | Selección de navegación, sombras, botón al señalar |
-| Amatista | `#7A3A8E` | Acción principal, trazo y tinta de las flechas y de los botones de proyectos, foco de teclado e indicadores |
-| Ciruela 450 | `#9451AA` | Centro luminoso del indicador, media luna de las flechas y onda de las pantallas en reposo |
-| Orquídea | `#AD74C3` | Reflejos del botón, de las flechas y de los botones de proyectos. Nodos de la línea de proyectos |
+| Morado | `#522566` | Selección de navegación, sombras, botón al señalar y pregunta señalada o abierta |
+| Amatista | `#7A3A8E` | Acción principal, trazo y tinta de las flechas y de los botones de proyectos, punto y línea de la pregunta abierta, foco de teclado e indicadores |
+| Ciruela 450 | `#9451AA` | Centro luminoso del indicador, media luna de las flechas, onda de las pantallas en reposo y signo de cada pregunta |
+| Orquídea | `#AD74C3` | Reflejos del botón, de las flechas y de los botones de proyectos. Nodos de la línea de proyectos, cruz de cada pregunta en una columna |
 | Ciruela 300 | `#C190D5` | Reflejo exterior del fondo y canto de las pantallas en reposo, las flechas y los botones de proyectos |
-| Ciruela 200 | `#D9B8E6` | Luz de estudio, selección de texto, línea del menú y fibra de la línea de proyectos |
+| Ciruela 200 | `#D9B8E6` | Luz de estudio, selección de texto, línea del menú y fibras de la línea de proyectos y de las preguntas |
 | Lavanda | `#EADFF0` | Bordes y halo detrás del cerebro |
 | Niebla | `#F8EDFB` | Fondo de selección y menú móvil |
 
@@ -117,7 +117,7 @@ El texto conserva colores sólidos. La iluminación usa tres haces diagonales de
 | Opciones de escritorio | Geist 515 | 15,4 px | 1,3 | −0,015 em |
 | Botón principal | Geist 560 | 17 px | 1,6 | −0,014 em |
 
-Las familias variables latinas de Fontsource se alojan en [app/fonts](app/fonts) junto a sus licencias SIL OFL. Geist se registra en el layout. Newsreader Italic se declara en `components/home/newsreader.ts` y se reserva a la segunda frase del hero y del título de proyectos. Los dos archivos suman 93 920 bytes. Se reserva Space Mono como referencia para datos y código, sin descargarla en esta portada.
+Las familias variables latinas de Fontsource se alojan en [app/fonts](app/fonts) junto a sus licencias SIL OFL. Geist se registra en el layout. Newsreader Italic se declara en `components/home/newsreader.ts` y se reserva a la segunda frase del hero y de los títulos de proyectos y preguntas, y a la que abre un artículo o una respuesta. Los dos archivos suman 93 920 bytes. Se reserva Space Mono como referencia para datos y código, sin descargarla en esta portada.
 
 El titular es un solo `h1` con dos renglones explícitos y una continuación al 55,5 % del cuerpo principal, separada por 0,45 em de la cursiva. La «I» y la «S» tienen compensaciones ópticas propias. El párrafo se equilibra dentro de 42 ch. Los espacios de no separación mantienen unidos «tu empresa», «productos web y móviles» y «e IA» cuando hay espacio. En vertical se aligera el espaciado negativo del título a −0,045 em y el del párrafo a −0,006 em.
 
@@ -192,7 +192,7 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 
 - **Un protagonista.** El muro es convexo: el proyecto actual es el punto más cercano y los vecinos se alejan. A los lados solo hay pantallas en reposo, iguales y sin imagen ni nombre, así que el actual queda siempre entre dos planos idénticos. No volver a mostrar las capturas laterales: compiten con la del centro.
 - **Pantallas en reposo.** Son cristales claros, blancos arriba y lavanda abajo, con un filo blanco por dentro y dos reflejos diagonales. Una onda de partículas, como la de la tarjeta social, nace junto al canto interior y se abre hacia afuera. El canto es una segunda capa detrás del cristal: se abre con el giro y se cierra al quedar de frente. Canto, sombra, reflejos y onda salen del ángulo de cada panel (`--away`). Los reflejos tienen una capa por lado, espejo de la otra, y se relevan al cruzar el centro, así que un giro interrumpido no da saltos. La captura actual lleva debajo la misma pantalla, visible mientras la imagen se descarga.
-- **Anticipación.** Al señalar un panel lateral o su flecha, los reflejos y la onda se deslizan un 5 % hacia afuera en 720 ms y la sombra gana cuerpo. Al pulsar avanzan el doble. El área de pulsación no se mueve. Con movimiento reducido solo cambia la sombra.
+- **Anticipación.** Al señalar un panel lateral, o su flecha si está activa, los reflejos y la onda se deslizan un 5 % hacia afuera en 720 ms y la sombra gana cuerpo. Al pulsar avanzan el doble. El área de pulsación no se mueve. Con movimiento reducido solo cambia la sombra.
 - **Un eje.** Título, panel, nombre, tipo, acciones y paradas comparten el centro de la pantalla. Bajo el panel solo van nombre, tipo y acciones. El resto se lee en los detalles.
 - **Los proyectos pasan con el desplazamiento.** El escenario queda fijo y cada 60 % del alto de la ventana (`--travel`, en `wall/wall.module.css`) gira el muro un proyecto, en ambos sentidos. Un desplazamiento rápido pasa por todos los intermedios. Los puntos, el teclado, el arrastre y los paneles laterales colocan la página en la parada elegida. Por debajo de 34 rem de alto la sección no se fija y se usan esos controles. La lógica está en `wall/use-scroll-turn.ts`.
 - **Flechas del muro ocultas.** No se muestran ni se pueden pulsar, por decisión provisional. Se recuperan con `showArrows`, en `wall/ProjectsSection.tsx`. Lo que sigue sobre ellas describe su diseño al activarlas. Las flechas de los artículos no cambian.
@@ -224,13 +224,42 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 - **Sitios.** Las rutas `/proyectos/center-quest`, `/proyectos/manos-que-ayudan` y `/proyectos/fdi` presentan una crónica por capítulos y el enlace público. Los artículos de la fundación y FDI muestran la captura móvil más abajo, con un pie propio.
 - **Sistemas.** En `/proyectos/llamadas-y-tickets` y `/proyectos/solicitudes-y-reclamos` se describe un caso de uso. Cada módulo se puede abrir con ratón, dedo o teclado y comparar con otro. Dos columnas presentan qué permite hacer y hasta dónde llega. En pantallas estrechas se apilan. Solicitudes incluye una captura móvil. Ambos artículos identifican la demostración con datos ficticios.
 - **Ver detalles.** Al abrir desde la portada, el muro retrocede y la captura viaja con su sombra durante 700 ms. Se amplía un 3,5 % durante el primer tercio del recorrido y se asienta en la portada del artículo. La luz del fondo se enciende a la vez. La cabecera, el título, la categoría y la introducción aparecen de forma escalonada. En pantallas de menos de 40 rem de alto se deja más tiempo para que la captura despeje el título.
+- **Lectura inmediata.** Ninguna transición entre páginas retiene el desplazamiento. Su capa no recibe el puntero, y la rueda, el dedo o las teclas de desplazamiento la terminan al instante. Si no se toca nada, se ve completa.
 - **Navegación.** Todos los enlaces del muro y de los artículos son de documento, también el logo. El navegador puede anticipar la carga al señalarlos. El logo lleva al principio de la portada, lejos del muro, y la captura se despide con un fundido. Si se abre el artículo mientras el panel aún gira, se usa un fundido. Los navegadores sin soporte para View Transitions y las personas que reducen el movimiento acceden al documento directamente.
 - **Entre artículos.** Las flechas superiores y los enlaces del pie siguen el mismo ciclo. El logo mantiene su posición y el título acompaña el sentido de la navegación. La luz del fondo sigue encendida. La imagen anterior se disuelve en 425 ms y los puntos del muro revelan la nueva en 715 ms. El navegador puede conservar el fotograma anterior hasta 450 ms mientras decodifica la captura. Con movimiento reducido, el cambio es directo.
 - **Flechas del artículo.** Son las del muro. En el pie, cada una ocupa el borde exterior de su mitad, el texto queda en el eje y al señalar el enlace se enciende su disco. «Proyectos» lleva el mismo trazo sin disco, y la fibra se estira al señalarlo. Al cambiar de artículo, la cabecera nueva llega con la flecha encendida y completa el cruce.
 - **Desplegables.** Los 22 módulos conservan los controles nativos de apertura y cierre. El espacio se abre en 420 ms y se recoge en 320 ms. El texto y el signo de apertura acompañan el movimiento. Sin soporte para animar el contenido de `details`, la lectura y el teclado siguen disponibles.
 - **Regreso.** «Proyectos» devuelve la captura al muro en 700 ms con la misma elevación y desaceleración de la entrada. El título de la sección, la ficha y los controles aparecen por etapas. En móvil vertical el título espera a que la imagen deje espacio. Si la captura está fuera de pantalla al volver desde el pie, aparece directamente en el muro con un fundido ascendente.
+- **Foco al volver.** «Ver detalles» aparece en reposo, también con Atrás. El foco pasa al título de la sección, sin contorno, y Tab continúa por ese botón.
 - **Posición.** El parámetro `project` permite al servidor componer el muro en la posición correcta sin repetir el revelado, incluso desde un enlace externo. Antes de medir el regreso por «Proyectos», se coloca el muro en su ancla. Atrás conserva el historial y la posición de lectura del navegador. Las flechas de la cabecera y los enlaces del pie recorren los artículos en círculo.
 - **Revisión.** Probar el clic sobre la captura, Enter en «Ver detalles», el regreso desde cabecera y pie, la salida por el logo, Atrás y Adelante, los extremos del ciclo, la apertura de módulos y la lectura sin JavaScript. Confirmar en ambos idiomas que el logo, la imagen y los títulos se mantienen centrados y que no hay saltos al cargar imágenes. Comprobar que la columna de texto se lee sobre blanco y que la luz no parpadea al pasar de un artículo a otro.
+
+### Preguntas frecuentes
+
+Siete preguntas cierran la portada. Los textos en español e inglés viven en `lib/faq/`. Describen los servicios, la integración con sistemas existentes, el costo, el cronograma, la confidencialidad, la garantía y el soporte. Cada respuesta se lee sobre un relieve de partículas con los tonos del cerebro.
+
+- **El signo busca la respuesta.** El «?» que cierra cada pregunta se dibuja con un trazo sobre el de Geist, que sigue en su sitio para copiar, buscar y leer en voz alta. Al señalar la pregunta, el gancho baja hasta tocar su punto y se enciende el nodo que la espera en la fibra. Al pulsar, el punto recorre esa línea y otro gancho ocupa el lugar del primero, como en las flechas del muro. El signo nunca falta ni cambia de forma: con un trazo junto al punto se leería «2».
+- **La señal.** El punto llega a la fibra que separa las dos columnas y enciende el tramo que baja al relieve. De su pie sale un frente que recorre los granos. Cada grano cuelga de su propio muelle y toma la altura nueva cuando le llega el frente, así que elegir otra pregunta a mitad del recorrido continúa desde donde esté cada uno. Si la respuesta nueva es más larga, el paisaje se agacha antes de que aparezca el texto.
+- **Una figura por respuesta.** Están en `relief/shapes.ts`. Al cambiar una respuesta, revisar que su figura siga diciendo lo mismo.
+
+| Pregunta | Figura |
+|---|---|
+| Tipo de proyectos | Un conjunto de cumbres de distintas alturas |
+| Sistema existente | Dos sistemas y el puente que los une |
+| Costo | Una ladera que sube con el alcance y sigue más allá del borde |
+| Plazos | Una serie de escalones representa las etapas del cronograma sin indicar duraciones fijas |
+| Información | Una cumbre rodeada por un muro |
+| Errores | Un hundimiento que se corrige |
+| Soporte | Una superficie que cambia durante unos segundos y otra vez al pasar el puntero |
+
+- **Dos columnas.** Desde 64 rem de ancho, el título se centra sobre dos mitades separadas por la fibra. Ambas dejan el mismo margen junto a ella. Las filas de la izquierda comparten altura y se separan con líneas finas. A la derecha, la respuesta comienza a la altura de la primera pregunta. El relieve se ajusta al espacio libre bajo el texto. Siempre hay una respuesta abierta.
+- **Una columna.** La primera pregunta se abre al entrar. Cada botón despliega la respuesta completa con su relieve de borde a borde. Pueden quedar varias abiertas a la vez. El lienzo pasa a la última y deja una copia estática en las anteriores. Al girar el teléfono se recalculan las copias. Por debajo de 38 rem, la segunda frase del título ocupa su propia línea.
+- **Tipografía.** La apertura de cada respuesta va en Newsreader y el resto en Geist.
+- **Teclado y buscador.** En dos columnas, ↑, ↓, Inicio y Fin recorren la lista y abren la respuesta. En una columna son botones normales. Buscar en la página encuentra también lo cerrado y lo abre. Cada pregunta tiene dirección: `/#faq-cost` llega con ella abierta.
+- **Relieve a demanda.** El código WebGL 2 se descarga al acercarse a la sección. Con movimiento habilitado, la figura espera a que se vea la mitad de su hueco. Solo dibuja mientras algo se mueve y el lienzo está en pantalla. Las posiciones se suben una vez y cada fotograma envía ocho bytes por grano.
+- **Sin relieve.** Sin WebGL 2, o con colores forzados, queda el texto sin hueco. Con movimiento reducido, las figuras aparecen ya formadas. Sin JavaScript se lee todo abierto, en una columna. Los navegadores que no reconocen `(scripting)`, como Chrome anterior al 120, reciben esa misma versión.
+- **Revisión.** Probar en ambos idiomas la primera llegada a la sección, varias preguntas seguidas sin esperar, el paso del puntero sobre el relieve, ↑ y ↓, la búsqueda del navegador y `/#faq-privacy`. En el teléfono, abrir tres respuestas, cerrar una, volver a abrirla y girarlo. Cambiar el ancho de la ventana a ambos lados de 64 rem.
+- **Propiedades registradas.** `@property` vale para todo el documento, aunque se declare en una hoja con nombre propio. `--reach`, `--flight` e `--impulse` son del muro. No reutilizar esos nombres aquí.
 
 ## Organización del proyecto
 
@@ -242,12 +271,16 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
 | `lib/projects/` | Orden y direcciones en `routes.ts`. Textos de los proyectos y de sus imágenes en `es.ts` y `en.ts`, con el mismo contrato |
+| `lib/faq/` | Orden de las preguntas y contrato en `types.ts`. Preguntas y respuestas en `es.ts` y `en.ts` |
 | `app/proyectos/[slug]/page.tsx` | Dirección y metadatos de cada artículo |
 | `components/home/projects/wall/` | El muro. `ProjectsSection.tsx` lo compone en el servidor con `Panel`, `Note` y `Rail`. `Wall.tsx` atiende al puntero, `turn.ts` gira, `use-scroll-turn.ts` sigue el desplazamiento, `use-keys.ts` atiende al teclado y `use-drag.ts` arrastra |
 | `components/home/projects/article/` | El artículo: cabecera, hoja, desplegables, luz y pie |
 | `components/home/projects/controls/` | Flechas y acciones. `control.module.css` reúne el material, la tinta y la pulsación que comparten |
 | `components/home/projects/transitions/` | Transiciones entre documentos: guiones, lo común, del muro al artículo y de un artículo a otro |
 | `components/home/projects/shots.ts`, `Capture.tsx`, `rotation.ts` | Capturas y cuenta circular, para el muro y los artículos |
+| `components/home/section-title.module.css` | Título de sección, común a proyectos y preguntas. Sus dos tamaños están en `app/globals.css` |
+| `components/home/faq/` | Las preguntas. `FaqSection.tsx` las compone en el servidor con `Item` y `Mark`. `answers.ts` abre y cierra, `gestures.ts` atiende a ratón, dedo y teclado, `state.ts` escribe en el HTML y `landscape.ts` pide el relieve |
+| `components/home/faq/relief/` | El relieve: figuras en `shapes.ts`, punto de vista en `camera.ts`, granos y muelles en `grid.ts` y `membrane.ts`, luz en `light.ts` y dibujo en `painter.ts` y `grain.ts`. `surface.ts` los une, `stage.ts` mide el hueco, `sight.ts` sabe si se ve y `relief.ts` decide cuándo se dibuja |
 | `next.config.ts`, `types/avif.d.ts` | Importación de los AVIF con `?url` |
 | `instrumentation-client.ts` | Limpieza de las marcas de extensiones, solo en desarrollo |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección, foco y grano. Contiene solo lo que usan la portada y los artículos |
@@ -265,15 +298,16 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 | `components/home/brain/scene/motion.ts`, `frame-pacer.ts`, `pixel-grid.ts` | Entrada, resortes y lente, ritmo de fotogramas, ajuste a píxeles físicos |
 | `components/home/brain/scene/pulses.ts`, `impulses.ts`, `pulse-graph.ts`, `pulse.worker.ts` | Canales, calendario y recorrido de los impulsos por la corteza |
 | `components/home/brain/scene/surface.ts`, `surface-url.ts`, `load-surface.ts` | Formato y descarga del modelo |
-| `components/home/brain/shaders/` | Formación, oclusión, grano y sombra |
+| `components/home/brain/shaders/` | Formación, oclusión, grano y sombra. `inks.ts` guarda los tonos de la tinta, que comparte el relieve de las preguntas |
 | `scripts/projects/assets.mjs` | Compresión de las capturas de proyectos |
 | `scripts/projects/rest-wave.mjs` | Onda de partículas de las pantallas en reposo |
 | `scripts/brain/` | Vértices originales, escultura de la corteza y recursos derivados |
 | `tests/hero.test.mjs` | Pruebas de integración HTTP sin instalar un navegador |
 | `tests/brain.test.mjs` | Pruebas de la lógica de la escena, sin servidor |
 | `tests/project-pages.test.mjs`, `projects.test.mjs` | Muro y artículos por HTTP. Cuenta circular del giro, sin servidor |
+| `tests/faq.test.mjs`, `resolve.mjs` | Preguntas por HTTP y figuras del relieve, sin servidor. El segundo completa las extensiones que Node.js necesita |
 
-En proyectos, cada pieza tiene su componente y su hoja de estilos, y ningún archivo llega a 140 líneas. Si uno crece, separarlo por tema.
+En proyectos y en las preguntas, cada pieza tiene su componente y su hoja de estilos, y ningún archivo llega a 140 líneas. Si uno crece, separarlo por tema.
 
 ## Rendimiento y validación
 
