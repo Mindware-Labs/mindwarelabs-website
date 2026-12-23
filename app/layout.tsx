@@ -14,6 +14,64 @@ const geist = localFont({
 });
 
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_419" };
+
+/* El salto de ancla nativo puede llegar después de medir la captura. Para el
+   regreso explícito, colocar el muro antes de la primera pintura. Atrás y
+   Adelante conservan la restauración de desplazamiento del navegador. */
+const projectTransition = `
+  addEventListener("pagereveal", (event) => {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const activation = window.navigation?.activation;
+    if (location.hash === "#projects" && activation?.navigationType !== "traverse") {
+      document.getElementById("projects")?.scrollIntoView({ behavior: "instant" });
+    }
+
+    const from = activation?.from?.url || document.referrer;
+    if (!from || !transition.types || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const previous = new URL(from);
+    if (previous.origin !== location.origin) return;
+    if (previous.pathname === "/" && document.querySelector("[data-shot]")) {
+      transition.types.add("project-open");
+      return;
+    }
+    if (location.hash === "#projects" && document.querySelector("[data-note][data-active] [data-open]")?.pathname === previous.pathname) {
+      transition.types.add("project-return");
+      return;
+    }
+
+    // El artículo de origen ahora es el vecino en sentido contrario.
+    const links = document.querySelectorAll("[data-project-header] nav a");
+    for (const link of links) {
+      if (link.pathname !== previous.pathname) continue;
+      transition.types.add("project-change");
+      if (link.rel === "next") transition.types.add("project-previous");
+
+      // Mantener la captura anterior mientras se prepara la nueva, con
+      // un límite para que una imagen lenta nunca bloquee la navegación.
+      const image = document.querySelector("[data-shot] img");
+      if (image && !image.complete) {
+        transition.types.add("project-wait");
+        const resume = () => {
+          clearTimeout(timeout);
+          transition.types.delete("project-wait");
+        };
+        const timeout = setTimeout(resume, 450);
+        image.decode().then(resume, resume);
+      }
+      break;
+    }
+  });
+  addEventListener("pageswap", (event) => {
+    if (!event.viewTransition) return;
+    const shot = document.querySelector("[data-shot], [data-panel][data-active]");
+    if (!shot) return;
+    const rect = shot.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < innerHeight && Math.abs(rect.left + rect.width / 2 - document.documentElement.clientWidth / 2) < 4) return;
+    shot.style.viewTransitionName = "none";
+    event.viewTransition.finished.finally(() => { shot.style.viewTransitionName = ""; });
+  });
+`;
 // En una vista previa, la tarjeta debe existir antes de publicar en el dominio de la marca.
 const SOCIAL_URL = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
@@ -156,6 +214,13 @@ export default async function RootLayout({
       lang={lang}
       className={`${geist.variable} h-full antialiased`}
     >
+      <head>
+        <style>{`@view-transition { navigation: auto; }`}</style>
+        <script dangerouslySetInnerHTML={{ __html: projectTransition }} />
+        <script type="speculationrules" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          prefetch: [{ where: { selector_matches: "a[data-open], a[data-return], a[rel=next], a[rel=prev]" }, eagerness: "moderate" }],
+        }) }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <script
           type="application/ld+json"

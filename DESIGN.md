@@ -38,9 +38,9 @@ spacing:
 
 La portada presenta el estudio de ingeniería de software a responsables de negocio y tecnología en Latinoamérica y Estados Unidos. El mensaje principal explica qué hace el equipo. La segunda frase expresa el alcance de principio a fin. El párrafo concreta las capacidades y el botón propone iniciar una conversación.
 
-**Alcance de la entrega.** La única página es `/`. La cabecera, el hero, el cerebro y los proyectos funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. No hay páginas de destino, formulario, envío de datos ni agenda conectada. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
+**Alcance de la entrega.** La portada vive en `/` y cada proyecto tiene un artículo en `/proyectos/[slug]`. La cabecera, el hero, el cerebro y los proyectos funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. El menú principal y el botón de contacto siguen sin destinos definitivos. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
 
-**Proyectos.** La galería muestra cinco trabajos en producción: tres sitios públicos (Center Quest, Fundación Manos que Ayudan y FDI), que enlazan a su dirección, y dos sistemas internos. Los sistemas se presentan por su función. No se nombra a la empresa en textos, capturas, nombres de archivo ni documentación. Se ve su interfaz real con datos ficticios, y la tarjeta y la ficha lo indican. Las tres maquetas originales, Recorrido, Persianas y Galería, siguen en `/prototypes/proyectos` (`?v=1`, `?v=2` y `?v=3`), solo en español. Esa ruta no se indexa y devuelve 404 en la producción de Vercel. Al cerrar la elección, borrar `app/prototypes`.
+**Proyectos.** El muro muestra cinco trabajos en producción: tres sitios públicos (Center Quest, Fundación Manos que Ayudan y FDI), que enlazan a su dirección, y dos sistemas internos. Los sistemas se presentan por su función. No se nombra a la empresa en textos, capturas, nombres de archivo ni documentación. Se ve su interfaz real con datos ficticios, y el texto del proyecto lo indica. Las tres maquetas originales, Recorrido, Persianas y Galería, siguen en `/prototypes/proyectos` (`?v=1`, `?v=2` y `?v=3`), solo en español. Esa ruta no se indexa y devuelve 404 en la producción de Vercel. Al cerrar la elección, borrar `app/prototypes`.
 
 ## Ejecución y revisión
 
@@ -53,13 +53,13 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Once pruebas de integración y cinco de la lógica del cerebro. Requiere Node.js 22.18 o posterior |
+| Probar con el servidor activo | `npm test` | Catorce pruebas de integración, cinco del cerebro y dos del giro de proyectos. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
 - [Español](http://localhost:3000/?lang=es) y [English](http://localhost:3000/?lang=en) son variantes de la misma portada. El parámetro válido tiene prioridad solo en esa petición. Si falta o es inválido, se usa la preferencia compatible del navegador según `Accept-Language`. El idioma de reserva es inglés.
 - El servidor entrega el idioma, el titular, la descripción y el marcado estructurado desde el HTML inicial. La cabecera interna de idioma se limpia en `proxy.ts`. Al colocar un CDN delante, conservar la distinción entre idiomas y evitar una única respuesta HTML compartida para todas las visitas.
-- La URL canónica y el correo de la organización están en `lib/site.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa solo enumera la raíz. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
+- La URL canónica y el correo de la organización están en `lib/site.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa enumera la raíz y los cinco artículos. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
 - La configuración conserva la indexación del dominio de la marca. Para una revisión privada, usar un entorno de acceso restringido. El paquete no contiene credenciales, directorios de herramientas locales ni artefactos de compilación.
 
 ### Iconos y enlaces compartidos
@@ -174,7 +174,7 @@ El impulso avanza por el camino más corto sobre la corteza: corre por las crest
 | `brain-depth.webp` | Máscara de cuatro cuadrantes para la formación | 52 474 |
 | `brain-surface.bin` | Superficie esculpida, diez bytes por muestra | 138 070 |
 
-Cada visita descarga un solo póster, elegido con `picture`. En pantallas táctiles, con movimiento reducido o sin JavaScript es la imagen definitiva. En el resto queda oculto como reserva: aparece con un fundido si la escena no ha llegado a los 2,4 s o si falla. Si llega más tarde, lo releva ya formada, sin repetir la entrada. La escena 3D se solicita al hidratar la página con puntero fino, capacidad de hover, pestaña visible, cerebro en pantalla, movimiento permitido y WebGL 2 disponible. Al salir de pantalla o cambiar de pestaña, el lienzo pasa a renderizar bajo demanda. La versión táctil, el movimiento reducido y la falta o pérdida de WebGL o del worker conservan el póster.
+Cada visita descarga como mucho un póster, elegido con `picture`. En pantallas táctiles, con movimiento reducido o sin JavaScript es la imagen definitiva. En el resto es la reserva y no se descarga de entrada: `picture` elige una imagen vacía. Se pide si a los 1,5 s no hay lienzo o si la escena falla, y aparece con un fundido a los 2,4 s. Si llega más tarde, lo releva ya formada, sin repetir la entrada. La escena 3D se solicita al hidratar la página con puntero fino, capacidad de hover, pestaña visible, cerebro en pantalla, movimiento permitido y WebGL 2 disponible. Al salir de pantalla o cambiar de pestaña, el lienzo pasa a renderizar bajo demanda. La versión táctil, el movimiento reducido y la falta o pérdida de WebGL o del worker conservan el póster.
 
 **Mantenimiento.** Para cambiar la forma, editar `build.mjs` y ejecutar `node scripts/brain/build.mjs`. El resultado es determinista. Si cambian la forma, la pose, la luz, los shaders o el impulso de apertura:
 
@@ -184,29 +184,53 @@ Cada visita descarga un solo póster, elegido con `picture`. En pantallas tácti
 
 La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene/config.ts`, que también leen los scripts. `build.mjs` se detiene sin escribir si el modelo sale casi vacío. Si la inclinación máxima aumenta, ampliar también las poses de visibilidad de `build.mjs`.
 
-### Galería de proyectos
+### Muro de proyectos
 
-- El título combina Geist 540 y Newsreader Italic 430. Una onda de puntos acompaña la entrada en pantallas de al menos 40 rem. El marco se alinea con el hero.
-- En escritorio, la primera fila tiene dos bloques iguales y la segunda tres. En vertical o por debajo de 64 rem quedan una imagen ancha y dos parejas. Por debajo de 40 rem hay una sola columna. Todas las imágenes miden 3∶2, la proporción de la ventana más un margen parejo.
-- `Showcase.tsx` compone cada imagen en el servidor: una ventana con la captura, un teléfono opcional y un fondo de la paleta que une marcas distintas. La ventana se ve entera en la tarjeta y en la ficha. El teléfono solo aparece en la ficha, donde no tapa lo importante.
-- La ventana de un sitio público lleva su dirección y la ficha ofrece «Visitar el sitio» en otra pestaña, con contorno para no competir con la acción de amatista. Un proyecto sin `url` muestra el aviso de acceso privado.
-- Para cambiar una captura, guardar `<proyecto>-web.png` (1440 × 900 o 1280 × 800) y `<proyecto>-phone.png` (390 × 844) a densidad 2 y ejecutar `node scripts/projects/assets.mjs carpeta`. Genera un AVIF por densidad y un WebP de reserva en `public/media/projects`. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects.ts`.
-- Las tarjetas entran una vez en 840 ms, con 70 ms entre columnas. Un reflejo de puntos recorre la superficie. Las tarjetas que ya están a la vista al cargar, también al abrir `#projects`, aparecen directamente. El contenido permanece visible sin JavaScript.
-- El botón cubre la tarjeta completa. Con ratón, la superficie sube 4 px y la flecha cruza su círculo. Al pulsar, la tarjeta se comprime. La imagen pasa a la ficha en 440 ms con View Transitions. Con teclado, movimiento reducido o sin esta API la apertura es directa.
-- La ficha usa un `dialog` nativo. Las flechas recorren los proyectos en ambos sentidos y el contador marca la posición. En móvil los controles se mantienen arriba, fuera de la imagen. Escape, el botón de cierre o un clic fuera devuelven el foco a la tarjeta del último proyecto visto.
-- Para revisar la interacción, probar en ambos idiomas la entrada desde el hero, el enlace directo, la pulsación sobre imagen y título, Tab, Enter, Espacio, las flechas y Escape. Cambiar de orientación con la ficha abierta y comprobar que los tres controles siguen disponibles.
+Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la persona lo pide. Solo se ve la imagen del proyecto actual. La captura es el panel: sin tarjeta, sin fondo de color y sin barra de navegador.
+
+- **Un protagonista.** El muro es convexo: el proyecto actual es el punto más cercano y los vecinos se alejan. Los vecinos y los extremos son la misma trama de puntos, sin imagen, así que el actual queda siempre entre dos planos idénticos. No volver a mostrar las capturas laterales: compiten con la del centro.
+- **Un eje.** Título, panel, nombre, tipo, acciones y paradas comparten el centro de la pantalla. Bajo el panel solo van nombre, tipo y acciones. El resto se lee en los detalles.
+- **La página no se detiene.** La sección ocupa una pantalla y se pasa de largo con el desplazamiento normal. No volver a fijarla ni a ligar el giro al desplazamiento: obligaba a recorrer los cinco proyectos para seguir bajando.
+- **Cambiar de proyecto.** Las flechas, el teclado, el arrastre y los paneles laterales permiten dar vueltas completas en ambos sentidos. Retroceder desde Center Quest lleva al sistema de solicitudes y reclamos. Los puntos eligen el recorrido más corto y muestran el nombre del proyecto al señalarlo o enfocarlo. A partir de 60 rem las flechas flanquean el panel. Por debajo acompañan a los puntos. En pantallas táctiles el gesto vertical sigue siendo de la página.
+- **Flechas.** Un aro fino enmarca el disco lavanda. Al señalarlo o enfocarlo, el centro toma el color amatista del indicador activo. Al pulsar, el disco se comprime dentro de un área fija de 52 × 52 px en escritorio y 44 × 44 px en móvil. La flecha atraviesa el disco en el sentido del giro en 390 ms y un aro se desvanece en 520 ms. Cada pulsación cambia de proyecto de inmediato, incluso durante la animación. Con movimiento reducido se conserva el cambio de color.
+- **Giro.** El muro gira en 720 ms. La posición `--at` sigue al puntero durante el arrastre y puede superar una vuelta en ambos sentidos. Cada panel ocupa la posición `--slot` más próxima al recorrido. La trama pierde intensidad hacia los bordes y recupera contraste al señalarla.
+- **Indicadores.** Cinco puntos conservan sus áreas de pulsación de 44 × 44 px. El centro amatista recorre la línea en 655 ms y el aro lo alcanza al terminar el giro de 720 ms. Ambos siguen el arrastre directamente. Al pasar del quinto al primero, el indicador sale por la derecha y reaparece por la izquierda. Al retroceder hace el recorrido inverso. El nombre se muestra al señalar o enfocar cada punto. Con movimiento reducido, la selección cambia de inmediato.
+- **Revelado en grano.** La primera vez que se ve el muro, la captura se forma en 1200 ms. En cada giro, los puntos revelan la nueva captura desde el borde que se acerca al centro en 800 ms. La anterior se disuelve en 360 ms.
+- **Acciones.** «Ver detalles» lleva un icono de ampliación sobre un círculo blanco. Al señalarlo o enfocarlo, el fondo pasa de lavanda a amatista. «Visitar el sitio» mantiene el contorno y la flecha diagonal atraviesa el icono al señalarlo. Ambas superficies se elevan sin desplazar el área de pulsación.
+- **Detalles.** El panel central y «Ver detalles» llevan al artículo del proyecto. Los enlaces mantienen el idioma. Los paneles laterales siguen girando el muro.
+- **Teclado y lectores.** Solo se lee y se tabula el proyecto que está delante. Al cambiar, se anuncia su nombre. Con las teclas de flecha, el foco pasa al mismo control del proyecto nuevo.
+- **Otras condiciones.** El muro es el mismo en móvil y escritorio. Con movimiento reducido cambia sin giro ni grano. Sin JavaScript los paneles van uno debajo de otro, con su propio enlace al artículo.
+- **Medidas.** El panel ocupa hasta el 64 % del ancho en escritorio y el 88 % en móvil, y cede para que todo quepa en una pantalla. Los ajustes son `--step` (ángulo), `--cap` y `--w` (ancho), en `projects.module.css`. Al añadir o quitar un proyecto no hay que tocar el giro.
+- Un sitio público ofrece «Visitar el sitio» en otra pestaña, con contorno para no competir con la acción de amatista.
+- Para cambiar una captura, guardar `<proyecto>-web.png` (1440 × 900 o 1280 × 800) y `<proyecto>-phone.png` (390 × 844) a densidad 2 y ejecutar `node scripts/projects/assets.mjs carpeta`. Genera los AVIF de cada tamaño y un WebP de reserva en `public/media/projects`. Los AVIF de 1260 px actuales se obtuvieron de los de 1680 px, porque los PNG originales no están en el repositorio. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects.ts`.
+- Para revisar la interacción, probar en ambos idiomas que se puede bajar sin detenerse, el enlace directo a `#projects`, las flechas, los puntos, el arrastre con ratón y dedo, la pulsación sobre un plano lateral, el teclado y la vista de detalles.
+
+### Artículos de proyecto
+
+- **Portada continua.** Cada artículo tiene dirección, título, descripción e imagen social propios. La cabecera distribuye el regreso al muro, el logo y las flechas en dos columnas iguales alrededor del centro. La captura 8∶5 conserva ese eje. El título del proyecto usa Geist y la frase de apertura usa Newsreader Italic. La lectura se organiza en una columna centrada de hasta 39 rem.
+- **Sitios.** Las rutas `/proyectos/center-quest`, `/proyectos/manos-que-ayudan` y `/proyectos/fdi` presentan una crónica por capítulos y el enlace público. Los artículos de la fundación y FDI muestran la captura móvil más abajo, con un pie propio.
+- **Sistemas.** En `/proyectos/llamadas-y-tickets` y `/proyectos/solicitudes-y-reclamos` se describe un caso de uso. Cada módulo se puede abrir con ratón, dedo o teclado y comparar con otro. Dos columnas presentan qué permite hacer y hasta dónde llega. En pantallas estrechas se apilan. Solicitudes incluye una captura móvil. Ambos artículos identifican la demostración con datos ficticios.
+- **Ver detalles.** Al abrir desde la portada, el muro retrocede y la captura viaja con su sombra durante 700 ms. Se amplía un 3,5 % durante el primer tercio del recorrido y se asienta en la portada del artículo. La cabecera, el título, la categoría y la introducción aparecen de forma escalonada. En pantallas de menos de 40 rem de alto se deja más tiempo para que la captura despeje el título.
+- **Navegación.** El salto entre muro y artículo usa enlaces de documento. El navegador puede anticipar la carga al señalar un enlace. Si se abre el artículo mientras el panel aún gira, se usa un fundido. Los navegadores sin soporte para View Transitions y las personas que reducen el movimiento acceden al documento directamente.
+- **Entre artículos.** Las flechas superiores y los enlaces del pie siguen el mismo ciclo. El logo mantiene su posición y el título acompaña el sentido de la navegación. La imagen anterior se disuelve en 425 ms y los puntos del muro revelan la nueva en 715 ms. El navegador puede conservar el fotograma anterior hasta 450 ms mientras decodifica la captura. Con movimiento reducido, el cambio es directo.
+- **Desplegables.** Los 22 módulos conservan los controles nativos de apertura y cierre. El espacio se abre en 420 ms y se recoge en 320 ms. El texto y el signo de apertura acompañan el movimiento. Sin soporte para animar el contenido de `details`, la lectura y el teclado siguen disponibles.
+- **Regreso.** «Proyectos» devuelve la captura al muro en 700 ms con la misma elevación y desaceleración de la entrada. El título de la sección, la ficha y los controles aparecen por etapas. En móvil vertical el título espera a que la imagen deje espacio. Si la captura está fuera de pantalla al volver desde el pie, aparece directamente en el muro con un fundido ascendente.
+- **Posición.** El parámetro `project` permite al servidor componer el muro en la posición correcta sin repetir el revelado, incluso desde un enlace externo. Antes de medir el regreso por «Proyectos», se coloca el muro en su ancla. Atrás conserva el historial y la posición de lectura del navegador. Las flechas de la cabecera y los enlaces del pie recorren los artículos en círculo.
+- **Revisión.** Probar el clic sobre la captura, Enter en «Ver detalles», el regreso desde cabecera y pie, Atrás y Adelante, los extremos del ciclo, la apertura de módulos y la lectura sin JavaScript. Confirmar en ambos idiomas que el logo, la imagen y los títulos se mantienen centrados y que no hay saltos al cargar imágenes.
 
 ## Organización del proyecto
 
 | Archivo o módulo | Responsabilidad |
 |---|---|
-| `app/page.tsx` | Composición de la única página en el servidor |
+| `app/page.tsx` | Portada y selección inicial del muro en el servidor |
 | `app/layout.tsx`, `lib/site.ts` | Tipografía general, metadatos, dominio y datos estructurados de la organización |
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
 | `lib/projects.ts` | Textos de los proyectos y de sus imágenes, en ambos idiomas |
-| `components/home/projects/ProjectsSection.tsx`, `Showcase.tsx`, `shots.ts` | Título, composición y capturas de los proyectos, en servidor |
-| `components/home/projects/Gallery.tsx`, `ProjectCard.tsx` | Ficha, transición y revelado, en cliente |
+| `components/home/projects/ProjectsSection.tsx`, `Panel.tsx`, `Capture.tsx`, `Note.tsx`, `Details.tsx`, `shots.ts` | Orden, pantallas, textos, detalles y capturas de los proyectos, en servidor |
+| `app/proyectos/[slug]/page.tsx`, `components/home/projects/details.module.css` | Dirección, metadatos y composición editorial del proyecto |
+| `components/home/projects/Wall.tsx`, `rotation.ts` | Giro circular, arrastre, teclado, revelado y apertura de los detalles |
+| `components/home/projects/projects.module.css`, `actions.module.css`, `transitions.css` | Paneles, controles, acciones, revelado en grano y transiciones entre documentos |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección y foco. Contiene solo lo que usa la portada |
 | `components/home/SiteHeader.tsx`, `Navigation.tsx` | Logo en servidor, controles y estado del menú en cliente |
 | `components/home/Hero.tsx`, `HeroContent.tsx` | Estructura del hero, frase editorial y contenido del servidor |
@@ -214,7 +238,7 @@ La cámara, la pose, la inclinación y la luz se declaran una sola vez en `scene
 | `components/home/Opening.tsx` | Sincronización de la entrada con la primera pintura |
 | `components/ui/button.tsx`, `components/home/sinapsis/` | Botón nativo compartido, globo, reflejos, onda y estados |
 | `components/home/brain/BrainVisual.tsx` | Póster y planos de formación, en servidor |
-| `components/home/brain/entrance.ts` | Decide si la escena forma la pieza o releva al póster |
+| `components/home/brain/entrance.ts` | Decide si la escena forma la pieza o releva al póster, y cuándo se pide este |
 | `components/home/brain/BrainStage.tsx`, `use-live-scene.ts` | Eventos del puntero y decisión de cargar, pausar o conservar el póster |
 | `components/home/brain/BrainCanvas.tsx` | Une la escena con React: la crea, la pausa y la libera |
 | `components/home/brain/scene/config.ts` | Cámara, pose, luz, sombra y canales de impulso |
@@ -242,6 +266,17 @@ Medición local anterior a la sección de proyectos, con Chrome, compilación de
 |---|---:|---:|---:|
 | JavaScript inicial | 168 251 B | 149 440 B | 11,2 % |
 | CSS | 19 760 B | 9257 B | 53,2 % |
+
+Medición local de la versión del muro ligada al desplazamiento, frente a la galería anterior, con Chrome, compilación de producción, caché fría y español. Son bytes transferidos. «Inicial» incluye los 5 s posteriores a la carga, sin desplazarse.
+
+| Imágenes | Galería | Muro | Diferencia |
+|---|---:|---:|---:|
+| Escritorio de 1440 × 900, inicial | 613 694 B | 135 072 B | −78 % |
+| Escritorio, página completa | 613 694 B | 254 155 B | −59 % |
+| Móvil de 390 × 844 a densidad 3, inicial | 544 642 B | 419 868 B | −23 % |
+| Móvil, página completa | 638 947 B | 528 374 B | −17 % |
+
+La captura móvil de cada proyecto se descarga al aproximarse a ella en su artículo y no cuenta en la tabla. Falta repetir la medición con el muro sin desplazamiento fijo.
 
 En una simulación de móvil de 390 × 844 con red de 1,6 Mbps, 150 ms de latencia y CPU cuatro veces más lenta, el cerebro terminó de aparecer a los 3,2 s. Con el póster único de 854 KB tardaba 6,2 s.
 

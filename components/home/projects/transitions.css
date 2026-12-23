@@ -1,0 +1,214 @@
+/* El mismo frente de puntos revela las imágenes del muro y de los artículos. */
+@property --project-front {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* El muro y la portada del proyecto comparten la misma captura 8:5.
+   El navegador conserva la vista anterior hasta que llega el documento. */
+@media (prefers-reduced-motion: no-preference) {
+  /* La sombra pertenece al panel y viaja con la captura. */
+  [data-panel][data-active], [data-shot] {
+    view-transition-name: project-picture;
+  }
+
+  ::view-transition-group(project-picture) {
+    z-index: 1;
+    animation-duration: 500ms;
+    animation-timing-function: cubic-bezier(0.22, 0.74, 0.19, 1);
+  }
+
+  /* Las dos sombras se relevan con la misma curva sin oscurecer el borde. */
+  ::view-transition-image-pair(project-picture) { isolation: isolate; }
+  ::view-transition-old(project-picture),
+  ::view-transition-new(project-picture) {
+    height: 100%;
+    mix-blend-mode: plus-lighter;
+    animation: project-in 155ms ease-in-out 280ms both;
+  }
+
+  ::view-transition-old(project-picture) { animation-name: project-out; }
+  ::view-transition-new(project-picture):only-child { animation: project-in 300ms ease 90ms backwards; }
+  ::view-transition-old(project-picture):only-child { animation: project-out 155ms ease forwards; }
+  ::view-transition-old(root) { animation: project-out 155ms ease forwards; }
+  ::view-transition-new(root) { animation: project-in 285ms ease 95ms backwards; }
+}
+
+@keyframes project-in { from { opacity: 0; } }
+@keyframes project-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-project-header] { view-transition-name: project-header; }
+  ::view-transition-group(project-header) { z-index: 2; animation: none; }
+  ::view-transition-old(project-header) { animation: project-out 155ms ease forwards; }
+  html:active-view-transition-type(project-change)::view-transition-old(project-header) { display: none; }
+  ::view-transition-new(project-header) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(project-header):only-child { animation: project-in 285ms ease 95ms backwards; }
+
+  /* El navegador invierte el trayecto. La elevación y la frenada se
+     mantienen en ambos sentidos para que la captura se asiente al final. */
+  html:active-view-transition-type(project-open, project-return)::view-transition-group(project-picture) {
+    z-index: 3;
+    animation-duration: 700ms;
+    animation-timing-function: cubic-bezier(0.32, 0.04, 0.15, 1);
+  }
+
+  html:active-view-transition-type(project-open, project-return)::view-transition-image-pair(project-picture) {
+    animation: project-lift 700ms both;
+  }
+
+  /* Al abrir, los textos se separan solo en esta entrada, nunca entre artículos. */
+  html:active-view-transition-type(project-open) [data-project-mast] h1 { view-transition-name: project-title; }
+  html:active-view-transition-type(project-open) [data-project-mast] p { view-transition-name: project-kind; }
+
+  html:active-view-transition-type(project-open)::view-transition-old(root) {
+    animation: project-wall-out 225ms ease-in-out both;
+  }
+
+  html:active-view-transition-type(project-open)::view-transition-new(project-header) {
+    animation: project-header-in 390ms var(--ease-out) 155ms both;
+  }
+
+  ::view-transition-new(project-title) { animation: project-rise 455ms var(--ease-out) 185ms both; }
+  ::view-transition-new(project-kind) { animation: project-rise 390ms var(--ease-out) 250ms both; }
+
+  html:active-view-transition-type(project-open)::view-transition-new(root) {
+    animation: project-rise 390ms var(--ease-out) 310ms both;
+  }
+
+  /* En horizontal la captura puede empezar por encima de la cabecera. */
+  @media (height < 40rem) {
+    html:active-view-transition-type(project-open)::view-transition-new(project-header) { animation-delay: 260ms; }
+    ::view-transition-new(project-title) { animation-duration: 340ms; animation-delay: 360ms; }
+    ::view-transition-new(project-kind) { animation-duration: 280ms; animation-delay: 420ms; }
+  }
+
+  /* Al regresar, el muro recupera profundidad detrás de la captura. */
+  html:active-view-transition-type(project-return) {
+    #projects-title { view-transition-name: wall-title; }
+    [data-note][data-active] { view-transition-name: wall-caption; }
+    [data-turn="-1"] { view-transition-name: wall-prev; }
+    [data-turn="1"] { view-transition-name: wall-next; }
+    [data-project-rail] { view-transition-name: wall-rail; }
+  }
+
+  html:active-view-transition-type(project-return)::view-transition-old(project-header),
+  html:active-view-transition-type(project-return)::view-transition-old(root) {
+    animation: project-header-in 210ms ease-in-out reverse both;
+  }
+
+  html:active-view-transition-type(project-return)::view-transition-new(root) {
+    animation: project-wall-out 510ms ease-in 160ms reverse both;
+  }
+
+  /* Desde el pie no hay una captura visible que trasladar. */
+  html:active-view-transition-type(project-return)::view-transition-new(project-picture):only-child {
+    animation: project-rise 435ms var(--ease-out) 155ms both;
+  }
+
+  ::view-transition-new(wall-title) { animation: project-header-in 415ms var(--ease-out) 225ms both; }
+  ::view-transition-new(wall-caption) { animation: project-rise 370ms var(--ease-out) 315ms both; }
+  ::view-transition-new(wall-prev),
+  ::view-transition-new(wall-next),
+  ::view-transition-new(wall-rail) { animation: project-rise 325ms var(--ease-out) 375ms both; }
+
+  /* En vertical la foto desciende y debe despejar primero el título. */
+  @media (width < 60rem) and (orientation: portrait) {
+    ::view-transition-new(wall-title) { animation-delay: 410ms; animation-duration: 290ms; }
+  }
+
+  /* El sentido depende del enlace de origen, incluso al cerrar el ciclo. */
+  html:active-view-transition-type(project-change) {
+    --project-direction: 1;
+    --project-angle: 105deg;
+  }
+  html:active-view-transition-type(project-previous) {
+    --project-direction: -1;
+    --project-angle: 255deg;
+  }
+
+  html:active-view-transition-type(project-change)::view-transition-group(project-picture) {
+    animation-duration: 660ms;
+  }
+
+  html:active-view-transition-type(project-change)::view-transition-image-pair(project-picture) {
+    overflow: clip;
+    border-radius: clamp(0.75rem, 1.05vw, 1.375rem);
+    background: radial-gradient(circle, var(--color-plum-300) 1px, transparent 1.6px) center / 0.5rem 0.5rem;
+    box-shadow: 0 0 0 1px rgb(82 37 102 / 0.1), 0 1.6rem 3rem -1.65rem rgb(52 25 64 / 0.32);
+  }
+
+  html:active-view-transition-type(project-change)::view-transition-old(project-picture) {
+    mix-blend-mode: normal;
+    mask-image: linear-gradient(var(--project-angle), transparent calc(var(--project-front) - 40%), #000 var(--project-front));
+    animation: project-leave 425ms cubic-bezier(0.3, 0, 0.35, 1) both;
+  }
+
+  html:active-view-transition-type(project-change)::view-transition-new(project-picture) {
+    mix-blend-mode: normal;
+    mask-image:
+      linear-gradient(var(--project-angle), #000 calc(var(--project-front) - 60%), transparent calc(var(--project-front) - 32%)),
+      radial-gradient(circle, #000 34%, transparent 42%),
+      linear-gradient(var(--project-angle), #000 calc(var(--project-front) - 42%), transparent var(--project-front));
+    mask-size: 100% 100%, 0.5rem 0.5rem, 100% 100%;
+    mask-position: center;
+    mask-composite: add, intersect;
+    animation: project-reveal 715ms cubic-bezier(0.24, 0.12, 0.2, 1) both;
+  }
+
+  html:active-view-transition-type(project-change)::view-transition-old(root) {
+    animation: project-copy-out 180ms ease both;
+  }
+
+  html:active-view-transition-type(project-change)::view-transition-new(root) {
+    animation: project-copy-in 380ms var(--ease-out) 125ms both;
+  }
+
+  html:active-view-transition-type(project-wait)::view-transition-group(*),
+  html:active-view-transition-type(project-wait)::view-transition-old(*),
+  html:active-view-transition-type(project-wait)::view-transition-new(*) {
+    /* Prevalece sobre el atajo animation de cada capa con nombre. */
+    animation-play-state: paused !important;
+  }
+}
+
+@keyframes project-lift {
+  0% { transform: scale(1); animation-timing-function: ease-in-out; }
+  34% { transform: scale(1.035); animation-timing-function: cubic-bezier(0.28, 0.65, 0.28, 1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes project-wall-out {
+  to { opacity: 0; transform: scale(0.975); }
+}
+
+@keyframes project-header-in {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes project-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+@keyframes project-reveal {
+  from { --project-front: 0%; transform: translateX(calc(var(--project-direction) * 2%)) scale(1.05); }
+  to { --project-front: 162%; transform: none; }
+}
+
+@keyframes project-leave {
+  from { --project-front: 0%; }
+  to { --project-front: 142%; opacity: 0; transform: translateX(calc(var(--project-direction) * -2%)) scale(1.05); }
+}
+
+@keyframes project-copy-in {
+  from { opacity: 0; transform: translateX(calc(var(--project-direction) * 24px)); }
+}
+
+@keyframes project-copy-out {
+  to { opacity: 0; transform: translateX(calc(var(--project-direction) * -12px)); }
+}

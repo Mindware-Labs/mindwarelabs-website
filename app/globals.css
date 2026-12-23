@@ -1,4 +1,5 @@
 @import "tailwindcss" source(none);
+@import "../components/home/projects/transitions.css";
 @source "./**/*.tsx";
 @source "../components/**/*.tsx";
 

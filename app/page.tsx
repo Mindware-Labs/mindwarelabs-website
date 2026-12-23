@@ -5,15 +5,17 @@ import { SiteHeader } from "@/components/home/SiteHeader";
 import { requestLang } from "@/lib/request-lang";
 import { messages } from "@/lib/translations";
 
-export default async function Home() {
-  const { nav, hero, projects } = messages[await requestLang()];
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const lang = await requestLang();
+  const { nav, hero } = messages[lang];
+  const { project } = await searchParams;
 
   return (
     <>
       <SiteHeader nav={nav} />
       <main>
         <HomeHero hero={hero} />
-        <ProjectsSection projects={projects} />
+        <ProjectsSection lang={lang} selected={typeof project === "string" ? project : undefined} />
       </main>
       <Opening />
     </>

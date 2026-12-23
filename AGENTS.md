@@ -17,7 +17,7 @@ La propuesta contiene una única página en `app/page.tsx`. [DESIGN.md](DESIGN.m
 1. Mantener un único `h1`, el fondo de estudio claro, el logo original y una acción sólida en amatista. El menú usa opciones provisionales. El botón de contacto tiene respuesta visual y todavía carece de destino.
 2. Resolver el idioma en el servidor. Mantener los textos en `lib/translations.ts` y `lib/projects.ts` y revisar `/?lang=es` y `/?lang=en` con igual prioridad. Usar solo datos verificados.
 3. Usar Geist en la interfaz y Newsreader Italic en la segunda frase de los títulos. Reservar Space Mono para datos y código. Centralizar los colores y medidas comunes en `app/globals.css`. Documentar los cambios de diseño en `DESIGN.md`.
-4. Componer la página con componentes de servidor. Limitar el código de cliente a navegación, botón, cerebro y galería de proyectos. Mantener la carga diferida de Three.js y la alternativa estática. Reutilizar `components/ui/button.tsx` para los controles principales y Lucide para el menú.
+4. Componer la página con componentes de servidor. Limitar el código de cliente a navegación, botón, cerebro y muro de proyectos. Mantener la carga diferida de Three.js y la alternativa estática. Reutilizar `components/ui/button.tsx` para los controles principales y Lucide para el menú.
 5. Conservar contraste WCAG AA, foco visible, controles de al menos 44 × 44 px y compatibilidad con movimiento reducido. Probar teclado, ratón, móvil vertical y horizontal. No introducir degradados de texto, etiquetas decorativas ni cifras sin verificar.
 6. Ejecutar `npm run lint`, `npm run build` y las pruebas de `DESIGN.md` antes de entregar. Si cambia el modelo, su pose o los shaders, revisar el póster y las máscaras contra la escena.
 

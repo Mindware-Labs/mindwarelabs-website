@@ -1,89 +1,66 @@
-import type { ProjectsMessages } from "@/lib/projects";
+import type { CSSProperties } from "react";
+import { Button } from "@/components/ui/button";
+import type { Lang } from "@/lib/detect-lang";
+import { projectHref, projectRoutes, projectsMessages } from "@/lib/projects";
 import { newsreader } from "../newsreader";
-import { Gallery } from "./Gallery";
-import { Showcase } from "./Showcase";
-import { shots } from "./shots";
+import { Note } from "./Note";
+import { Panel } from "./Panel";
+import { projectShots } from "./shots";
+import { TurnArrow } from "./TurnArrow";
+import { Wall } from "./Wall";
 import styles from "./projects.module.css";
 
-/* Las imágenes se componen en el servidor. El cliente recibe el resultado y
-   solo decide cuál se abre. */
-export function ProjectsSection({ projects }: { projects: ProjectsMessages }) {
-  const { title, titleRest, items, ...labels } = projects;
+/* Un muro curvo de pantallas, un proyecto a la vez. Ocupa una sola pantalla y
+   no retiene el desplazamiento. Todo el contenido
+   se compone en el servidor. */
+export function ProjectsSection({ lang, selected }: { lang: Lang; selected?: string }) {
+  const { title, titleRest, browse, items, ...labels } = projectsMessages[lang];
+  const wall = projectRoutes.map(({ key, url, slug }) => ({
+    project: items[key], web: projectShots[key].web, url, href: projectHref(slug, lang),
+  }));
+  const match = projectRoutes.findIndex(({ slug }) => slug === selected);
+  const initial = Math.max(0, match);
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className={`${styles.section} ${newsreader.variable}`}>
-      <Gallery
-        labels={labels}
-        projects={[
-          {
-            id: "center-quest",
-            ...items.centerQuest,
-            url: "https://www.cquest.do/",
-            picture: (
-              <Showcase
-                ground="plum"
-                dark
-                address="cquest.do"
-                web={shots.centerQuestWeb}
-              />
-            ),
-          },
-          {
-            id: "manos-que-ayudan",
-            ...items.manosQueAyudan,
-            url: "https://fundacionmanosqueayudan.org/",
-            picture: (
-              <Showcase
-                ground="mist"
-                address="fundacionmanosqueayudan.org"
-                web={shots.manosWeb}
-                phone={shots.manosPhone}
-              />
-            ),
-          },
-          {
-            id: "fdi",
-            ...items.fdi,
-            url: "https://www.fdi.com.do/",
-            picture: (
-              <Showcase
-                ground="mist"
-                address="fdi.com.do"
-                web={shots.fdiWeb}
-                phone={shots.fdiPhone}
-              />
-            ),
-          },
-          {
-            id: "operations",
-            ...items.operations,
-            picture: <Showcase ground="deep" web={shots.operationsWeb} />,
-          },
-          {
-            id: "requests",
-            ...items.requests,
-            picture: (
-              <Showcase
-                ground="plum"
-                web={shots.requestsWeb}
-                phone={shots.requestsPhone}
-              />
-            ),
-          },
-        ]}
-      >
-        <svg className={styles.wave} aria-hidden="true" viewBox="0 0 760 180" fill="none">
-          {Array.from({ length: 30 }, (_, i) => (
-            <path
-              key={i}
-              d={`M0 110 C220 ${-70 + i * 8} ${275 + i * 5} ${300 - i * 10} 536 ${95 - i * 2} S710 ${80 + i * 4} 760 80`}
-              strokeDasharray={`0.1 ${(4 + i * 0.035).toFixed(2)}`}
-              strokeWidth={(1.8 - i * 0.04).toFixed(2)}
-            />
-          ))}
-        </svg>
-        <h2 id="projects-title" className={styles.heading}>{title} <em>{titleRest}</em></h2>
-      </Gallery>
+    <section
+      id="projects"
+      aria-labelledby="projects-title"
+      className={`${styles.section} ${newsreader.variable}`}
+    >
+      <Wall initial={initial} returning={match >= 0}>
+        <div className={styles.stage}>
+          <h2 id="projects-title" className={styles.heading}>{title} <em>{titleRest}</em></h2>
+          <div className={styles.wall} data-wall="">
+            <div className={styles.ring}>
+              {wall.map(({ project, web }, index) => (
+                <Panel key={project.title} index={index} initial={initial} eager={match === index} count={wall.length} alt={project.alt} web={web} />
+              ))}
+            </div>
+          </div>
+          <ul role="list" className={styles.notes}>
+            {wall.map(({ project, url, href }, index) => (
+              <Note key={project.title} index={index} active={index === initial} href={href} project={project} url={url} labels={labels} />
+            ))}
+          </ul>
+          <div role="group" aria-label={browse} className={styles.controls}>
+            <TurnArrow className={styles.arrow} turn={-1} label={labels.previous} />
+            <div className={styles.rail} data-project-rail="" style={{ "--stops": wall.length } as CSSProperties}>
+              {wall.map(({ project }, index) => (
+                <Button
+                  key={project.title}
+                  aria-label={project.title}
+                  aria-pressed={index === initial}
+                  data-stop={index}
+                  data-active={index === initial ? "" : undefined}
+                />
+              ))}
+              <span className={styles.marker} aria-hidden="true" />
+            </div>
+            <TurnArrow className={styles.arrow} turn={1} label={labels.next} />
+          </div>
+          <p aria-live="polite" className="sr-only" data-status="" />
+        </div>
+      </Wall>
     </section>
   );
 }

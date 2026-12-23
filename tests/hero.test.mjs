@@ -36,7 +36,7 @@ test("la sección de proyectos llega completa desde el servidor en cada idioma",
     const html = await (await fetch(new URL(`/?lang=${lang}`, base))).text();
     const section = html.match(/<section id="projects".*?<\/section>/s)?.[0] ?? "";
     assert.ok(section.match(/<h2\b.*?<\/h2>/s)?.[0].includes(heading));
-    const titles = [...section.matchAll(/<h3><button[^>]*>(.*?)<\/button>/g)].map(([, title]) => title);
+    const titles = [...section.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, title]) => title);
     assert.equal(titles.length, 5);
     assert.equal(titles[0], first);
     assert.equal(titles[4], last);
@@ -48,6 +48,19 @@ test("la sección de proyectos llega completa desde el servidor en cada idioma",
       assert.equal((await fetch(new URL(image, base))).headers.get("content-type"), "image/avif");
     }
     assert.equal(section.match(/role="img" aria-label="[^"]+"/g)?.length, 5);
+    // Los detalles tienen dirección propia y son accesibles sin JavaScript.
+    assert.equal(section.match(/<li [^>]*data-note=/g)?.length, 5);
+    assert.equal(section.match(/<a [^>]*target="_blank"[^>]*rel="noopener"/g)?.length, 3);
+    assert.doesNotMatch(section, /<dialog|aria-haspopup="dialog"/);
+    assert.equal(section.match(/<a [^>]*data-open="\d"/g)?.length, 5);
+    // Ambas direcciones están disponibles desde Center Quest.
+    for (const step of [-1, 1]) {
+      const arrow = section.match(new RegExp(`<button [^>]*data-turn="${step}"[^>]*>`))?.[0];
+      assert.ok(arrow);
+      assert.doesNotMatch(arrow, /\bdisabled\b/);
+    }
+    // El primer proyecto parte delante, también en la lista de paradas.
+    assert.equal(section.match(/aria-pressed="true"/g)?.length, 1);
   }
 });
 
@@ -99,6 +112,8 @@ test("pósteres, máscara de entrada y geometría del cerebro", async () => {
     assert.equal(poster.status, 200, path);
     assert.equal(poster.headers.get("content-type"), "image/avif");
   }
+  // Con puntero fino, el póster espera: la primera opción es una imagen vacía.
+  assert.match(html, /<picture><source data-standby="" media="\(hover: hover\)[^"]*" srcSet="data:image\/gif/i);
   const mask = await fetch(new URL("/media/hero/brain-depth.webp", base));
   assert.equal(mask.status, 200);
   assert.equal(mask.headers.get("content-type"), "image/webp");

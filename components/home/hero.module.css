@@ -46,8 +46,9 @@
   background-image: var(--grain);
   background-size: 240px;
   mask-image: linear-gradient(to top, transparent, black 20%);
+  /* Sin modo de mezcla: sobre una base casi blanca se ve igual, y no obliga a
+     recomponer la pantalla con cada fotograma del cerebro. */
   opacity: 0.032;
-  mix-blend-mode: multiply;
 }
 
 /* ── Cabecera ──────────────────────────────────────────────────────────── */
