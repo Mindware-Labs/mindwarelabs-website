@@ -1,0 +1,54 @@
+.footer {
+  width: var(--column);
+  margin: var(--space) auto 3rem;
+  font-weight: 520;
+  letter-spacing: -0.018em;
+}
+
+.footer nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1.5rem;
+  padding-top: 2.5rem;
+  border-top: var(--rule);
+}
+
+/* Como en el muro, cada flecha queda a su lado y el texto en el eje. */
+.footer nav a {
+  --disc: clamp(2.75rem, 4vw, 3.25rem);
+  display: grid;
+  grid-template-columns: var(--disc) minmax(0, 1fr) var(--disc);
+  align-items: center;
+  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+  font-size: clamp(1.25rem, 2.5vw, 2rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.footer nav a > :last-child { grid-area: 1 / 2; }
+.footer nav a + a { border-left: var(--rule); }
+.footer nav a + a > :first-child { grid-area: 1 / 3; }
+
+.footer nav small {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer nav a:hover { color: var(--secondary); }
+}
+
+@media (width < 40rem) {
+  .footer nav { grid-template-columns: 1fr; padding: 0; }
+  .footer nav a { padding-block: 1.5rem; }
+  .footer nav a + a { border-left: 0; border-top: var(--rule); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer nav a { transition: color 180ms ease; }
+}

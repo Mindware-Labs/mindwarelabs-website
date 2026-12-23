@@ -1,0 +1,25 @@
+/* El regreso, el logo y las flechas, en dos columnas iguales alrededor del
+   centro. */
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: var(--column);
+  min-height: clamp(4.5rem, 9svh, 6.5rem);
+  margin-inline: auto;
+  border-bottom: var(--rule);
+  font-weight: 520;
+  letter-spacing: -0.018em;
+}
+
+.header > a { display: flex; align-items: center; min-height: 2.75rem; }
+.header nav { display: flex; justify-self: end; gap: clamp(0.625rem, 1vw, 1rem); }
+.logo { width: clamp(6.75rem, 12vw, 9.375rem); height: auto; }
+.arrow { width: clamp(2.75rem, 5.5svh, 3rem); aspect-ratio: 1; }
+
+@media (width < 40rem) {
+  .header { width: calc(100% - 1.5rem); font-size: 0.875rem; }
+  .header [data-return] { gap: 0.25rem; }
+  .header nav { gap: clamp(0rem, 10vw - 2rem, 0.625rem); }
+  .arrow { --disc: calc(100% - 0.25rem); width: 2.75rem; }
+}

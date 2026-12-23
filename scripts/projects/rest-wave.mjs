@@ -14,7 +14,7 @@ import sharp from "sharp";
 const file = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
 /* Panel de referencia. La imagen sobresale por el lado interior para poder
-   deslizarse: es el -12% de `.rest::before` en projects.module.css. */
+   deslizarse: es el -12% de `.rest::before` en wall/rest.module.css. */
 const WIDTH = 906;
 const HEIGHT = WIDTH * 0.625;
 const LEAD = WIDTH * 0.12;

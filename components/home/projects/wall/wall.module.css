@@ -1,0 +1,132 @@
+/* Un muro curvo que muestra un proyecto a la vez, en cualquier pantalla. La
+   página se desplaza con normalidad: nada queda fijo. Sin JavaScript, los
+   mismos paneles van uno debajo de otro.
+
+   Aquí están la sección, el escenario y el giro. Cada pieza tiene su hoja y
+   recibe la posición por herencia: `--at`, `--slot` y `--turn`. */
+
+.section {
+  --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
+  --frame: min(100% - 2 * var(--spacing-gutter), 1216 * var(--hu-w));
+  color: var(--color-ink-800);
+}
+
+.stage {
+  display: grid;
+  width: var(--frame);
+  margin-inline: auto;
+  padding-block: 4rem 6rem;
+}
+
+.heading {
+  margin: 0 0 2.25rem;
+  font-size: clamp(2.125rem, 0.9rem + 5.2vw, 3.5rem);
+  font-weight: 540;
+  line-height: 1.06;
+  letter-spacing: -0.048em;
+  text-align: center;
+}
+
+.heading em {
+  font: italic 430 0.87em/1.01 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -0.027em;
+  color: var(--color-ink-700);
+}
+
+/* Cada texto queda bajo su panel sin duplicar el marcado. */
+.wall, .ring { display: contents; }
+.controls { display: none; }
+
+@media (scripting: enabled) {
+  .section {
+    --step: 41deg;
+    --cap: 88vw;
+    --stop: 2.75rem;
+    /* El ancho cede para que todo quepa en una pantalla, con un mínimo legible. */
+    --w: min(var(--cap), max(26rem, (100svh - max(20rem, 13rem + 15svh)) * 1.6));
+    --gap: calc(var(--w) * 0.04);
+    --depth: calc((var(--w) + var(--gap)) / 2 / tan(var(--step) / 2));
+  }
+
+  /* `--at` es el proyecto que está delante. `--lean` inclina el muro sin
+     cambiar de proyecto. */
+  .track { --at: 0; --lean: 0; }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    grid-template-columns: var(--frame);
+    grid-template-rows: auto minmax(calc(var(--w) * 0.625 + 2.5rem), 1fr) auto auto;
+    justify-content: center;
+    padding-block: 3rem 3.5rem;
+    overflow: clip;
+  }
+
+  .heading { margin: 0; }
+
+  .wall {
+    display: grid;
+    place-items: center;
+    grid-area: 2 / 1;
+    width: 100vw;
+    justify-self: center;
+    perspective: calc(var(--w) * 1.9);
+    /* Solo reciben el puntero los paneles, no el plano del eje. */
+    pointer-events: none;
+  }
+
+  /* Un solo elemento se mueve. El eje queda detrás: el proyecto actual es
+     el punto más cercano y los demás se alejan hacia los lados. */
+  .ring {
+    display: grid;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(-1 * var(--depth))) rotateY(calc((var(--lean) - var(--at)) * var(--step)));
+  }
+
+  /* Las flechas acompañan a los puntos. Con sitio, pasan a los lados del panel. */
+  .controls { display: contents; }
+
+  .arrow {
+    --side: calc(var(--stop) * 3 + 0.125rem);
+    grid-area: 4 / 1;
+    place-self: center;
+    z-index: 1;
+    width: var(--stop);
+    height: var(--stop);
+    margin-top: 0.75rem;
+    translate: calc(var(--direction) * var(--side));
+  }
+
+  @media (width >= 60rem) {
+    .section { --cap: 64vw; --gap: calc(var(--w) * 0.07); }
+
+    .arrow {
+      --stop: 3.25rem;
+      --side: calc(var(--w) / 2 + var(--gap) + 1.625rem);
+      grid-area: 2 / 1;
+      margin: 0;
+    }
+  }
+
+  @media (width >= 60rem) and (height >= 40rem) {
+    .stage {
+      min-height: 100svh;
+      grid-template-rows: auto minmax(calc(var(--w) * 0.625 + 1.5rem), 1fr) auto auto;
+      padding-block: clamp(1.25rem, 3.6svh, 3rem) clamp(0.5rem, 1.6svh, 1.25rem);
+    }
+
+    .heading { font-size: clamp(2rem, min(3.4vw, 5.6svh), 4rem); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Todo lo que depende del giro comparte reloj. La primera llegada es más
+       lenta y el arrastre sigue a la mano. */
+    .track { --turn: 720ms; --turn-ease: cubic-bezier(0.26, 0.72, 0.18, 1); }
+    .track:where([data-seen]:not([data-touched])) { --turn: 1200ms; }
+    .track[data-dragging] { --turn: 0ms; }
+    .ring { transition: transform var(--turn) var(--turn-ease); }
+
+    /* Antes de llegar, el muro espera algo girado. */
+    .track:not([data-seen]) { --lean: 0.35; }
+  }
+}

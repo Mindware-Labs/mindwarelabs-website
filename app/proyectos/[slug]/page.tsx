@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Details } from "@/components/home/projects/Details";
+import { Article } from "@/components/home/projects/article/Article";
 import { projectShots } from "@/components/home/projects/shots";
+import { socialLocale } from "@/lib/metadata";
 import { projectRoutes, projectsMessages } from "@/lib/projects";
 import { requestLang } from "@/lib/request-lang";
-import { SITE_URL, SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SOCIAL_URL } from "@/lib/site";
 
 type Props = PageProps<"/proyectos/[slug]">;
 
@@ -22,14 +23,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { title, summary: description, alt } = projectsMessages[lang].items[key];
   const url = `/proyectos/${slug}`;
   const { src, width, height } = projectShots[key].web.webp;
-  const images = [{ url: new URL(src, SITE_URL), width, height, alt }];
+  const images = [{ url: new URL(src, SOCIAL_URL), width, height, alt }];
   return {
-    title, description, alternates: { canonical: url },
-    openGraph: { type: "article", url, siteName: SITE_NAME, title, description, images, locale: lang === "es" ? "es_419" : "en_US" },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "article", url, siteName: SITE_NAME, title, description, ...socialLocale(lang), images },
     twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
 export default async function ProjectPage(props: Props) {
-  return <Details {...await getProject(props)} />;
+  return <Article {...await getProject(props)} />;
 }

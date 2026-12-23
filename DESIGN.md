@@ -40,7 +40,7 @@ La portada presenta el estudio de ingeniería de software a responsables de nego
 
 **Alcance de la entrega.** La portada vive en `/` y cada proyecto tiene un artículo en `/proyectos/[slug]`. La cabecera, el hero, el cerebro y los proyectos funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. El menú principal y el botón de contacto siguen sin destinos definitivos. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
 
-**Proyectos.** El muro muestra cinco trabajos en producción: tres sitios públicos (Center Quest, Fundación Manos que Ayudan y FDI), que enlazan a su dirección, y dos sistemas internos. Los sistemas se presentan por su función. No se nombra a la empresa en textos, capturas, nombres de archivo ni documentación. Se ve su interfaz real con datos ficticios, y el texto del proyecto lo indica. Las tres maquetas originales, Recorrido, Persianas y Galería, siguen en `/prototypes/proyectos` (`?v=1`, `?v=2` y `?v=3`), solo en español. Esa ruta no se indexa y devuelve 404 en la producción de Vercel. Al cerrar la elección, borrar `app/prototypes`.
+**Proyectos.** El muro muestra cinco trabajos en producción: tres sitios públicos (Center Quest, Fundación Manos que Ayudan y FDI), que enlazan a su dirección, y dos sistemas internos. Los sistemas se presentan por su función. No se nombra a la empresa en textos, capturas, nombres de archivo ni documentación. Se ve su interfaz real con datos ficticios, y el texto del proyecto lo indica.
 
 ## Ejecución y revisión
 
@@ -57,9 +57,11 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
+Algunas extensiones del navegador marcan el HTML antes de que React lo revise, y Next lo muestra como un error de hidratación. `instrumentation-client.ts` retira esas marcas (`bis_*`, `__processed_*` y su script) solo en desarrollo. Como también escriben en `<body>`, el layout le añade `suppressHydrationWarning`, que solo calla los atributos de esa etiqueta. Una diferencia real entre servidor y cliente en el resto de la página sigue avisando.
+
 - [Español](http://localhost:3000/?lang=es) y [English](http://localhost:3000/?lang=en) son variantes de la misma portada. El parámetro válido tiene prioridad solo en esa petición. Si falta o es inválido, se usa la preferencia compatible del navegador según `Accept-Language`. El idioma de reserva es inglés.
 - El servidor entrega el idioma, el titular, la descripción y el marcado estructurado desde el HTML inicial. La cabecera interna de idioma se limpia en `proxy.ts`. Al colocar un CDN delante, conservar la distinción entre idiomas y evitar una única respuesta HTML compartida para todas las visitas.
-- La URL canónica y el correo de la organización están en `lib/site.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa enumera la raíz y los cinco artículos. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
+- La URL canónica y el correo de la organización están en `lib/site.ts`. Los metadatos comunes salen de `lib/metadata.ts` y el marcado estructurado, de `lib/structured-data.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa enumera la raíz y los cinco artículos. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
 - La configuración conserva la indexación del dominio de la marca. Para una revisión privada, usar un entorno de acceso restringido. El paquete no contiene credenciales, directorios de herramientas locales ni artefactos de compilación.
 
 ### Iconos y enlaces compartidos
@@ -77,7 +79,7 @@ En la pestaña se usa el símbolo blanco del cerebro sobre morado. Se toma del l
 
 La tarjeta usa el póster del cerebro sobre la luz blanca y lavanda del hero. Dos ondas de partículas se abren hacia los bordes. El cerebro y el logo original quedan dentro del cuadrado central de 630 × 630 px para conservar la marca en miniaturas. El título, la descripción y el texto alternativo se traducen en `lib/translations.ts`. La misma imagen sirve para ambos idiomas.
 
-`app/layout.tsx` enlaza directamente al JPEG. La portada no lo descarga para mostrar el hero. En producción se usa `SITE_URL` de `lib/site.ts`. Las vistas previas de Vercel usan `VERCEL_URL` si está disponible. Para comprobar una vista previa pública, verificar que tanto el HTML como la URL de `og:image` estén disponibles sin iniciar sesión.
+`lib/metadata.ts` enlaza directamente al JPEG. La portada no lo descarga para mostrar el hero. La tarjeta y las imágenes de los artículos parten de `SOCIAL_URL`, en `lib/site.ts`: el dominio de la marca en producción y `VERCEL_URL` en las vistas previas de Vercel, si está disponible. Cada página declara su idioma y el otro en el que existe. Para comprobar una vista previa pública, verificar que tanto el HTML como la URL de `og:image` estén disponibles sin iniciar sesión.
 
 ## Dirección visual
 
@@ -103,7 +105,7 @@ Los valores se declaran en [app/globals.css](app/globals.css). La clase `.home-h
 | Lavanda | `#EADFF0` | Bordes y halo detrás del cerebro |
 | Niebla | `#F8EDFB` | Fondo de selección y menú móvil |
 
-El texto conserva colores sólidos. La iluminación usa tres haces diagonales de 58°, 49° y 41°. El primero permanece fijo. Los otros dos se desplazan en ciclos alternos de 22 y 18 segundos. El reflejo de orquídea respira en 26 segundos. Un grano al 3,2 % suaviza las bandas de los degradados. La zona de lectura conserva una base blanca. La luz se disuelve en el último cuarto del hero para dar paso a los proyectos sin un corte.
+El texto conserva colores sólidos. La iluminación usa tres haces diagonales de 58°, 49° y 41°. El primero permanece fijo. Los otros dos se desplazan en ciclos alternos de 22 y 18 segundos. El reflejo de orquídea respira en 26 segundos. Un grano al 3,2 % suaviza las bandas de los degradados. Los dos tintes de la luz, `--light-warm` y `--light-cool`, están en `app/globals.css` y los comparten el hero y los artículos. La zona de lectura conserva una base blanca. La luz se disuelve en el último cuarto del hero para dar paso a los proyectos sin un corte.
 
 ### Tipografía
 
@@ -202,14 +204,14 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 - **Revelado en grano.** La primera vez que se ve el muro, la captura se forma sobre la pantalla en reposo en 1200 ms. En cada giro, los puntos revelan la nueva captura desde el borde que se acerca al centro en 800 ms. La anterior se disuelve en 360 ms y deja ver su pantalla en reposo.
 - **Acciones.** «Ver detalles» y «Visitar el sitio» comparten material y tinta con las flechas. En reposo, la primera reúne el lavanda junto al círculo del botón del hero, con un marco de cuatro esquinas alrededor de un nodo. La segunda es blanca y lleva la flecha del muro en diagonal. Al señalarlas o enfocarlas, la tinta sale de detrás del círculo, o del nodo de la flecha, y cubre el botón. La etiqueta se repite en blanco dentro de la tinta, así que cambia de color justo en su borde. Al salir, la tinta vuelve a su origen. No dejarlas amatista en reposo.
 - **Pulsar una acción.** La superficie se comprime y el marco se recoge sobre su nodo. Al soltar, el marco crece hasta salir del círculo mientras nace otro. En «Visitar el sitio», la flecha sale por el borde y entra la siguiente. Ambos recorridos duran 520 ms. El área de pulsación no se mueve. En los artículos, «Visitar el sitio» conserva la tinta y prescinde del recorrido, que necesita JavaScript. Con movimiento reducido solo cambia el color.
-- **Detalles.** El panel central y «Ver detalles» llevan al artículo del proyecto. Los enlaces mantienen el idioma. Los paneles laterales siguen girando el muro.
+- **Detalles.** El panel central y «Ver detalles» llevan al artículo del proyecto. Con Ctrl o ⌘, los dos lo abren en otra pestaña. Los enlaces mantienen el idioma. Los paneles laterales siguen girando el muro.
 - **Teclado y lectores.** Solo se lee y se tabula el proyecto que está delante. Al cambiar, se anuncia su nombre. Con las teclas de flecha, el foco pasa al mismo control del proyecto nuevo.
 - **Otras condiciones.** El muro es el mismo en móvil y escritorio. Con movimiento reducido cambia sin giro ni grano. Sin JavaScript los paneles van uno debajo de otro, con su propio enlace al artículo.
-- **Medidas.** El panel ocupa hasta el 64 % del ancho en escritorio y el 88 % en móvil, y cede para que todo quepa en una pantalla. Los ajustes son `--step` (ángulo), `--cap` y `--w` (ancho), en `projects.module.css`. Al añadir o quitar un proyecto no hay que tocar el giro.
+- **Medidas.** El panel ocupa hasta el 64 % del ancho en escritorio y el 88 % en móvil, y cede para que todo quepa en una pantalla. Los ajustes son `--step` (ángulo), `--cap` y `--w` (ancho), en `wall/wall.module.css`. Al añadir o quitar un proyecto no hay que tocar el giro.
 - Un sitio público ofrece «Visitar el sitio» en otra pestaña.
 - **Qué muestra cada captura.** Center Quest, la fundación y FDI enseñan la primera pantalla de su portada. La de la fundación no lleva personas. El sistema de llamadas tiene abiertos los grupos Campaigns y Yards del menú, y el de solicitudes, el de Correo.
 - **Nitidez.** Cada captura de escritorio existe en seis anchos, de 960 a 3840 px. `webSizes`, en `shots.ts`, pide un archivo más ancho que el panel, y el muro y el artículo lo comparten para descargarlo una sola vez. El script añade un enfoque leve que compensa el suavizado del navegador al reducir la imagen.
-- Para cambiar una captura, guardar `<proyecto>-web.png` a 3840 × 2400 (una ventana de 1440 × 900 o de 1280 × 800 a la densidad que dé ese ancho) o `<proyecto>-phone.png` (390 × 844 a densidad 2) y ejecutar `node scripts/projects/assets.mjs carpeta`. Basta con incluir las que cambian. Genera los AVIF de cada tamaño y un WebP en `public/media/projects`, que sirve de reserva y de imagen social del artículo. Partir siempre del PNG: un AVIF obtenido de otro AVIF se ve borroso. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects.ts`.
+- Para cambiar una captura, guardar `<proyecto>-web.png` a 3840 × 2400 (una ventana de 1440 × 900 o de 1280 × 800 a la densidad que dé ese ancho) o `<proyecto>-phone.png` (390 × 844 a densidad 2) y ejecutar `node scripts/projects/assets.mjs carpeta`. Basta con incluir las que cambian. Genera los AVIF de cada tamaño y un WebP en `public/media/projects`, que sirve de reserva y de imagen social del artículo. Partir siempre del PNG: un AVIF obtenido de otro AVIF se ve borroso. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects/es.ts` y `en.ts`.
 - Para cambiar la onda de las pantallas en reposo, editar `scripts/projects/rest-wave.mjs` y ejecutar `node scripts/projects/rest-wave.mjs`. Genera `rest-wave.avif`, de 1600 × 893 px y 34 321 bytes, con el color de Ciruela 450 declarado en `app/globals.css`. Sirve para los dos lados y solo se descarga desde 60 rem de ancho. En pantallas menores quedan el cristal y sus reflejos.
 - Para revisar la interacción, probar en ambos idiomas que se puede bajar sin detenerse, el enlace directo a `#projects`, las flechas, las acciones, los puntos, el arrastre con ratón y dedo, el cursor y la pulsación sobre un panel lateral, el teclado y la vista de detalles.
 
@@ -217,36 +219,40 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 
 - **Portada continua.** Cada artículo tiene dirección, título, descripción e imagen social propios. La cabecera distribuye el regreso al muro, el logo y las flechas en dos columnas iguales alrededor del centro. La captura 8∶5 conserva ese eje. El título del proyecto usa Geist y la frase de apertura usa Newsreader Italic. La lectura se organiza en una columna centrada de hasta 39 rem.
 - **Luz de la hoja.** El fondo lleva la luz del hero, más tenue. La franja iluminada cae sobre la columna de lectura, que sigue blanca. La penumbra queda en dos esquinas: violeta frío arriba a la derecha y lavanda abajo a la izquierda. La cruzan los haces de 49° y 41°, con el mismo grano. La capa no se desplaza con la página. Los haces avanzan con la lectura y se detienen con ella. Con movimiento reducido, o si el navegador no permite ligar la animación al desplazamiento, no se mueven.
-- **Intensidad de la luz.** Son los dos porcentajes de `.luzSheet`, en `light.module.css`: 56 % en la esquina superior y 42 % en la inferior. No subirlos: lo principal del artículo es el texto. En un teléfono el texto pasa sobre las esquinas teñidas. El contraste calculado del párrafo en el punto más oscuro es de 5,2∶1.
+- **Intensidad de la luz.** Son los dos porcentajes de `.sheet`, en `article/sheet.module.css`: 56 % en la esquina superior y 42 % en la inferior. No subirlos: lo principal del artículo es el texto. En un teléfono el texto pasa sobre las esquinas teñidas. El contraste calculado del párrafo en el punto más oscuro es de 5,2∶1.
 - **Sitios.** Las rutas `/proyectos/center-quest`, `/proyectos/manos-que-ayudan` y `/proyectos/fdi` presentan una crónica por capítulos y el enlace público. Los artículos de la fundación y FDI muestran la captura móvil más abajo, con un pie propio.
 - **Sistemas.** En `/proyectos/llamadas-y-tickets` y `/proyectos/solicitudes-y-reclamos` se describe un caso de uso. Cada módulo se puede abrir con ratón, dedo o teclado y comparar con otro. Dos columnas presentan qué permite hacer y hasta dónde llega. En pantallas estrechas se apilan. Solicitudes incluye una captura móvil. Ambos artículos identifican la demostración con datos ficticios.
 - **Ver detalles.** Al abrir desde la portada, el muro retrocede y la captura viaja con su sombra durante 700 ms. Se amplía un 3,5 % durante el primer tercio del recorrido y se asienta en la portada del artículo. La luz del fondo se enciende a la vez. La cabecera, el título, la categoría y la introducción aparecen de forma escalonada. En pantallas de menos de 40 rem de alto se deja más tiempo para que la captura despeje el título.
-- **Navegación.** El salto entre muro y artículo usa enlaces de documento. El navegador puede anticipar la carga al señalar un enlace. Si se abre el artículo mientras el panel aún gira, se usa un fundido. Los navegadores sin soporte para View Transitions y las personas que reducen el movimiento acceden al documento directamente.
+- **Navegación.** Todos los enlaces del muro y de los artículos son de documento, también el logo. El navegador puede anticipar la carga al señalarlos. El logo lleva al principio de la portada, lejos del muro, y la captura se despide con un fundido. Si se abre el artículo mientras el panel aún gira, se usa un fundido. Los navegadores sin soporte para View Transitions y las personas que reducen el movimiento acceden al documento directamente.
 - **Entre artículos.** Las flechas superiores y los enlaces del pie siguen el mismo ciclo. El logo mantiene su posición y el título acompaña el sentido de la navegación. La luz del fondo sigue encendida. La imagen anterior se disuelve en 425 ms y los puntos del muro revelan la nueva en 715 ms. El navegador puede conservar el fotograma anterior hasta 450 ms mientras decodifica la captura. Con movimiento reducido, el cambio es directo.
 - **Flechas del artículo.** Son las del muro. En el pie, cada una ocupa el borde exterior de su mitad, el texto queda en el eje y al señalar el enlace se enciende su disco. «Proyectos» lleva el mismo trazo sin disco, y la fibra se estira al señalarlo. Al cambiar de artículo, la cabecera nueva llega con la flecha encendida y completa el cruce.
 - **Desplegables.** Los 22 módulos conservan los controles nativos de apertura y cierre. El espacio se abre en 420 ms y se recoge en 320 ms. El texto y el signo de apertura acompañan el movimiento. Sin soporte para animar el contenido de `details`, la lectura y el teclado siguen disponibles.
 - **Regreso.** «Proyectos» devuelve la captura al muro en 700 ms con la misma elevación y desaceleración de la entrada. El título de la sección, la ficha y los controles aparecen por etapas. En móvil vertical el título espera a que la imagen deje espacio. Si la captura está fuera de pantalla al volver desde el pie, aparece directamente en el muro con un fundido ascendente.
 - **Posición.** El parámetro `project` permite al servidor componer el muro en la posición correcta sin repetir el revelado, incluso desde un enlace externo. Antes de medir el regreso por «Proyectos», se coloca el muro en su ancla. Atrás conserva el historial y la posición de lectura del navegador. Las flechas de la cabecera y los enlaces del pie recorren los artículos en círculo.
-- **Revisión.** Probar el clic sobre la captura, Enter en «Ver detalles», el regreso desde cabecera y pie, Atrás y Adelante, los extremos del ciclo, la apertura de módulos y la lectura sin JavaScript. Confirmar en ambos idiomas que el logo, la imagen y los títulos se mantienen centrados y que no hay saltos al cargar imágenes. Comprobar que la columna de texto se lee sobre blanco y que la luz no parpadea al pasar de un artículo a otro.
+- **Revisión.** Probar el clic sobre la captura, Enter en «Ver detalles», el regreso desde cabecera y pie, la salida por el logo, Atrás y Adelante, los extremos del ciclo, la apertura de módulos y la lectura sin JavaScript. Confirmar en ambos idiomas que el logo, la imagen y los títulos se mantienen centrados y que no hay saltos al cargar imágenes. Comprobar que la columna de texto se lee sobre blanco y que la luz no parpadea al pasar de un artículo a otro.
 
 ## Organización del proyecto
 
 | Archivo o módulo | Responsabilidad |
 |---|---|
 | `app/page.tsx` | Portada y selección inicial del muro en el servidor |
-| `app/layout.tsx`, `lib/site.ts` | Tipografía general, metadatos, dominio y datos estructurados de la organización |
+| `app/layout.tsx` | Idioma del documento, tipografía general y transiciones entre páginas |
+| `lib/site.ts`, `metadata.ts`, `structured-data.ts` | Dominio y contacto, metadatos comunes y datos estructurados de la organización |
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
-| `lib/projects.ts` | Textos de los proyectos y de sus imágenes, en ambos idiomas |
-| `components/home/projects/ProjectsSection.tsx`, `Panel.tsx`, `Capture.tsx`, `Note.tsx`, `Details.tsx`, `shots.ts` | Orden, pantallas, textos, detalles y capturas de los proyectos, en servidor |
-| `app/proyectos/[slug]/page.tsx`, `components/home/projects/details.module.css` | Dirección, metadatos y composición editorial del proyecto |
-| `components/home/projects/Wall.tsx`, `rotation.ts` | Giro circular, arrastre, teclado, revelado y apertura de los detalles |
-| `components/home/projects/TurnArrow.tsx`, `turn.module.css` | Flecha del muro y de los artículos. Material, tinta y pulsación que comparte con las acciones |
-| `components/home/projects/projects.module.css`, `actions.module.css`, `transitions.css` | Paneles, pantallas en reposo, controles, acciones, revelado en grano y transiciones entre documentos |
+| `lib/projects/` | Orden y direcciones en `routes.ts`. Textos de los proyectos y de sus imágenes en `es.ts` y `en.ts`, con el mismo contrato |
+| `app/proyectos/[slug]/page.tsx` | Dirección y metadatos de cada artículo |
+| `components/home/projects/wall/` | El muro. `ProjectsSection.tsx` lo compone en el servidor con `Panel`, `Note` y `Rail`. `Wall.tsx` atiende al puntero y al teclado, `turn.ts` gira y `use-drag.ts` arrastra |
+| `components/home/projects/article/` | El artículo: cabecera, hoja, desplegables, luz y pie |
+| `components/home/projects/controls/` | Flechas y acciones. `control.module.css` reúne el material, la tinta y la pulsación que comparten |
+| `components/home/projects/transitions/` | Transiciones entre documentos: guiones, lo común, del muro al artículo y de un artículo a otro |
+| `components/home/projects/shots.ts`, `Capture.tsx`, `rotation.ts` | Capturas y cuenta circular, para el muro y los artículos |
+| `next.config.ts`, `types/avif.d.ts` | Importación de los AVIF con `?url` |
+| `instrumentation-client.ts` | Limpieza de las marcas de extensiones, solo en desarrollo |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección, foco y grano. Contiene solo lo que usan la portada y los artículos |
 | `components/home/SiteHeader.tsx`, `Navigation.tsx` | Logo en servidor, controles y estado del menú en cliente |
 | `components/home/Hero.tsx`, `HeroContent.tsx` | Estructura del hero, frase editorial y contenido del servidor |
-| `components/home/hero.module.css`, `light.module.css`, `navigation.module.css` | Retícula y texto del hero, luz de estudio del hero y de los artículos, y navegación, respectivamente |
+| `components/home/hero.module.css`, `light.module.css`, `navigation.module.css` | Retícula y texto del hero, luz de estudio y navegación, respectivamente |
 | `components/home/Opening.tsx` | Sincronización de la entrada con la primera pintura |
 | `components/ui/button.tsx`, `components/home/sinapsis/` | Botón nativo compartido, globo, reflejos, onda y estados |
 | `components/home/brain/BrainVisual.tsx` | Póster y planos de formación, en servidor |
@@ -264,6 +270,9 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 | `scripts/brain/` | Vértices originales, escultura de la corteza y recursos derivados |
 | `tests/hero.test.mjs` | Pruebas de integración HTTP sin instalar un navegador |
 | `tests/brain.test.mjs` | Pruebas de la lógica de la escena, sin servidor |
+| `tests/project-pages.test.mjs`, `projects.test.mjs` | Muro y artículos por HTTP. Cuenta circular del giro, sin servidor |
+
+En proyectos, cada pieza tiene su componente y su hoja de estilos, y ningún archivo llega a 140 líneas. Si uno crece, separarlo por tema.
 
 ## Rendimiento y validación
 
@@ -273,12 +282,16 @@ La escena usa Three.js directamente: son tres objetos que se actualizan por foto
 
 El póster, la máscara y el modelo se importan desde el código, así que Next.js los sirve con la huella de su contenido en el nombre y caché permanente. No enlazarlos por su ruta en `/media/hero`: el navegador podría mostrar un póster guardado con otro color y cambiarlo al llegar la escena. Los planos de la entrada usan Amatista, próximo al morado de los surcos.
 
+Los AVIF se importan con `?url`. Turbopack todavía no lee sus medidas y avisaba por cada uno. La regla está en `next.config.ts`: al añadir un AVIF desde el código, conservar ese sufijo.
+
 Medición local anterior a la sección de proyectos, con Chrome, compilación de producción, caché fría, español, 1440 × 900 y movimiento reducido. Los valores son la suma de `encodedBodySize` por tipo de recurso. La prueba aísla la carga inicial y excluye la escena WebGL diferida, las imágenes y las fuentes. Las cifras dependen del navegador, la compresión y el entorno.
 
 | Recurso | Antes | Entrega | Reducción |
 |---|---:|---:|---:|
 | JavaScript inicial | 168 251 B | 149 440 B | 11,2 % |
 | CSS | 19 760 B | 9257 B | 53,2 % |
+
+Con el logo como enlace de documento, los artículos prescinden de `next/link`: su JavaScript propio baja de 37 346 a 30 365 bytes, de 12 368 a 9775 comprimidos. Son tamaños de los archivos compilados para producción, sin contar los comunes a todas las páginas.
 
 Medición local de la versión del muro ligada al desplazamiento, frente a la galería anterior, con Chrome, compilación de producción, caché fría y español. Son bytes transferidos. «Inicial» incluye los 5 s posteriores a la carga, sin desplazarse.
 

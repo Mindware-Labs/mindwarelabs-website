@@ -1,0 +1,67 @@
+/* Pantalla en reposo: lo que se ve a los lados y mientras llega la captura.
+   Blanca arriba, lavanda abajo, con un filo claro por dentro. El giro le llega
+   del panel: `--right`, `--left` y `--hint`. */
+
+.rest { display: none; }
+
+@media (scripting: enabled) {
+  .rest {
+    --light:
+      linear-gradient(90deg, transparent 42%, rgb(255 255 255 / 0.5)),
+      linear-gradient(58deg, transparent 20%,
+        rgb(255 255 255 / 0.4) 34%, rgb(255 255 255 / 0.68) 49%, rgb(255 255 255 / 0.18) 49.8%,
+        rgb(255 255 255 / 0.05) 60%, rgb(255 255 255 / 0.12) 64%,
+        rgb(255 255 255 / 0.34) 70%, rgb(255 255 255 / 0.05) 70.7%, transparent 82%);
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(70% 60% at 50% 104%, rgb(193 144 213 / 0.36), transparent),
+      linear-gradient(var(--background), var(--color-plum-50) 45%, var(--color-plum-100));
+    box-shadow:
+      inset 0 -1px var(--color-plum-300),
+      inset 0 0 0 1px var(--color-plum-200),
+      inset 0 0 0 2px rgb(255 255 255 / 0.9);
+  }
+
+  /* Reflejos y onda, una capa por lado. Su intensidad sale del giro: al cruzar
+     el centro, una releva a la otra. El 12 % sobrante les permite deslizarse. */
+  .rest::before, .rest::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -12%;
+    background: var(--light);
+    opacity: var(--right);
+    transform: translateX(calc((1 - var(--right)) * 10%));
+  }
+
+  .rest::after {
+    inset: 0 -12% 0 0;
+    opacity: var(--left);
+    transform: scaleX(-1) translateX(calc((1 - var(--left)) * 10%));
+  }
+
+  /* En pantallas menores bastan los reflejos y la onda no se descarga. */
+  @media (width >= 60rem) {
+    .rest::before, .rest::after {
+      background: var(--light), url("../../../../public/media/projects/rest-wave.avif") center / 100% 100% no-repeat;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* El reflejo se queda atrás, como el entorno sobre un cristal que gira. */
+    .rest::before, .rest::after {
+      translate: calc(var(--hint) * 5%);
+      transition: transform var(--turn) var(--turn-ease), opacity var(--turn) var(--turn-ease), translate 720ms var(--ease-out);
+    }
+
+    .rest::after { translate: calc(var(--hint) * -5%); }
+  }
+}
+
+@media (forced-colors: active) {
+  .rest { border: 1px solid CanvasText; background: Canvas; }
+  .rest::before, .rest::after { display: none; }
+}

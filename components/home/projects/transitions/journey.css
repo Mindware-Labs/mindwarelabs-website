@@ -1,0 +1,97 @@
+/* Del muro al artículo y de vuelta. */
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(project-open)::view-transition-new(project-light) { animation-duration: 700ms; }
+
+  /* El navegador invierte el trayecto. La elevación y la frenada se
+     mantienen en ambos sentidos para que la captura se asiente al final. */
+  html:active-view-transition-type(project-open, project-return)::view-transition-group(project-picture) {
+    z-index: 3;
+    animation-duration: 700ms;
+    animation-timing-function: cubic-bezier(0.32, 0.04, 0.15, 1);
+  }
+
+  html:active-view-transition-type(project-open, project-return)::view-transition-image-pair(project-picture) {
+    animation: project-lift 700ms both;
+  }
+
+  /* Al abrir, los textos se separan solo en esta entrada, nunca entre artículos. */
+  html:active-view-transition-type(project-open) [data-project-mast] h1 { view-transition-name: project-title; }
+  html:active-view-transition-type(project-open) [data-project-mast] p { view-transition-name: project-kind; }
+
+  html:active-view-transition-type(project-open)::view-transition-old(root) {
+    animation: project-wall-out 225ms ease-in-out both;
+  }
+
+  html:active-view-transition-type(project-open)::view-transition-new(project-header) {
+    animation: project-header-in 390ms var(--ease-out) 155ms both;
+  }
+
+  ::view-transition-new(project-title) { animation: project-rise 455ms var(--ease-out) 185ms both; }
+  ::view-transition-new(project-kind) { animation: project-rise 390ms var(--ease-out) 250ms both; }
+
+  html:active-view-transition-type(project-open)::view-transition-new(root) {
+    animation: project-rise 390ms var(--ease-out) 310ms both;
+  }
+
+  /* En horizontal la captura puede empezar por encima de la cabecera. */
+  @media (height < 40rem) {
+    html:active-view-transition-type(project-open)::view-transition-new(project-header) { animation-delay: 260ms; }
+    ::view-transition-new(project-title) { animation-duration: 340ms; animation-delay: 360ms; }
+    ::view-transition-new(project-kind) { animation-duration: 280ms; animation-delay: 420ms; }
+  }
+
+  /* Al regresar, el muro recupera profundidad detrás de la captura. */
+  html:active-view-transition-type(project-return) {
+    #projects-title { view-transition-name: wall-title; }
+    [data-note][data-active] { view-transition-name: wall-caption; }
+    [data-turn="-1"] { view-transition-name: wall-prev; }
+    [data-turn="1"] { view-transition-name: wall-next; }
+    [data-project-rail] { view-transition-name: wall-rail; }
+  }
+
+  html:active-view-transition-type(project-return)::view-transition-old(project-header),
+  html:active-view-transition-type(project-return)::view-transition-old(root) {
+    animation: project-header-in 210ms ease-in-out reverse both;
+  }
+
+  html:active-view-transition-type(project-return)::view-transition-new(root) {
+    animation: project-wall-out 510ms ease-in 160ms reverse both;
+  }
+
+  /* Desde el pie no hay una captura visible que trasladar. */
+  html:active-view-transition-type(project-return)::view-transition-new(project-picture):only-child {
+    animation: project-rise 435ms var(--ease-out) 155ms both;
+  }
+
+  ::view-transition-new(wall-title) { animation: project-header-in 415ms var(--ease-out) 225ms both; }
+  ::view-transition-new(wall-caption) { animation: project-rise 370ms var(--ease-out) 315ms both; }
+  ::view-transition-new(wall-prev),
+  ::view-transition-new(wall-next),
+  ::view-transition-new(wall-rail) { animation: project-rise 325ms var(--ease-out) 375ms both; }
+
+  /* En vertical la foto desciende y debe despejar primero el título. */
+  @media (width < 60rem) and (orientation: portrait) {
+    ::view-transition-new(wall-title) { animation-delay: 410ms; animation-duration: 290ms; }
+  }
+
+  /* Con el logo se llega al principio de la portada, lejos del muro. */
+  html:active-view-transition-type(project-away) [data-panel][data-active] { view-transition-name: none; }
+}
+
+@keyframes project-lift {
+  0% { transform: scale(1); animation-timing-function: ease-in-out; }
+  34% { transform: scale(1.035); animation-timing-function: cubic-bezier(0.28, 0.65, 0.28, 1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes project-wall-out {
+  to { opacity: 0; transform: scale(0.975); }
+}
+
+@keyframes project-header-in {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes project-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}

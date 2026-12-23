@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { projectRoutes, projectsMessages, projectHref } from "../lib/projects.ts";
+import { en } from "../lib/projects/en.ts";
+import { es } from "../lib/projects/es.ts";
+import { projectHref, projectRoutes } from "../lib/projects/routes.ts";
 
 const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+const projectsMessages = { en, es };
 
 for (const lang of ["es", "en"]) {
   test(`el muro y los cinco artículos comparten proyecto, enlaces e idioma (${lang})`, async () => {

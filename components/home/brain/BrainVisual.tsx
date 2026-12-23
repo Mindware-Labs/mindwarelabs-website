@@ -1,6 +1,6 @@
 import Image from "next/image";
-import posterDesktop from "@/public/media/hero/brain-poster-1280.avif";
-import posterMobile from "@/public/media/hero/brain-poster-960.avif";
+import posterDesktop from "@/public/media/hero/brain-poster-1280.avif?url";
+import posterMobile from "@/public/media/hero/brain-poster-960.avif?url";
 import posterFallback from "@/public/media/hero/brain-poster.webp";
 import { BrainStage } from "./BrainStage";
 import { STANDBY } from "./entrance";
@@ -39,8 +39,8 @@ function Poster() {
     <div className={`${styles.layer} ${styles.posterLayer}`}>
       <picture>
         <source {...{ [STANDBY]: "" }} media={LIVE} srcSet={EMPTY} suppressHydrationWarning />
-        <source type="image/avif" media="(width < 35rem), (height <= 34rem) and (pointer: coarse)" srcSet={posterMobile.src} />
-        <source type="image/avif" srcSet={posterDesktop.src} />
+        <source type="image/avif" media="(width < 35rem), (height <= 34rem) and (pointer: coarse)" srcSet={posterMobile} />
+        <source type="image/avif" srcSet={posterDesktop} />
         <Image
           src={posterFallback}
           alt=""

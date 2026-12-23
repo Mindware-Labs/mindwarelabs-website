@@ -1,0 +1,136 @@
+/* «Ver detalles» y «Visitar el sitio». Comparten control, material y tinta con
+   las flechas: ver `control.module.css`. */
+.pill {
+  --height: 3rem;
+  --start: 1.375rem;
+  --end: 1.0625rem;
+  --between: 0.625rem;
+  --press: 0.98;
+  display: inline-flex;
+  border-radius: 999px;
+  font-weight: 560;
+  letter-spacing: -0.014em;
+  white-space: nowrap;
+}
+
+.more { --chip: 2.125rem; --end: 0.4375rem; --between: 0.875rem; }
+
+/* La tinta repite la etiqueta sobre la original, en el mismo sitio. */
+.face, .ink {
+  display: flex;
+  align-items: center;
+  gap: var(--between);
+  padding-inline: var(--start) var(--end);
+}
+
+.face { min-height: var(--height); border-radius: inherit; color: var(--secondary-hover); }
+.face > .external { color: var(--secondary); }
+.external { display: flex; rotate: -45deg; }
+
+.ink {
+  --glow: ellipse 71% 286% at 94% 9%;
+  --ink-ease: cubic-bezier(0.3, 0.3, 0.2, 1);
+  overflow: clip;
+}
+
+/* El lavanda se concentra junto al círculo, con un filo blanco por dentro. */
+.more .face {
+  --rim: rgb(255 255 255 / 0.9);
+  background: linear-gradient(115deg, var(--background) 10%, var(--secondary-soft) 50%, var(--secondary-border));
+}
+
+/* El círculo del botón del hero. La tinta sale de detrás de él. */
+.chip {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--chip);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--background) 48%, var(--secondary-soft));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--background) calc(var(--lit) * 100%), var(--secondary-border-hover)),
+    0 0 0 2px rgb(255 255 255 / 0.21),
+    0 2px 6px var(--edge);
+  color: color-mix(in oklab, var(--secondary-hover) calc(var(--lit) * 100%), var(--secondary));
+  transition: color 260ms ease, box-shadow 320ms ease;
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--secondary-foreground);
+  border-radius: inherit;
+  opacity: 0;
+}
+
+/* Un marco apaisado, como las capturas, recortado por el círculo. */
+.frame { width: 66%; overflow: visible; clip-path: circle(75%); }
+.next { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* La tinta de «Visitar el sitio» brota del nodo de la flecha. */
+  .face .ink {
+    clip-path: circle(max(0%, var(--ink) * 132% - 7%)
+      at calc(100% - var(--end) - 0.955em) calc(50% + 0.3em));
+  }
+
+  .more .ink {
+    clip-path: circle(calc(var(--chip) * 0.45 + var(--ink) * 125%)
+      at calc(100% - var(--end) - var(--chip) / 2) 50%);
+  }
+
+  /* Al pulsar, la flecha sale por el borde del botón. */
+  .ink .external svg { overflow: visible; opacity: calc(var(--ink) * 27 - 1.9); }
+
+  /* El marco se abre al encenderse y se recoge sobre el nodo al pulsar. */
+  .chip {
+    scale: calc(1 + var(--lit) * 0.06);
+    transition: color 260ms ease, box-shadow 320ms ease, scale 420ms var(--ease-out);
+  }
+
+  .corners, .next { scale: calc(1 + var(--lit) * 0.14); }
+  .node { scale: calc(1 + var(--lit) * 0.15); }
+  .corners, .next, .node {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale 600ms var(--ease-out);
+  }
+
+  .pill:active {
+    .chip { scale: 0.96; transition-duration: 260ms, 320ms, 90ms; }
+    .corners { scale: 0.86; }
+    .node { scale: 0.9; }
+    .corners, .node { transition-duration: 120ms, 520ms; }
+  }
+
+  /* Al soltar, el marco crece hasta salir del círculo y otro nace del nodo. */
+  @supports (transform: translateX(mod(1px, 2px))) {
+    .corners, .next, .chip::after { --flight: var(--shots, 0); --lap: mod(var(--flight), 1); }
+    .corners, .next { transition: scale 600ms var(--ease-out), --flight 520ms cubic-bezier(0.3, 0.08, 0.18, 1); }
+    .corners { opacity: calc(1 - var(--lap)); transform: scale(calc(1 + var(--lap) * 1.5)); }
+    .next { opacity: calc(var(--lap) * 2 - 0.5); transform: scale(var(--lap)); }
+
+    .chip::after {
+      opacity: min(var(--lap) * 12, 0.75 - var(--lap) * 0.75);
+      transform: scale(calc(1 + var(--lap) * 0.45));
+      transition: --flight 560ms var(--ease-out) 90ms;
+    }
+  }
+}
+
+@media (width < 25rem) {
+  .pill { --height: 2.75rem; --start: 0.875rem; --end: 0.625rem; --between: 0.375rem; font-size: 0.9375rem; }
+  .more { --chip: 1.875rem; --end: 0.375rem; }
+}
+
+@media (width < 21rem) {
+  .pill { --start: 0.625rem; font-size: 0.875rem; }
+}
+
+@media (forced-colors: active) {
+  .more .face, .chip { background: Canvas; }
+  .face .ink, .chip::after { display: none; }
+}

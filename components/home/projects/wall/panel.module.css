@@ -1,0 +1,130 @@
+/* Un panel del muro: la captura, su sombra y su canto. */
+
+.panel {
+  --radius: clamp(0.75rem, 1.5cqi, 1.375rem);
+  position: relative;
+  order: calc(var(--i) * 2 + 1);
+  justify-self: center;
+  width: min(100%, 125svh, 60rem);
+  aspect-ratio: 8 / 5;
+  container-type: inline-size;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* La sombra queda fuera de la máscara del revelado y entra por opacidad. */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 1px rgb(82 37 102 / 0.12),
+    0 0.6cqi 1.4cqi -0.8cqi rgb(52 25 64 / 0.24),
+    0 2.6cqi 5cqi -2.6cqi rgb(52 25 64 / 0.35);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--background);
+  border-radius: var(--radius);
+}
+
+.panel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (scripting: enabled) {
+  .panel {
+    /* Pasos que lo separan del centro y cuánto se aparta hacia cada lado. */
+    --away: calc(var(--slot) - var(--at) + var(--lean));
+    --right: clamp(0, var(--away), 1);
+    --left: clamp(0, -1 * var(--away), 1);
+    --hint: 0;
+    order: 0;
+    grid-area: 1 / 1;
+    width: var(--w);
+    transform: rotateY(calc(var(--slot) * var(--step))) translateZ(var(--depth));
+    pointer-events: auto;
+    backface-visibility: hidden;
+    /* En pantallas táctiles, el gesto vertical sigue siendo de la página. */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  [data-dragging] .panel { cursor: grabbing; }
+
+  /* La sombra se aligera al apartarse y vuelve cuando el panel se anticipa. */
+  .panel::before {
+    z-index: -1;
+    opacity: calc(1 - 0.38 * (var(--right) + var(--left)) * (1 - var(--hint)));
+  }
+
+  /* El canto es la misma pieza, un poco detrás. Se abre hacia el centro con
+     el giro y se cierra al quedar de frente. El límite evita que la tangente
+     se dispare cuando el panel está casi de perfil. */
+  .panel::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: var(--radius);
+    background: linear-gradient(var(--color-plum-50), var(--color-plum-200) 45%, var(--color-plum-300));
+    box-shadow: inset 0 0 0 1px rgb(173 116 195 / 0.5);
+    transform: translateX(calc(-1 * max(1.1cqi, 0.3125rem) * tan(clamp(-1.2, var(--away), 1.2) * var(--step))));
+  }
+
+  /* Mientras la captura se descarga se ve la pantalla en reposo. */
+  .screen { visibility: hidden; background: none; }
+  .panel[data-active] > .screen { visibility: visible; }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* La flecha y su panel responden juntos. */
+    .panel:not([data-active]):hover,
+    [data-track]:has([data-turn="-1"]:hover) .panel[data-side="left"],
+    [data-track]:has([data-turn="1"]:hover) .panel[data-side="right"] { --hint: 1; }
+  }
+
+  .panel:not([data-active]):active { --hint: 2; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel::before { transition: opacity var(--turn) var(--turn-ease); }
+    .panel::after { transition: transform var(--turn) var(--turn-ease); }
+
+    /* El frente entra por el canto que llega al centro. Los puntos dejan
+       ver primero el color de la captura y se funden en la imagen. */
+    .screen {
+      --project-front: 0%;
+      --project-angle: 105deg;
+      mask-image:
+        linear-gradient(var(--project-angle), #000 calc(var(--project-front) - 60%), transparent calc(var(--project-front) - 32%)),
+        radial-gradient(circle, #000 34%, transparent 42%),
+        linear-gradient(var(--project-angle), #000 calc(var(--project-front) - 42%), transparent var(--project-front));
+      mask-size: 100% 100%, 0.5rem 0.5rem, 100% 100%;
+      mask-position: center;
+      mask-composite: add, intersect;
+      transition: --project-front 360ms ease-out, visibility 0s 360ms;
+    }
+
+    .panel[data-reverse] > .screen { --project-angle: 255deg; }
+    .panel[data-active] > .screen {
+      --project-front: 162%;
+      transition: --project-front 1200ms cubic-bezier(0.24, 0.12, 0.2, 1);
+    }
+
+    [data-touched] .panel[data-active] > .screen { transition-duration: 800ms; }
+
+    /* Antes de llegar, el muro espera con la pantalla en reposo. */
+    [data-track]:not([data-seen]) .panel > .screen { --project-front: 0%; }
+  }
+}
+
+@media (forced-colors: active) {
+  .screen { border: 1px solid CanvasText; }
+  .panel::after { display: none; }
+}

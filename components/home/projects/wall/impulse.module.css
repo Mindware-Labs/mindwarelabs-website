@@ -1,0 +1,64 @@
+/* El impulso de la línea y el alcance de la fibra encendida, en paradas. Siguen
+   la posición del muro a ritmos distintos. */
+@property --impulse { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --reach { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* El impulso está en el proyecto actual y la fibra se enciende a su
+   alrededor. Al girar, el alcance se adelanta y el impulso lo sigue. */
+@media (scripting: enabled) {
+  @supports (transform: translateX(mod(1px, 2px))) {
+    .marker {
+      --impulse: var(--at);
+      --reach: var(--aim, var(--at));
+      position: absolute;
+      inset: 0;
+      overflow: clip;
+      pointer-events: none;
+      mask-image: linear-gradient(90deg, transparent 0.1875rem, #000 0.9375rem calc(100% - 0.9375rem), transparent calc(100% - 0.1875rem));
+    }
+
+    .marker::before, .marker::after { content: ""; position: absolute; }
+
+    /* La luz se repite a una vuelta de distancia: lo que sale por un extremo
+       entra por el otro. Es firme hasta el alcance y se apaga en 0,9 paradas. */
+    .marker::before {
+      --right: max(0, var(--reach) - var(--impulse));
+      --left: max(0, var(--impulse) - var(--reach));
+      inset: calc(50% - 0.75px) 0 auto;
+      height: 1.5px;
+      background: linear-gradient(90deg,
+        transparent calc(50% - max(var(--left), 0.9) * var(--stop)),
+        var(--secondary) calc(50% - var(--left) * var(--stop)) calc(50% + var(--right) * var(--stop)),
+        transparent calc(50% + max(var(--right), 0.9) * var(--stop)))
+        calc((var(--impulse) + 0.5 - var(--stops) / 2) * var(--stop)) 0 / 100% 100%;
+    }
+
+    /* Entre dos paradas el impulso se afila hasta ser casi fibra. Al llegar
+       recupera su cuerpo. */
+    .marker::after {
+      --rest: cos(var(--impulse) * 1turn);
+      top: calc(50% - 0.40625rem);
+      left: calc(var(--stop) / 2 - 0.40625rem);
+      width: 0.8125rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 70% 12%, var(--color-plum-400), transparent 80%), var(--secondary);
+      box-shadow: 0 2px 5px -1px rgb(82 37 102 / 0.5);
+      transform:
+        translateX(calc((mod(var(--impulse) + 0.5, var(--stops)) - 0.5) * var(--stop)))
+        scale(calc(1.6 - 0.6 * var(--rest)), calc(0.65 + 0.35 * var(--rest)));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .marker {
+      transition:
+        --impulse var(--turn) cubic-bezier(0.3, 0.08, 0.18, 1),
+        --reach calc(min(var(--turn), 720ms) * 0.58) var(--turn-ease);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .marker { display: none; }
+}

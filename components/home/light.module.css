@@ -2,17 +2,6 @@
    Estudio blanco. La luz entra desde la esquina superior izquierda,
    en la misma dirección que el modelado de la nube. */
 
-/* La parte alta vira hacia el violeta frío. El reflejo inferior
-   conserva el matiz de la lavanda de marca. */
-.luzScene,
-.luzSheet {
-  --lavender: var(--color-plum-200);
-  --upper-light: var(--lavender);
-  @supports (color: oklch(from white l c calc(h - 16))) {
-    --upper-light: oklch(from var(--lavender) l c calc(h - 16));
-  }
-}
-
 .luzScene {
   position: absolute;
   inset: 0;
@@ -51,15 +40,15 @@
     radial-gradient(
       ellipse calc(900 * var(--u)) calc(630 * var(--u))
       at calc(var(--light-x) + 90 * var(--u)) calc(var(--light-y) - 242 * var(--u)),
-      color-mix(in oklab, var(--upper-light) 72%, transparent),
-      color-mix(in oklab, var(--upper-light) 40%, transparent) 53%,
+      color-mix(in oklab, var(--light-cool) 72%, transparent),
+      color-mix(in oklab, var(--light-cool) 40%, transparent) 53%,
       transparent
     ),
     radial-gradient(
       ellipse calc(930 * var(--u)) calc(720 * var(--u))
       at calc(var(--light-x) + 164 * var(--u)) var(--floor-y),
-      color-mix(in oklab, var(--lavender) 60%, transparent),
-      color-mix(in oklab, var(--lavender) 28%, transparent) 52%,
+      color-mix(in oklab, var(--light-warm) 60%, transparent),
+      color-mix(in oklab, var(--light-warm) 28%, transparent) 52%,
       transparent
     );
 }
@@ -248,71 +237,5 @@
   .luzScene {
     --u: calc(var(--luz-frame) * 310 / 994 / 520);
     --light-x: calc(50cqw + 342 / 994 * var(--luz-frame));
-  }
-}
-
-/* ── Artículos de proyecto ───────────────────────────────────────────────
-   La misma luz al fondo de una hoja que se lee. La franja iluminada cae
-   sobre la columna y la penumbra queda en dos esquinas: el texto conserva
-   el blanco. No se desplaza con la página. */
-
-.luzSheet {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  /* En móvil no cambia de alto al esconderse la barra del navegador. */
-  min-height: 100lvh;
-  overflow: clip;
-  pointer-events: none;
-  background:
-    linear-gradient(58deg, transparent 60%, 85%, color-mix(in oklab, var(--upper-light) 56%, transparent)),
-    linear-gradient(238deg, transparent 60%, 85%, color-mix(in oklab, var(--lavender) 42%, transparent));
-}
-
-.luzSheet::before,
-.luzSheet::after {
-  content: "";
-  position: absolute;
-}
-
-/* Los haces del hero, con su entrada corta y su salida difusa. El de 49°
-   se repite a cada lado de la columna. */
-.luzSheet::before {
-  --sway: 2.5vmax;
-  inset: calc(-1 * var(--sway));
-  background:
-    linear-gradient(
-      41deg,
-      transparent 84%,
-      rgb(255 255 255 / 0.22) 88.4%,
-      rgb(255 255 255 / 0.75) 90%,
-      rgb(255 255 255 / 0.46) 93.4%,
-      transparent
-    ),
-    repeating-linear-gradient(
-      49deg,
-      transparent 8%,
-      rgb(255 255 255 / 0.2) 14%,
-      rgb(255 255 255 / 0.3) 15.6%,
-      rgb(255 255 255 / 0.85) 17.6%,
-      rgb(255 255 255 / 0.55) 20%,
-      rgb(255 255 255 / 0.14) 23.4%,
-      transparent 28% 70%
-    );
-}
-
-.luzSheet::after {
-  inset: 0;
-  background: var(--grain) 0 0 / 240px;
-  opacity: 0.032;
-}
-
-/* Aquí los haces no se mueven solos: avanzan con la lectura. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .luzSheet::before {
-      animation: luzSway linear both;
-      animation-timeline: scroll(root);
-    }
   }
 }

@@ -1,0 +1,19 @@
+/* «Proyectos»: la flecha del muro sin disco. Va en la cabecera y en el pie. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  color: var(--secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover { color: var(--secondary-hover); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back { transition: color 180ms ease; }
+}

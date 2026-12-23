@@ -1,0 +1,101 @@
+/* La línea del botón del hero, para las flechas y los botones de proyectos. El
+   control da tres órdenes y cada pieza las sigue a su manera: `--lit` lo
+   enciende, `--held` guarda la luz tras pulsar y `--shots` cuenta las
+   pulsaciones. */
+@property --ink-lit { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ink-held { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+.control {
+  --direction: 1;
+  --lit: 0;
+  --held: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.control:is([data-turn="-1"], [rel="prev"], [data-return]) { --direction: -1; }
+.control:active { --held: 1; }
+.control:focus-visible { --lit: 1; outline-offset: 4px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .control:hover { --lit: 1; }
+}
+
+/* El material del círculo blanco del botón del hero, con el canto de las
+   pantallas en reposo. Se mueve la pieza y el área de pulsación queda fija. */
+.plate {
+  --edge: color-mix(in oklab, var(--secondary-hover) 24%, transparent);
+  position: relative;
+  background: linear-gradient(150deg, var(--background) 48%, var(--secondary-soft));
+  box-shadow:
+    inset 0 -1px var(--color-plum-300),
+    inset 0 0 0 1px var(--secondary-border-hover),
+    inset 0 0 0 2px var(--rim, transparent),
+    0 2px 3px -1px rgb(82 37 102 / 0.12),
+    0 8px 16px -8px rgb(82 37 102 / 0.34);
+  pointer-events: none;
+}
+
+/* Al elevarse gana la sombra del botón del hero. */
+.plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 3px 4px -2px var(--edge), 0 14px 26px -12px rgb(82 37 102 / 0.44);
+  opacity: var(--lit);
+  transition: opacity 320ms ease;
+}
+
+/* La superficie del botón del hero. Con movimiento reducido solo se funde. */
+.ink {
+  --ink-lit: var(--lit);
+  --ink-held: var(--held);
+  --ink: min(max(var(--ink-lit), var(--ink-held)), 1);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(var(--glow, circle at 74% 6%),
+      color-mix(in oklab, var(--color-plum-400) 80%, transparent), transparent 44%),
+    linear-gradient(123deg,
+      color-mix(in oklab, var(--secondary-hover) 46%, transparent), transparent 26%,
+      color-mix(in oklab, var(--color-plum-400) 14%, transparent) 37%,
+      color-mix(in oklab, var(--secondary-hover) 53%, transparent) 76%, transparent 96%),
+    var(--secondary);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.26),
+    inset 0 -1px 2px var(--edge),
+    inset 0 0 0 1px var(--edge);
+  color: var(--secondary-foreground);
+  opacity: var(--ink);
+  transition: --ink-lit 180ms ease, --ink-held 180ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plate {
+    translate: 0 calc(var(--lit) * -2px);
+    transition: translate 420ms var(--ease-out), scale 420ms var(--ease-out);
+  }
+
+  /* La tinta brota del nodo hasta cubrir el disco y al salir vuelve a él.
+     Tras un toque breve, la curva de `--ink-held` termina de llenar el disco,
+     espera a que cruce la flecha y se retira. */
+  .ink {
+    clip-path: circle(max(0%, var(--ink) * 75% - 9%) at calc(50% - var(--direction) * 13.8%) 50%);
+    opacity: 1;
+    transition:
+      --ink-lit calc(460ms + var(--lit) * 140ms) var(--ink-ease, var(--ease-out)) calc(40ms - var(--lit) * 40ms),
+      --ink-held 900ms linear(0, -1.2 14%, -1.2 52%, 0.5 68%, 0.85 82%, 1);
+  }
+
+  .control:active {
+    .plate { translate: 0 0; scale: var(--press, 0.95); transition-duration: 90ms; }
+    .ink { transition-duration: 600ms, 300ms; transition-timing-function: var(--ease-out); }
+  }
+}
+
+@media (forced-colors: active) {
+  .plate { background: Canvas; border: 1px solid ButtonText; }
+  .ink { display: none; }
+}

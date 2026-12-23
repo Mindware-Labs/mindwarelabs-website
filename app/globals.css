@@ -1,5 +1,7 @@
 @import "tailwindcss" source(none);
-@import "../components/home/projects/transitions.css";
+@import "../components/home/projects/transitions/base.css";
+@import "../components/home/projects/transitions/journey.css";
+@import "../components/home/projects/transitions/between.css";
 @source "./**/*.tsx";
 @source "../components/**/*.tsx";
 
@@ -67,6 +69,14 @@
   --ring: var(--color-plum-500);
   --selection: var(--color-plum-200);
   --selection-foreground: var(--color-ink-900);
+
+  /* Luz de estudio del hero y de los artículos: la lavanda de marca y, en la
+     parte alta, la misma virada hacia el violeta frío. */
+  --light-warm: var(--color-plum-200);
+  --light-cool: var(--light-warm);
+  @supports (color: oklch(from white l c calc(h - 16))) {
+    --light-cool: oklch(from var(--light-warm) l c calc(h - 16));
+  }
 
   /* Grano: una baldosa de ruido fractal teñida de tinta. El canal alfa sale
      del ruido; la opacidad de cada capa decide cuánto se nota. */
