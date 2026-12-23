@@ -31,9 +31,6 @@
   min-height: 100svh;
   padding-top: var(--header-h);
   background-color: var(--background);
-  /* Grano: una baldosa de ruido fractal teñida de tinta. El canal alfa sale
-     del ruido; la opacidad de la capa decide cuánto se nota. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.11 0 0 0 0 0.14 1 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Grano fino para suavizar las bandas de los degradados en 8 bits. */

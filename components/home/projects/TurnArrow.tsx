@@ -32,7 +32,7 @@ export function Arrow({ viewBox = "3 4 18 16" }: { viewBox?: string }) {
 export function Disc() {
   const arrow = <Arrow viewBox="-9 -9 42 42" />;
   return (
-    <span className={styles.disc} aria-hidden="true">
+    <span className={`${styles.plate} ${styles.disc}`} aria-hidden="true">
       <span className={styles.pulse} />
       {arrow}
       <span className={styles.ink}>{arrow}</span>

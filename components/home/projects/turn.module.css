@@ -1,6 +1,7 @@
-/* El control da tres órdenes y cada pieza de la flecha las sigue a su manera:
-   `--lit` la enciende, `--held` guarda la luz tras pulsar y `--shots` cuenta
-   las pulsaciones. */
+/* La línea del botón del hero, para las flechas y los botones de proyectos. El
+   control da tres órdenes y cada pieza las sigue a su manera: `--lit` lo
+   enciende, `--held` guarda la luz tras pulsar y `--shots` cuenta las
+   pulsaciones. */
 @property --ink-lit { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --ink-held { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --flight { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -31,29 +32,33 @@
 /* El trazo apunta a la derecha. La luz del disco no se refleja con él. */
 .arrow { flex: none; width: 1.3125em; scale: var(--direction) 1; }
 
-/* El círculo blanco del botón del hero, con el canto de las pantallas en
-   reposo. Se mueve el disco y el área de pulsación queda fija. */
-.disc {
+/* El material del círculo blanco del botón del hero, con el canto de las
+   pantallas en reposo. Se mueve la pieza y el área de pulsación queda fija. */
+.plate {
   --edge: color-mix(in oklab, var(--secondary-hover) 24%, transparent);
   position: relative;
-  flex: none;
-  width: var(--disc, 100%);
-  aspect-ratio: 1;
-  border-radius: 50%;
   background: linear-gradient(150deg, var(--background) 48%, var(--secondary-soft));
   box-shadow:
     inset 0 -1px var(--color-plum-300),
     inset 0 0 0 1px var(--secondary-border-hover),
+    inset 0 0 0 2px var(--rim, transparent),
     0 2px 3px -1px rgb(82 37 102 / 0.12),
     0 8px 16px -8px rgb(82 37 102 / 0.34);
-  color: var(--secondary);
   pointer-events: none;
+}
+
+.disc {
+  flex: none;
+  width: var(--disc, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--secondary);
 }
 
 .disc .arrow { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: circle(); }
 
 /* Al elevarse gana la sombra del botón del hero. */
-.disc::before {
+.plate::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -72,7 +77,7 @@
   inset: 0;
   border-radius: inherit;
   background:
-    radial-gradient(circle at 74% 6%,
+    radial-gradient(var(--glow, circle at 74% 6%),
       color-mix(in oklab, var(--color-plum-400) 80%, transparent), transparent 44%),
     linear-gradient(123deg,
       color-mix(in oklab, var(--secondary-hover) 46%, transparent), transparent 26%,
@@ -100,7 +105,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .disc {
+  .plate {
     translate: 0 calc(var(--lit) * -2px);
     transition: translate 420ms var(--ease-out), scale 420ms var(--ease-out);
   }
@@ -112,7 +117,7 @@
     clip-path: circle(max(0%, var(--ink) * 75% - 9%) at calc(50% - var(--direction) * 13.8%) 50%);
     opacity: 1;
     transition:
-      --ink-lit calc(460ms + var(--lit) * 140ms) var(--ease-out) calc(40ms - var(--lit) * 40ms),
+      --ink-lit calc(460ms + var(--lit) * 140ms) var(--ink-ease, var(--ease-out)) calc(40ms - var(--lit) * 40ms),
       --ink-held 900ms linear(0, -1.2 14%, -1.2 52%, 0.5 68%, 0.85 82%, 1);
   }
 
@@ -126,7 +131,7 @@
 
   /* Al pulsar, la fibra se recoge antes de salir. */
   .control:active {
-    .disc { translate: 0 0; scale: 0.95; transition-duration: 90ms; }
+    .plate { translate: 0 0; scale: var(--press, 0.95); transition-duration: 90ms; }
     .ink { transition-duration: 600ms, 300ms; transition-timing-function: var(--ease-out); }
     .tip { translate: 0.6px; }
     .tail { translate: -0.6px; }
@@ -178,6 +183,6 @@
 }
 
 @media (forced-colors: active) {
-  .disc { border: 1px solid ButtonText; }
+  .plate { background: Canvas; border: 1px solid ButtonText; }
   .ink, .pulse { display: none; }
 }

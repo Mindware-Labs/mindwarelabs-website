@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Lang } from "@/lib/detect-lang";
 import { projectHref, projectRoutes, projectsMessages } from "@/lib/projects";
+import light from "../light.module.css";
 import { newsreader } from "../newsreader";
 import { Capture } from "./Capture";
 import { Visit } from "./Note";
@@ -34,6 +35,7 @@ export function Details({ index, lang }: { index: number; lang: Lang }) {
 
   return (
     <div className={`${styles.page} ${newsreader.variable}`}>
+      <div aria-hidden="true" className={light.luzSheet} data-project-light="" />
       <header className={styles.header} data-project-header="">
         {back}
         <Link href={`/?lang=${lang}`} prefetch={false}>

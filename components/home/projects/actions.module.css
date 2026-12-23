@@ -6,100 +6,138 @@
   margin-top: 1rem;
 }
 
-/* Como en el hero, se mueve la superficie y el área de pulsación queda fija. */
+/* Comparten control, material y tinta con las flechas. Ver `turn.module.css`. */
 .pill {
+  --height: 3rem;
+  --start: 1.375rem;
+  --end: 1.0625rem;
+  --between: 0.625rem;
+  --press: 0.98;
   display: inline-flex;
   border-radius: 999px;
-  color: var(--secondary-hover);
   font-weight: 560;
   letter-spacing: -0.014em;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
-.face {
-  position: relative;
-  isolation: isolate;
+.more { --chip: 2.125rem; --end: 0.4375rem; --between: 0.875rem; }
+
+/* La tinta repite la etiqueta sobre la original, en el mismo sitio. */
+.face, .ink {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 3rem;
-  padding-inline: 1.375rem 1.0625rem;
-  gap: 0.625rem;
-  border-radius: inherit;
-  background: var(--background);
-  box-shadow: inset 0 0 0 1px var(--secondary-border-hover), 0 3px 6px -4px rgb(82 37 102 / 0.22);
-  pointer-events: none;
+  gap: var(--between);
+  padding-inline: var(--start) var(--end);
 }
 
+.face { min-height: var(--height); border-radius: inherit; color: var(--secondary-hover); }
+.face > .external { color: var(--secondary); }
+.external { display: flex; rotate: -45deg; }
+
+.ink {
+  --glow: ellipse 71% 286% at 94% 9%;
+  --ink-ease: cubic-bezier(0.3, 0.3, 0.2, 1);
+  overflow: clip;
+}
+
+/* El lavanda se concentra junto al círculo, con un filo blanco por dentro. */
 .more .face {
-  padding-inline-end: 0.4375rem;
-  gap: 0.875rem;
-  background: linear-gradient(115deg, var(--secondary-soft) 25%, var(--secondary-border));
-  box-shadow: inset 0 0 0 1px var(--secondary-border-hover), 0 5px 12px -7px rgb(82 37 102 / 0.36);
+  --rim: rgb(255 255 255 / 0.9);
+  background: linear-gradient(115deg, var(--background) 10%, var(--secondary-soft) 50%, var(--secondary-border));
 }
 
-.face::before {
+/* El círculo del botón del hero. La tinta sale de detrás de él. */
+.chip {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--chip);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--background) 48%, var(--secondary-soft));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--background) calc(var(--lit) * 100%), var(--secondary-border-hover)),
+    0 0 0 2px rgb(255 255 255 / 0.21),
+    0 2px 6px var(--edge);
+  color: color-mix(in oklab, var(--secondary-hover) calc(var(--lit) * 100%), var(--secondary));
+  transition: color 260ms ease, box-shadow 320ms ease;
+}
+
+.chip::after {
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: -1;
+  inset: -1px;
+  border: 1px solid var(--secondary-foreground);
   border-radius: inherit;
-  background: var(--secondary-soft);
-  box-shadow: inset 0 0 0 1px var(--color-plum-300), 0 8px 16px -9px rgb(82 37 102 / 0.4);
   opacity: 0;
 }
 
-.more .face::before {
-  background: linear-gradient(115deg, var(--secondary-hover), var(--secondary) 70%, var(--color-plum-450));
-  box-shadow: inset 0 0 0 1px rgb(82 37 102 / 0.24), 0 10px 18px -9px rgb(82 37 102 / 0.62);
-}
-
-.expand {
-  display: grid;
-  place-items: center;
-  width: 2.125rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  color: var(--secondary);
-  background: var(--background);
-  box-shadow: 0 1px 4px rgb(82 37 102 / 0.15);
-}
-
-.external { display: grid; overflow: clip; }
-.external svg { grid-area: 1 / 1; width: 1.25rem; height: 1.25rem; }
-.external svg + svg { transform: translate(-105%, 105%); }
-
-.pill:is(:focus-visible, :active) .face::before { opacity: 1; }
-.more:is(:focus-visible, :active) { color: var(--secondary-foreground); }
-
-@media (hover: hover) and (pointer: fine) {
-  .pill:hover .face::before { opacity: 1; }
-  .more:hover { color: var(--secondary-foreground); }
-}
+/* Un marco apaisado, como las capturas, recortado por el círculo. */
+.frame { width: 66%; overflow: visible; clip-path: circle(75%); }
+.next { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .face { transition: transform 280ms var(--ease-out), color 180ms ease; }
-  .face::before { transition: opacity 180ms ease; }
-  .expand svg, .external svg { transition: transform 360ms var(--ease-out); }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pill:hover .face { transform: translateY(-2px); }
-    .pill:hover .expand svg { transform: scale(1.18); }
-    .pill:hover .external svg { transform: translate(105%, -105%); }
-    .pill:hover .external svg + svg { transform: translate(0, 0); }
+  /* La tinta de «Visitar el sitio» brota del nodo de la flecha. */
+  .face .ink {
+    clip-path: circle(max(0%, var(--ink) * 132% - 7%)
+      at calc(100% - var(--end) - 0.955em) calc(50% + 0.3em));
   }
 
-  .pill:active .face { transform: scale(0.97); transition-duration: 90ms; }
+  .more .ink {
+    clip-path: circle(calc(var(--chip) * 0.45 + var(--ink) * 125%)
+      at calc(100% - var(--end) - var(--chip) / 2) 50%);
+  }
+
+  /* Al pulsar, la flecha sale por el borde del botón. */
+  .ink .external svg { overflow: visible; opacity: calc(var(--ink) * 27 - 1.9); }
+
+  /* El marco se abre al encenderse y se recoge sobre el nodo al pulsar. */
+  .chip {
+    scale: calc(1 + var(--lit) * 0.06);
+    transition: color 260ms ease, box-shadow 320ms ease, scale 420ms var(--ease-out);
+  }
+
+  .corners, .next { scale: calc(1 + var(--lit) * 0.14); }
+  .node { scale: calc(1 + var(--lit) * 0.15); }
+  .corners, .next, .node {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale 600ms var(--ease-out);
+  }
+
+  .pill:active {
+    .chip { scale: 0.96; transition-duration: 260ms, 320ms, 90ms; }
+    .corners { scale: 0.86; }
+    .node { scale: 0.9; }
+    .corners, .node { transition-duration: 120ms, 520ms; }
+  }
+
+  /* Al soltar, el marco crece hasta salir del círculo y otro nace del nodo. */
+  @supports (transform: translateX(mod(1px, 2px))) {
+    .corners, .next, .chip::after { --flight: var(--shots, 0); --lap: mod(var(--flight), 1); }
+    .corners, .next { transition: scale 600ms var(--ease-out), --flight 520ms cubic-bezier(0.3, 0.08, 0.18, 1); }
+    .corners { opacity: calc(1 - var(--lap)); transform: scale(calc(1 + var(--lap) * 1.5)); }
+    .next { opacity: calc(var(--lap) * 2 - 0.5); transform: scale(var(--lap)); }
+
+    .chip::after {
+      opacity: min(var(--lap) * 12, 0.75 - var(--lap) * 0.75);
+      transform: scale(calc(1 + var(--lap) * 0.45));
+      transition: --flight 560ms var(--ease-out) 90ms;
+    }
+  }
 }
 
 @media (width < 25rem) {
-  .pill { font-size: 0.9375rem; }
-  .face, .more .face { min-height: 2.75rem; gap: 0.375rem; padding-inline: 0.875rem 0.625rem; }
-  .more .face { padding-inline-end: 0.375rem; }
-  .expand { width: 1.875rem; }
+  .pill { --height: 2.75rem; --start: 0.875rem; --end: 0.625rem; --between: 0.375rem; font-size: 0.9375rem; }
+  .more { --chip: 1.875rem; --end: 0.375rem; }
 }
 
 @media (width < 21rem) {
-  .pill { font-size: 0.875rem; }
-  .face, .more .face { padding-inline-start: 0.625rem; }
+  .pill { --start: 0.625rem; font-size: 0.875rem; }
+}
+
+@media (forced-colors: active) {
+  .more .face, .chip { background: Canvas; }
+  .face .ink, .chip::after { display: none; }
 }

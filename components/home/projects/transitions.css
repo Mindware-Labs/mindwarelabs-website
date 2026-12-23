@@ -50,6 +50,16 @@
   ::view-transition-new(project-header) { animation: none; mix-blend-mode: normal; }
   ::view-transition-new(project-header):only-child { animation: project-in 285ms ease 95ms backwards; }
 
+  /* La luz del fondo se enciende al abrir y no parpadea entre artículos. Su
+     capa queda sobre el texto: al multiplicarse, no lo vela. */
+  [data-project-light] { view-transition-name: project-light; }
+  ::view-transition-group(project-light) { animation: none; mix-blend-mode: multiply; }
+  ::view-transition-image-pair(project-light) { isolation: isolate; }
+  ::view-transition-old(project-light),
+  ::view-transition-new(project-light) { mix-blend-mode: plus-lighter; animation: project-in 380ms ease both; }
+  ::view-transition-old(project-light) { animation-name: project-out; }
+  html:active-view-transition-type(project-open)::view-transition-new(project-light) { animation-duration: 700ms; }
+
   /* El navegador invierte el trayecto. La elevación y la frenada se
      mantienen en ambos sentidos para que la captura se asiente al final. */
   html:active-view-transition-type(project-open, project-return)::view-transition-group(project-picture) {

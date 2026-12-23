@@ -3,6 +3,7 @@
   --reading: min(100% - 2 * var(--spacing-gutter), 39rem);
   --space: clamp(3rem, 6vw, 6rem);
   --rule: 1px solid var(--secondary-border);
+  isolation: isolate;
   color: var(--color-ink-800);
   text-align: center;
 }
@@ -37,7 +38,7 @@
   border-radius: 999px;
 }
 
-.page :is(.lead a, summary) svg { flex: none; width: 1.25rem; height: 1.25rem; stroke-width: 1.8; }
+.page summary svg { flex: none; width: 1.25rem; height: 1.25rem; stroke-width: 1.8; }
 .arrow { width: clamp(2.75rem, 5.5svh, 3rem); aspect-ratio: 1; }
 .back:hover { color: var(--secondary-hover); }
 
@@ -203,7 +204,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page :is(.lead a, summary) svg { transition: transform 280ms var(--ease-out); }
+  .page summary svg { transition: transform 280ms var(--ease-out); }
   .page a:not(.arrow), .modules summary { transition: color 180ms ease, background-color 180ms ease; }
   /* La rejilla mide el contenido real, también al apilar las dos columnas.
      El navegador conserva el contenido visible hasta terminar el cierre. */

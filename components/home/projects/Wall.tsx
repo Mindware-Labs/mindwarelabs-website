@@ -9,10 +9,10 @@ type Drag = { id: number; x: number; y: number; time: number; width: number; mov
 
 const closest = (target: EventTarget, name: Name) => (target as Element).closest<HTMLElement>(`[data-${name}]`);
 
-/* La flecha cruza su disco una vez por pulsación. Aquí solo se cuentan: el
-   recorrido es una transición CSS y dos pulsaciones seguidas lo alargan. */
-function shoot(arrow: HTMLElement) {
-  arrow.style.setProperty("--shots", String(Number(arrow.style.getPropertyValue("--shots")) + 1));
+/* El trazo de una flecha o de un botón cruza una vez por pulsación. Aquí solo
+   se cuentan: el recorrido es una transición CSS y dos seguidas lo alargan. */
+function shoot(control: HTMLElement) {
+  control.style.setProperty("--shots", String(Number(control.style.getPropertyValue("--shots")) + 1));
 }
 
 /* El desplazamiento de la página nunca mueve el muro: solo lo hace quien lo
@@ -46,6 +46,14 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
     return () => arrival.disconnect();
   }, [returning]);
 
+  /* La fibra encendida se adelanta hasta el punto señalado, por el mismo lado
+     por el que girará el muro. Sin punto, vuelve al proyecto actual. */
+  const aim = (stop: HTMLElement | null) => {
+    const rail = track.current?.querySelector<HTMLElement>("[data-project-rail]");
+    if (stop) rail?.style.setProperty("--aim", String(nearestPosition(Number(stop.dataset.stop), position.current, count())));
+    else rail?.style.removeProperty("--aim");
+  };
+
   const goTo = (target: number) => {
     const root = track.current;
     if (!root) return;
@@ -53,6 +61,7 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
     const index = projectIndex(target, size);
     const next = nearestPosition(index, position.current, size);
     root.style.setProperty("--at", String(next));
+    aim(null);
     if (index === current.current) return;
     /* Reubicar solo los planos lejanos. En un salto de dos paradas hay
        que conservar ambos vecinos durante todo el recorrido. */
@@ -97,6 +106,8 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
       className={styles.track}
       style={{ "--at": initial } as CSSProperties}
       data-seen={returning ? "" : undefined}
+      onPointerOver={({ target }) => aim(closest(target, "stop"))}
+      onPointerLeave={() => aim(null)}
       onPointerDown={(event) => {
         dragged.current = false;
         const panel = closest(event.target, "panel");
@@ -127,6 +138,8 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
           dragged.current = false;
           if (detail > 0) return;
         }
+        const control = (target as Element).closest<HTMLElement>("[data-turn], [data-note] a");
+        if (control) shoot(control);
         const opener = closest(target, "open");
         if (opener) {
           if (ctrlKey || metaKey || altKey || shiftKey) return;
@@ -137,10 +150,7 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
           return;
         }
         const arrow = closest(target, "turn");
-        if (arrow) {
-          shoot(arrow);
-          return goTo(current.current + Number(arrow.dataset.turn));
-        }
+        if (arrow) return goTo(current.current + Number(arrow.dataset.turn));
         const stop = closest(target, "stop");
         if (stop) return goTo(Number(stop.dataset.stop));
         const panel = closest(target, "panel");
