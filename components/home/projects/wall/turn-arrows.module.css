@@ -1,0 +1,23 @@
+/* Flechas del muro, ocultas por ahora: ver `showArrows` en ProjectsSection.
+   Acompañan a los puntos. Con sitio, pasan a los lados del panel. */
+@media (scripting: enabled) {
+  .arrow {
+    --side: calc(var(--stop) * 3 + 0.125rem);
+    grid-area: 4 / 1;
+    place-self: center;
+    z-index: 1;
+    width: var(--stop);
+    height: var(--stop);
+    margin-top: 0.75rem;
+    translate: calc(var(--direction) * var(--side));
+  }
+
+  @media (width >= 60rem) {
+    .arrow {
+      --stop: 3.25rem;
+      --side: calc(var(--w) / 2 + var(--gap) + 1.625rem);
+      grid-area: 2 / 1;
+      margin: 0;
+    }
+  }
+}

@@ -1,8 +1,10 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
-import { aim, closest, openerOf, shoot, turnTo } from "./turn";
+import { aim, closest, openerOf, shoot } from "./turn";
 import { useDrag } from "./use-drag";
+import { useKeys } from "./use-keys";
+import { useScrollTurn } from "./use-scroll-turn";
 import styles from "./wall.module.css";
 
 /* También Atrás sin caché debe recuperar este panel desde el HTML. */
@@ -12,13 +14,12 @@ function remember(slug: string) {
   history.replaceState(history.state, "", url);
 }
 
-/* El desplazamiento de la página nunca mueve el muro: solo lo hace quien lo
-   pide, con flechas, puntos, arrastre o teclado. El contenido llega del
-   servidor y no se vuelve a renderizar. */
+/* El muro gira con el desplazamiento de la página. También responde a los
+   puntos, el arrastre y el teclado. El contenido llega del servidor y no se
+   vuelve a renderizar. */
 export function Wall({ children, initial, returning }: { children: ReactNode; initial: number; returning: boolean }) {
   const track = useRef<HTMLDivElement>(null);
-  /* Crece con cada vuelta. `rotation.ts` traduce la posición a un proyecto. */
-  const position = useRef(initial);
+  const { position, goTo } = useScrollTurn(track, initial, returning);
 
   /* El proyecto se forma una sola vez, al llegar a la sección. */
   useEffect(() => {
@@ -39,9 +40,7 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
     return () => arrival.disconnect();
   }, [returning]);
 
-  const goTo = (target: number) => {
-    if (track.current) position.current = turnTo(track.current, position.current, target);
-  };
+  useKeys(track, (step) => goTo(position.current + step));
 
   const { endsDrag, handlers } = useDrag({
     follow: (offset) => track.current?.style.setProperty("--at", (position.current - offset).toFixed(4)),
@@ -78,19 +77,6 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
            pulsación: con Ctrl o ⌘ también se abre otra pestaña. */
         if (panel.dataset.active === undefined) goTo(Number(panel.dataset.panel));
         else openerOf(currentTarget)?.dispatchEvent(new MouseEvent("click", nativeEvent));
-      }}
-      onKeyDown={(event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-        if (!step) return;
-        event.preventDefault();
-        const root = event.currentTarget;
-        const arrow = root.querySelector<HTMLElement>(`[data-turn="${step}"]`);
-        if (arrow && !event.repeat) shoot(arrow);
-        goTo(position.current + step);
-        /* El foco acompaña: el texto del proyecto anterior ya no está. */
-        if (closest(event.target, "stop")) root.querySelector<HTMLElement>("[data-stop][data-active]")?.focus({ preventScroll: true });
-        else if (closest(event.target, "note")) openerOf(root)?.focus({ preventScroll: true });
       }}
     >
       {children}

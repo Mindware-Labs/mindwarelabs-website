@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Lang } from "@/lib/detect-lang";
 import { projectHref, projectRoutes, projectsMessages } from "@/lib/projects";
 import { newsreader } from "../../newsreader";
@@ -8,10 +9,15 @@ import { Panel } from "./Panel";
 import { Rail } from "./Rail";
 import { Wall } from "./Wall";
 import notes from "./note.module.css";
+import arrows from "./turn-arrows.module.css";
 import styles from "./wall.module.css";
 
-/* Un muro curvo de pantallas, un proyecto a la vez. Ocupa una sola pantalla y
-   no retiene el desplazamiento. Todo el contenido se compone en el servidor. */
+/* Las flechas del muro están ocultas: los proyectos pasan con el
+   desplazamiento. Con `true` vuelven a mostrarse y a funcionar. */
+const showArrows: boolean = false;
+
+/* Un muro curvo de pantallas, un proyecto a la vez. Queda fijo mientras el
+   desplazamiento recorre los proyectos. Todo el contenido se compone en el servidor. */
 export function ProjectsSection({ lang, selected }: { lang: Lang; selected?: string }) {
   const { title, titleRest, browse, items, ...labels } = projectsMessages[lang];
   const wall = projectRoutes.map(({ key, slug, url }) => ({
@@ -25,6 +31,7 @@ export function ProjectsSection({ lang, selected }: { lang: Lang; selected?: str
       id="projects"
       aria-labelledby="projects-title"
       className={`${styles.section} ${newsreader.variable}`}
+      style={{ "--count": wall.length } as CSSProperties}
     >
       <Wall initial={initial} returning={match >= 0}>
         <div className={styles.stage}>
@@ -42,9 +49,9 @@ export function ProjectsSection({ lang, selected }: { lang: Lang; selected?: str
             ))}
           </ul>
           <div role="group" aria-label={browse} className={styles.controls}>
-            <TurnArrow className={styles.arrow} turn={-1} label={labels.previous} />
+            {showArrows && <TurnArrow className={arrows.arrow} turn={-1} label={labels.previous} />}
             <Rail names={wall.map(({ project }) => project.title)} initial={initial} />
-            <TurnArrow className={styles.arrow} turn={1} label={labels.next} />
+            {showArrows && <TurnArrow className={arrows.arrow} turn={1} label={labels.next} />}
           </div>
           <p aria-live="polite" className="sr-only" data-status="" />
         </div>

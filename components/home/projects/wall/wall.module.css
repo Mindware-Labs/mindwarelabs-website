@@ -1,6 +1,6 @@
-/* Un muro curvo que muestra un proyecto a la vez, en cualquier pantalla. La
-   página se desplaza con normalidad: nada queda fijo. Sin JavaScript, los
-   mismos paneles van uno debajo de otro.
+/* Un muro curvo que muestra un proyecto a la vez, en cualquier pantalla. El
+   escenario queda fijo mientras la página recorre los proyectos. Sin
+   JavaScript, los mismos paneles van uno debajo de otro.
 
    Aquí están la sección, el escenario y el giro. Cada pieza tiene su hoja y
    recibe la posición por herencia: `--at`, `--slot` y `--turn`. */
@@ -83,29 +83,10 @@
     transform: translateZ(calc(-1 * var(--depth))) rotateY(calc((var(--lean) - var(--at)) * var(--step)));
   }
 
-  /* Las flechas acompañan a los puntos. Con sitio, pasan a los lados del panel. */
   .controls { display: contents; }
-
-  .arrow {
-    --side: calc(var(--stop) * 3 + 0.125rem);
-    grid-area: 4 / 1;
-    place-self: center;
-    z-index: 1;
-    width: var(--stop);
-    height: var(--stop);
-    margin-top: 0.75rem;
-    translate: calc(var(--direction) * var(--side));
-  }
 
   @media (width >= 60rem) {
     .section { --cap: 64vw; --gap: calc(var(--w) * 0.07); }
-
-    .arrow {
-      --stop: 3.25rem;
-      --side: calc(var(--w) / 2 + var(--gap) + 1.625rem);
-      grid-area: 2 / 1;
-      margin: 0;
-    }
   }
 
   @media (width >= 60rem) and (height >= 40rem) {
@@ -116,6 +97,20 @@
     }
 
     .heading { font-size: clamp(2rem, min(3.4vw, 5.6svh), 4rem); }
+  }
+
+  /* El escenario queda fijo y el recorrido añade un tramo por cada cambio de
+     proyecto. Si no cabe en la ventana, se alinea abajo para no cortar los
+     botones. En ventanas más bajas la página pasa de largo. */
+  @media (height >= 34rem) {
+    .track { --travel: 60svh; }
+    .track::after { content: ""; display: block; height: calc((var(--count) - 1) * var(--travel)); }
+
+    .stage {
+      position: sticky;
+      top: min(0px, 100svh - var(--stage-height, 0px));
+      min-height: 100svh;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
