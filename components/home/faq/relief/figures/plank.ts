@@ -1,3 +1,4 @@
+import { Earcut } from "three/src/extras/Earcut.js";
 import { Rim } from "./face";
 import type { Point, Ring } from "./outline";
 import { type Corner, Shell, type Solid } from "./shell";
@@ -67,7 +68,7 @@ export function plank(rings: readonly Ring[], depth: number, bevel: number, { in
     return inset(bevel);
   });
   if (domed) dome(shell, tops[0], drop, bevel);
-  else lid(shell, tops[0], satin, tops[1]);
+  else lid(shell, tops, satin);
   for (const ring of etched) ring.forEach(([x, y], i) => shell.line([x, y, 0], [...ring[(i + 1) % ring.length], 0], ETCH));
   return shell.solid;
 }
@@ -78,20 +79,22 @@ function slim([outer, hole]: readonly Ring[]) {
   return hole.some(([x, y]) => rim.near(x, y));
 }
 
-/* La cara plana, del contorno al centro o al hueco. Los dos se recorren a la
-   vez, por ángulo. */
-function lid(shell: Shell, outer: Ring, satin: boolean, hole: Ring = [[0, 0]]) {
-  const [cx, cy] = hole.reduce(([x, y], [a, b]) => [x + a / hole.length, y + b / hole.length], [0, 0]);
-  const sorted = (ring: Ring) => {
-    const list = ring.map(([x, y]) => ({ angle: Math.atan2(y - cy, x - cx), at: [x, y, 0] as const, up: [0, 0, 1] as const, satin })).sort((a, b) => a.angle - b.angle);
-    return [...list, { ...list[0], angle: list[0].angle + 2 * Math.PI }];
-  };
-  const [wide, tight] = [sorted(outer), sorted(hole)];
-  let [i, j] = [0, 0];
-  while (i < wide.length - 1 || (hole.length > 1 && j < tight.length - 1)) {
-    const next = hole.length < 2 || j === tight.length - 1 || (i < wide.length - 1 && wide[i + 1].angle <= tight[j + 1].angle);
-    if (next) shell.face(wide[i], wide[++i], tight[j]);
-    else shell.face(wide[i], tight[j], tight[++j]);
+/* Triangular la cara con todos sus huecos. Así un marco descentrado y los
+   taladros de la rueda quedan abiertos incluso al girar la pieza. */
+function lid(shell: Shell, rings: readonly Ring[], satin: boolean) {
+  const holes: number[] = [];
+  const corners: Corner[] = [];
+  const coords: number[] = [];
+  for (const ring of rings) {
+    if (corners.length) holes.push(corners.length);
+    for (const [x, y] of ring) {
+      coords.push(x, y);
+      corners.push({ at: [x, y, 0], up: [0, 0, 1], satin });
+    }
+  }
+  const indices = Earcut.triangulate(coords, holes);
+  for (let i = 0; i < indices.length; i += 3) {
+    shell.face(corners[indices[i]], corners[indices[i + 1]], corners[indices[i + 2]]);
   }
 }
 

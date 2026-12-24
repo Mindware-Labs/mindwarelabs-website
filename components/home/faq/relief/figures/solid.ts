@@ -14,7 +14,10 @@ uniform mat3 turn;
 uniform vec4 spot;
 ${eye}
 vec4 seen(vec2 at, float z) {
-  return vec4(2.0 * at / view.xy - 1.0, -z / ${DEEP.toFixed(1)}, 1.0);
+  /* Mantener w hasta la división de perspectiva hace que una arista y su
+     cara coincidan también en el centro de un triángulo largo. */
+  float w = 1.0 - z / EYE;
+  return vec4((2.0 * at / view.xy - 1.0) * w, -z / ${DEEP.toFixed(1)}, w);
 }
 `;
 
@@ -35,13 +38,15 @@ void main() {
   gl_Position = seen(project(where), where.z);
 }`;
 
-/* Primera pasada: solo profundidad. */
+/* Solo el mapa que leen la luz y los granos necesita profundidad lineal. */
 export const depthFragment = `
+in vec3 where;
 in float way;
 uniform vec4 look;
 
 void main() {
   if (way > look.z) discard;
+  gl_FragDepth = 0.5 - where.z / ${(2 * DEEP).toFixed(1)};
 }`;
 
 export const solidFragment = `
@@ -66,8 +71,12 @@ void main() {
   spin = 6.2832 * fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(0.0671, 0.00584))));
   float tone = (gl_FrontFacing ? contrast(shine(project(point))) : 0.5) * (1.0 - own) * (1.0 - look.y);
   float pulse = look.w < 0.0 || look.w > 1.0 ? 0.0 : smoothstep(0.09, 0.0, abs(way - look.w));
-  /* El reflejo de la lámpara en una pieza lisa. */
-  float spark = satin * 0.5 * pow(max(0.0, dot(normal, normalize(lamp + vec3(0.0, 0.0, 1.0)))), 30.0);
+  /* Un reflejo estrecho sigue la curva del bisel. Una segunda luz rasante
+     separa los cantos oscuros sin aclarar el centro de las piezas. */
+  vec3 eyeDir = normalize(vec3(-point.xy, EYE - point.z));
+  float spec = max(0.0, dot(normal, normalize(lamp + eyeDir)));
+  float rim = max(0.0, dot(normal, normalize(vec3(0.92, 0.38, 0.18))));
+  float spark = satin * 0.66 * pow(spec, 64.0) + 0.3 * pow(rim, 12.0);
   color = print(tone, satin, pulse, spark);
 }`;
 
@@ -82,7 +91,7 @@ void main() {
   vec2 from = project(a);
   vec2 to = project(b);
   vec2 along = length(to - from) > 1e-4 ? normalize(to - from) : vec2(1.0, 0.0);
-  float thick = max(0.5 / view.w, 0.36);
+  float thick = max(0.5 / view.w, 0.39);
   float end = float(gl_VertexID & 1);
   float edge = float(gl_VertexID >> 1) * 2.0 - 1.0;
   own = place.w;

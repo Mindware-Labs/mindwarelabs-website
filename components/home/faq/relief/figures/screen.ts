@@ -32,11 +32,13 @@ float toDot(float pitch) {
    aguada tenue y, sobre ella, la trama. Una pieza lisa solo lleva la aguada. */
 vec4 print(float tone, float satin, float pulse, float spark) {
   float pitch = view.w < 1.5 ? 2.0 : view.w < 2.5 ? 3.0 : 4.0;
-  float full = mix(0.98, mix(0.08, 0.16, satin), pow(tone, mix(0.85, 1.25, satin)));
-  float wash = mix(full * 0.36, full, max(satin, smoothstep(0.4, 0.85, full)));
+  float full = mix(0.98, mix(0.09, 0.14, satin), pow(tone, mix(0.85, 1.25, satin)));
+  float wash = mix(full * 0.46, full, max(satin, smoothstep(0.32, 0.78, full)));
   float rest = (full - wash) / (1.0 - wash);
   float radius = pitch * sqrt(2.0 * rest / 3.14159);
-  float grain = clamp(radius - toDot(pitch) + 0.5, 0.0, 1.0) * min(1.0, 2.0 * radius);
+  /* Un punto subpíxel conserva el área de tinta que le corresponde. */
+  float area = 3.14159 * radius * radius;
+  float grain = min(area, smoothstep(-0.5, 0.5, radius - toDot(pitch)));
   /* Con menos muestras que píxeles, la trama se vería a saltos. */
   if (view.z < view.w) grain = rest;
   float alpha = (wash + (1.0 - wash) * grain) * (1.0 - spark);

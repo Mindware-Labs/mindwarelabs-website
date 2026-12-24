@@ -9,7 +9,7 @@ const { figureOf } = await import("../components/home/faq/relief/shapes.ts");
 const { Illustration } = await import("../components/home/faq/relief/illustration.ts");
 const { Surface } = await import("../components/home/faq/relief/surface.ts");
 const { Rim } = await import("../components/home/faq/relief/figures/face.ts");
-const { cut, gear, plate, scaled, shield } = await import("../components/home/faq/relief/figures/outline.ts");
+const { cut, gear, moved, plate, scaled, shield } = await import("../components/home/faq/relief/figures/outline.ts");
 const { support } = await import("../components/home/faq/relief/figures/care.ts");
 const { STRIDE } = await import("../components/home/faq/relief/figures/cloud.ts");
 const { HALF } = await import("../components/home/faq/relief/figures/sheet.ts");
@@ -249,6 +249,26 @@ test("ningún grano se sale de la silueta y los contornos llevan los suyos más 
 
 const spots = (list, size) => Array.from({ length: list.length / size }, (_, i) => list.subarray(i * size, i * size + 3));
 const box = (points) => [0, 1, 2].flatMap((axis) => [Math.min, Math.max].map((most) => points.reduce((far, point) => most(far, point[axis]), points[0][axis])));
+
+test("la cara de un marco respeta el área de cada abertura, aunque esté descentrada", () => {
+  const outer = plate(132, 92, 8);
+  const screen = cut(moved(plate(124.4, 72.6, 5), 0, -6));
+  const slot = cut(moved(plate(62, 5.6, 2.7), 7, 38));
+  const area = (ring) => ring.reduce((sum, [x, y], i) => {
+    const [a, b] = ring.at(i - 1);
+    return sum + (a * y - b * x) / 2;
+  }, 0);
+  for (const rings of [[outer, screen], [outer, screen, slot]]) {
+    const { faces } = new Workshop(1).slab(rings, 8, 0).solid;
+    const points = spots(faces, VERTEX);
+    let top = 0;
+    for (let i = 0; i < points.length; i += 3) {
+      const triangle = points.slice(i, i + 3);
+      if (triangle.every(([, , z]) => z === 0)) top += Math.abs(area(triangle));
+    }
+    assert.ok(Math.abs(top - rings.reduce((sum, ring) => sum + area(ring), 0)) < 0.01);
+  }
+});
 
 test("la superficie ocupa el mismo sitio que los granos a los que releva", () => {
   const make = new Workshop(0.8);
