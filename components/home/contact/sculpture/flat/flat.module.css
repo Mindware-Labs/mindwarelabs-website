@@ -12,11 +12,10 @@
   stroke-dasharray: 0 3.4;
 }
 
-.fibers { position: absolute; inset: 0; }
+.fibers { position: absolute; inset: 0; color: var(--color-plum-300); }
 
 .letter {
-  color: var(--color-plum-300);
-  stroke-width: 2.6;
+  stroke-width: 1.8;
   stroke-dasharray: none;
   transition: transform 260ms var(--ease-out);
 }

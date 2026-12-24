@@ -14,8 +14,9 @@ export function FlatFibers() {
   return (
     <svg viewBox="-220 -110 440 220" className={`${styles.flat} ${styles.fibers}`}>
       <defs>
-        <pattern id="contact-dots" width="4" height="4" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="0.85" stroke="none" fill="currentColor" />
+        <pattern id="contact-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="1.25" cy="1.25" r="0.78" stroke="none" fill="currentColor" />
+          <circle cx="3.75" cy="3.75" r="0.78" stroke="none" fill="currentColor" />
         </pattern>
       </defs>
       <path id="contact-arm" d={fibers} />
@@ -23,7 +24,8 @@ export function FlatFibers() {
       <g transform="rotate(-8)" className={styles.letter}>
         <rect x="-86" y="-55" width="172" height="110" rx="10" fill="var(--background)" />
         <rect x="-86" y="-55" width="172" height="110" rx="10" fill="url(#contact-dots)" />
-        <path d="M-82 51 -20 8 M82 51 20 8 M-83 -51 -9 15 Q0 23 9 15 L83 -51" />
+        <path d="M-82 51 -20 8 M82 51 20 8 M-83 -51 -9 16 Q0 24 9 16 L83 -51" />
+        <path strokeWidth="1" d="M-73 -50 H73 Q77 -50 74 -47 L6 12 Q0 18 -6 12 L-74 -47 Q-77 -50 -73 -50 Z" />
       </g>
     </svg>
   );

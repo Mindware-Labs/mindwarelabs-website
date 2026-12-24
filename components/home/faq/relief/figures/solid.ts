@@ -5,7 +5,7 @@ import { screen } from "./screen";
 
 /* Sombreadores de las superficies: su profundidad, su luz, sus aristas y la
    hoja en la que se componen antes de pasar al lienzo. */
-export const solidNames = ["view", "camera", "turn", "spot", "look", "map", "lens", "corner"] as const;
+export const solidNames = ["view", "camera", "turn", "spot", "look", "map", "lens", "corner", "pulses"] as const;
 
 const place = `
 layout(location = 0) in vec4 place;
@@ -49,7 +49,11 @@ void main() {
   gl_FragDepth = 0.5 - where.z / ${(2 * DEEP).toFixed(1)};
 }`;
 
-export const solidFragment = `
+const trace = `
+float signalAt(float path) {
+  return look.w < 0.0 || look.w > 1.0 ? 0.0 : smoothstep(0.09, 0.0, abs(path - look.w));
+}`;
+export const solidFragment = (signal = trace) => `
 in vec3 where;
 in vec3 up;
 in float own;
@@ -58,6 +62,7 @@ in float satin;
 uniform vec4 look;
 ${eye}
 ${fineStudio}
+${signal}
 ${screen}
 out vec4 color;
 
@@ -70,7 +75,7 @@ void main() {
   behold();
   spin = 6.2832 * fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(0.0671, 0.00584))));
   float tone = (gl_FrontFacing ? contrast(shine(project(point))) : 0.5) * (1.0 - own) * (1.0 - look.y);
-  float pulse = look.w < 0.0 || look.w > 1.0 ? 0.0 : smoothstep(0.09, 0.0, abs(way - look.w));
+  float pulse = signalAt(way);
   /* Un reflejo estrecho sigue la curva del bisel. Una segunda luz rasante
      separa los cantos oscuros sin aclarar el centro de las piezas. */
   vec3 eyeDir = normalize(vec3(-point.xy, EYE - point.z));

@@ -15,6 +15,8 @@ const { Mood } = await import("../components/home/contact/sculpture/mood.ts");
 const { EYE } = await import("../components/home/faq/relief/figures/stipple.ts");
 const { FIBERS, tipOf } = await import("../components/home/contact/sculpture/fabric/arm.ts");
 const { PLACES, SKINS } = await import("../components/home/contact/sculpture/fabric/loom.ts");
+const { foldsOf } = await import("../components/home/contact/sculpture/fabric/letter.ts");
+const { posesOf } = await import("../components/home/contact/sculpture/paper.ts");
 const { weave } = await import("../components/home/contact/sculpture/fabric/weave.ts");
 
 const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
@@ -194,15 +196,35 @@ test("el sobre conserva sus pliegues y se recoge al formar la marca", () => {
       if (places[i * PLACES + 10] < 0) continue;
       const [x, y, z] = places.subarray(i * PLACES, i * PLACES + 3);
       assert.ok(Math.abs(x) <= 86 && Math.abs(y) <= 55);
-      // El bisel también puede redondear su normal a 127 en el eje Z.
+      // Una normal del bisel puede redondearse a (0, 0, 127) a menos de
+      // una diezmilésima del plano. Agrupamos esas alturas por proximidad.
       const [nx, ny, nz] = skins.subarray(i * SKINS, i * SKINS + 3);
-      if (nx === 0 && ny === 0 && nz === 127) faces.add(z);
+      if (nx === 0 && ny === 0 && nz === 127) faces.add(Math.round(z * 1e4) / 1e4);
       assert.equal(skins[i * SKINS + 7], 0);
     }
     assert.equal(faces.size, 3);
     const [base, bottom, flap] = [...faces].sort((a, b) => a - b);
     assert.equal(base, 0);
     assert.ok(bottom >= 1.5 * gap && flap - bottom >= 1.5 * gap);
+  }
+});
+
+test("la solapa gira sobre su pliegue sin estirarse ni desalinearse al cerrar", () => {
+  for (const gap of [1.2, 2.5, 4]) {
+    const z = foldsOf(gap)[2].z;
+    const at = (pose, y) => [0, 1, 2].map((i) => pose[i + 3] * y + pose[i + 6] * z + pose[i + 9]);
+    const distance = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+    let previous = Infinity;
+    for (const links of [0, 0.42, 0.8, 1]) {
+      const base = posesOf({ tie: [0.6, links], body: [300, 0.14] }, z);
+      const flap = base.slice(12);
+      assert.ok(distance(at(flap, 55), at(base, 55)) < 1e-6);
+      assert.ok(Math.abs(distance(at(flap, 55), at(flap, -20)) - 75) < 1e-6);
+      const lift = distance(at(flap, -20), at(base, -20));
+      assert.ok(lift < previous);
+      previous = lift;
+    }
+    assert.ok(previous < 1e-6);
   }
 });
 

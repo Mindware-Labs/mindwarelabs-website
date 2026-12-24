@@ -1,9 +1,15 @@
-import type { Illustration } from "../illustration";
 import { programOf } from "../program";
 import { Sheet } from "./sheet";
 import { LINE, type Solid, VERTEX } from "./shell";
 import { depthFragment, lineFragment, lineVertex, solidFragment, solidNames, solidVertex } from "./solid";
 import type { Stroke } from "./stipple";
+
+type Surface = Omit<Stroke, "cloud">;
+type Figure = {
+  frame: { camera: readonly number[]; lens: readonly number[]; pulses?: Float32Array };
+  pen: { strokes: Surface[] };
+  phase: number;
+};
 
 type Kind = "faces" | "lines";
 type Part = { array: WebGLVertexArrayObject; count: number };
@@ -20,16 +26,16 @@ export class Modeler {
   private readonly bodies = new Map<Solid, Record<Kind, Part>>();
   private readonly buffers: WebGLBuffer[] = [];
 
-  constructor(gl: WebGL2RenderingContext) {
+  constructor(gl: WebGL2RenderingContext, signal?: string) {
     this.gl = gl;
     this.depth = programOf(gl, solidVertex, depthFragment, solidNames);
-    this.solid = programOf(gl, solidVertex, solidFragment, solidNames);
+    this.solid = programOf(gl, solidVertex, solidFragment(signal), solidNames);
     this.line = programOf(gl, lineVertex, lineFragment, solidNames);
     this.sheet = new Sheet(gl);
   }
 
   /* La profundidad de la figura, en el mapa que esté puesto. */
-  carve({ frame, pen }: Illustration, view: readonly number[]) {
+  carve({ frame, pen }: Figure, view: readonly number[]) {
     const { gl } = this;
     this.start(this.depth, view, frame);
     for (const stroke of pen.strokes) if (stroke.look[0] >= 0.5) this.put(stroke, "faces", this.depth);
@@ -37,7 +43,7 @@ export class Modeler {
   }
 
   /* La luz, con todas sus muestras, y las aristas encima. */
-  paint({ frame, pen, phase }: Illustration, view: readonly number[], map: WebGLTexture) {
+  paint({ frame, pen, phase }: Figure, view: readonly number[], map: WebGLTexture) {
     const { gl, sheet, solid, line } = this;
     sheet.open(view, frame.camera);
     gl.bindTexture(gl.TEXTURE_2D, map);
@@ -47,6 +53,7 @@ export class Modeler {
     gl.depthFunc(gl.LEQUAL);
     this.start(solid, view, frame);
     gl.uniform1i(solid.at.map, 0);
+    if (frame.pulses) gl.uniform3fv(solid.at.pulses, frame.pulses);
     gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
     for (const stroke of strokes) {
       gl.blendColor(0, 0, 0, stroke.look[0]);
@@ -73,7 +80,7 @@ export class Modeler {
     this.buffers.length = 0;
   }
 
-  private start({ start, at }: Program, view: readonly number[], { camera, lens }: Illustration["frame"]) {
+  private start({ start, at }: Program, view: readonly number[], { camera, lens }: Figure["frame"]) {
     const { gl } = this;
     start();
     gl.uniform4fv(at.view, view);
@@ -82,7 +89,7 @@ export class Modeler {
     gl.uniform2fv(at.corner, this.sheet.corner);
   }
 
-  private put({ solid, turn, place, look }: Stroke, kind: Kind, { at }: Program) {
+  private put({ solid, turn, place, look }: Surface, kind: Kind, { at }: Program) {
     const { gl } = this;
     const { array, count } = (this.bodies.get(solid) ?? this.load(solid))[kind];
     if (!count) return;

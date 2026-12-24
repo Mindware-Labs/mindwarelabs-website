@@ -1,6 +1,20 @@
 import { optics } from "../../../faq/relief/figures/optics";
 
-export const threadNames = ["view", "camera", "turn", "tie", "body", "edge", "drop", "pulses"] as const;
+export const threadNames = ["view", "camera", "turn", "tie", "body", "edge", "drop", "pulses", "paperPose", "hinge", "phase"] as const;
+
+/* El impulso cruza el papel a la misma velocidad que las fibras. */
+export const paperSignal = `
+uniform vec3 pulses[3];
+float signalAt(float at) {
+  float pulse = 0.0;
+  for (int i = 0; i < 3; i++) {
+    vec3 wave = pulses[i];
+    float behind = wave.z == 0.0 ? wave.x - abs(at) : (at - wave.x) * -wave.z;
+    float power = behind < 0.0 ? exp(-behind * behind / 90.0) : exp(-behind / 46.0);
+    pulse = max(pulse, wave.y * power);
+  }
+  return min(1.0, pulse);
+}`;
 
 /* Coloca cada grano de la escultura. Es lo común a las dos pasadas.
 
@@ -22,7 +36,9 @@ uniform vec4 tie;
 uniform vec4 body;
 uniform float edge;
 uniform float drop;
-uniform vec3 pulses[3];
+uniform mat4x3 paperPose[2];
+uniform float hinge;
+uniform float phase;
 ${optics}
 float size;
 float pulse;
@@ -36,11 +52,7 @@ float after(float order, float length_, float at) {
   return smoothstep(order, order + length_, at * (1.0 + length_));
 }
 
-/* Lo que cuenta de un impulso al pasar: precisa por delante y con estela. */
-float beat(float at, vec3 wave) {
-  float behind = wave.z == 0.0 ? wave.x - abs(at) : (at - wave.x) * -wave.z;
-  return wave.y * (behind < 0.0 ? exp(-behind * behind / 90.0) : exp(-behind / 46.0));
-}
+${paperSignal}
 
 /* Los dos brazos se deshacen igual en el papel, dentro de su columna. El de la
    persona avanza hasta el botón cuando ya se puede enviar, y lo suelta al
@@ -66,17 +78,9 @@ void weave() {
      pasan detrás del papel incluso al girarlo con el puntero. */
   vec3 face = skin.xyz;
   if (paper) {
-    here = arm.xyz;
-    float roll = 0.14 * (1.0 - body.y);
-    float yaw = -0.32 * (1.0 - body.y);
-    mat2 tilt = mat2(cos(roll), sin(roll), -sin(roll), cos(roll));
-    mat2 spin = mat2(cos(yaw), -sin(yaw), sin(yaw), cos(yaw));
-    here.z += max(here.z - 4.0, 0.0) * (1.0 - tie.y) * (55.0 - here.y) / 60.0;
-    here.xy = tilt * here.xy;
-    here.xz = spin * here.xz;
-    face.xy = tilt * face.xy;
-    face.xz = spin * face.xz;
-    here.y += 6.0 * tie.x;
+    mat4x3 pose = paperPose[arm.z > hinge ? 1 : 0];
+    here = pose * vec4(arm.xyz, 1.0);
+    face = pose * vec4(face, 0.0);
   } else {
     /* La onda derecha baja hasta el eje del botón y entra horizontal.
        No se mueve la unión cuando el puntero inclina el sobre. */
@@ -94,7 +98,7 @@ void weave() {
   seen = smoothstep(0.0, 0.5, landed);
 
   /* Hacia la marca: primero a lo largo de la fibra, después a su trazo. */
-  turned = after(0.4 * mark.w, 0.6, tie.z);
+  turned = after(0.4 * mark.w, 0.6, paper ? max(0.0, (tie.z - 0.08) / 0.92) : tie.z);
   vec3 bent = vec3(mix(here.x, mark.x, 0.66), mix(here.y, mark.y, 0.2), mix(here.z, mark.z, 0.3) + 26.0);
   point = mix(mix(here, bent, turned), mix(bent, mark.xyz, turned), turned);
   /* Al doblarse, la fibra suelta un poco de grano. */
@@ -105,15 +109,12 @@ void weave() {
   seen *= mix(reached(way, lit), 1.0, smoothstep(0.1, 0.6, turned));
 
   /* La mirada al puntero gira el centro y deja quietos los extremos. */
-  float loose = mix(exp(-way * way / 60000.0), 1.0, turned);
+  float loose = paper ? 1.0 : mix(exp(-way * way / 60000.0), 1.0, turned);
   if (side > 0.0) loose *= 1.0 - lit * smoothstep(edge * 0.67, edge, way);
   point = mix(point, turn * point, loose);
   normal = normalize(mix(normal, turn * normal, loose));
   behold();
 
-  float place = side * way;
-  pulse = 0.0;
-  for (int i = 0; i < 3; i++) pulse = max(pulse, beat(place, pulses[i]));
-  pulse = min(1.0, pulse);
+  pulse = signalAt(side * way);
 }
 `;

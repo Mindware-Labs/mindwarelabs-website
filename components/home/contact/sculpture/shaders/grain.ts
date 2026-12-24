@@ -2,6 +2,7 @@ import { bend } from "../../../faq/relief/figures/bend";
 import { studio } from "../../../faq/relief/figures/light";
 import { carve } from "../../../faq/relief/figures/optics";
 import { press } from "../../../faq/relief/figures/press";
+import { rise } from "../../../faq/relief/figures/rise";
 import { thread } from "./thread";
 
 export const grainNames = ["map", "lens"] as const;
@@ -10,17 +11,20 @@ export const grainNames = ["map", "lens"] as const;
 export const depthVertex = `${thread}
 ${carve}
 void main() {
+  if (part.z > 0.0 && phase >= 1.0) { hide(); return; }
   weave();
-  if (facing < 0.03 || size < 0.5 || seen < 0.02 || landed < 0.92) hide();
+  if ((part.z > 0.0 && phase > 0.0) || facing < 0.03 || size < 0.5 || seen < 0.02 || landed < 0.92) hide();
   else carve(size * 0.72);
 }`;
 
 /* Segunda pasada: el grano, con la luz de estudio de las figuras. */
 export const grainVertex = `${thread}
 ${press}
+${rise}
 ${studio}
 ${bend}
 void main() {
+  if (part.z > 0.0 && phase >= 1.0) { hide(); return; }
   weave();
   /* Los dos brazos reciben la luz de lo alto: ninguno queda en sombra. Al
      formarse la marca, la lámpara vuelve a su sitio. */
@@ -30,6 +34,7 @@ void main() {
   vec2 from = project(point);
   float rested = landed;
   float alpha = seen * mix(1.0, smoothstep(0.0, 0.12, facing), smoothstep(0.3, 1.0, rested));
+  if (part.z > 0.0) alpha *= 1.0 - settled(from.y, phase);
   if (alpha < 0.01 || size < 0.02 || (rested > 0.9 && buried(from))) { hide(); return; }
   float tone = contrast(shine(from));
   /* En el aire lleva una tinta media. Al posarse recibe la luz. */
