@@ -6,7 +6,7 @@ import { describe, isOpen, itemsOf, measure, questionOf, REDUCED, reveal, seal, 
 
 /* Milisegundos que tarda la señal en llegar al relieve, y la primera vez. */
 const SIGNAL = 480;
-const FIRST = 700;
+const FIRST = 680;
 /* Al acabar el cierre más lento, lo cerrado queda al alcance del buscador y
    cada relieve, a la medida de su hueco. */
 const CLOSED = 400;

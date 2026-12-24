@@ -8,6 +8,14 @@ import { faqKeys } from "../lib/faq/types.ts";
 const { figureOf } = await import("../components/home/faq/relief/shapes.ts");
 const { Illustration } = await import("../components/home/faq/relief/illustration.ts");
 const { Surface } = await import("../components/home/faq/relief/surface.ts");
+const { Rim } = await import("../components/home/faq/relief/figures/face.ts");
+const { gear, plate } = await import("../components/home/faq/relief/figures/outline.ts");
+const { support } = await import("../components/home/faq/relief/figures/care.ts");
+const { STRIDE } = await import("../components/home/faq/relief/figures/cloud.ts");
+const { Workshop } = await import("../components/home/faq/relief/figures/solids.ts");
+const { EYE, Stipple } = await import("../components/home/faq/relief/figures/stipple.ts");
+const { walk } = await import("../components/home/faq/relief/figures/walk.ts");
+const { Studio } = await import("../components/home/faq/relief/studio.ts");
 const { hornOf } = await import("../components/home/faq/bridge/horn.ts");
 const { Pull } = await import("../components/home/faq/bridge/pull.ts");
 
@@ -40,7 +48,8 @@ for (const [lang, messages] of Object.entries({ es, en })) {
 }
 
 // El relieve, sin navegador ni tarjeta gráfica: rejilla, muelles y figuras.
-const view = { width: 884, height: 522, center: 440, half: 332 };
+const view = { width: 884, height: 522, center: 440, half: 332, density: 1 };
+const phone = { width: 320, height: 176, center: 160, half: 140, density: 3 };
 const origin = [-1.33, 0.25];
 
 const run = (surface, seconds, delta = 1 / 60) => {
@@ -52,7 +61,7 @@ const run = (surface, seconds, delta = 1 / 60) => {
 test("cada figura llega a su forma y se detiene, también a 30 fotogramas", () => {
   for (const key of faqKeys) {
     for (const delta of [1 / 120, 1 / 30]) {
-      const surface = new Surface(view);
+      const surface = new Surface(phone);
       const figure = figureOf(key);
       surface.send(figure, 1e6, origin);
       assert.equal(run(surface, 9, delta), false, `${key} no se detiene`);
@@ -100,51 +109,186 @@ test("el hundimiento de la garantía se corrige y la onda de soporte reacciona",
   assert.notEqual(wave.shape(0, 0.42, 0), wave.shape(0, 0.42, 1));
 });
 
-const positions = (pen) => pen.data.slice(0, pen.count * 8);
+// Las figuras las dibuja la tarjeta gráfica. Aquí se repite su proyección.
+const placed = ({ cloud, turn, place }, at) => {
+  const [a, b, c] = [cloud[at], cloud[at + 1], cloud[at + 2]];
+  return [0, 1, 2].map((i) => place[i] + (turn[i] * a + turn[3 + i] * b + turn[6 + i] * c) * place[3]);
+};
+const drawn = (scene) => {
+  const [center, up, scale] = scene.frame.camera;
+  return scene.pen.strokes.flatMap((stroke) => Array.from({ length: stroke.cloud.length / STRIDE }, (_, i) => {
+    const [x, y, z] = placed(stroke, i * STRIDE);
+    const near = scale * EYE / (EYE - z);
+    return [center + x * near, up + y * near];
+  }));
+};
+const strokes = (scene) => structuredClone(scene.pen.strokes.map(({ turn, place, look }) => ({ turn, place, look })));
 
 test("las siete escenas terminan como en movimiento reducido y caben bajo cada respuesta", () => {
-  for (const canvas of [view, { width: 320, height: 176, center: 160, half: 140 }]) {
+  for (const canvas of [view, phone]) {
     const room = canvas.height * 0.78;
     for (const key of faqKeys) {
-      const pen = new Illustration(canvas);
-      pen.show(key, false);
+      const scene = new Illustration(canvas);
+      scene.show(key, false, room);
       for (let frame = 0; frame < 135; frame++) {
-        const moving = pen.step(1 / 30, room);
-        assert.ok(pen.count * 8 <= pen.data.length, key);
+        const moving = scene.step(1 / 30, room);
         if (frame === 134) assert.equal(moving, false);
-        if (frame % 7) continue;
-        for (let at = 0; at < pen.count * 8; at += 8) {
-          const x = pen.data[at], y = pen.data[at + 1];
-          assert.ok(x >= 0 && x <= canvas.width && y >= 0 && y < room, key);
-        }
+        if (frame % 9) continue;
+        for (const [x, y] of drawn(scene)) assert.ok(x >= 0 && x <= canvas.width && y >= 0 && y < room, key);
       }
-      assert.ok(pen.count > 100, key);
-      const final = positions(pen);
-      pen.show(key, true);
-      assert.equal(pen.step(0, room), false);
-      assert.deepEqual(positions(pen), final, key);
+      assert.equal(scene.phase, 1);
+      assert.ok(drawn(scene).length > 3000, key);
+      const final = strokes(scene);
+      scene.show(key, true, room);
+      assert.equal(scene.step(0, room), false);
+      assert.deepEqual(strokes(scene), final, key);
     }
   }
 });
 
-test("el puntero atrae los puntos y una nueva pregunta interrumpe la animación anterior", () => {
-  const pen = new Illustration(view);
-  pen.show("support", true);
-  pen.step(0, 400);
-  const idle = positions(pen);
-  pen.touch(idle[0], idle[1]);
-  assert.ok(pen.step(0.1, 400));
-  assert.notDeepEqual(positions(pen), idle);
-  assert.equal(pen.step(0.5, 400), false);
-  assert.deepEqual(positions(pen), idle);
-  pen.leave();
-  assert.equal(pen.step(0.3, 400), false);
-  assert.equal(pen.count, 0);
-  pen.show("privacy", false);
-  assert.ok(pen.step(1, 400));
-  pen.show("errors", true);
-  assert.equal(pen.step(0, 400), false);
-  assert.notDeepEqual(positions(pen), idle);
+test("la figura mira al puntero, vuelve a su sitio y se interrumpe sin saltos", () => {
+  const scene = new Illustration(view);
+  const settles = () => {
+    let time = 0;
+    while (scene.step(1 / 60, 400)) assert.ok((time += 1 / 60) < 3);
+  };
+  scene.show("support", true, 400);
+  scene.step(0, 400);
+  const idle = strokes(scene);
+  scene.touch(300, 300);
+  assert.ok(scene.step(0.1, 400));
+  assert.ok(scene.frame.lens[2] > 0.2);
+  assert.notDeepEqual(strokes(scene), idle);
+  settles();
+  assert.equal(scene.frame.lens[2], 0);
+  assert.deepEqual(strokes(scene), idle);
+
+  // Al irse a medio formar, retrocede desde donde esté.
+  scene.show("cost", false, 400);
+  while (scene.phase < 0.4) scene.step(1 / 60, 400);
+  const reached = scene.phase;
+  scene.leave();
+  scene.step(1 / 60, 400);
+  assert.ok(scene.phase < reached && reached - scene.phase < 0.06);
+  settles();
+  assert.deepEqual(scene.pen.strokes, []);
+  scene.show("errors", true, 400);
+  assert.equal(scene.step(0, 400), false);
+  assert.ok(scene.pen.strokes.length);
+});
+
+test("los cuerpos se preparan de uno en uno y solo una vez por medida", () => {
+  const studio = new Studio();
+  assert.equal(studio.ahead(), false);
+  studio.fit(view, 400);
+  let parts = 0;
+  while (studio.ahead()) assert.ok(++parts < 200);
+  assert.ok(parts > 30);
+  const known = studio.sceneOf("privacy");
+  studio.fit(view, 404);
+  assert.equal(studio.sceneOf("privacy"), known);
+  studio.fit(view, 300);
+  assert.notEqual(studio.sceneOf("privacy"), known);
+});
+
+// Distancia de cada grano a su vecino más próximo, en separaciones.
+const spacing = (cloud, gap) => {
+  const spots = Array.from({ length: cloud.length / STRIDE }, (_, i) => cloud.subarray(i * STRIDE, i * STRIDE + 3));
+  const cells = new Map();
+  const cellOf = (spot, dx = 0, dy = 0, dz = 0) => [spot[0], spot[1], spot[2]].map((side, i) => Math.floor(side / gap / 1.5) + [dx, dy, dz][i]).join();
+  for (const spot of spots) cells.set(cellOf(spot), [...(cells.get(cellOf(spot)) ?? []), spot]);
+  return spots.map((spot) => {
+    let least = Infinity;
+    for (let i = 0; i < 27; i++) {
+      for (const other of cells.get(cellOf(spot, i % 3 - 1, Math.floor(i / 3) % 3 - 1, Math.floor(i / 9) - 1)) ?? []) {
+        if (other !== spot) least = Math.min(least, Math.hypot(other[0] - spot[0], other[1] - spot[1], other[2] - spot[2]));
+      }
+    }
+    return least / gap;
+  }).sort((a, b) => a - b);
+};
+
+test("los granos cubren cada cuerpo a la misma distancia, también en las esquinas", () => {
+  for (const gap of [0.7, 1, 1.4]) {
+    const make = new Workshop(gap);
+    const bodies = [
+      make.slab([plate(60, 40, 5)], 6, 3), make.slab([gear(9, 23, 32)], 8, 1.6), make.ball(8),
+      make.tube([[-18, 0], [-5, -13], [19, 14]], 3.8), make.tube([[-9, 7], [0, 0], [-9, -7]], 1.8),
+    ];
+    for (const [index, { cloud }] of bodies.entries()) {
+      const apart = spacing(cloud, gap);
+      assert.ok(apart[Math.floor(apart.length * 0.05)] > 0.45, `cuerpo ${index}: granos amontonados`);
+      assert.ok(apart[apart.length - 1] < 1.35, `cuerpo ${index}: un grano suelto`);
+    }
+  }
+});
+
+const inside = (ring, x, y) => ring.reduce((odd, [ax, ay], i) => {
+  const [bx, by] = ring[(i + 1) % ring.length];
+  return ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax ? !odd : odd;
+}, false);
+
+test("ningún grano se sale de la silueta y los contornos llevan los suyos más juntos", () => {
+  const ring = gear(14, 38, 47);
+  const { cloud } = new Workshop(1).slab([ring], 10, 1.6);
+  const wider = ring.map(([x, y]) => [x * 1.004, y * 1.004]);
+  let edge = 0;
+  for (let at = 0; at < cloud.length; at += STRIDE) {
+    if (cloud[at + 7] < 1) edge++;
+    else if (cloud[at + 6] > 0.9) assert.ok(inside(wider, cloud[at], cloud[at + 1]));
+  }
+  const around = ring.reduce((sum, [x, y], i) => sum + Math.hypot(ring.at(i - 1)[0] - x, ring.at(i - 1)[1] - y), 0);
+  assert.ok(edge > 2 * around / 0.8 && edge < 2 * around / 0.6);
+});
+
+test("los dientes de los engranajes no se atraviesan mientras giran", () => {
+  const draw = support.build(new Workshop(1.6));
+  const pen = new Stipple();
+  for (let t = 0; t <= 3.3; t += 0.15) {
+    pen.begin({ yaw: 0, pitch: 0 });
+    draw(pen, t);
+    const [driver, , driven] = pen.strokes;
+    const teeth = gear(14, 38, 47);
+    let crossed = 0;
+    for (let at = 0; at < driven.cloud.length; at += STRIDE) {
+      const spot = placed(driven, at);
+      const [x, y] = [spot[0] - driver.place[0], spot[1] - driver.place[1]];
+      const [cos, sin] = driver.turn;
+      if (inside(teeth, (x * cos + y * sin) * 1.02, (y * cos - x * sin) * 1.02)) crossed++;
+    }
+    assert.equal(crossed, 0, `a los ${t.toFixed(2)} s`);
+  }
+});
+
+test("el horizonte queda a la misma altura en las siete respuestas", () => {
+  const bent = faqKeys.map((key) => {
+    const surface = new Surface(view);
+    surface.settle(figureOf(key), 380);
+    return surface.bent;
+  });
+  assert.equal(new Set(bent).size, 1);
+});
+
+test("los granos de la figura salen del paisaje y vuelven a él", () => {
+  const surface = new Surface(view);
+  surface.settle(figureOf("projects"), 380);
+  surface.send(figureOf("privacy"), 380, origin);
+  run(surface, 0.4);
+  const { heights, columns, rows } = surface.illustration.floors;
+  assert.equal(heights.length, columns * rows);
+  assert.ok(heights.every((height) => height > 0 && height < 380));
+});
+
+test("cada grano encuentra su borde más próximo sin mirarlos todos", () => {
+  const edges = walk(gear(14, 38, 47), 1.6, true);
+  const rim = new Rim(edges, 3);
+  for (let x = -50; x <= 50; x += 1.7) {
+    for (let y = -50; y <= 50; y += 1.9) {
+      const least = Math.min(...edges.map((edge) => Math.hypot(edge.x - x, edge.y - y)));
+      assert.equal(Boolean(rim.near(x, y)), least < 3);
+      if (least < 3) assert.ok(Math.abs(rim.away - least) < 1e-9);
+    }
+  }
 });
 
 test("la bocina sale tangente a la fibra y se afila hasta caber en el hilo", () => {

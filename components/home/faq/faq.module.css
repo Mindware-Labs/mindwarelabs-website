@@ -10,20 +10,35 @@
   --side: max(var(--spacing-gutter), 50cqi - 23rem);
   --title: min(var(--section-title), 9.25cqi);
   --lead: clamp(1.5rem, 1.15rem + 1.6vw, 2rem);
-  --stage: clamp(11rem, 52cqi, 17rem);
+  --stage: clamp(15rem, 64cqi, 23rem);
   --wait: 0ms;
+  /* Un píxel físico: medio en las pantallas densas. */
+  --hair: 1px;
   position: relative;
-  padding: clamp(3rem, 7vw, 5rem) var(--side);
+  padding: clamp(3rem, 7vw, 5rem) var(--side) clamp(2rem, 5vw, 3.5rem);
 }
 
+@media (resolution >= 2dppx) {
+  .faq { --hair: 0.5px; }
+}
+
+/* La segunda frase baja la voz y gana cuerpo: más ligera, casi a la altura de
+   Geist y con un amatista que tira a tinta. */
 .title {
-  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  margin-bottom: clamp(1.75rem, 4.5vw, 3rem);
   text-align: center;
 }
 
-.title em { display: block; }
-.item + .item { border-top: 1px solid var(--secondary-border); }
+.title em {
+  display: block;
+  color: color-mix(in oklab, var(--color-plum-700) 58%, var(--color-ink-700));
+  font-size: 0.97em;
+  font-weight: 340;
+  letter-spacing: -0.036em;
+}
+
 .item { padding-bottom: 1.25rem; }
+.item + .item { border-top: var(--hair) solid var(--secondary-border); }
 .stage { display: none; }
 
 @media (scripting: enabled) and (width < 64rem) {
@@ -40,14 +55,14 @@
     --frame: min(100cqi - 2 * var(--spacing-gutter), max(56rem, 1216 * var(--hu-w)));
     --side: calc(50cqi - var(--frame) / 2);
     --title: var(--section-title-wide);
-    --lead: clamp(1.875rem, 36 * var(--hu-w), 2.75rem);
-    --copy: clamp(1.0625rem, 18 * var(--hu-w), 1.3125rem);
-    --gap: clamp(2.5rem, 4.2cqi, 5rem);
-    --above: clamp(2.5rem, 8svh, 6rem);
-    --below: clamp(2rem, 6svh, 4.5rem);
+    --lead: clamp(1.75rem, min(36 * var(--hu-w), 4.6svh), 2.875rem);
+    --copy: clamp(1rem, min(17.5 * var(--hu-w), 2.3svh), 1.3125rem);
+    --gap: clamp(2.5rem, 4.4cqi, 5.5rem);
+    --above: clamp(2.25rem, 7.5svh, 8rem);
+    --below: clamp(1.75rem, 6svh, 5.5rem);
     --list: calc(100svh - 2 * var(--above) - var(--below) - 1.06 * var(--title));
-    --row: clamp(3.5rem, var(--list) / var(--count), max(6.25rem, 100 * var(--hu-w)));
-    --stage: min(72%, 52rem);
+    --row: clamp(3.375rem, var(--list) / var(--count), max(6.25rem, 112 * var(--hu-w)));
+    --stage: min(74%, 56rem);
     display: grid;
     grid-template-columns: 50% var(--gap) minmax(0, 1fr);
     grid-template-rows: auto repeat(var(--count), minmax(var(--row), auto));
@@ -70,4 +85,19 @@
   }
 
   .faq[data-flat] .stage { display: none; }
+}
+
+/* El título llega con el desplazamiento: 12 px y un fundido. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .title {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 10% entry 190%;
+    }
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 0.75rem; }
 }

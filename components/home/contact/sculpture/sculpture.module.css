@@ -1,0 +1,32 @@
+/* El hueco de la escultura. El lienzo se coloca respecto a la sección: los
+   brazos pasan de los lados y el derecho llega al botón. */
+.slot {
+  position: relative;
+  z-index: -1;
+  height: var(--sculpture);
+  margin-bottom: 0.5rem;
+}
+.slot::after {
+  content: "";
+  position: absolute;
+  inset: 81% 24% 10%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--secondary-hover) 16%, transparent), transparent);
+  transition: opacity 360ms ease;
+}
+[data-contact]:has([data-stage="done"]) .slot::after { opacity: 0; }
+
+@media (scripting: none) {
+  .slot { display: none; }
+}
+
+/* En escritorio el sobre se centra entre la invitación y el correo. */
+@media (scripting: enabled) and (width >= 64rem) {
+  .slot {
+    height: 100%;
+    align-self: center;
+    min-height: calc(1.93 * var(--pitch));
+    max-height: min(2.35 * var(--pitch), var(--frame) * 0.23);
+    margin: 0;
+  }
+  .slot::after { inset-block: 85% 5%; }
+}

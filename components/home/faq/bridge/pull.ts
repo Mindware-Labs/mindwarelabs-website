@@ -1,10 +1,11 @@
-/* Segundos que tarda la señal en cruzar el hilo y en bajar por la fibra, y lo
-   que tarda la unión en soltarse. */
-export const CROSS = 0.26;
-export const DESCEND = 0.32;
-const RELEASE = 0.2;
+/* Segundos que tarda la señal en salir del signo, en cruzar el hilo y en bajar
+   por la fibra, y lo que tarda la unión en soltarse. */
+export const LEAD = 0.09;
+export const CROSS = 0.27;
+export const DESCEND = 0.34;
+const RELEASE = 0.22;
 /* Cuando la señal y el temblor del hilo han terminado. */
-const DONE = 0.95;
+const DONE = 1.05;
 /* Cuánto se inclina la fibra hacia la pregunta señalada. */
 const LEAN = 0.18;
 
@@ -23,7 +24,7 @@ const toward = (value: number, goal: number, step: number) =>
 /* Una pregunta que tira de la fibra. Todo parte de donde esté, así que se puede
    cambiar de idea a mitad de camino. */
 export class Pull {
-  /* Lo que cede la fibra. Con 1 toca el hilo y en negativo rebota al otro lado. */
+  /* Lo que cede la fibra. Con 1 toca el hilo y en negativo pasa al otro lado. */
   stretch = 0;
   /* De 0 a 1: el hilo que sale de la pregunta, el tramo encendido que baja al
      relieve y la luz de ese tramo. */
@@ -39,6 +40,21 @@ export class Pull {
     return !this.stretch && !this.reach && !this.glow;
   }
 
+  /* Lo que ha avanzado la señal por el hilo y por la fibra, de 0 a 1. */
+  get crossed() {
+    return smooth(this.beat / CROSS);
+  }
+
+  get descended() {
+    const t = Math.min(1, Math.max(0, (this.beat - CROSS) / DESCEND));
+    return 1 - (1 - t) ** 2;
+  }
+
+  /* La señal se apaga al llegar. */
+  get spark() {
+    return this.beat < 0 ? 0 : 1 - smooth((this.beat - CROSS - DESCEND * 0.7) / (DESCEND * 0.6));
+  }
+
   settle({ near, out, shots }: Orders) {
     this.shots = shots;
     this.stretch = out ? 1 : near ? LEAN : 0;
@@ -51,10 +67,11 @@ export class Pull {
   step(orders: Orders, delta: number) {
     if (orders.shots !== this.shots) {
       this.shots = orders.shots;
-      this.beat = -orders.wait;
+      this.beat = -orders.wait - LEAD;
     }
     this.beat = Math.min(DONE, this.beat + delta);
-    const open = orders.out && this.beat >= 0;
+    /* Una pregunta ya abierta no se suelta mientras espera otra señal. */
+    const open = orders.out && (this.beat >= 0 || this.reach > 0);
     const goal = open ? 1 : orders.near ? LEAN : 0;
 
     this.spring(goal, open, delta);
@@ -70,10 +87,10 @@ export class Pull {
     return this.beat < DONE || this.stretch !== goal || this.reach !== Number(open) || (open && this.drop < 1) || this.glow !== Number(open);
   }
 
-  /* Al unirse llega casi sin pasarse. Al soltarse rebota como una cuerda. */
+  /* Al unirse llega sin pasarse. Al soltarse cruza la fibra apenas una vez. */
   private spring(goal: number, open: boolean, delta: number) {
-    const pace = open ? 17 : 21;
-    const damping = open ? 0.8 : 0.52;
+    const pace = open ? 17 : 19;
+    const damping = open ? 0.92 : 0.68;
     for (let half = 0; half < 2; half++) {
       this.speed += ((goal - this.stretch) * pace * pace - 2 * damping * pace * this.speed) * delta / 2;
       this.stretch += this.speed * delta / 2;

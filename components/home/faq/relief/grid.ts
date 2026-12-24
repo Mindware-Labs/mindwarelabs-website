@@ -29,7 +29,10 @@ export class Grid {
   readonly gapX: Float32Array;
   readonly gapZ: number;
 
+  private readonly view: View;
+
   constructor(view: View) {
+    this.view = view;
     const pitch = Math.min(7, Math.max(4.2, view.height / 92));
     const edge = reach(view);
     this.columns = Math.ceil(2 * edge * view.half / pitch);
@@ -57,5 +60,13 @@ export class Grid {
         this.places.set([left, ground, lift, pitch * (0.55 + 0.45 * shrink(z))], i * 4);
       }
     }
+  }
+
+  /* El grano de esa vertical, en píxeles, a esa distancia. */
+  at(left: number, z: number) {
+    const { view, columns, rows } = this;
+    const across = (left - view.center) / (reach(view) * view.half);
+    const column = Math.min(columns - 1, Math.max(0, Math.floor((across + 1) / 2 * columns)));
+    return Math.floor(z * (rows - 1)) * columns + column;
   }
 }

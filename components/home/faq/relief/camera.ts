@@ -12,6 +12,8 @@ export type View = {
   /* Centro y mitad del ancho de la columna de la respuesta. */
   center: number;
   half: number;
+  /* Píxeles físicos por píxel CSS. */
+  density: number;
 };
 
 /* Tamaño aparente a esa distancia. */

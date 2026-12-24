@@ -1,0 +1,118 @@
+/* La confirmación. Ocupa la sección sin formar parte de su altura: nada cambia
+   de sitio al llegar ni al irse. */
+.done {
+  --title: clamp(1.875rem, 10.4cqi, 3.25rem);
+  display: grid;
+  grid-template-rows: minmax(0, var(--from, 0)) auto minmax(0, 1fr);
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding-inline: var(--side);
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 300ms;
+}
+
+.done[data-open] { visibility: visible; pointer-events: auto; transition: none; }
+
+/* La marca y el mensaje comparten eje: vertical en una columna, horizontal en
+   dos. */
+.pair { grid-row: 2; display: grid; justify-items: center; text-align: center; }
+.perch { width: 100%; height: var(--sculpture); }
+.message { min-width: 0; margin-top: 1rem; }
+
+/* Dos clases: ganan al título común sea cual sea el orden de las hojas. */
+.message .title { line-height: 1.02; overflow-wrap: anywhere; text-wrap: balance; }
+.title:focus { outline: none; }
+.title > * { display: block; }
+
+.message .title em {
+  color: color-mix(in oklab, var(--color-plum-700) 58%, var(--color-ink-700));
+  font-size: 0.98em;
+  font-weight: 340;
+  letter-spacing: -0.036em;
+}
+
+.message > p {
+  max-width: 25em;
+  margin: 1.25rem auto 0;
+  font-size: var(--copy);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
+/* Como «Proyectos»: la flecha sin disco. */
+.again {
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  border-radius: 999px;
+  color: var(--secondary);
+  font-size: var(--copy);
+  font-weight: 520;
+  letter-spacing: -0.014em;
+}
+
+.arrow { display: flex; rotate: -45deg; }
+
+@media (hover: hover) and (pointer: fine) {
+  .again:hover { color: var(--secondary-hover); }
+}
+
+/* Teléfono apaisado: la marca al lado del mensaje, para verlos juntos. */
+@media (width >= 35rem) and (height < 34rem) {
+  .done { --title: clamp(1.75rem, 4.2cqi, 2.25rem); padding-inline: clamp(1.25rem, 6cqi, 4rem); }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; column-gap: 1.5rem; text-align: start; }
+  .message > p { margin-inline: 0; }
+  .message { margin-top: 0; }
+}
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .done { --title: clamp(2.875rem, min(5.25 * var(--frame) / 100, 8svh), 6.25rem); display: block; }
+
+  .pair {
+    height: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--between);
+    align-items: center;
+    justify-items: start;
+    text-align: start;
+  }
+
+  .message { margin-top: 0; }
+  .message > p { margin: 1.5rem 0 0; }
+  .again { margin-top: 1.5rem; }
+}
+
+/* El mensaje llega cuando el formulario ya se ha ido, sin esperar a la marca.
+   Se despide de una vez. Son transiciones: a mitad de camino, cada texto vuelve
+   desde donde esté. */
+.perch, .title > *, .message > p, .again {
+  opacity: 0;
+  transition: opacity 260ms ease, translate 320ms ease, color 180ms ease;
+}
+
+.done[data-open] :is(.perch, .title > *, .message > p, .again) {
+  opacity: 1;
+  transition: opacity 520ms ease var(--wait), translate 760ms cubic-bezier(0.24, 0.66, 0.22, 1) var(--wait), color 180ms ease;
+  @starting-style { opacity: 0; }
+}
+
+.perch, .title > * { --wait: 260ms; }
+.title > em { --wait: 360ms; }
+.message > p { --wait: 480ms; }
+.again { --wait: 600ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .title > *, .message > p { translate: 0 0.75rem; }
+
+  .done[data-open] :is(.title > *, .message > p) {
+    translate: 0 0;
+    @starting-style { translate: 0 0.75rem; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done[data-open] :is(.perch, .title > *, .message > p, .again) { transition: opacity 160ms ease; }
+}

@@ -6,18 +6,18 @@ export const es: FaqMessages = {
   items: {
     projects: {
       question: "¿Qué tipo de proyectos desarrolla Mindware Labs?",
-      lead: "Diseñamos y desarrollamos soluciones de software a medida,",
-      rest: "incluyendo aplicaciones web y móviles, sistemas empresariales, integraciones entre plataformas y automatización de procesos. Adaptamos cada solución a las necesidades y objetivos de cada empresa.",
+      lead: "Diseñamos y desarrollamos soluciones de software a medida.",
+      rest: "Creamos aplicaciones web y móviles, sistemas empresariales, integraciones entre plataformas y automatizaciones de procesos. Adaptamos cada solución a las necesidades y objetivos de cada empresa.",
     },
     existing: {
       question: "Ya tenemos un sistema. ¿Pueden mejorarlo o integrarlo con otras herramientas?",
-      lead: "Sí. Evaluamos las herramientas y sistemas existentes para identificar oportunidades de mejora, integración o modernización.",
-      rest: "Podemos trabajar sobre tu infraestructura actual o desarrollar una solución nueva cuando sea necesario.",
+      lead: "Sí. Podemos trabajar sobre tu infraestructura actual.",
+      rest: "Evaluamos las herramientas y sistemas existentes para identificar oportunidades de mejora, integración o modernización. Cuando es necesario, desarrollamos una solución nueva.",
     },
     cost: {
       question: "¿Cuánto cuesta desarrollar un proyecto?",
-      lead: "Cada proyecto es diferente.",
-      rest: "Su costo depende de las necesidades, funcionalidades, complejidad y alcance de la solución. Después de conocer tus requerimientos, preparamos una propuesta personalizada.",
+      lead: "El costo depende del alcance de tu proyecto.",
+      rest: "También influyen tus necesidades, las funcionalidades y la complejidad de la solución. Después de conocer tus requerimientos, preparamos una propuesta personalizada.",
     },
     time: {
       question: "¿Cuánto tiempo toma desarrollar un proyecto?",
@@ -26,18 +26,18 @@ export const es: FaqMessages = {
     },
     privacy: {
       question: "¿Cómo protegen la información de mi empresa?",
-      lead: "Tratamos la información de nuestros clientes con confidencialidad y podemos formalizar acuerdos de confidencialidad (NDA) antes de iniciar el intercambio de información sensible.",
-      rest: "Los proyectos que presentamos públicamente utilizan información ficticia o debidamente anonimizada.",
+      lead: "Tratamos la información de nuestros clientes con confidencialidad.",
+      rest: "Podemos formalizar acuerdos de confidencialidad (NDA) antes de iniciar el intercambio de información sensible. Los proyectos que presentamos públicamente utilizan información ficticia o debidamente anonimizada.",
     },
     errors: {
       question: "¿Qué sucede si aparece un error después de la entrega?",
-      lead: "Los proyectos cuentan con una garantía sobre las funcionalidades desarrolladas y aprobadas dentro del alcance acordado.",
-      rest: "Esta cubre los defectos atribuibles a nuestra implementación, bajo las condiciones establecidas en el contrato.",
+      lead: "La garantía cubre los defectos atribuibles a nuestra implementación.",
+      rest: "Se aplica a las funcionalidades desarrolladas y aprobadas dentro del alcance acordado, bajo las condiciones establecidas en el contrato.",
     },
     support: {
       question: "¿Ofrecen soporte y mantenimiento después de la entrega?",
-      lead: "Sí. Ofrecemos servicios de soporte y mantenimiento para ayudar a mantener las soluciones funcionando correctamente y adaptarlas a las necesidades operativas de tu empresa.",
-      rest: "Las condiciones se definen según cada proyecto.",
+      lead: "Sí. Ofrecemos servicios de soporte y mantenimiento.",
+      rest: "Ayudamos a mantener las soluciones funcionando correctamente y a adaptarlas a las necesidades operativas de tu empresa. Las condiciones se definen según cada proyecto.",
     },
   },
 };

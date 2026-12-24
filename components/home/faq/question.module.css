@@ -1,6 +1,6 @@
 /* La pregunta es el control. Da tres órdenes y cada pieza las sigue a su
-   manera: `--near` la señala, `--out` saca el punto hacia la respuesta y
-   `--shots` cuenta las pulsaciones. */
+   manera: `--near` la señala, `--out` la une a su respuesta y `--shots` cuenta
+   las pulsaciones. */
 
 .heading {
   position: relative;
@@ -10,15 +10,15 @@
 .question {
   --near: 0;
   --out: 0;
-  --sign: var(--color-plum-450);
+  --sign: var(--color-plum-700);
   display: block;
   width: 100%;
   min-height: 2.75rem;
-  padding-block: 1.25rem;
+  padding-block: 1.375rem;
   font-size: 1.0625rem;
-  font-weight: 520;
-  line-height: 1.3;
-  letter-spacing: -0.018em;
+  font-weight: 500;
+  line-height: 1.34;
+  letter-spacing: -0.016em;
   text-align: start;
   cursor: default;
   /* Es un control y también lectura: se copia con su respuesta, y Safari la
@@ -36,13 +36,17 @@
 @media (scripting: enabled) {
   .question { cursor: pointer; }
   .question:active, .question:focus-visible { --near: 1; }
-  [data-open] .question { --out: 1; }
 
-  [data-open] .question,
   .question:active,
-  .question:focus-visible {
+  .question:focus-visible { color: var(--secondary-hover); }
+
+  /* El peso crece hacia fuera, sin tocar el ancho de las letras: ninguna línea
+     se mueve ni se parte por otro sitio. */
+  [data-open] .question {
+    --out: 1;
     --sign: var(--secondary);
-    color: var(--secondary-hover);
+    color: var(--secondary);
+    -webkit-text-stroke: 0.014em;
   }
 
   /* El contorno rodea la fila sin pisar la fibra. */
@@ -57,11 +61,8 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .question:hover {
-      --near: 1;
-      --sign: var(--secondary);
-      color: var(--secondary-hover);
-    }
+    .question:hover { --near: 1; }
+    [data-item]:not([data-open]) .question:hover { color: var(--secondary-hover); }
   }
 }
 
@@ -74,12 +75,13 @@
     scroll-margin-top: calc(var(--above) + 1.06 * var(--title) + var(--below) + var(--index) * var(--row));
   }
 
+  /* Una línea finísima que se pierde antes de llegar a la fibra. */
   [data-item] + [data-item] .heading::before {
     content: "";
     position: absolute;
     inset: 0 var(--gap) auto 0;
-    height: 1px;
-    background: var(--secondary-border);
+    height: var(--hair);
+    background: linear-gradient(90deg, var(--secondary-border) 55%, transparent);
   }
 
   .question {
@@ -88,7 +90,7 @@
     justify-content: stretch;
     padding-block: 0.5rem;
     color: var(--color-ink-600);
-    --size: calc(1.08 * var(--copy));
+    --size: calc(1.1 * var(--copy));
     font-size: var(--size);
   }
 
@@ -99,16 +101,23 @@
 
   .question[aria-disabled="true"] { cursor: default; }
   .question:focus-visible::before { inset: 0.25rem 1.25rem 0.25rem -0.75rem; }
-  .text { padding-inline-end: var(--gap); }
+
+  /* Señalada o abierta, la pregunta se acerca a la fibra. */
+  .text {
+    padding-inline-end: var(--gap);
+    translate: calc(max(var(--near), var(--out)) * 3px);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .question { transition: color 160ms ease; }
+  .question { transition: color 220ms ease, -webkit-text-stroke-width 220ms ease; }
+  .text { transition: translate 360ms var(--ease-out); }
 
   /* El punto espera a que se vea la sección para salir por primera vez. */
   [data-faq]:not([data-seen]) .question { --out: 0; }
 }
 
 @media (forced-colors: active) {
+  .question { -webkit-text-stroke: 0; }
   [data-open] .question { text-decoration: underline; text-underline-offset: 0.3em; }
 }

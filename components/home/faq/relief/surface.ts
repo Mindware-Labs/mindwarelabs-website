@@ -3,7 +3,8 @@ import { Grid } from "./grid";
 import { Illustration } from "./illustration";
 import { light } from "./light";
 import { Membrane } from "./membrane";
-import type { Figure } from "./shapes";
+import { type Figure, LAND, PEAK } from "./shapes";
+import type { Studio } from "./studio";
 
 /* El fallo: dónde se corrige y cuántos segundos se ve. */
 const FAULT = [0, 0.42] as const;
@@ -12,8 +13,6 @@ const REPAIR = 1.35;
 const LIFE = 4.5;
 /* Distancia máxima al puntero, en píxeles, para que un grano responda. */
 const NEAR = 40;
-/* El resto del hueco lo ocupa la figura que se eleva sobre el paisaje. */
-const LAND = 0.4;
 /* Se agacha deprisa para dejar sitio y se yergue con calma. Por segundo. */
 const DUCK = 10;
 const RISE = 5;
@@ -36,10 +35,10 @@ export class Surface {
   private fault = 0;
   private pointer: readonly [left: number, up: number] | null = null;
 
-  constructor(view: View) {
+  constructor(view: View, studio?: Studio) {
     this.view = view;
-    this.illustration = new Illustration(view);
     this.grid = new Grid(view);
+    this.illustration = new Illustration(view, studio);
     this.membrane = new Membrane(this.grid);
     this.looks = new Uint8Array(this.grid.count * 4);
   }
@@ -56,29 +55,27 @@ export class Surface {
     this.fault = 0;
     this.pointer = null;
     this.membrane.settle(figure.shape);
-    this.illustration.show(figure.key, true);
+    this.illustration.show(figure.key, true, room);
   }
 
   /* La figura llega con un frente que sale de `origin`. */
   send(figure: Figure, room: number, origin: readonly [x: number, z: number]) {
     this.fit(figure, room);
-    this.illustration.show(figure.key, false);
+    this.illustration.show(figure.key, false, room);
     this.fault = figure.before ? REPAIR : 0;
     this.membrane.send(figure.before ?? figure.shape, origin, figure.alive ? LIFE : 0);
   }
 
   fit(figure: Figure, room: number) {
-    this.bow(figure, room);
+    this.bow(room);
     this.figure = figure;
   }
 
   /* Hace sitio para una figura que aún no ha llegado. */
-  bow({ shape }: Figure, room: number) {
-    const { count, places, x, z } = this.grid;
+  bow(room: number) {
+    const { count, places } = this.grid;
     let top = 1;
-    for (let i = 0; i < count; i++) {
-      top = Math.max(top, places[i * 4 + 1] + shape(x[i], z[i], 0) * places[i * 4 + 2]);
-    }
+    for (let i = 0; i < count; i++) top = Math.max(top, places[i * 4 + 1] + PEAK * places[i * 4 + 2]);
     this.bend = Math.min(1, Math.max(0.12, room * LAND / top));
     this.room = room;
     /* La primera nace ya a su altura. */
@@ -112,8 +109,15 @@ export class Surface {
     this.roof += (this.room - this.roof) * ease;
     const drawing = this.illustration.step(delta, Math.min(this.roof, this.view.height));
     const moving = this.membrane.step(delta);
-    light(this.grid, this.membrane, this.looks);
+    light(this.grid, this.membrane, this.looks, this.illustration.phase);
+    if (this.illustration.phase < 1) this.illustration.floors.read((left, far) => this.floor(left, far));
     return drawing || moving || this.fault > 0 || Math.abs(this.bend - this.bent) > 0.001 || Math.abs(this.room - this.roof) > 0.5;
+  }
+
+  /* Altura del paisaje en ese punto, en píxeles. */
+  private floor(left: number, far: number) {
+    const i = this.grid.at(left, far);
+    return (this.grid.places[i * 4 + 1] + this.heights[i] * this.grid.places[i * 4 + 2]) * this.bent;
   }
 
   /* El grano visible más cercano, o -1. */

@@ -1,13 +1,14 @@
 /* El carácter sigue en su sitio, transparente, para copiar, buscar y leer en
-   voz alta. El trazo se dibuja encima con las medidas de Geist.
+   voz alta. Encima se dibuja el mismo signo de Geist, que nunca se mueve ni
+   se parte: solo cambia la tinta que lleva dentro.
 
-   Funciona como las flechas del muro. Al señalar la pregunta, el gancho baja
-   hasta tocar su punto. Al pulsar, la tinta lo recorre, el punto sale con la
-   línea y otro gancho ocupa el lugar del primero: el signo nunca falta. */
+   Al señalar la pregunta, la tinta asoma y el punto, cuadrado como en la
+   tipografía, se redondea. Al abrirla, lo recorre entero y sale con el hilo. */
 
 .mark {
   position: relative;
   color: transparent;
+  -webkit-text-stroke: 0;
 }
 
 .mark::selection { color: transparent; }
@@ -16,102 +17,112 @@
   position: absolute;
   top: 0.279em;
   left: 0;
-  width: 0.574em;
+  width: 0.572em;
   height: 0.726em;
   overflow: visible;
 }
 
-/* El gancho mide 84,3 y entre dos seguidos hay 50. */
-.mark path {
+.hook { fill: var(--color-plum-450); }
+
+/* Más ancha que el trazo: el contorno la recorta. */
+.ink,
+.impulse {
   stroke: var(--sign);
-  stroke-width: 8.4;
-  stroke-linecap: round;
-  stroke-dasharray: 84.3 50;
-  stroke-dashoffset: calc((var(--shots, 0) * -134.3 - var(--near) * (1 - var(--out)) * 13) * 1px);
+  stroke-width: 190;
 }
 
-.mark circle { fill: var(--sign); }
+.ink {
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: calc(100 - max(var(--near) * 34, var(--out) * 100));
+}
+
+/* Un tramo vivo abre camino a la tinta, una vez por pulsación. */
+.impulse {
+  stroke: var(--color-plum-300);
+  stroke-dasharray: 11 109;
+  stroke-dashoffset: calc(11 - 120 * var(--shots, 0));
+}
+
+.dot {
+  --round: max(var(--near), var(--out));
+  fill: color-mix(in oklab, var(--sign) calc(var(--round) * 100%), var(--color-plum-450));
+  rx: calc(var(--round) * 66.5px);
+  ry: calc(var(--round) * 66.5px);
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: calc(1 + 0.12 * var(--near) + 0.38 * var(--out));
+}
 
 /* Del centro del punto al final del recorrido, que mide `--run`. */
-.line,
-.path {
+.line {
   position: absolute;
-  left: 0.283em;
+  top: calc(0.9385em - 1.5px);
+  left: 0.2805em;
   width: var(--run, 2em);
+  height: 3px;
   pointer-events: none;
 }
 
-.line {
-  top: calc(0.924em - 0.75px);
-  height: 1.5px;
-  overflow: clip;
+/* En una columna, el hilo de granos se afina hasta unirse a la raya del final. */
+.line::before,
+.line::after {
+  content: "";
+  position: absolute;
+  inset: 0 0.75rem 0 0;
 }
 
 .line::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--secondary);
-  translate: calc((var(--out) - 1) * 100%);
+  background: radial-gradient(circle, var(--secondary) 0.8px, transparent 1.25px) 0 50% / 3.25px 3px repeat-x;
+  mask-image: linear-gradient(90deg, #000 45%, rgb(0 0 0 / 0.35));
+  clip-path: inset(0 calc((1 - var(--out)) * 100%) 0 0);
 }
 
-/* El punto viaja en el extremo de la línea y crece al llegar. */
-.path {
-  top: 0.924em;
-  height: 0;
-  opacity: var(--out);
-  translate: calc((var(--out) - 1) * 100%);
-}
-
-.path::before {
-  content: "";
-  position: absolute;
-  left: 100%;
-  width: 0.722em;
-  height: 0.722em;
-  margin: -0.361em;
-  border-radius: 50%;
-  background: radial-gradient(circle at 70% 12%, var(--color-plum-400), transparent 80%), var(--secondary);
-  box-shadow: 0 2px 5px -1px rgb(82 37 102 / 0.5);
-  scale: calc(0.144 + 0.856 * var(--out));
+/* La señal que lo cruza al abrir. */
+.line::after {
+  width: 1.75rem;
+  background: linear-gradient(90deg, transparent, var(--color-plum-450));
+  border-radius: 3px;
+  opacity: 0;
 }
 
 /* En dos columnas la unión se dibuja en `bridge/`. De la línea queda la caja,
    que da la medida. */
 @media (scripting: enabled) and (width >= 64rem) {
-  .line::before, .path { display: none; }
+  .line::before, .line::after { display: none; }
 }
 
 /* Sin JavaScript no hay nada que ir a buscar. */
 @media (scripting: none) {
-  .line, .path { display: none; }
+  .line { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mark path { transition: stroke-dashoffset 280ms var(--ease-out), stroke 160ms ease; }
-  .mark circle { transition: fill 160ms ease; }
-  .line::before { transition: translate 320ms cubic-bezier(0.4, 0, 0.2, 1); }
-  .path { transition: translate 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 80ms ease 240ms; }
-  .path::before { transition: scale 240ms cubic-bezier(0.4, 0, 0.2, 1) 40ms; }
+  .ink { transition: stroke-dashoffset 260ms var(--ease-out), stroke 200ms ease; }
+  .impulse { transition: stroke-dashoffset 480ms cubic-bezier(0.35, 0.1, 0.25, 1) var(--wait); }
+  .dot { transition: fill 200ms ease, rx 260ms var(--ease-out), ry 260ms var(--ease-out), scale 320ms var(--ease-out); }
+  .line::before { transition: clip-path 260ms cubic-bezier(0.4, 0, 0.2, 1); }
 
-  [data-open] .mark path {
-    transition: stroke-dashoffset 620ms cubic-bezier(0.3, 0.08, 0.18, 1) var(--wait), stroke 160ms ease;
-  }
+  [data-open] .ink { transition: stroke-dashoffset 380ms cubic-bezier(0.3, 0.1, 0.2, 1) var(--wait), stroke 200ms ease; }
 
-  [data-open] .line::before {
-    transition: translate 420ms cubic-bezier(0.3, 0.08, 0.18, 1) calc(var(--wait) + 60ms);
-  }
-
-  [data-open] .path {
+  [data-open] .dot {
     transition:
-      translate 420ms cubic-bezier(0.3, 0.08, 0.18, 1) calc(var(--wait) + 60ms),
-      opacity 80ms ease calc(var(--wait) + 60ms);
+      fill 200ms ease calc(var(--wait) + 120ms),
+      rx 260ms var(--ease-out) var(--wait),
+      ry 260ms var(--ease-out) var(--wait),
+      scale 320ms var(--ease-out) calc(var(--wait) + 100ms);
   }
 
-  [data-open] .path::before { transition: scale 240ms var(--ease-out) calc(var(--wait) + 240ms); }
+  [data-open] .line::before { transition: clip-path 420ms cubic-bezier(0.3, 0.1, 0.2, 1) calc(var(--wait) + 90ms); }
+  [data-seen] [data-open] .line::after { animation: cross 480ms cubic-bezier(0.35, 0.1, 0.25, 1) calc(var(--wait) + 90ms); }
+}
+
+@keyframes cross {
+  from { left: 0; opacity: 0; }
+  20% { opacity: 0.9; }
+  to { left: calc(100% - 2.5rem); opacity: 0; }
 }
 
 /* El navegador devuelve el color al carácter: sobra el dibujo. */
 @media (forced-colors: active) {
-  .mark svg, .line, .path { display: none; }
+  .mark svg, .line { display: none; }
 }

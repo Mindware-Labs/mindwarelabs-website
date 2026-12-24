@@ -1,10 +1,14 @@
 import { still } from "../state";
+import { sample, within } from "./canvas";
 import { Clock } from "./clock";
+import { Idle } from "./idle";
 import { Painter } from "./painter";
 import type { Figure } from "./shapes";
 import { Sight } from "./sight";
-import { isDrawn, leaveCopy, measure, originOf, placeIn, sameView, type Scene, sizeCanvas, within } from "./stage";
+import { isDrawn, leaveCopy, measure, originOf, placeIn, sameView, type Scene, sizeCanvas } from "./stage";
+import { Studio } from "./studio";
 import { Surface } from "./surface";
+import { Thrift } from "./thrift";
 
 /* El relieve de la respuesta abierta. Solo dibuja mientras algo se mueve y el
    lienzo está en pantalla. */
@@ -16,9 +20,14 @@ export class Relief {
   private readonly size = new ResizeObserver(() => this.fit());
   private readonly clock = new Clock((delta) => {
     const moving = this.surface?.step(delta) ?? false;
-    this.paint();
+    this.paint(this.thrift.measure(delta, moving));
+    if (!moving) this.idle.start();
     return moving && this.sight.visible;
   });
+  private readonly studio = new Studio();
+  /* Con todo quieto se adelantan las demás figuras: al pulsar ya están. */
+  private readonly idle = new Idle(() => this.studio.ahead());
+  private readonly thrift = new Thrift();
   private scene: Scene | null = null;
   private surface: Surface | null = null;
   private figure!: Figure;
@@ -45,13 +54,13 @@ export class Relief {
     this.enter();
   }
 
-  /* Si el texto que llega es más largo, el paisaje se agacha antes de que
-     aparezca. Para erguirse espera a la señal. */
+  /* Un texto más largo agacha el paisaje antes de aparecer. Para erguirse espera a la señal. */
   bow(scene: Scene) {
     if (!this.surface || !scene.place.wide) return;
-    const { figure, room } = measure(scene);
+    const { room, figure } = measure(scene);
     this.surface.illustration.leave();
-    if (room < this.room) this.surface.bow(figure, room);
+    this.surface.illustration.prepare(figure.key, room);
+    if (room < this.room) this.surface.bow(room);
     this.wake();
   }
 
@@ -65,6 +74,7 @@ export class Relief {
 
   dispose() {
     this.clock.stop();
+    this.idle.pause();
     this.sight.stop();
     this.size.disconnect();
     this.painter.dispose();
@@ -87,14 +97,14 @@ export class Relief {
     if (!view.width || !view.height) return;
     const kept = this.surface && sameView(view, this.surface.view) && isDrawn(this.scene!);
     if (kept && !this.pending && Math.abs(room - this.room) < 0.5) return;
-    this.room = room;
-    this.figure = figure;
+    [this.room, this.figure] = [room, figure];
     if (!kept) {
       sizeCanvas(this.canvas, this.scene!.place.host, view);
-      this.surface = new Surface(view);
+      this.surface = new Surface(view, this.studio);
       this.painter.load(this.surface.grid.places);
     }
-    if (this.pending && !this.formed) return;
+    this.studio.fit(view, room);
+    if (this.pending && !this.formed) return this.wake();
     if (kept) this.surface!.fit(figure, room);
     else this.finish();
     this.wake();
@@ -109,18 +119,21 @@ export class Relief {
   }
 
   private wake() {
+    this.idle.pause();
     if (this.sight.visible) this.clock.wake();
+    else this.idle.start();
   }
 
-  /* La figura terminada, sin esperar al siguiente fotograma: al cambiar de
-     medida el lienzo se borra y no debe quedar vacío. */
+  /* La figura terminada, sin esperar: al cambiar de medida, el lienzo se borra. */
   private finish() {
     this.surface!.settle(this.figure, this.room);
     this.surface!.step(0);
     this.paint();
   }
 
-  private paint() {
-    if (this.surface) this.painter.draw(this.surface, this.scene!.place.wide);
+  private paint(thrifty = false) {
+    if (!this.surface) return;
+    sample(this.canvas, this.surface.view, thrifty);
+    this.painter.draw(this.surface, this.scene!.place.wide);
   }
 }

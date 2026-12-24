@@ -1,0 +1,62 @@
+/* La invitación. Las mayúsculas de Geist miden 0,71 em y quedan centradas en su
+   renglón: por eso cada margen negativo es medio renglón menos 0,355 em. Así lo
+   que se alinea es la letra y no su caja. */
+.intro { display: flow-root; position: relative; z-index: 1; }
+
+/* Dos clases: ganan al título común sea cual sea el orden de las hojas. */
+.intro .title { margin: -0.145em 0 0 -0.054em; line-height: 1; }
+.title:focus { outline: none; }
+
+/* Como en las preguntas: más ligera y con un amatista que tira a tinta. */
+.intro .title em {
+  display: block;
+  color: color-mix(in oklab, var(--color-plum-700) 58%, var(--color-ink-700));
+  font-size: 0.98em;
+  margin-top: 0.025em;
+  font-weight: 340;
+  letter-spacing: -0.038em;
+}
+
+.lead {
+  max-width: 24em;
+  margin-top: clamp(0.75rem, 1.2cqi, 1.5rem);
+  font-size: var(--copy);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
+/* Al llegar desde las preguntas solo se mueve el texto. El hueco del
+   dibujo y las posiciones de los controles se conservan. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .intro:not(:focus-within) > * {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes appear {
+  from { transform: translateY(0.75rem); opacity: 0.3; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Al completarse, la confirmación ocupa toda la sección. El título sigue dando
+   nombre a la sección aunque no se vea. */
+.intro { transition: opacity 420ms ease 200ms, translate 620ms var(--ease-out) 200ms, visibility 0s; }
+
+[data-contact]:has(> [data-stage="done"]) .intro {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 320ms ease, translate 420ms ease, visibility 0s 420ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-contact]:has(> [data-stage="done"]) .intro { translate: 0 -0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, [data-contact]:has(> [data-stage="done"]) .intro { transition-duration: 160ms, 0s, 0s; transition-delay: 0s, 0s, 0s; }
+}

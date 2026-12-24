@@ -20,8 +20,18 @@
 
 /* ── CTA ─────────────────────────────────────────────────────────────── */
 
-/* La zona pulsable no se desplaza al levantar o comprimir la superficie. */
+/* La zona pulsable no se desplaza al levantar o comprimir la superficie. Es un
+   enlace en la portada y el botón que envía el formulario, que ajusta `--gap`,
+   `--lift`, `--rise`, `--warm` y `--squeeze`. */
 .cta {
+  --cta-h: clamp(3.75rem, calc(58 * var(--hu)), 4.25rem);
+  --inset: 0.5rem;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
   color: var(--secondary-foreground);
   max-width: 100%;
   height: auto;
@@ -45,13 +55,11 @@
 
 /* La luz de la portada atraviesa el amatista y se concentra en el icono. */
 .surface {
-  --cta-h: clamp(3.75rem, calc(58 * var(--hu)), 4.25rem);
-  --inset: 0.5rem;
   --chip: calc(var(--cta-h) - 2 * var(--inset));
   --edge: color-mix(in oklab, var(--secondary-hover) 24%, transparent);
   --depth:
     0 2px 3px -1px var(--edge),
-    0 9px 19px -10px color-mix(in oklab, var(--secondary-hover) 49%, transparent);
+    0 9px 19px -10px color-mix(in oklab, var(--secondary-hover) var(--lift, 49%), transparent);
   isolation: isolate;
   overflow: clip;
   display: flex;
@@ -61,7 +69,7 @@
   width: 100%;
   min-height: var(--cta-h);
   justify-content: space-between;
-  gap: clamp(1.5rem, 1.8vw, 2rem);
+  gap: var(--gap, clamp(1.5rem, 1.8vw, 2rem));
   padding-block: calc(var(--inset) - 1px);
   padding-inline: clamp(1.75rem, calc(28 * var(--hu)), 2.25rem) calc(var(--inset) - 1px);
   border: 1px solid var(--edge);
@@ -74,6 +82,7 @@
       color-mix(in oklab, var(--color-plum-400) 14%, transparent) 37%,
       color-mix(in oklab, var(--secondary-hover) 53%, transparent) 76%, transparent 96%),
     var(--secondary);
+  background-origin: border-box;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.26),
     inset 0 -1px 2px var(--edge),
@@ -85,12 +94,12 @@
   --depth:
     0 3px 4px -2px var(--edge),
     0 14px 26px -12px color-mix(in oklab, var(--secondary-hover) 62%, transparent);
-  background-color: var(--secondary-hover);
+  background-color: var(--warm, var(--secondary-hover));
 }
 
 .cta:is(:active, [data-pressed]) .surface {
   --depth: inset 0 2px 4px var(--edge);
-  background-color: var(--secondary-hover);
+  background-color: var(--warm, var(--secondary-hover));
   transition-duration: 90ms;
 }
 
@@ -106,9 +115,12 @@
 }
 
 @media (width < 22.5rem), (orientation: landscape) and (height <= 34rem) and (pointer: coarse) {
-  .surface {
+  .cta {
     --cta-h: 3.25rem;
     --inset: 0.375rem;
+  }
+
+  .surface {
     gap: 0.625rem;
     padding-inline-start: 1.125rem;
     font-size: 0.9375rem;
@@ -182,7 +194,7 @@
   }
 
   .cta[data-hover] .surface {
-    translate: 0 -2px;
+    translate: 0 var(--rise, -2px);
   }
 
   .cta:is([data-hover], :focus-visible) .chip {
@@ -191,7 +203,7 @@
 
   .cta:is(:active, [data-pressed]) .surface {
     translate: 0 0;
-    scale: 0.98;
+    scale: var(--squeeze, 0.98);
   }
 
   .cta:is(:active, [data-pressed]) .chip {

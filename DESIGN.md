@@ -38,7 +38,7 @@ spacing:
 
 La portada presenta el estudio de ingeniería de software a responsables de negocio y tecnología en Latinoamérica y Estados Unidos. El mensaje principal explica qué hace el equipo. La segunda frase expresa el alcance de principio a fin. El párrafo concreta las capacidades y el botón propone iniciar una conversación.
 
-**Alcance de la entrega.** La portada vive en `/` y cada proyecto tiene un artículo en `/proyectos/[slug]`. La cabecera, el hero, el cerebro, los proyectos y las preguntas frecuentes funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú. El botón «Hablemos de tu proyecto» demuestra la interacción visual. El menú principal y el botón de contacto siguen sin destinos definitivos. Antes de publicar como sitio comercial se deben definir los destinos, la acción de contacto y el dominio definitivo.
+**Alcance de la entrega.** La portada vive en `/` y cada proyecto tiene un artículo en `/proyectos/[slug]`. La cabecera, el hero, el cerebro, los proyectos, las preguntas frecuentes y el contacto funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú, todavía sin destinos definitivos. El botón «Hablemos de tu proyecto» lleva al formulario de contacto, que simula el envío. Antes de publicar como sitio comercial se deben definir los destinos del menú, conectar el formulario y confirmar el dominio definitivo.
 
 **Proyectos.** El muro muestra cinco trabajos en producción: tres sitios públicos (Center Quest, Fundación Manos que Ayudan y FDI), que enlazan a su dirección, y dos sistemas internos. Los sistemas se presentan por su función. No se nombra a la empresa en textos, capturas, nombres de archivo ni documentación. Se ve su interfaz real con datos ficticios, y el texto del proyecto lo indica.
 
@@ -53,7 +53,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | Dieciséis pruebas de integración, cinco del cerebro, nueve de contenido y animación de las preguntas y dos del giro de proyectos. Requiere Node.js 22.18 o posterior |
+| Probar con el servidor activo | `npm test` | La suite incluye trece pruebas del contacto, además de la portada, el cerebro, las preguntas y los proyectos. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -83,7 +83,7 @@ La tarjeta usa el póster del cerebro sobre la luz blanca y lavanda del hero. Do
 
 ## Dirección visual
 
-El fondo blanco deja espacio para el texto y se tiñe de lavanda alrededor del cerebro. El centro de atención se reparte entre las dos líneas de Geist y la escultura de partículas. El logo funciona como firma de marca. La única superficie sólida de color en reposo es el botón principal.
+El fondo blanco deja espacio para el texto y se tiñe de lavanda alrededor del cerebro. El centro de atención se reparte entre las dos líneas de Geist y la escultura de partículas. El logo funciona como firma de marca. La única superficie sólida de color en reposo es el botón principal, que se repite en el envío del formulario.
 
 ### Paleta aplicada
 
@@ -96,9 +96,9 @@ Los valores se declaran en [app/globals.css](app/globals.css). La clase `.home-h
 | Grafito | `#302C35` | Titular y controles de la cabecera |
 | Grafito suave | `#443E4B` | Frase en cursiva y apertura de cada respuesta |
 | Pizarra | `#5B5563` | Párrafo y mezcla de navegación inactiva |
-| Morado | `#522566` | Selección de navegación, sombras, botón al señalar y pregunta señalada o abierta |
-| Amatista | `#7A3A8E` | Acción principal, trazo y tinta de las flechas y de los botones de proyectos, unión de la pregunta abierta con su respuesta, foco de teclado e indicadores |
-| Ciruela 450 | `#9451AA` | Centro luminoso del indicador, media luna de las flechas, onda de las pantallas en reposo y signo de cada pregunta |
+| Morado | `#522566` | Selección de navegación, sombras, botón al señalar, pregunta señalada y, mezclado con Grafito suave, la frase en cursiva de las preguntas y del contacto. Avisos del formulario |
+| Amatista | `#7A3A8E` | Acción principal, trazo y tinta de las flechas y de los botones de proyectos, pregunta abierta y su unión con la respuesta, campo activo del formulario, foco de teclado e indicadores |
+| Ciruela 450 | `#9451AA` | Centro luminoso del indicador, media luna de las flechas, onda de las pantallas en reposo, signo de cada pregunta y nodo de los campos completos |
 | Orquídea | `#AD74C3` | Reflejos del botón, de las flechas y de los botones de proyectos. Nodos de la línea de proyectos, cruz de cada pregunta en una columna |
 | Ciruela 300 | `#C190D5` | Reflejo exterior del fondo y canto de las pantallas en reposo, las flechas y los botones de proyectos |
 | Ciruela 200 | `#D9B8E6` | Luz de estudio, selección de texto, línea del menú y fibras de la línea de proyectos y de las preguntas |
@@ -150,7 +150,7 @@ Las cuatro opciones de navegación acompañan los cuatro primeros pasos del text
 - El indicador combina un punto de 6 px con una línea difuminada de 1 px. El punto se desplaza en 420 ms y la línea en 460 ms. Las celdas iguales evitan medir el texto con JavaScript. El estado activo se comunica mediante `aria-pressed`.
 - Por debajo de 48 rem la lista se abre con un control de 44 × 44 px. Las filas miden al menos 52 px. Escape devuelve el foco al botón. Seleccionar, salir con el teclado, tocar fuera o cruzar el umbral de escritorio cierra el panel. La selección se conserva al rotar.
 - El botón principal tiene una superficie de amatista, borde fino, reflejo diagonal y sombra. La altura normal va de 60 a 68 px con un margen interior de 8 px. En móvil compacto se reduce a 52 px y 6 px de margen. Al señalarlo, la superficie se eleva 2 px sin mover el área activa.
-- El icono del globo reúne dos nodos y al activarse muestra un tercero. Una onda parte del punto pulsado o del centro al usar Enter o Espacio. El foco tiene 2 px de contorno y 4 px de separación. El control actual es de tipo `button` y no envía información.
+- El icono del globo reúne dos nodos y al activarse muestra un tercero. Una onda parte del punto pulsado o del centro al usar Enter o Espacio. El foco tiene 2 px de contorno y 4 px de separación. Es un enlace a `#contact`: la onda acompaña al desplazamiento. El botón de envío del formulario comparte su superficie.
 
 ### Cerebro de partículas
 
@@ -227,6 +227,7 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 - **Lectura inmediata.** Ninguna transición entre páginas retiene el desplazamiento. Su capa no recibe el puntero, y la rueda, el dedo o las teclas de desplazamiento la terminan al instante. Si no se toca nada, se ve completa.
 - **Navegación.** Todos los enlaces del muro y de los artículos son de documento, también el logo. El navegador puede anticipar la carga al señalarlos. El logo lleva al principio de la portada, lejos del muro, y la captura se despide con un fundido. Si se abre el artículo mientras el panel aún gira, se usa un fundido. Los navegadores sin soporte para View Transitions y las personas que reducen el movimiento acceden al documento directamente.
 - **Entre artículos.** Las flechas superiores y los enlaces del pie siguen el mismo ciclo. El logo mantiene su posición y el título acompaña el sentido de la navegación. La luz del fondo sigue encendida. La imagen anterior se disuelve en 425 ms y los puntos del muro revelan la nueva en 715 ms. El navegador puede conservar el fotograma anterior hasta 450 ms mientras decodifica la captura. Con movimiento reducido, el cambio es directo.
+- **Contacto.** El pie ofrece «Hablemos de tu proyecto» junto a «Proyectos», con el mismo trazo sin disco. Lleva a la portada, ya colocada en `#contact`.
 - **Flechas del artículo.** Son las del muro. En el pie, cada una ocupa el borde exterior de su mitad, el texto queda en el eje y al señalar el enlace se enciende su disco. «Proyectos» lleva el mismo trazo sin disco, y la fibra se estira al señalarlo. Al cambiar de artículo, la cabecera nueva llega con la flecha encendida y completa el cruce.
 - **Desplegables.** Los 22 módulos conservan los controles nativos de apertura y cierre. El espacio se abre en 420 ms y se recoge en 320 ms. El texto y el signo de apertura acompañan el movimiento. Sin soporte para animar el contenido de `details`, la lectura y el teclado siguen disponibles.
 - **Regreso.** «Proyectos» devuelve la captura al muro en 700 ms con la misma elevación y desaceleración de la entrada. El título de la sección, la ficha y los controles aparecen por etapas. En móvil vertical el título espera a que la imagen deje espacio. Si la captura está fuera de pantalla al volver desde el pie, aparece directamente en el muro con un fundido ascendente.
@@ -236,32 +237,80 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 
 ### Preguntas frecuentes
 
-Siete preguntas cierran la portada. Los textos en español e inglés viven en `lib/faq/`. Describen los servicios, la integración con sistemas existentes, el costo, el cronograma, la confidencialidad, la garantía y el soporte. En cada respuesta, los puntos del relieve forman una escena que ilustra la idea central. La tinta y la luz conservan los tonos del cerebro.
+Siete preguntas preceden al contacto. Los textos en español e inglés viven en `lib/faq/`. Describen los servicios, la integración con sistemas existentes, el costo, el cronograma, la confidencialidad, la garantía y el soporte. En cada respuesta, los puntos del relieve forman una escena que ilustra la idea central. La tinta y la luz conservan los tonos del cerebro.
 
-- **El signo busca la respuesta.** El «?» que cierra cada pregunta se dibuja con un trazo sobre el de Geist, que sigue en su sitio para copiar, buscar y leer en voz alta. Al señalar la pregunta, el gancho baja hasta tocar su punto. Al pulsar, la tinta recorre el signo, sale hacia la fibra y otro gancho ocupa el lugar del primero, como en las flechas del muro. El signo nunca falta ni cambia de forma: con un trazo junto al punto se leería «2».
-- **La fibra se estira hasta la pregunta.** En dos columnas, la fibra central se comporta como una membrana. Al señalar una pregunta se inclina hacia ella. Al pulsar, un hilo sale del punto y la fibra cede a su encuentro hasta fundirse con él en una bocina de granos. La curva es una tractriz: nace tangente a la fibra y se afila hasta caber en el hilo, sin ángulos ni un nodo que tape el cruce. La luz y los tonos siguen la paleta del relieve y el labio inferior, en sombra, continúa en el tramo encendido. No añadir más líneas ni volver a poner una bola en el cruce.
-- **Soltar.** Al elegir otra pregunta, el hilo anterior se rompe por lo más fino: una mitad vuelve al signo y la otra rebota en la fibra y se apaga. Las dos preguntas se mueven a la vez y cada una parte de donde esté, así que se puede cambiar a mitad del recorrido. La forma está en `bridge/horn.ts` y los tiempos, en `bridge/pull.ts`.
-- **La señal.** Un grano con su estela cruza el hilo en 260 ms, enciende los anillos de la bocina y baja por la fibra en 320 ms. El hilo tiembla un instante al recibirla. Del pie de la fibra sale un frente que recorre los granos. Cada grano cuelga de su propio muelle y toma la altura nueva cuando le llega el frente, así que elegir otra pregunta a mitad del recorrido continúa desde donde esté cada uno. Si la respuesta nueva es más larga, el paisaje se agacha antes de que aparezca el texto.
-- **Una escena por respuesta.** La superficie de `relief/shapes.ts` ocupa la parte inferior del espacio libre. Sobre ella, las partículas de `software.ts` y `service.ts` se reúnen y dibujan una acción. Al cambiar de pregunta, los puntos vuelven al relieve mientras llega la señal nueva. El movimiento se detiene y queda visible el resultado. El puntero atrae brevemente los puntos cercanos.
+- **El signo es el de Geist.** El «?» que cierra cada pregunta se dibuja con el contorno exacto de la tipografía, en `Mark.tsx`. El carácter sigue debajo, transparente, para copiar, buscar y leer en voz alta. El dibujo nunca se mueve ni se deforma: solo cambia la tinta que lleva dentro. Al señalar la pregunta, la tinta asoma por el gancho y el punto, cuadrado como en la letra, se redondea. Al pulsar, la tinta recorre el signo entero y del punto sale el hilo. Con un trazo junto al punto se leería «2».
+- **Una fibra de granos.** La fibra central son dos hebras de puntos que giran una alrededor de la otra. La de delante es mayor y más nítida. Va de ciruela claro, arriba, a amatista, y sus extremos se deshacen más allá de la primera y la última pregunta, así que las dos uniones tienen fibra a ambos lados. Al señalar una pregunta, la fibra se curva apenas hacia ella. Al pulsar, un hilo de granos sale del punto y la fibra cede a su encuentro hasta fundirse con él en una bocina. La curva es una tractriz: nace tangente a la fibra y se afila hasta caber en el hilo, sin ángulos ni un nodo que tape el cruce. El labio inferior, en sombra, continúa en el tramo encendido. No añadir más líneas ni volver a poner una bola en el cruce.
+- **Lista en calma.** Las preguntas cerradas van en Pizarra. Al señalarlas pasan a Morado y se acercan 3 px a la fibra. La abierta va en amatista y gana peso con un trazo de 0,014 em, que no cambia el ancho de las letras ni parte la línea por otro sitio. Las divisiones miden un píxel físico y se pierden antes de llegar a la fibra.
+- **Soltar.** Al elegir otra pregunta, el hilo anterior se recoge en el signo y la bocina vuelve a la fibra, en unos 220 ms. Las dos preguntas se mueven a la vez y cada una parte de donde esté, así que se puede cambiar a mitad del recorrido. La forma está en `bridge/horn.ts` y los tiempos, en `bridge/pull.ts`.
+- **La señal.** Sale del signo a los 90 ms, cruza el hilo en 270 ms y baja por la fibra en 340 ms, con una estela corta y el violeta de los impulsos del cerebro. El hilo tiembla un instante cuando toca la fibra. Mientras tanto se apaga la respuesta anterior, la nueva se descubre desde el lado de la fibra y sus granos vuelven al paisaje. A los 480 ms, cuando la señal baja por la fibra, sale de su pie un frente que recorre el relieve. Cada grano del relieve cuelga de su propio muelle y continúa desde donde esté.
+- **Una escena por respuesta.** Las figuras son cuerpos en tres dimensiones cubiertos de granos muy finos, un grabado de puntos como el cerebro. Los granos salen del relieve, suben hasta su sitio en 1,1 s y vuelven a él en 0,4 s. La escena dura 3,3 s y después queda quieta. Al pasar el puntero, la figura se inclina apenas hacia él, los granos de debajo se abren y todo vuelve a su sitio.
+- **Nitidez de las figuras.** El lienzo tiene los píxeles físicos de la pantalla, sin límite de densidad: tres por píxel CSS en un teléfono de densidad 3. Por debajo de densidad 1,5 lleva dos muestras por píxel en cada eje, salvo si pasa de 12 millones de muestras. El tamaño en CSS cae en la rejilla de la pantalla y el navegador no lo remuestrea. En movimiento y en reposo se dibuja a la misma resolución, así que la calidad no cambia al detenerse.
+- **Separación de los granos.** Se mide en píxeles físicos: 2,6 a densidad 1, 3,25 a densidad 2 y 3,9 a densidad 3. Es el ajuste principal, en `studio.ts`. No bajarla a densidad 1: los granos se funden y la cara se lee como una mancha.
+- **Contornos y esquinas.** Cada arista lleva su propia hilera, con los granos a 0,7 de la separación normal y algo menores: se lee como un trazo continuo. Las filas de la cara se acomodan contra ella sin huecos ni montones. En los trazos redondos, la superficie se desenrolla y se ajusta a la costura de cada esquina. Por fuera la cierra un gajo de esfera.
+- **Luz de estudio.** La luz principal llega desde arriba a la izquierda, con un relleno tenue. En sombra el grano es más grande y oscuro, y en las caras iluminadas se afina. Las piezas vecinas cierran la luz en rincones y contactos, y cada una deja una sombra corta sobre la de atrás. El tono más oscuro es Morado. Sin halos, desenfoques ni resplandores.
+- **Qué tapa a qué.** Una primera pasada escribe la profundidad de cada grano. La segunda compara cada píxel, no cada grano, así que los bordes entre dos cuerpos quedan limpios. El relieve lee la misma profundidad: se aparta de la silueta y se suaviza mientras la figura está formada.
+- **Horizonte fijo.** En dos columnas, la altura del paisaje y de la figura se calcula con la respuesta más larga. Así el horizonte no salta al pasar de una pregunta a otra.
 
 | Pregunta | Escena |
 |---|---|
-| Tipo de proyectos | Aparecen el código en una ventana web y la interfaz de un teléfono. |
-| Sistema existente | Dos pulsos recorren la conexión entre una base de datos y un módulo externo en direcciones opuestas. |
-| Costo | Tres controles se ajustan y se forma una pila de monedas sin importe ni divisa. |
+| Tipo de proyectos | El código se escribe en una ventana web y delante sube un teléfono con su interfaz. |
+| Sistema existente | Una base de datos y un módulo externo se responden: un impulso por cada flecha, en direcciones opuestas. |
+| Costo | Tres controles se ajustan y se apilan cinco monedas, sin importe ni divisa. |
 | Plazos | Las agujas de un reloj avanzan mientras se iluminan los hitos de un cronograma sin fechas. |
 | Información | Dos mitades de un escudo se unen y se cierra un candado. |
-| Errores | Se repara un corte en la señal y una marca de verificación sustituye a la cruz. |
-| Soporte | Dos engranajes giran en sentidos opuestos sobre una superficie ondulada. |
+| Errores | Las dos puntas de una señal cortada vuelven a su sitio y una marca de verificación sustituye a la cruz. |
+| Soporte | Dos engranajes giran en sentidos opuestos y se detienen con los dientes encajados. |
 
-- **Dos columnas.** Desde 64 rem de ancho, el título se centra sobre dos mitades separadas por la fibra. Ambas dejan el mismo margen junto a ella. Las filas de la izquierda comparten altura y se separan con líneas finas. A la derecha, la respuesta comienza a la altura de la primera pregunta. El relieve se ajusta al espacio libre bajo el texto. Siempre hay una respuesta abierta. Pulsar la misma pregunta repite la animación.
+- **Dos columnas.** Desde 64 rem de ancho, el título se centra sobre dos mitades separadas por la fibra. Ambas dejan el mismo margen junto a ella. Las filas de la izquierda comparten altura. La sección ocupa el alto de la ventana y, en pantallas grandes, los márgenes y las filas dejan de crecer para no abrir huecos. A la derecha, la respuesta comienza a la altura de la primera pregunta. El relieve se ajusta al espacio libre bajo el texto. Siempre hay una respuesta abierta. Pulsar la misma pregunta repite la animación.
 - **Una columna.** La primera pregunta se abre al entrar. Cada botón despliega la respuesta completa con su relieve de borde a borde. Pueden quedar varias abiertas a la vez. El lienzo pasa a la última y deja una copia estática en las anteriores. Al girar el teléfono se recalculan las copias. Por debajo de 38 rem, la segunda frase del título ocupa su propia línea.
-- **Tipografía.** La apertura de cada respuesta va en Newsreader y el resto en Geist.
+- **Tipografía.** «Sin rodeos.» va en Newsreader Italic a 340 de peso, casi al cuerpo de Geist y en un amatista que tira a tinta. El título aparece con el desplazamiento: 12 px y un fundido, donde el navegador permite ligarlo. La apertura de cada respuesta va en Newsreader a 400 y contesta por sí sola en una frase. El resto va en Geist, con un ancho máximo de 34 em.
 - **Teclado y buscador.** En dos columnas, ↑, ↓, Inicio y Fin recorren la lista y abren la respuesta. En una columna son botones normales y la línea del signo termina en el cruce de cada fila. Buscar en la página encuentra también lo cerrado y lo abre. Cada pregunta tiene dirección: `/#faq-cost` llega con ella abierta.
-- **Relieve a demanda.** El código WebGL 2 se descarga al acercarse a la sección. Con movimiento habilitado, la figura espera a que se vea la mitad de su hueco. Solo dibuja mientras algo se mueve y el lienzo está en pantalla. La rejilla del relieve se sube una sola vez y cada fotograma envía ocho bytes por grano. La segunda pasada reutiliza el programa WebGL con los puntos de la ilustración, proyectados según el tamaño del hueco.
+- **Relieve a demanda.** El código WebGL 2 se descarga al acercarse a la sección. Con movimiento habilitado, la figura espera a que se vea la mitad de su hueco. Solo dibuja mientras algo se mueve y el lienzo está en pantalla. La rejilla del relieve se sube una sola vez y cada fotograma envía ocho bytes por grano. Los granos de las figuras también se suben una vez: después solo se envía dónde está cada cuerpo.
+- **Cuerpos por adelantado.** Con todo quieto, el navegador construye en sus ratos libres los cuerpos de las demás respuestas, de uno en uno. Si se pulsa antes, se construyen de uno en uno, por fotograma, mientras la señal viaja. Se rehacen si la escala cambia más de un 4 % o si cambia la densidad de la pantalla.
+- **Equipos lentos.** Si la media baja de 45 fps en dos tramos seguidos, el lienzo lleva el 60 % de las muestras por eje mientras algo se mueve. En reposo vuelve a tenerlas todas. Las copias quietas de una columna se guardan siempre a resolución completa.
 - **Sin relieve.** Sin WebGL 2, o con colores forzados, queda el texto sin hueco. La unión usa un lienzo 2D propio, así que no depende de WebGL. Con colores forzados desaparece y el subrayado marca la pregunta abierta. Con movimiento reducido, las figuras y la unión aparecen ya formadas. Sin JavaScript se lee todo abierto, en una columna. Los navegadores que no reconocen `(scripting)`, como Chrome anterior al 120, reciben esa misma versión.
-- **Revisión.** Probar en ambos idiomas la primera llegada a la sección, varias preguntas seguidas sin esperar, el cursor sobre cada pregunta cerrada, la unión de la primera y de la última, el paso del puntero sobre el relieve, ↑ y ↓, la búsqueda del navegador y `/#faq-privacy`. En el teléfono, abrir tres respuestas, cerrar una, volver a abrirla y girarlo. Cambiar el ancho de la ventana a ambos lados de 64 rem.
+- **Revisión.** Probar en ambos idiomas la primera llegada a la sección, varias preguntas seguidas sin esperar, el cursor sobre cada pregunta cerrada, la unión de la primera y de la última, el paso del puntero sobre el relieve, ↑ y ↓, la búsqueda del navegador y `/#faq-privacy`. En el teléfono, abrir tres respuestas, cerrar una, volver a abrirla y girarlo. Cambiar el ancho de la ventana a ambos lados de 64 rem. Si se toca una figura, compararla al 200 % en densidad 1, 2 y 3.
 - **Propiedades registradas.** `@property` vale para todo el documento, aunque se declare en una hoja con nombre propio. `--reach`, `--flight` e `--impulse` son del muro. No reutilizar esos nombres aquí.
+
+### Contacto
+
+La portada termina en `#contact`. Un sobre de partículas conecta la invitación con el botón de envío. La luz de estudio reaparece a la izquierda, con un reflejo lavanda y el grano de la portada. El formulario queda sobre la parte más clara del fondo. Los textos están en `lib/contact/`.
+
+- **Retícula.** Desde 64 rem, dos columnas iguales sobre el fondo blanco, con los márgenes del resto de la página. A 1440 × 900 son 545 px, 126 de separación y 545. El título, el correo y la escultura van a la izquierda y el formulario, a la derecha. Todo empieza en el borde izquierdo de su columna. No ponerle tarjeta, borde ni sombra, ni centrar los textos.
+- **Alineación de las columnas.** El título y «Nombre» comparten el borde superior. Las cuatro primeras filas reúnen los campos a la derecha y el texto y el sobre a la izquierda. El correo directo y el botón de envío comparten la quinta fila mediante `subgrid`. Sus centros coinciden aunque el mensaje crezca o aparezca un aviso.
+- **Invitación.** Las dos líneas en Geist y Newsreader Italic, la descripción y la dirección de correo comparten el margen óptico izquierdo.
+- **Aire para la escultura.** El sobre se centra en el espacio entre la descripción y la fila del correo. El ancho de la columna y la separación entre campos limitan su tamaño. Al crecer el mensaje, el lienzo se adapta al nuevo alto y mantiene nítidos los pliegues del sobre.
+- **Altura.** La composición se centra cuando la ventana tiene altura de sobra. Un mensaje largo crece hacia abajo, sin mover lo que se está leyendo.
+- **Una columna.** El contacto directo sigue a la descripción. La escultura lo separa de los campos. A 390 × 844 px ocupa 137 px y deja el primer campo a unos 390 px del inicio de la sección. El botón ocupa todo el ancho hasta 30 rem y el aviso va debajo.
+- **Campos.** Nombre, correo, empresa y mensaje, a la misma distancia unos de otros: `--pitch`, 116 px a 1440 × 900 y 86 a 390 × 844. Cada campo es una línea de un píxel físico. Al entrar, un impulso de puntos la recorre y la deja en amatista. El icono de cada campo cambia a una marca de verificación cuando el dato es válido y queda un nodo de 5 px al final de la línea. Si hay que corregirlo, la línea se interrumpe y el aviso aparece debajo, en un espacio ya reservado. El texto de entrada mide al menos 16 px.
+- **Cuatro campos iguales.** «Tu proyecto» es un `textarea`, pero vacío no se distingue de los demás: un renglón, con las letras a la misma altura. El renglón y la separación se redondean a píxeles enteros para que los cuatro caigan igual en la pantalla. Crece renglón a renglón hasta siete, sin animación, y después se desplaza por dentro. Al borrar o vaciar el formulario vuelve a su alto. Lo hace `field-sizing`. Donde no existe, `use-grow.ts` lo mide al escribir, al pegar, al vaciar y al cambiar el ancho.
+- **Cuándo avisa.** Al salir de un campo en el que se ha escrito, o al enviar. Nunca mientras se escribe por primera vez. El aviso se retira en cuanto deja de ser cierto. Al enviar con errores, el foco va al primero. Enter pasa al campo siguiente y envía cuando el formulario está completo.
+- **El sobre y las ondas.** Tres placas con bordes biselados forman el cuerpo y los dos pliegues del sobre. `fabric/letter.ts` los separa en función de la densidad del dibujo para que la luz defina cada pliegue. Detrás salen dos ondas simétricas de nueve fibras cada una. La fibra central de la derecha se ensancha al llegar al botón.
+- **La escultura sigue al formulario.** El nombre intensifica la tinta de la onda derecha. El correo acerca las ondas y eleva ligeramente el sobre. El mensaje baja la solapa. Con los tres, el hilo llega hasta el botón. El orden no importa y el resultado es el mismo. La empresa solo provoca un impulso de respuesta. La escultura sabe si cada campo sirve, nunca lo que dice, y no reacciona a cada tecla.
+- **La unión con el botón.** La onda derecha desciende en curva y llega horizontal al extremo redondo del botón. El sombreador calcula el descenso con la distancia que mide `place.ts` entre los dos centros. Los últimos granos toman el color del botón, así que no hay costura. Largo y radio se miden en la página: ver `place.ts` y `fabric/arm.ts`. Por eso el botón no se levanta al señalarlo y oscurece menos que el del hero.
+- **Enviar.** La flecha sale del botón convertida en puntos y la señal recorre el hilo. El sobre se endereza y se cierra durante el envío. Al confirmarse, el hilo suelta el botón, la invitación y los campos se retiran y las mismas fibras se trenzan en una marca de verificación. No hay relevo de imagen: cada grano de la marca viene de su fibra. Con la simulación, el recorrido dura unos 2 s. El texto aparece en cuanto se conoce el resultado, sin esperar a la marca.
+- **Confirmación.** Releva a la sección entera, en una capa que no cambia su altura ni desplaza la página. La marca queda en el centro de la columna izquierda y el mensaje en la derecha, sobre el mismo eje horizontal. En una columna forman un grupo centrado en lo que la persona está viendo. Recibe el foco y se queda hasta pulsar «Enviar otro mensaje», que recorre el camino inverso y vuelve al primer campo. Son transiciones: se pueden interrumpir a mitad.
+- **Si falla.** El motivo sustituye al aviso, el botón pasa a «Reintentar envío», todo lo escrito se conserva y el sobre recupera su inclinación. Nada cambia de sitio.
+- **Botón.** Es el del hero, a la medida de su etiqueta: 256 × 60 px a 1440 × 900, con 32 px entre el texto y el disco, una flecha en lugar del globo y una sombra más ligera. No darle un ancho fijo ni estirarlo en escritorio. «Enviar mi mensaje», «Enviando…» y «Reintentar envío» ocupan el mismo sitio, así que mide lo mismo en los tres estados. Son las dos únicas superficies sólidas de amatista de la portada y nunca coinciden en pantalla.
+- **Aviso.** Desde 36 rem el aviso queda a la derecha del botón y comparte su centro vertical. En el resto va debajo. Mide entre 14 y 16 px. Al conectar el servicio se retira y el botón se queda donde está.
+- **Llegar.** El botón del hero es un enlace a `#contact`. El desplazamiento es suave si el movimiento está permitido y el foco pasa al título. Cada artículo ofrece el mismo enlace en su pie, con el idioma en la dirección.
+- **Correo.** La invitación «Escríbenos directamente» y la dirección de `lib/site.ts` forman un enlace de correo con flecha. El botón de copia usa solo el icono en los anchos más ajustados. Al pulsarlo, la marca de verificación y el aviso permanecen 2,4 segundos sin mover el texto. Si el navegador deniega el permiso, queda seleccionada solo la dirección.
+- **Desde las preguntas.** El texto sube ligeramente y las líneas se extienden al entrar en pantalla en los navegadores que admiten animaciones vinculadas al desplazamiento. El foco muestra el contenido de inmediato. Las partículas forman el sobre y sus ondas en 1,15 segundos.
+- **Dibujo.** Comparte con las figuras de las preguntas la separación entre granos, la luz, la respuesta al puntero y las dos pasadas. Al tocar `figures/optics.ts`, `light.ts`, `press.ts` o `bend.ts`, revisar las dos secciones. Un worker teje las fibras fuera del hilo principal. En reposo o fuera de pantalla no se dibuja.
+- **Alternativas.** Sin WebGL 2, o con colores forzados, el sobre, las ondas y la confirmación se dibujan en SVG. Con movimiento reducido se pasa de un estado a otro sin recorrido. Sin JavaScript se leen el título, el texto y el correo, y el formulario no se muestra porque no podría responder. Si se pulsa antes de que cargue el guion, `method="dialog"` impide que lo escrito acabe en la dirección.
+- **Revisión.** Probar en ambos idiomas la llegada desde el hero y desde un artículo, los campos en distinto orden, el envío vacío, un correo incompleto, el fallo, el reintento y otro mensaje. Escribir, pegar y borrar un mensaje de varios renglones. En el teléfono, enviar con la escultura fuera de pantalla y repetirlo en horizontal. Comprobar que las columnas miden lo mismo y que el correo directo y el botón de envío comparten el mismo eje horizontal entre 1024 y 2560 px de ancho.
+
+#### Conectar el servicio real
+
+El formulario es una demostración: no envía, guarda ni registra nada, y lo dice bajo el botón. `submitContactForm(data)`, en `lib/contact/submit.ts`, es el único punto que hay que cambiar.
+
+1. Sustituir su cuerpo por la petición. Debe resolverse solo si la solicitud quedó registrada y rechazarse en cualquier otro caso, también si se agota el tiempo de espera.
+2. Cambiar `contactMode` a `"live"`. Retira la nota de demostración y usa la confirmación definitiva, que ya está escrita en los dos idiomas. Añadir el aviso de privacidad que corresponda.
+3. Repetir la validación en el servidor. `lib/contact/validate.ts` no depende del navegador y se puede importar allí. Limitar también la longitud de cada campo y la frecuencia de envíos.
+4. Adaptar en `tests/contact.test.mjs` la prueba del envío simulado.
+
+Para ver el fallo durante la demostración, usar un correo terminado en `@error.test`. Tarda 0,9 s, como los envíos correctos.
 
 ## Organización del proyecto
 
@@ -274,16 +323,22 @@ Siete preguntas cierran la portada. Los textos en español e inglés viven en `l
 | `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
 | `lib/projects/` | Orden y direcciones en `routes.ts`. Textos de los proyectos y de sus imágenes en `es.ts` y `en.ts`, con el mismo contrato |
 | `lib/faq/` | Orden de las preguntas y contrato en `types.ts`. Preguntas y respuestas en `es.ts` y `en.ts` |
+| `lib/contact/` | Campos y contrato en `types.ts`. Textos en `es.ts` y `en.ts`, reglas en `validate.ts` y envío en `submit.ts` |
 | `app/proyectos/[slug]/page.tsx` | Dirección y metadatos de cada artículo |
 | `components/home/projects/wall/` | El muro. `ProjectsSection.tsx` lo compone en el servidor con `Panel`, `Note` y `Rail`. `Wall.tsx` atiende al puntero, `turn.ts` gira, `use-scroll-turn.ts` sigue el desplazamiento, `use-keys.ts` atiende al teclado y `use-drag.ts` arrastra |
 | `components/home/projects/article/` | El artículo: cabecera, hoja, desplegables, luz y pie |
 | `components/home/projects/controls/` | Flechas y acciones. `control.module.css` reúne el material, la tinta y la pulsación que comparten |
 | `components/home/projects/transitions/` | Transiciones entre documentos: guiones, lo común, del muro al artículo y de un artículo a otro |
 | `components/home/projects/shots.ts`, `Capture.tsx`, `rotation.ts` | Capturas y cuenta circular, para el muro y los artículos |
-| `components/home/section-title.module.css` | Título de sección, común a proyectos y preguntas. Sus dos tamaños están en `app/globals.css` |
+| `components/home/section-title.module.css` | Título de sección, común a proyectos, preguntas y contacto. Sus dos tamaños están en `app/globals.css` |
 | `components/home/faq/` | Las preguntas. `FaqSection.tsx` las compone en el servidor con `Item` y `Mark`. `answers.ts` abre y cierra, `gestures.ts` atiende a ratón, dedo y teclado, `state.ts` escribe en el HTML y `landscape.ts` pide el relieve |
-| `components/home/faq/bridge/` | La unión entre la pregunta abierta y la fibra. Forma en `horn.ts`, movimiento en `pull.ts`, dibujo en `painter.ts` y `signal.ts`. `bridge.ts` mide, obedece a las hojas de estilo y decide cuándo se dibuja |
-| `components/home/faq/relief/` | El relieve y sus escenas. `illustration.ts` controla la entrada y la salida de los dibujos de `software.ts` y `service.ts` con la proyección de `drawing.ts`. Formas en `shapes.ts`, punto de vista en `camera.ts`, granos y muelles en `grid.ts` y `membrane.ts`, luz en `light.ts` y dibujo en `painter.ts` y `grain.ts`. `surface.ts` los une, `stage.ts` mide el hueco, `sight.ts` sabe si se ve y `relief.ts` decide cuándo se dibuja |
+| `components/home/faq/bridge/` | La unión entre la pregunta abierta y la fibra. Forma en `horn.ts`, movimiento en `pull.ts`, medidas de cada fotograma en `frame.ts` y dibujo en `fiber.ts`, `thread.ts` y `pen.ts`. `orders.ts` lee las hojas de estilo y `bridge.ts` mide y decide cuándo se dibuja |
+| `components/home/faq/relief/` | El relieve y sus escenas. `illustration.ts` lleva la escena, `studio.ts` guarda sus cuerpos, `idle.ts` los adelanta y `lens.ts` responde al puntero. Formas en `shapes.ts`, punto de vista en `camera.ts`, granos y muelles en `grid.ts` y `membrane.ts`, luz en `light.ts` y dibujo en `painter.ts`, `grain.ts` y `program.ts`. `floors.ts` dice de qué altura sale cada grano. `surface.ts` los une, `stage.ts` mide el hueco y fija la resolución, `canvas.ts` ajusta el lienzo a la pantalla, `thrift.ts` baja la resolución en equipos lentos, `sight.ts` sabe si se ve y `relief.ts` decide cuándo se dibuja |
+| `components/home/faq/relief/figures/` | Las siete escenas, en `product.ts`, `plan.ts` y `care.ts`. Contornos en `outline.ts` y `walk.ts`. Cuerpos en `solids.ts`: placas en `slab.ts`, trazos en `tube.ts`, `skin.ts` y `joint.ts`, y esferas en `ball.ts`. Reparto de los granos en `fill.ts`, `face.ts`, `settle.ts`, `crowd.ts` y `cloud.ts`. `stipple.ts` coloca los cuerpos y `sculptor.ts` los dibuja en dos pasadas, con los sombreadores de `pose.ts`, `flight.ts`, `light.ts`, `dot.ts` y `dust.ts`. `optics.ts`, `press.ts` y `bend.ts` reúnen lo que comparten con la escultura del contacto |
+| `components/home/contact/` | El contacto. `ContactSection.tsx` lo compone en el servidor. `channel.tsx` une el formulario con la escultura sin volver a pintar React |
+| `components/home/contact/form/`, `email/` | Campos, botón y confirmación. `use-contact-form.ts` lleva los estados y la validación, y `use-grow.ts`, el alto del mensaje sin `field-sizing`. Correo y copia |
+| `components/home/contact/sculpture/` | La escultura. `scene.ts` decide cuándo se dibuja, `mood.ts` lleva los estados, `impulses.ts` los impulsos y `place.ts` mide el hueco. `sculptor.ts` dibuja con los sombreadores de `shaders/`. `weaver.ts` encarga el tejido a un worker. `flat/` es la alternativa sin WebGL 2 |
+| `components/home/contact/sculpture/fabric/` | El sobre en `letter.ts`, las ondas en `arm.ts`, la marca trenzada en `cable.ts`, granos de cada fibra en `fiber.ts` y la pareja entre ambos en `weave.ts` |
 | `next.config.ts`, `types/avif.d.ts` | Importación de los AVIF con `?url` |
 | `instrumentation-client.ts` | Limpieza de las marcas de extensiones, solo en desarrollo |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección, foco y grano. Contiene solo lo que usan la portada y los artículos |
@@ -291,7 +346,7 @@ Siete preguntas cierran la portada. Los textos en español e inglés viven en `l
 | `components/home/Hero.tsx`, `HeroContent.tsx` | Estructura del hero, frase editorial y contenido del servidor |
 | `components/home/hero.module.css`, `light.module.css`, `navigation.module.css` | Retícula y texto del hero, luz de estudio y navegación, respectivamente |
 | `components/home/Opening.tsx` | Sincronización de la entrada con la primera pintura |
-| `components/ui/button.tsx`, `components/home/sinapsis/` | Botón nativo compartido, globo, reflejos, onda y estados |
+| `components/ui/button.tsx`, `components/home/sinapsis/` | Botón nativo compartido, globo, reflejos, onda y estados. `Surface.tsx` y `use-sinapsis.ts` sirven al enlace del hero y al envío del formulario |
 | `components/home/brain/BrainVisual.tsx` | Póster y planos de formación, en servidor |
 | `components/home/brain/entrance.ts` | Decide si la escena forma la pieza o releva al póster, y cuándo se pide este |
 | `components/home/brain/BrainStage.tsx`, `use-live-scene.ts` | Eventos del puntero y decisión de cargar, pausar o conservar el póster |
@@ -309,8 +364,9 @@ Siete preguntas cierran la portada. Los textos en español e inglés viven en `l
 | `tests/brain.test.mjs` | Pruebas de la lógica de la escena, sin servidor |
 | `tests/project-pages.test.mjs`, `projects.test.mjs` | Muro y artículos por HTTP. Cuenta circular del giro, sin servidor |
 | `tests/faq.test.mjs`, `resolve.mjs` | Preguntas por HTTP y figuras del relieve, sin servidor. El segundo completa las extensiones que Node.js necesita |
+| `tests/contact.test.mjs` | Formulario y enlaces por HTTP. Validación, envío simulado, estados y tejido de la escultura, sin servidor |
 
-En proyectos y en las preguntas, cada pieza tiene su componente y su hoja de estilos, y ningún archivo llega a 140 líneas. Si uno crece, separarlo por tema.
+En proyectos, en las preguntas y en el contacto, cada pieza tiene su componente y su hoja de estilos, y ningún archivo llega a 140 líneas. Si uno crece, separarlo por tema.
 
 ## Rendimiento y validación
 
@@ -346,11 +402,31 @@ En una simulación de móvil de 390 × 844 con red de 1,6 Mbps, 150 ms de latenc
 
 Coste de GPU de la escena en una RTX 4050 portátil, mediana por fotograma: 0,9 ms con ventana de 1920 × 953 a densidad 1 (lienzo de 1276 px) y 2,2 ms con 1536 × 730 a densidad 1,25 (1580 px). La frecuencia de la GPU varía entre medidas, así que solo sirven como orden de magnitud. Al terminar la versión inicial de esta escena, el bucle de JavaScript ocupaba 0,2 ms por fotograma.
 
+Figuras de las preguntas, en la misma máquina y con compilación de producción. Las siete escenas, según la respuesta:
+
+| Pantalla | Granos por figura, antes | Ahora | Memoria de las siete |
+|---|---:|---:|---:|
+| 1920 × 953 a densidad 1 | 7700–20 300 | 13 400–32 700 | 3,8 MB |
+| 1440 × 900 a densidad 2 | 6700–18 700 | 27 200–65 900 | 7,6 MB |
+| 390 × 844 a densidad 3 | 3000–8100 | 11 600–28 000 | 3,3 MB |
+
+En las tres pantallas el movimiento va a 60 fps, con una mediana por fotograma de 0,2 a 1,2 ms de GPU y de 0,5 a 2 ms de JavaScript, sin tareas largas. En reposo no se dibuja. Con la CPU cuatro veces más lenta queda entre 53 y 58 fps, con pausas sueltas al pulsar. La mayor fue de 184 ms, en el teléfono y con la primera respuesta que se pulsó.
+
+Mediciones históricas de la versión anterior del contacto, con dos haces de fibras. Corresponden a la misma máquina y al recorrido de completar, enviar y volver. El nuevo sobre tiene una geometría distinta.
+
+| Pantalla | Granos | Memoria | GPU por fotograma, mediana y máximo |
+|---|---:|---:|---:|
+| 1920 × 953 a densidad 1 | 47 164 | 2,6 MB | 0,4 y 2,3 ms |
+| 1440 × 900 a densidad 2 | 93 118 | 5,2 MB | 0,7 y 1,7 ms |
+| 390 × 844 a densidad 3 | 35 960 | 2,0 MB | 0,3 y 0,7 ms |
+
+La tabla se midió con la GPU ya acelerada por otra tarea, entre 0,75 y 1,2 GHz. Si la animación la encuentra en reposo, la mediana sube a entre 1,6 y 4 ms y el máximo, a 12,5 ms. En los dos casos va a 60 fps sin tareas largas. Con la CPU cuatro veces más lenta, el teléfono mantiene 60 fps al escribir y al enviar. Al llegar a la sección baja a 55 fps, con pausas de hasta 76 ms. En reposo y fuera de pantalla no se dibuja. La escena son 27 670 bytes de JavaScript, 11 539 comprimidos, que se piden al acercarse.
+
 ### Lista de revisión
 
 - Abrir ambas variantes de idioma. Verificar un único título, dos renglones principales, una frase en cursiva y el botón visible. Se comprobaron 64 combinaciones de tamaño, idioma y tipo de puntero entre 320 y 2560 px de ancho.
 - Revisar la navegación con teclado y ratón, y el panel táctil con rotación y Escape. El foco debe distinguirse en la cabecera y el botón. No depender solo del color para identificar la selección.
-- Comprobar la lectura sobre el fondo efectivo. En capturas estáticas en ambos idiomas, el contraste mínimo medido en el área de texto fue de 12,21∶1 en el titular, 9,96∶1 en la frase y 6,62∶1 en el párrafo. El blanco sobre la base amatista tiene 7,4∶1 antes de los reflejos.
-- Con movimiento reducido, mostrar el contenido directamente, sin desplazamiento de los planos ni descarga del modelo 3D. Sin JavaScript se mantienen el texto, el logo y la imagen. El menú y las reacciones al puntero requieren JavaScript.
+- Comprobar la lectura sobre el fondo efectivo. En capturas estáticas en ambos idiomas, el contraste mínimo medido en el área de texto fue de 12,21∶1 en el titular, 9,96∶1 en la frase y 6,62∶1 en el párrafo. Comprobar el texto de ejemplo y los avisos con un mínimo de 4,5∶1 y las líneas de los campos con 3∶1 sobre la luz de fondo. El blanco sobre la base amatista tiene 7,4∶1 antes de los reflejos.
+- Con movimiento reducido, mostrar el contenido directamente, sin desplazamiento de los planos ni descarga del modelo 3D. Sin JavaScript se mantienen el texto, el logo y la imagen. El menú, el formulario y las reacciones al puntero requieren JavaScript.
 - Comprobar que el cerebro se forma en un solo movimiento, el relevo del póster con red lenta, la respuesta al clic y la alternativa sin WebGL. Revisar la pestaña de red al cambiar de dispositivo. En el modo estático no se debe solicitar `brain-surface.bin`.
 - Instalar desde el paquete en una carpeta limpia, ejecutar lint, compilar y validar el servidor. Las pruebas automáticas comprueban idioma del HTML inicial, prioridad de la URL, rechazo de cabeceras internas externas, ausencia de vistas auxiliares, pósteres, máscara, modelo, iconos y tarjeta social.

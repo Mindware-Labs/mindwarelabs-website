@@ -20,7 +20,7 @@ export function Item({ name, index, messages: { items } }: Props) {
         <Button className={questions.question} aria-controls={`${id}-answer`} data-question="">
           <span className={questions.text}>
             <span className={ports.port} data-port="" />
-            {question.slice(0, -1)}<Mark />
+            {question.slice(0, -1)}<Mark id={id} />
           </span>
         </Button>
       </h3>

@@ -21,9 +21,7 @@ export function HeroContent({ hero }: { hero: Messages["hero"] }) {
       <p className={styles.lead}>{hero.lead}</p>
 
       <div className={styles.actions}>
-        {/* Acción principal provisional: la experiencia definitiva de contacto
-            se implementará en una fase posterior. */}
-        <SinapsisCta label={hero.cta} />
+        <SinapsisCta label={hero.cta} href="#contact" />
       </div>
     </div>
   );

@@ -8,7 +8,7 @@
   .port {
     position: absolute;
     right: 0;
-    bottom: 0.376em;
+    bottom: 0.38em;
     display: block;
     width: 0.875rem;
     height: 0.875rem;
@@ -16,19 +16,19 @@
   }
 }
 
-/* Al abrir, el cruce baja a la línea y desaparece bajo el punto. */
+/* Al abrir, el cruce baja a la altura del hilo y se queda en una raya. */
 @media (scripting: enabled) and (width < 64rem) {
   .port {
-    --bar: var(--color-plum-400);
+    --bar: color-mix(in oklab, var(--color-plum-400), var(--secondary) calc(var(--out) * 100%));
     right: 0.5rem;
     background:
-      linear-gradient(var(--bar), var(--bar)) center / calc(0.875rem - var(--out) * 0.5rem) 1.5px no-repeat,
+      linear-gradient(var(--bar), var(--bar)) center / 0.875rem 1.5px no-repeat,
       linear-gradient(var(--bar), var(--bar)) center / 1.5px calc((1 - var(--out)) * 0.875rem) no-repeat;
     height: 100%;
     bottom: 0;
     margin-bottom: 0;
     pointer-events: none;
-    translate: 0 calc(var(--out) * (50% - 0.376em));
+    translate: 0 calc(var(--out) * (50% - 0.38em));
   }
 }
 

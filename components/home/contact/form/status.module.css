@@ -1,0 +1,33 @@
+/* El icono del campo cede su sitio a la marca al completar el dato. */
+.icon {
+  position: absolute;
+  right: 0.35em;
+  top: calc(0.5rem + var(--rule) / 2);
+  width: 1.17em;
+  height: 1.17em;
+  transform: translateY(-50%);
+  font-size: var(--input);
+  pointer-events: none;
+  color: color-mix(in oklab, var(--secondary) 74%, white);
+  transition: color 180ms ease;
+}
+
+.icon svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.55;
+  transition: opacity 150ms ease;
+}
+
+.icon svg + svg, [data-ready] .icon svg:first-child { opacity: 0; }
+[data-ready] .icon svg + svg { opacity: 1; stroke-width: 2; }
+[data-ready] .icon, :focus-within > .icon { color: var(--secondary); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon svg { transition: opacity 150ms ease, transform 260ms var(--ease-out); }
+  .icon svg + svg { transform: scale(0.85) rotate(-12deg); }
+  [data-ready] .icon svg:first-child { transform: scale(0.9); }
+  [data-ready] .icon svg + svg { transform: none; }
+}

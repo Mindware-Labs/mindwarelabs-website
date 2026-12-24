@@ -1,0 +1,230 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import "./resolve.mjs";
+import { en } from "../lib/contact/en.ts";
+import { es } from "../lib/contact/es.ts";
+import { projectHref, projectRoutes } from "../lib/projects/routes.ts";
+import { CONTACT_EMAIL } from "../lib/site.ts";
+
+const { contactFields, contactHref } = await import("../lib/contact/index.ts");
+const { contactMode, submitContactForm } = await import("../lib/contact/submit.ts");
+const { invalidFields, isValid } = await import("../lib/contact/validate.ts");
+const { Impulses } = await import("../components/home/contact/sculpture/impulses.ts");
+const { sample } = await import("../components/home/faq/relief/canvas.ts");
+const { Mood } = await import("../components/home/contact/sculpture/mood.ts");
+const { EYE } = await import("../components/home/faq/relief/figures/stipple.ts");
+const { FIBERS, tipOf } = await import("../components/home/contact/sculpture/fabric/arm.ts");
+const { PLACES, SKINS } = await import("../components/home/contact/sculpture/fabric/loom.ts");
+const { weave } = await import("../components/home/contact/sculpture/fabric/weave.ts");
+
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+const plain = (html) => html.replace(/<!-- -->|<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
+const get = async (path) => (await fetch(new URL(path, base))).text();
+
+for (const [lang, messages] of Object.entries({ es, en })) {
+  test(`el formulario llega completo y accesible desde el servidor (${lang})`, async () => {
+    const html = await get(`/?lang=${lang}`);
+    assert.ok(html.indexOf('<section id="contact"') > html.indexOf('<section id="faq"'));
+    const section = html.match(/<section id="contact".*?<\/section>/s)?.[0] ?? "";
+    assert.equal(plain(section.match(/<h2\b.*?<\/h2>/s)?.[0] ?? ""), `${messages.title} ${messages.titleRest}`);
+    assert.ok(plain(section).includes(messages.lead));
+    const direct = section.match(/<a [^>]*href="mailto:[^"]+".*?<\/a>/s)?.[0] ?? "";
+    assert.ok(direct.includes(`href="mailto:${CONTACT_EMAIL}"`));
+    assert.ok(plain(direct).includes(messages.direct));
+    assert.ok(plain(direct).includes(CONTACT_EMAIL));
+    assert.ok(section.includes(`aria-label="${messages.copy}"`));
+
+    // Cada control, en orden, con su etiqueta. Solo la empresa es opcional.
+    const controls = [...section.matchAll(/<(?:input|textarea)\b[^>]*>/g)].map(([control]) => control);
+    assert.deepEqual(controls.map((control) => control.match(/ name="([^"]+)"/)[1]), [...contactFields]);
+    for (const [index, field] of contactFields.entries()) {
+      const label = plain(section.match(new RegExp(`<label for="contact-${field}".*?</label>`, "s"))?.[0] ?? "");
+      const optional = field === "company";
+      assert.equal(label, messages.fields[field].label + (optional ? ` · ${messages.optional}` : ""));
+      assert.equal(/ required=""/.test(controls[index]), !optional, field);
+    }
+    for (const [index, value] of ["name", "email", "organization"].entries()) {
+      assert.match(controls[index], new RegExp(`autocomplete="${value}"`, "i"));
+    }
+    // Sin el guion cargado, lo escrito no puede acabar en la dirección.
+    assert.match(section, /<form [^>]*method="dialog"/);
+    // Vacío, el mensaje mide un renglón, como los demás campos.
+    assert.match(controls[3], /^<textarea [^>]*rows="1"/);
+    // Las tres etiquetas reservan el ancho del botón. Solo se lee la que toca.
+    const button = section.match(/<button [^>]*data-send="".*?<\/button>/s)?.[0] ?? "";
+    for (const label of [messages.sending, messages.retry]) assert.ok(button.includes(`<span aria-hidden="true">${label}</span>`), label);
+    assert.ok(button.includes(`<span>${messages.send}</span>`));
+    if (contactMode === "demo") assert.ok(plain(section).includes(messages.demo.notice));
+  });
+
+  test(`se llega al formulario desde el hero y desde cada artículo (${lang})`, async () => {
+    assert.match((await get(`/?lang=${lang}`)).split('<section id="projects"')[0], /<a [^>]*href="#contact"/);
+    for (const { slug } of projectRoutes) {
+      const footer = (await get(projectHref(slug, lang))).match(/<footer\b.*?<\/footer>/s)?.[0] ?? "";
+      assert.ok(footer.includes(`href="${contactHref(lang)}"`), slug);
+    }
+  });
+}
+
+const filled = { name: "Ana", email: "ana@correo.com", company: "", message: "Una idea" };
+
+test("la validación pide lo necesario y nada más", () => {
+  assert.deepEqual(invalidFields(filled), []);
+  assert.deepEqual(invalidFields({ name: " ", email: "", company: "", message: "\n" }), ["name", "email", "message"]);
+  for (const email of ["a@b.co", "ana.perez+web@sub.empresa.com.do", " ana@correo.com "]) assert.ok(isValid("email", email), email);
+  for (const email of ["ana", "ana@", "@correo.com", "ana@correo", "ana@correo..com", "a b@correo.com"]) assert.ok(!isValid("email", email), email);
+});
+
+test("el envío simulado confirma o falla sin sacar los datos de la página", async (context) => {
+  const calls = ["log", "info", "warn", "error"].map((name) => context.mock.method(console, name, () => {}));
+  calls.push(context.mock.method(globalThis, "fetch", () => { throw new Error("no debe pedir nada"); }));
+  const [sent, failed, empty] = await Promise.allSettled([
+    submitContactForm(filled),
+    submitContactForm({ ...filled, email: "ana@error.test" }),
+    submitContactForm({ ...filled, name: "" }),
+  ]);
+  assert.deepEqual([sent.status, failed.status, empty.status], ["fulfilled", "rejected", "rejected"]);
+  for (const call of calls) assert.equal(call.mock.callCount(), 0);
+});
+
+test("el lienzo sigue el alto del mensaje aunque el ancho no cambie", () => {
+  const canvas = { width: 0, height: 0 };
+  const previous = globalThis.window;
+  try {
+    globalThis.window = { devicePixelRatio: 1 };
+    for (const height of [300, 460, 300]) {
+      sample(canvas, { width: 800, height, density: 1 }, false);
+      assert.deepEqual(canvas, { width: 1600, height: 2 * height });
+    }
+  } finally {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  }
+});
+
+// La escultura, sin navegador ni tarjeta gráfica: estados, impulsos y tejido.
+const signal = (ready = [], stage = "open") => ({
+  stage, focus: null, ready, complete: ["name", "email", "message"].every((field) => ready.includes(field)),
+});
+const settled = (mood, seconds = 6) => {
+  let moving = true;
+  for (let time = 0; moving && time < seconds; time += 1 / 60) moving = mood.step(1 / 60);
+  assert.equal(moving, false, "la escultura no llega al reposo");
+  return { ...mood.now };
+};
+
+test("la escultura llega al mismo sitio en cualquier orden y la empresa no lo cambia", () => {
+  const reach = (...order) => {
+    const mood = new Mood(signal());
+    order.forEach((_, index) => {
+      mood.follow(signal(order.slice(0, index + 1)));
+      settled(mood);
+    });
+    return mood.now;
+  };
+  const ready = reach("name", "email", "message");
+  assert.deepEqual(reach("message", "company", "email", "name"), ready);
+  assert.ok(ready.near < 1 && ready.links < 1, "solo se conecta al enviar");
+  assert.deepEqual(reach("company"), settled(new Mood(signal())));
+});
+
+test("al enviar se conecta, al fallar vuelve y la marca espera al contacto", () => {
+  const all = ["name", "email", "message"];
+  const mood = new Mood(signal(all));
+  const before = settled(mood);
+  mood.follow(signal(all, "sending"));
+  assert.equal(settled(mood).near, 1);
+  assert.equal(mood.mark, 0);
+  mood.follow(signal(all, "failed"));
+  assert.deepEqual(settled(mood), before);
+
+  mood.follow(signal(all, "done"));
+  while (mood.now.near <= 0.9) {
+    assert.equal(mood.mark, 0);
+    mood.step(1 / 60);
+  }
+  settled(mood);
+  assert.equal(mood.mark, 1);
+  mood.follow(signal([], "open"));
+  settled(mood);
+  assert.equal(mood.mark, 0);
+});
+
+test("el impulso va del botón al estudio, avisa una vez al cruzar el hueco y se apaga", () => {
+  const impulses = new Impulses();
+  impulses.fit(300);
+  impulses.launch("out", 1);
+  let met = 0;
+  let steps = 0;
+  while (impulses.step(1 / 60, () => { met++; })) assert.ok(++steps < 120, "el impulso no termina");
+  assert.equal(met, 1);
+  assert.ok(impulses.waves.every((value) => value === 0));
+});
+
+// Brazos de 300 unidades y un botón que termina en un arco de 23.
+const [REACH, CAP] = [300, 23];
+
+test("el tejido es repetible y las mismas fibras forman la marca", () => {
+  const { places, skins, count } = weave(1.9, REACH, CAP);
+  const again = weave(1.9, REACH, CAP);
+  assert.equal(again.count, count);
+  assert.deepEqual(again.places, places);
+  assert.ok(count > 20_000 && count < 80_000, `${count} granos`);
+  assert.ok(places.every(Number.isFinite));
+
+  const marked = { [-1]: 0, 1: 0 };
+  let [left, right] = [Infinity, -Infinity];
+  for (let i = 0; i < count; i++) {
+    const [size, x, side] = [3, 4, 8].map((at) => places[i * PLACES + at]);
+    assert.ok(size >= 0 && size <= 1);
+    if (!skins[i * SKINS + 7]) continue;
+    marked[side]++;
+    [left, right] = [Math.min(left, x), Math.max(right, x)];
+  }
+  // Los dos brazos ponen granos en la marca, y queda centrada.
+  assert.ok(marked[-1] > 4000 && marked[1] > 4000, JSON.stringify(marked));
+  assert.ok(Math.abs(left + right) < 0.1 * (right - left), `${left} · ${right}`);
+});
+
+test("el sobre conserva sus pliegues y se recoge al formar la marca", () => {
+  for (const gap of [1.9, 4]) {
+    const { places, skins, count } = weave(gap, REACH, CAP);
+    const faces = new Set();
+    for (let i = 0; i < count; i++) {
+      if (places[i * PLACES + 10] < 0) continue;
+      const [x, y, z] = places.subarray(i * PLACES, i * PLACES + 3);
+      assert.ok(Math.abs(x) <= 86 && Math.abs(y) <= 55);
+      // El bisel también puede redondear su normal a 127 en el eje Z.
+      const [nx, ny, nz] = skins.subarray(i * SKINS, i * SKINS + 3);
+      if (nx === 0 && ny === 0 && nz === 127) faces.add(z);
+      assert.equal(skins[i * SKINS + 7], 0);
+    }
+    assert.equal(faces.size, 3);
+    const [base, bottom, flap] = [...faces].sort((a, b) => a - b);
+    assert.equal(base, 0);
+    assert.ok(bottom >= 1.5 * gap && flap - bottom >= 1.5 * gap);
+  }
+});
+
+test("un brazo es el reflejo del otro y el hilo llega recto al botón", () => {
+  const { places, count } = weave(1.9, REACH, CAP);
+  const arms = { [-1]: new Set(), 1: new Set() };
+  let [low, high] = [0, 0];
+  for (let i = 0; i < count; i++) {
+    const [x, y, z, size] = places.subarray(i * PLACES, i * PLACES + 4);
+    const [side, , part] = places.subarray(i * PLACES + 8, i * PLACES + 11);
+    if (part > 0 || !size) continue;
+    arms[side].add([side * x, y, z].map((value) => value.toFixed(3)).join());
+    // Junto al botón solo queda el hilo, centrado y dentro de su extremo.
+    if (side > 0 && x > REACH - 2) [low, high] = [Math.min(low, y), Math.max(high, y)];
+  }
+  assert.deepEqual(arms[-1], arms[1]);
+  assert.ok(high > 5 && high < CAP && Math.abs(low + high) < 0.5, `${low} · ${high}`);
+
+  // Vistas desde la cámara, las puntas guardan la misma distancia.
+  const seen = Array.from({ length: FIBERS }, (_, fiber) => tipOf(fiber)).map(({ x, y, z }) => [x, y].map((value) => value * EYE / (EYE - z)));
+  for (const [i, [x, y]] of seen.entries()) {
+    assert.ok(Math.abs(x - seen[0][0]) < 1e-9);
+    if (i) assert.ok(Math.abs(y - seen[i - 1][1] - (seen[1][1] - seen[0][1])) < 1e-9);
+  }
+});

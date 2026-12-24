@@ -1,20 +1,9 @@
 "use client";
 
-import { useRef } from "react";
-import { Button } from "@/components/ui/button";
+import type { MouseEvent } from "react";
+import { Surface } from "./Surface";
 import styles from "./sinapsis.module.css";
-
-const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
-
-const prefersReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* Reinicia la animación de disparo aunque ya estuviera marcada. */
-function fire(el: HTMLElement | null | undefined) {
-  if (!el || prefersReduced()) return;
-  delete el.dataset.fire;
-  void el.offsetWidth;
-  el.dataset.fire = "";
-}
+import { useSinapsis } from "./use-sinapsis";
 
 function SynapseChat() {
   return (
@@ -31,101 +20,26 @@ function SynapseChat() {
   );
 }
 
-export function SinapsisCta({ label }: { label: string }) {
-  const sheenRef = useRef<HTMLSpanElement>(null);
-  const wavesRef = useRef<HTMLSpanElement>(null);
-  const chipRef = useRef<HTMLSpanElement>(null);
+/* Lleva a una sección de la misma página. El desplazamiento es suave si se
+   permite el movimiento, y el teclado y los lectores continúan desde su título.
+   Sin JavaScript queda el ancla del navegador. */
+function travel(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const { hash } = event.currentTarget;
+  const section = document.getElementById(hash.slice(1));
+  if (!section) return;
+  event.preventDefault();
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  section.scrollIntoView({ behavior: still ? "instant" : "smooth" });
+  section.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+}
 
-  /* Si el puntero llega durante la apertura, se completa el mismo reflejo. */
-  const illuminate = () => {
-    const sheen = sheenRef.current;
-    if (!sheen || prefersReduced() || sheen.getAnimations().length) return;
-    sheen.animate(
-      [
-        { transform: "translateX(-100%)", opacity: 0 },
-        { opacity: 1, offset: 0.32 },
-        { opacity: 1, offset: 0.68 },
-        { transform: "translateX(200%)", opacity: 0 },
-      ],
-      { duration: 900, easing: "cubic-bezier(0.32, 0, 0.2, 1)" },
-    );
-  };
-
-  /* Onda desde un punto en coordenadas de pantalla, o desde el centro. Su
-     radio llega a la esquina más lejana. */
-  const pulse = (button: HTMLButtonElement, clientX?: number, clientY?: number) => {
-    fire(chipRef.current);
-    const layer = wavesRef.current;
-    if (!layer) return;
-    const rect = button.getBoundingClientRect();
-    const x = clientX === undefined ? rect.width / 2 : clientX - rect.left;
-    const y = clientY === undefined ? rect.height / 2 : clientY - rect.top;
-    const radius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
-    const wave = document.createElement("span");
-    wave.className = styles.wave;
-    Object.assign(wave.style, {
-      width: `${radius * 2}px`,
-      height: `${radius * 2}px`,
-      left: `${x - radius}px`,
-      top: `${y - radius}px`,
-    });
-    layer.append(wave);
-    const animation = prefersReduced()
-      ? wave.animate([{ opacity: 0.7 }, { opacity: 0 }], { duration: 320, easing: "ease-out" })
-      : wave.animate(
-          [
-            { scale: 0.06, opacity: 1 },
-            { scale: 1, opacity: 0 },
-          ],
-          { duration: 640, easing: EASE_OUT },
-        );
-    animation.onfinish = () => wave.remove();
-  };
-
+export function SinapsisCta({ label, href }: { label: string; href: `#${string}` }) {
+  const { control, layers } = useSinapsis();
   return (
-    <Button
-      type="button"
-      className={styles.cta}
-      onPointerEnter={(event) => {
-        if (event.pointerType !== "mouse") return;
-        event.currentTarget.dataset.hover = "";
-        illuminate();
-      }}
-      onPointerLeave={(event) => { delete event.currentTarget.dataset.hover; }}
-      onPointerDown={(event) => {
-        if (event.button === 0) pulse(event.currentTarget, event.clientX, event.clientY);
-      }}
-      onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) illuminate();
-      }}
-      onBlur={(event) => { delete event.currentTarget.dataset.pressed; }}
-      onKeyDown={(event) => {
-        if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
-          event.currentTarget.dataset.pressed = "";
-          pulse(event.currentTarget);
-        }
-      }}
-      onKeyUp={(event) => {
-        if (event.key === "Enter" || event.key === " ") delete event.currentTarget.dataset.pressed;
-      }}
-    >
-      <span className={styles.surface}>
-        <span ref={sheenRef} aria-hidden="true" className={styles.sheen} />
-        <span ref={wavesRef} aria-hidden="true" className={styles.waves} />
-        <span>{label}</span>
-        <span
-          ref={chipRef}
-          aria-hidden="true"
-          className={styles.chip}
-          onAnimationEnd={(event) => {
-            if (event.target !== event.currentTarget) return;
-            if (event.animationName.includes("connect")) illuminate();
-            if (event.animationName.includes("chipFire")) delete event.currentTarget.dataset.fire;
-          }}
-        >
-          <SynapseChat />
-        </span>
-      </span>
-    </Button>
+    <a href={href} className={styles.cta} onClick={travel} {...control}>
+      <Surface layers={layers} icon={<SynapseChat />}><span>{label}</span></Surface>
+    </a>
   );
 }

@@ -24,7 +24,7 @@ const yieldToScroll = `
 `;
 
 /* Al llegar. El salto de ancla nativo puede ocurrir después de medir la
-   captura: para el regreso explícito, el muro se coloca antes de la primera
+   captura: el muro, o la sección de contacto, se coloca antes de la primera
    pintura. Atrás y Adelante conservan la posición que restaura el navegador.
    Entre artículos, el de origen es ahora el vecino en sentido contrario, y la
    captura anterior se mantiene mientras se prepara la nueva, con un límite para
@@ -35,8 +35,8 @@ const reveal = `
     const transition = event.viewTransition;
     if (!transition) return;
     const activation = window.navigation?.activation;
-    if (location.hash === "#projects" && activation?.navigationType !== "traverse") {
-      document.getElementById("projects")?.scrollIntoView({ behavior: "instant" });
+    if (["#projects", "#contact"].includes(location.hash) && activation?.navigationType !== "traverse") {
+      document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
     }
 
     const from = activation?.from?.url || document.referrer;
