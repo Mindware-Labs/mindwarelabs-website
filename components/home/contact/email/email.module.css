@@ -1,110 +1,96 @@
-/* El correo directo comparte fila y centro con el botón del formulario. */
+/* El bloque comparte el eje del envío. El icono se centra solo en la
+   segunda fila, junto a la dirección, con 44 px de área táctil. */
 .email {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.625rem;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) 2.75rem;
+  grid-template-rows: auto auto;
+  align-content: center;
+  row-gap: 0.125rem;
   margin-top: 0.875rem;
   transition: opacity 280ms ease 120ms;
 }
 
 .address {
   display: grid;
-  align-content: center;
+  grid-area: 1 / 1 / 3;
+  grid-template-rows: subgrid;
   min-height: 2.75rem;
-  gap: 0.125rem;
   color: var(--secondary);
   transition: color 180ms ease;
 }
 
-.prompt {
+.prompt, .status {
   color: var(--muted-foreground);
   font-size: var(--note);
   line-height: 1.35;
 }
 
 .link {
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-size: var(--copy);
   line-height: 1.3;
   font-weight: 555;
   letter-spacing: -0.022em;
-}
-
-.link svg { width: 1em; height: 1em; stroke-width: 1.8; }
-.link span { overflow-wrap: anywhere; }
-
-@media (width < 22rem) {
-  .link { font-size: 1rem; }
+  text-underline-offset: 0.2em;
 }
 
 .copy {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  gap: 0.4em;
-  padding: 0 1em;
-  border-radius: 999px;
-  border: 1px solid var(--secondary-border-hover);
-  background: color-mix(in oklab, var(--background) 60%, transparent);
+  grid-area: 2 / 2;
+  align-self: center;
+  height: 2.75rem;
+  margin-block: -1.375rem;
+  border-radius: 50%;
   color: var(--secondary);
-  font-size: var(--note);
-  font-weight: 530;
-  letter-spacing: -0.012em;
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease, scale 150ms var(--ease-out);
+  transition: color 180ms ease, background-color 180ms ease;
 }
 
-.copy svg { width: 1.4em; height: 1.4em; stroke-width: 1.65; }
+.copy:focus-visible { outline-offset: -4px; }
+.copy svg { width: clamp(1.375rem, 1.2 * var(--copy), 1.75rem); stroke-width: 1.6; }
 .check { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
-.status { position: absolute; inset: 0; display: grid; place-items: center; padding-left: 1.8em; }
-.status > span { animation: remark 2.4s ease both; }
 
-.copy[data-copied] {
-  .sheets { opacity: 0; }
-  .check { stroke-dashoffset: 0; opacity: 1; }
-  .caption { visibility: hidden; }
-}
+/* El aviso ocupa el renglón de la invitación sin desplazar el enlace. */
+.status { grid-area: 1 / 1; pointer-events: none; color: var(--secondary); }
+.email:has([data-copied]) .prompt { opacity: 0; }
+.copy[data-copied] .sheets { opacity: 0; }
+.copy[data-copied] .check { stroke-dashoffset: 0; opacity: 1; }
+.status > span { animation: remark 2.4s ease both; }
 
 @keyframes remark {
   0%, 100% { opacity: 0; }
-  8%, 92% { opacity: 1; }
+  8%, 94% { opacity: 1; }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .address:hover { color: var(--secondary-hover); }
-  .copy:hover { background-color: var(--background); border-color: var(--color-plum-400); }
+  .address:hover .link { text-decoration: underline 1px; }
+  .copy:hover { color: var(--secondary-hover); background-color: var(--secondary-soft); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .link svg, .front { transition: transform 240ms var(--ease-out); }
-  .sheets { transition: opacity 140ms ease; }
+  .front { transition: transform 220ms var(--ease-out); }
+  .sheets, .prompt { transition: opacity 140ms ease; }
   .check { transition: stroke-dashoffset 260ms var(--ease-out) 90ms, opacity 80ms ease 90ms; }
-  .copy:active { scale: 0.97; }
+  .copy:active svg { transform: scale(0.94); }
 
   @media (hover: hover) and (pointer: fine) {
-    .address:hover svg { transform: translate(2px, -2px); }
     .copy:hover .front { transform: translate(1px, -1px); }
   }
 }
 
 @media (scripting: none) {
   .copy { display: none; }
-}
-
-@media (width < 29rem), (64rem <= width < 75rem) {
-  .caption { display: none; }
-  .copy { padding: 0; }
-  .status { inset: 100% 0 auto auto; padding: 0; font-size: 0.8125rem; }
+  .email { grid-template-columns: minmax(0, max-content); }
 }
 
 @media (scripting: enabled) and (width >= 64rem) {
   .email { grid-area: 5 / 1; margin: 0; }
   .link { font-size: calc(1.12 * var(--copy)); }
-  .prompt { font-size: calc(var(--small) * 0.92); }
+  .prompt, .status { font-size: calc(var(--small) * 0.92); }
 }
 
 [data-contact]:has([data-stage="done"]) .email {

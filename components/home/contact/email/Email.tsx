@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { type AnimationEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import styles from "./email.module.css";
@@ -39,16 +38,14 @@ export function Email({ address, direct, copy, copied }: { address: string; dire
     <div data-direct="" className={styles.email}>
       <a href={`mailto:${address}`} className={styles.address}>
         <span className={styles.prompt}>{direct}</span>
-        <span className={styles.link}><span ref={link}>{address}</span><ArrowUpRight aria-hidden="true" /></span>
+        <span ref={link} className={styles.link}>{address}</span>
       </a>
-      <Button className={styles.copy} aria-label={copy} data-copied={times ? "" : undefined} onClick={write}>
+      <Button className={styles.copy} aria-label={copy} title={copy} data-copied={times ? "" : undefined} onClick={write}>
         <Sheets />
-        <span className={styles.caption}>{copy}</span>
-        <span className={styles.status}>
-          {times > 0 && <span key={times} onAnimationEnd={settle}>{copied}</span>}
-        </span>
       </Button>
-      <span role="status" className="sr-only">{times ? copied : ""}</span>
+      <span role="status" className={styles.status}>
+        {times > 0 && <span key={times} onAnimationEnd={settle}>{copied}</span>}
+      </span>
     </div>
   );
 }
