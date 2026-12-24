@@ -3,8 +3,8 @@ import { programOf } from "../program";
 import { type Cloud, STRIDE } from "./cloud";
 import { dot } from "./dot";
 import { dustNames, dustVertex } from "./dust";
-import { mapFragment } from "./optics";
-import { mapVertex, poseNames } from "./pose";
+import { Modeler } from "./modeler";
+import { poseNames } from "./pose";
 import type { Stroke } from "./stipple";
 
 /* Dibuja las figuras. Los cuerpos se suben una vez y cada fotograma solo dice
@@ -16,14 +16,14 @@ export class Sculptor {
   private readonly target: WebGLFramebuffer;
   private readonly ground: WebGLTexture;
   private readonly bodies = new Map<Cloud, WebGLVertexArrayObject>();
-  private readonly mapping;
+  private readonly modeler: Modeler;
   private readonly dusting;
   private readonly buffers: WebGLBuffer[] = [];
   private side = [0, 0];
 
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
-    this.mapping = programOf(gl, mapVertex, mapFragment, poseNames);
+    this.modeler = new Modeler(gl);
     this.dusting = programOf(gl, dustVertex, dot, [...poseNames, ...dustNames]);
     this.map = this.texture();
     this.ground = this.texture();
@@ -32,26 +32,27 @@ export class Sculptor {
   }
 
   /* Primera pasada. Deja el mapa listo para la figura y para el paisaje. */
-  carve({ frame, pen }: Illustration, view: readonly number[]) {
-    const { gl, mapping } = this;
+  carve(illustration: Illustration, view: readonly number[]) {
+    const { gl } = this;
     this.fit(Math.round(view[0] * view[3]), Math.round(view[1] * view[3]));
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.target);
     gl.viewport(0, 0, this.side[0], this.side[1]);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    mapping.start();
-    gl.uniform4fv(mapping.at.view, view);
-    gl.uniform4fv(mapping.at.camera, frame.camera);
-    this.strike(pen.strokes, mapping.at);
+    this.modeler.carve(illustration, view);
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
   /* Segunda pasada, sobre el paisaje. */
-  paint({ frame, pen, floors, phase }: Illustration, view: readonly number[]) {
+  paint(illustration: Illustration, view: readonly number[]) {
+    const { frame, pen, floors, phase } = illustration;
     const { gl, dusting: { at, start } } = this;
+    this.modeler.paint(illustration, view, this.map);
+    /* Ya formada, los granos han cedido su sitio a la superficie. */
+    if (phase >= 1) return;
     start();
     gl.uniform4fv(at.view, view);
     gl.uniform4fv(at.camera, frame.camera);
@@ -60,7 +61,7 @@ export class Sculptor {
     gl.uniform1i(at.ground, 1);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.ground);
-    if (phase < 1) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, floors.columns, floors.rows, 0, gl.RED, gl.FLOAT, floors.heights);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, floors.columns, floors.rows, 0, gl.RED, gl.FLOAT, floors.heights);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.map);
     this.strike(pen.strokes, at, (index) => gl.uniform3f(at.flight, phase, frame.room, index));
@@ -68,13 +69,14 @@ export class Sculptor {
 
   /* Los cuerpos de otra medida ya no sirven. */
   clear() {
+    this.modeler.clear();
     for (const body of this.bodies.values()) this.gl.deleteVertexArray(body);
     for (const buffer of this.buffers) this.gl.deleteBuffer(buffer);
     this.bodies.clear();
     this.buffers.length = 0;
   }
 
-  private strike(strokes: readonly Stroke[], at: Record<(typeof poseNames)[number], WebGLUniformLocation | null>, each?: (index: number) => void) {
+  private strike(strokes: readonly Stroke[], at: Record<(typeof poseNames)[number], WebGLUniformLocation | null>, each: (index: number) => void) {
     const { gl } = this;
     strokes.forEach(({ cloud, turn, place, look }, index) => {
       const count = cloud.length / STRIDE;
@@ -83,7 +85,7 @@ export class Sculptor {
       gl.uniform4fv(at.spot, place);
       gl.uniform4fv(at.look, look);
       gl.uniform1f(at.last, Math.max(1, count - 1));
-      each?.(index);
+      each(index);
       gl.drawArrays(gl.POINTS, 0, count);
     });
     gl.bindVertexArray(null);

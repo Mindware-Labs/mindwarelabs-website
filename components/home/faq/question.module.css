@@ -33,6 +33,17 @@
   text-wrap: balance;
 }
 
+/* Lo que da pie a la pregunta va encima y más discreto: así todas las preguntas
+   ocupan una línea y se recorren igual. */
+.before,
+.asked { display: block; }
+
+.before {
+  margin-bottom: 0.3em;
+  font-size: 0.88em;
+  font-weight: 450;
+}
+
 @media (scripting: enabled) {
   .question { cursor: pointer; }
   .question:active, .question:focus-visible { --near: 1; }

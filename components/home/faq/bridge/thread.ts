@@ -1,47 +1,86 @@
-import { type Bend, type Frame, trail } from "./frame";
-import type { Pen } from "./pen";
-import { smooth } from "./pull";
+import { bodyOf, type Look, shadeOf } from "./fiber";
+import { type Bend, type Frame, glowAt } from "./frame";
+import type { Grid } from "./grid";
+import type { Node, Pen } from "./pen";
+import { mix, smooth } from "./pull";
 
-const GAP = 3.1;
+/* Píxeles que tarda el hilo en tomar toda su tinta. */
+const RAMP = 100;
+/* Lo que mide la punta mientras avanza. */
+const TIP = 14;
+/* Tonos del lápiz: el de la pregunta abierta y el más claro. */
+const INK = 0.2;
+const PALE = 1;
 
-/* El hilo de granos que nace del punto y se deshace dentro de la bocina. */
-export function drawThread(pen: Pen, { run, horn, fit, axis, pull }: Frame, bend: Bend, top: number) {
-  if (!pull.reach) return;
-  const fade = horn.fade * fit;
-  const throat = horn.length * fit;
-  const end = run + (fade - run) * smooth(pull.reach);
-  const signal = run + (fade - run) * pull.crossed;
-  const base = bend(top);
-  for (let away = run - GAP; away > end; away -= GAP) {
-    const pulse = pull.spark * trail(away - signal, 26);
-    /* Sale con el cuerpo del punto y se afina hasta la garganta. */
-    const radius = 0.78 + 0.34 * smooth(1 - (run - away) / 70);
-    const x = -away - base * smooth(1 - away / run);
-    pen.grain(x, axis(away), radius * (1 + 0.6 * pulse), 0.26, smooth((away - fade) / (throat - fade)), pulse);
-  }
+/* El punto del signo, redondo y entero. Cubre al de la letra, que casi nunca cae
+   en el centro de un píxel y se ve torcido. */
+export function drawDot(pen: Pen, frame: Frame, bend: Bend) {
+  const { run, top, dot, pull: { reach } } = frame;
+  if (!reach) return;
+  const pulse = glowAt(frame, run - bend(top));
+  pen.grain({ x: -run, y: top, half: dot * smooth(3 * reach), tone: INK, alpha: 1, pulse });
 }
 
-/* La fibra, estirada hasta el hilo. */
-export function drawHorn(pen: Pen, { run, horn, fit, axis, pull }: Frame, bend: Bend) {
-  const { stretch, spark, crossed, beat } = pull;
-  const pulled = Math.abs(stretch);
-  /* Señalada, la fibra solo se curva. La bocina asoma al tirar más de ella. */
-  const shown = smooth((pulled - 0.19) * 2.2);
-  if (!shown) return;
-  /* Lo que cede poco también se estrecha. */
-  const girth = 0.55 + 0.45 * Math.min(1, pulled);
-  const signal = run * (1 - crossed);
-  const lit = spark * smooth(beat / 0.05) * (pull.descended ? 1 - smooth(pull.descended * 1.6) : 1);
-  const { grains } = horn;
-  for (let at = 0; at < grains.length; at += 5) {
-    /* Encogida, se queda con menos anillos para no volverse una mancha. */
-    const rank = grains[at + 4];
-    const room = rank ? smooth((pulled * fit - 0.24 * rank) / 0.3) : 1;
-    if (!room) continue;
-    const away = grains[at] * fit * stretch;
-    const y = axis(away) + grains[at + 1] * girth;
-    const tone = grains[at + 3];
-    const pulse = lit * trail(away - signal, 20);
-    pen.grain(-away - bend(y), y, grains[at + 2] * (1 + 0.45 * pulse), tone, shown * room * (1 - 0.34 * tone), pulse);
+/* Un solo trazo. Sale muy claro del punto, para que el signo se lea limpio y no
+   subrayado, gana tinta mientras cruza y sigue por el labio en sombra hasta la
+   fibra. */
+export function drawThread(pen: Pen, frame: Frame, bend: Bend, look: Look, { hair }: Grid) {
+  const { run, top, axis, pull: { reach } } = frame;
+  if (!reach && !frame.shown) return;
+  const nodes = lipOf(frame, 1, bend, look, hair);
+  const start = run - bend(top);
+  for (let away = nodes.length ? -nodes[nodes.length - 1].x - bend(top) : 0; away < start;) {
+    away = Math.min(start, away + 4);
+    nodes.push({
+      x: -away - bend(top),
+      y: axis(away),
+      half: hair,
+      tone: toneAt(frame, bend, away),
+      alpha: inkAt(frame, away),
+      pulse: glowAt(frame, away),
+    });
   }
+  pen.stroke(nodes, "x");
+}
+
+/* El labio con luz: se separa del hilo en la garganta y sube a la fibra. */
+export function drawLip(pen: Pen, frame: Frame, bend: Bend, look: Look, { hair }: Grid) {
+  if (!frame.shown) return;
+  pen.stroke(lipOf(frame, -1, bend, look, hair), "x");
+}
+
+/* De la fibra a la garganta por uno de los dos lados. */
+function lipOf(frame: Frame, side: 1 | -1, bend: Bend, look: Look, hair: number): Node[] {
+  const { run, horn, long, girth, axis, pull } = frame;
+  if (!long) return [];
+  return horn.rings.filter(({ away }) => away * long < run - TIP).map(({ away: rest, ring }) => {
+    const away = rest * long;
+    const y = axis(away) + side * ring * girth;
+    const body = smooth(ring / 14);
+    /* Junto a la fibra tiene su misma tinta, encendida o no. */
+    const edge = smooth((ring / horn.lip - 0.5) / 0.5);
+    const lit = mix(1, pull.glow * smooth(6 * pull.drop), edge);
+    const shade = side > 0;
+    return {
+      x: -away - bend(y),
+      y,
+      half: mix(hair, shade ? bodyOf(lit) : 0.46, body),
+      tone: mix(toneAt(frame, bend, away), shade ? shadeOf(look.tone(y), lit) : look.tone(y), body),
+      alpha: inkAt(frame, away) * look.seen(y) * (shade ? 1 : smooth((ring - 0.4) / 1.6)),
+      pulse: glowAt(frame, away) * (shade ? 1 : 1 - edge),
+    };
+  });
+}
+
+/* De ciruela claro, junto al punto, a la amatista de la pregunta. */
+const toneAt = ({ run, top }: Frame, bend: Bend, away: number) =>
+  mix(PALE, INK, smooth((run - bend(top) - away) / Math.min(RAMP, run / 2)));
+
+/* Hasta dónde llega la tinta: por un lado la bocina que asoma de la fibra y,
+   por el otro, el hilo que sale a buscarla. */
+function inkAt({ run, horn, long, shown, pull: { reach } }: Frame, away: number) {
+  const tip = horn.length * long;
+  const fromFiber = tip && shown * smooth((tip - away) / (0.4 * tip));
+  const fromDot = reach && smooth((away - run + (run + TIP) * smooth(reach)) / TIP);
+  return Math.max(fromFiber, fromDot);
 }

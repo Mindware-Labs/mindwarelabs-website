@@ -1,20 +1,33 @@
 import { ball } from "./ball";
 import { type Cloud, half, STRIDE } from "./cloud";
+import { halve } from "./halve";
 import type { Point, Ring } from "./outline";
+import { plank } from "./plank";
+import { lay, type Solid } from "./shell";
 import { type Finish, slab } from "./slab";
+import { globe, sweep } from "./sweep";
 import { tube } from "./tube";
 
-/* Un cuerpo se construye la primera vez que alguien pide su nube. */
+/* Un cuerpo tiene una superficie, que es lo que se ve en reposo, y una nube de
+   granos sobre ella, con la que se forma y se deshace. Cada una se construye la
+   primera vez que alguien la pide. */
 export class Body {
-  private readonly recipe: () => Cloud;
+  private readonly grains: () => Cloud;
+  private readonly surface: () => Solid;
   private made?: Cloud;
+  private built?: Solid;
 
-  constructor(recipe: () => Cloud) {
-    this.recipe = recipe;
+  constructor(grains: () => Cloud, surface: () => Solid) {
+    this.grains = grains;
+    this.surface = surface;
   }
 
   get cloud() {
-    return this.made ??= this.recipe();
+    return this.made ??= this.grains();
+  }
+
+  get solid() {
+    return this.built ??= this.surface();
   }
 }
 
@@ -30,24 +43,26 @@ export class Workshop {
 
   /* Construye el siguiente. Devuelve `true` si queda alguno. */
   work() {
-    void this.bodies.shift()?.cloud;
+    const body = this.bodies.shift();
+    void body?.cloud;
+    void body?.solid;
     return this.bodies.length > 0;
   }
 
   slab(rings: readonly Ring[], depth: number, bevel: number, finish?: Finish) {
-    return this.body(() => slab(this.gap, rings, depth, bevel, finish));
+    return this.body(() => slab(this.gap, rings, depth, bevel, finish), () => plank(rings, depth, bevel, finish));
   }
 
   tube(path: readonly Point[], radius: number, ink = 0) {
-    return this.body(() => tube(this.gap, path, radius, ink));
+    return this.body(() => tube(this.gap, path, radius, ink), () => sweep(path, radius, ink));
   }
 
   ball(radius: number, ink = 0) {
-    return this.body(() => ball(this.gap, radius, ink));
+    return this.body(() => ball(this.gap, radius, ink), () => globe(radius, ink));
   }
 
   half(whole: Body, side: -1 | 1) {
-    return this.body(() => half(whole.cloud, side));
+    return this.body(() => half(whole.cloud, side), () => halve(whole.solid, side));
   }
 
   /* La misma pieza tumbada, con la base en el origen y la cara hacia arriba:
@@ -63,11 +78,11 @@ export class Workshop {
         cloud[at + 6] = -ny;
       }
       return cloud;
-    });
+    }, () => lay(plank(rings, height, bevel, finish), height));
   }
 
-  private body(recipe: () => Cloud) {
-    const body = new Body(recipe);
+  private body(grains: () => Cloud, surface: () => Solid) {
+    const body = new Body(grains, surface);
     this.bodies.push(body);
     return body;
   }

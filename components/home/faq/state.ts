@@ -47,16 +47,22 @@ export function reveal(item: HTMLElement) {
   item.dataset.open = "";
 }
 
-/* Del punto de una pregunta a la fibra, o al borde de la columna, y la altura
-   de ese punto en la ventana. */
-export type Run = { run: number; top: number };
+/* Del punto de una pregunta a la fibra, o al borde de la columna, la altura de
+   ese punto en la ventana y el cuerpo de su letra. */
+export type Run = { run: number; top: number; size: number };
 
 /* Se lee todo antes de escribir. */
 export function measure(root: HTMLElement): Run[] {
   const runs = itemsOf(root).map((item) => {
-    const line = item.querySelector("[data-line]")!.getBoundingClientRect();
+    const thread = item.querySelector("[data-line]")!;
+    const line = thread.getBoundingClientRect();
     const port = item.querySelector("[data-port]")!.getBoundingClientRect();
-    return { item, top: line.top + line.height / 2, run: port.left + port.width / 2 - line.left };
+    return {
+      item,
+      top: line.top + line.height / 2,
+      run: port.left + port.width / 2 - line.left,
+      size: parseFloat(getComputedStyle(thread).fontSize),
+    };
   });
   for (const { item, run } of runs) item.style.setProperty("--run", `${run.toFixed(2)}px`);
   return runs;

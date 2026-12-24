@@ -1,4 +1,5 @@
 import type { Cloud } from "./cloud";
+import type { Solid } from "./shell";
 import type { Body } from "./solids";
 
 export type Pose = { yaw: number; pitch: number };
@@ -15,6 +16,7 @@ type Placing = {
    columnas, lugar y tamaño, y aspecto: opacidad, tinta, recorrido y señal. */
 export type Stroke = {
   cloud: Cloud;
+  solid: Solid;
   turn: readonly number[];
   place: readonly [x: number, y: number, z: number, size: number];
   look: readonly [alpha: number, ink: number, shown: number, pulse: number];
@@ -23,7 +25,7 @@ export type Stroke = {
 /* Distancia del ojo, en unidades de dibujo. */
 export const EYE = 640;
 
-/* Coloca nubes de granos ante la cámara. La tarjeta gráfica las proyecta, las
+/* Coloca los cuerpos ante la cámara. La tarjeta gráfica los proyecta, los
    ilumina y oculta lo que queda detrás. */
 export class Stipple {
   strokes: Stroke[] = [];
@@ -49,6 +51,7 @@ export class Stipple {
     };
     this.strokes.push({
       cloud: body.cloud,
+      solid: body.solid,
       turn: [...spin(1, 0, 0), ...spin(0, 1, 0), ...spin(0, 0, 1)],
       place: [...seen(x, y, z), size],
       look: [alpha, ink, shown, pulse],

@@ -27,7 +27,7 @@ float fly(inout vec2 at, out float risen) {
   mixed ^= mixed >> 13u;
   float seed = float(mixed & 1023u) / 1024.0;
   float other = float((mixed >> 10u) & 1023u) / 1024.0;
-  float height = clamp((at.y - camera.y) / (128.0 * camera.z) + 0.5, 0.0, 1.0);
+  float height = heightOf(at.y);
   float order = 0.42 * height + 0.16 * seed;
   risen = smoothstep(order, order + 0.42, flight.x);
   if (risen <= 0.0) return 0.0;

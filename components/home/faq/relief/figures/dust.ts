@@ -3,6 +3,7 @@ import { flight } from "./flight";
 import { studio } from "./light";
 import { pose } from "./pose";
 import { press } from "./press";
+import { rise } from "./rise";
 
 export const dustNames = ["map", "ground", "flight", "lens"] as const;
 
@@ -10,6 +11,7 @@ export const dustNames = ["map", "ground", "flight", "lens"] as const;
 export const dustVertex = `${pose}
 ${press}
 ${studio}
+${rise}
 ${flight}
 ${bend}
 void main() {
@@ -20,7 +22,7 @@ void main() {
   float tone = contrast(shine(from)) * (1.0 - place.w) * (1.0 - look.y);
   vec2 at = from;
   float risen;
-  alpha *= fly(at, risen);
+  alpha *= fly(at, risen) * (1.0 - settled(at.y, flight.x));
   /* En el aire lleva la tinta del paisaje. Al posarse recibe la luz. */
   tone = mix(0.45, tone, smoothstep(0.35, 1.0, risen));
   float grown = bend(at);

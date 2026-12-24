@@ -6,6 +6,8 @@ export const faqKeys = [
 export type FaqKey = typeof faqKeys[number];
 
 type Answer = {
+  /* Una frase que da pie a la pregunta. Va encima, en su propia línea. */
+  before?: string;
   /* El signo final lo dibuja Mark. */
   question: `${string}?`;
   lead: string;

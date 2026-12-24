@@ -1,50 +1,77 @@
 import { type Bend, type Frame, trail } from "./frame";
 import type { Pen } from "./pen";
-import { smooth } from "./pull";
+import { mix, smooth } from "./pull";
 
-/* Granos de cada hebra, en píxeles: separación, vuelta completa y vuelo. */
-const STEP = 3.3;
-const TWIST = 58;
-const SWAY = 1.7;
-/* Lo que tardan en deshacerse los extremos. */
+/* Píxeles entre dos nodos, los de una vuelta completa y el vuelo de cada hebra. */
+const STEP = 4;
+const TWIST = 120;
+const SWAY = 2.5;
+/* Lo que tardan en deshacerse los extremos, y en trenzarse de nuevo la fibra
+   al dejar un labio. */
 const HEAD = 64;
-const FOOT = 120;
+const FOOT = 72;
+const LOOSEN = 34;
 
-/* Azar repetible entre 0 y 1. */
-const chance = (index: number) => {
-  const value = Math.sin(index * 127.1 + 11.7) * 43758.5453;
-  return value - Math.floor(value);
-};
+/* La fibra a cada altura: cuánto se ve y qué tono tiene en reposo, de ciruela
+   claro, arriba, a amatista. Los labios que salen de ella parten de ahí. */
+export type Look = { seen: (y: number) => number; tone: (y: number) => number };
 
-/* La fibra: dos hebras de granos que giran una alrededor de la otra. La de
-   delante es mayor y más nítida. `grown` es lo que ha crecido, de 0 a 1. */
-export function drawFiber(pen: Pen, frames: readonly Frame[], bend: Bend, height: number, grown: number) {
+/* `grown` es lo que ha crecido, de 0 a 1. */
+export function lookOf(height: number, grown: number): Look {
   const tip = grown * (height + HEAD);
-  for (let strand = 0; strand < 2; strand++) {
-    for (let index = strand / 2; index * STEP < height; index++) {
-      const y = index * STEP;
-      const seed = chance(index * 2 + strand);
-      const turn = 2 * Math.PI * (y / TWIST + strand / 2) + 0.7 * Math.sin(y / 83);
-      const near = 0.5 + 0.5 * Math.sin(turn);
-      const shown = smooth(y / HEAD) * smooth((height - y) / FOOT) * smooth((tip - y) / HEAD);
-      if (shown < 0.01) continue;
+  return {
+    seen: (y) => smooth(y / HEAD) * smooth((height - y) / FOOT) * smooth((tip - y) / HEAD),
+    tone: (y) => 0.7 - 0.25 * y / height,
+  };
+}
 
-      const x = SWAY * (0.75 + 0.25 * Math.sin(y / 61)) * Math.cos(turn) - bend(y);
-      const { lit, pulse } = lightAt(frames, y);
-      const radius = (0.52 + 0.36 * near) * (0.86 + 0.28 * seed);
-      /* De ciruela claro, arriba, a amatista. Encendida, un tono más honda. */
-      const depth = 0.62 - 0.3 * (y / height) - 0.42 * lit + 0.14 * (seed - 0.5);
-      pen.grain(x, y, radius * (1 + 0.16 * lit + 0.55 * pulse), depth, shown * (0.42 + 0.34 * near + 0.24 * lit), pulse);
-    }
+/* Medio ancho y tono de lo que está delante, en reposo y encendido. */
+export const bodyOf = (lit: number) => mix(0.62, 0.84, lit);
+export const shadeOf = (rest: number, lit: number) => mix(rest, 0.08, lit);
+
+/* La fibra: dos hebras que giran una alrededor de la otra. La de delante es más
+   ancha y más oscura. Donde se abre una bocina se juntan, siguen por sus labios
+   y dejan la boca casi vacía. */
+export function drawFiber(pen: Pen, frames: readonly Frame[], bend: Bend, height: number, look: Look) {
+  const rows = Array.from({ length: Math.ceil(height / STEP) + 1 }, (_, index) => {
+    const y = index * STEP;
+    return { y, base: -bend(y), seen: look.seen(y), ...openingAt(frames, y), ...lightAt(frames, y) };
+  });
+  for (const half of [0, 0.5]) {
+    pen.stroke(rows.map(({ y, base, seen, twist, closed, lit, pulse }) => {
+      const turn = 2 * Math.PI * (y / TWIST + half);
+      const near = mix(1, 0.5 + 0.5 * Math.sin(turn), twist);
+      return {
+        x: base + SWAY * twist * Math.cos(turn),
+        y,
+        half: mix(0.4, bodyOf(lit), near),
+        tone: shadeOf(look.tone(y), lit) + 0.45 * (1 - near),
+        alpha: seen * closed * mix(0.45, 1, smooth(1.5 * near)),
+        pulse,
+      };
+    }), "y");
   }
+}
+
+/* Cuánto se trenza y cuánto se ve la fibra junto a las bocinas. */
+function openingAt(frames: readonly Frame[], y: number) {
+  let twist = 1;
+  let closed = 1;
+  for (const { top, horn, girth, shown } of frames) {
+    if (!shown) continue;
+    const beyond = Math.abs(y - top) - horn.lip * girth;
+    twist *= mix(1, smooth(beyond / LOOSEN), shown);
+    closed *= mix(1, 0.08, shown * smooth(-beyond / (0.34 * horn.lip)));
+  }
+  return { twist, closed };
 }
 
 /* Lo encendido baja desde el labio de la bocina, detrás de la señal. */
 function lightAt(frames: readonly Frame[], y: number) {
   let lit = 0;
   let pulse = 0;
-  for (const { top, foot, horn: { radius }, pull } of frames) {
-    const lip = top + radius * 0.72;
+  for (const { top, foot, horn, pull } of frames) {
+    const lip = top + 0.6 * horn.lip;
     if (y < lip || !pull.glow) continue;
     const head = lip + (foot - lip) * smooth(pull.drop);
     lit = Math.max(lit, pull.glow * smooth((y - lip) / 20) * smooth((head - y) / 14 + 0.5));

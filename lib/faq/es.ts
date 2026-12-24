@@ -10,7 +10,8 @@ export const es: FaqMessages = {
       rest: "Creamos aplicaciones web y móviles, sistemas empresariales, integraciones entre plataformas y automatizaciones de procesos. Adaptamos cada solución a las necesidades y objetivos de cada empresa.",
     },
     existing: {
-      question: "Ya tenemos un sistema. ¿Pueden mejorarlo o integrarlo con otras herramientas?",
+      before: "Ya tenemos un sistema.",
+      question: "¿Pueden mejorarlo o integrarlo con otras herramientas?",
       lead: "Sí. Podemos trabajar sobre tu infraestructura actual.",
       rest: "Evaluamos las herramientas y sistemas existentes para identificar oportunidades de mejora, integración o modernización. Cuando es necesario, desarrollamos una solución nueva.",
     },

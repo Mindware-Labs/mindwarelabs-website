@@ -11,7 +11,7 @@ export const cost: Scene = {
     const track = make.tube([[-45, 0], [45, 0]], 1.9);
     const knob = make.ball(8.6, 0.12);
     /* La última lleva el canto alzado y la cara hundida. */
-    const coin = make.drum([disc(33)], 10, 1.2);
+    const coin = make.drum([disc(33)], 10, 1.2, { satin: true });
     const top = make.drum([disc(33), cut(disc(27.5))], 10, 1.2);
     const face = make.drum([disc(28.5)], 3, 0, { etched: [disc(20)] });
     return (pen, t) => {
@@ -49,12 +49,12 @@ export const time: Scene = {
     return (pen, t) => {
       const clock = { x: -46, y: 2 };
       const passed = ramp(0.5, 2.5, t);
-      pen.put(face, { ...clock, z: -3.6 });
+      pen.put(face, { ...clock, z: -5.6 });
       pen.put(rim, clock);
-      for (let i = 0; i < 12; i++) pen.put(i % 3 ? mark : quarter, { ...clock, z: -3, roll: TURN * i / 12 });
-      pen.put(short, { ...clock, z: -0.8, roll: 0.45 - TURN / 4 * passed });
-      pen.put(long, { ...clock, z: 1.4, roll: 2.1 - TURN * passed });
-      pen.put(hub, { ...clock, z: 1.2 });
+      for (let i = 0; i < 12; i++) pen.put(i % 3 ? mark : quarter, { ...clock, z: -5, roll: TURN * i / 12 });
+      pen.put(short, { ...clock, z: -2.8, roll: 0.45 - TURN / 4 * passed });
+      pen.put(long, { ...clock, z: -0.6, roll: 2.1 - TURN * passed });
+      pen.put(hub, { ...clock, z: -0.8 });
 
       pen.put(stem, { x: 36, z: -3 });
       pen.put(stem, { x: 36, z: -2.6, ink: 0.6, shown: passed });

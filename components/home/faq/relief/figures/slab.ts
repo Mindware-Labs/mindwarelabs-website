@@ -15,6 +15,8 @@ export type Finish = {
   ink?: number;
   /* Líneas grabadas en la cara. */
   etched?: readonly Ring[];
+  /* La cara, sin trama. Si no se dice, solo la de un marco estrecho. */
+  satin?: boolean;
 };
 
 /* Una pieza plana con canto y bisel. La cara queda en z = 0. */

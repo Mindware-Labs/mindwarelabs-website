@@ -10,7 +10,8 @@ export const en: FaqMessages = {
       rest: "We build web and mobile apps, enterprise systems, integrations between platforms, and process automation. We tailor each solution to your company’s needs and goals.",
     },
     existing: {
-      question: "We already have a system. Can you improve it or integrate it with other tools?",
+      before: "We already have a system.",
+      question: "Can you improve it or integrate it with other tools?",
       lead: "Yes. We can work with your current infrastructure.",
       rest: "We assess your existing tools and systems to identify opportunities for improvement, integration, or modernization. When needed, we develop a new solution.",
     },

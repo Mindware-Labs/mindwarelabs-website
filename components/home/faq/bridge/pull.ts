@@ -18,6 +18,8 @@ export const smooth = (value: number) => {
   return t * t * (3 - 2 * t);
 };
 
+export const mix = (from: number, to: number, part: number) => from + (to - from) * part;
+
 const toward = (value: number, goal: number, step: number) =>
   value < goal ? Math.min(goal, value + step) : Math.max(goal, value - step);
 

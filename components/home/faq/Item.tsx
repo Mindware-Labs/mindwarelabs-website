@@ -11,7 +11,7 @@ type Props = { name: FaqKey; index: number; messages: FaqMessages };
 
 /* Una pregunta y su respuesta. La primera llega abierta. */
 export function Item({ name, index, messages: { items } }: Props) {
-  const { question, lead, rest } = items[name];
+  const { before, question, lead, rest } = items[name];
   const id = faqId(name);
 
   return (
@@ -20,7 +20,8 @@ export function Item({ name, index, messages: { items } }: Props) {
         <Button className={questions.question} aria-controls={`${id}-answer`} data-question="">
           <span className={questions.text}>
             <span className={ports.port} data-port="" />
-            {question.slice(0, -1)}<Mark id={id} />
+            {before && <><span className={questions.before}>{before}</span>{" "}</>}
+            <span className={questions.asked}>{question.slice(0, -1)}<Mark id={id} /></span>
           </span>
         </Button>
       </h3>

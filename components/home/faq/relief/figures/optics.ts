@@ -6,7 +6,7 @@ import { EYE } from "./stipple";
    píxeles CSS, y muestras del lienzo y del mapa de profundidad por píxel.
    `camera` es el centro de la figura, píxeles por unidad de dibujo y
    separación entre granos en esas unidades. */
-export const optics = `
+export const eye = `
 uniform vec4 view;
 uniform vec4 camera;
 
@@ -25,7 +25,9 @@ void behold() {
   facing = dot(normal, normalize(vec3(-point.xy, EYE - point.z)));
   zoom = camera.z * EYE / (EYE - point.z);
 }
+`;
 
+export const optics = `${eye}
 void hide() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   gl_PointSize = 1.0;

@@ -2,7 +2,7 @@
 const STARE = 0.22;
 
 /* La figura mira al puntero, como el cerebro: se inclina apenas hacia él y los
-   granos de debajo se abren. Después vuelve sola a su sitio. */
+   puntos de debajo se abren. Después vuelve sola a su sitio. */
 export class Lens {
   private x = 0;
   private y = 0;
@@ -11,7 +11,7 @@ export class Lens {
   private force = 0;
   private left = 0;
 
-  /* Lo que recibe el sombreador, que es quien abre los granos. */
+  /* Lo que recibe el sombreador, que es quien abre los puntos. */
   get at() {
     return [this.x, this.y, this.force] as const;
   }

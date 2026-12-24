@@ -1,17 +1,21 @@
 import { Clock } from "../relief/clock";
 import { itemsOf, questionOf, type Run, still } from "../state";
-import { drawFiber } from "./fiber";
+import { drawFiber, lookOf } from "./fiber";
 import { bendOf, frameOf } from "./frame";
+import { type Grid, gridOf } from "./grid";
 import { type Horn, hornOf } from "./horn";
+import { drawMesh } from "./mesh";
 import { ordersOf, shiftOf } from "./orders";
 import { Pen } from "./pen";
+import { middleOf, placeAlong, wholeOf } from "./place";
 import { Pull, smooth } from "./pull";
-import { drawHorn, drawThread } from "./thread";
+import { drawDot, drawLip, drawThread } from "./thread";
 
-/* Aire alrededor de la fibra para lo que sobresale de ella. */
-const MARGIN = 24;
 /* Segundos que tarda la fibra en crecer desde el título. */
 const GROWTH = 1.1;
+/* Radio del punto de una pregunta abierta, para un cuerpo de letra de 1. Un 30 %
+   mayor que el de la letra: más grande, toca el gancho y se lee «2». */
+const DOT = 0.0865;
 
 /* La fibra central y su unión con la pregunta abierta, en dos columnas. Se
    inclina hacia la pregunta señalada y, al abrirla, se estira hasta tocar su
@@ -24,12 +28,13 @@ export class Bridge {
   private readonly questions: HTMLElement[];
   private readonly pulls: Pull[];
   private readonly clock = new Clock((delta) => this.step(delta));
-  private spots: { run: number; top: number }[] = [];
+  private spots: { run: number; top: number; dot: number }[] = [];
   /* Sin bocina no hay dos columnas. */
   private horn: Horn | null = null;
   private grown = 0;
-  private samples = 1;
-  private width = 0;
+  private grid: Grid = gridOf(1);
+  /* El origen del dibujo dentro del lienzo y el alto de la fibra. */
+  private origin = { x: 0, y: 0 };
   private height = 0;
 
   constructor(root: HTMLElement) {
@@ -59,19 +64,12 @@ export class Bridge {
     }
     const frame = this.root.getBoundingClientRect();
     const answer = this.root.querySelector("[data-answer]")!.getBoundingClientRect();
-    const density = window.devicePixelRatio;
-    const snap = (value: number, scroll: number) => Math.round((value + scroll) * density) / density - scroll;
-    const left = snap(fiber.left, window.scrollX);
-    const top = snap(fiber.top, window.scrollY);
-
-    this.samples = Math.min(density, 2);
-    this.width = Math.ceil(Math.max(...runs.map(({ run }) => run))) + MARGIN;
+    const { top, aside, ...origin } = placeAlong(this.canvas, fiber, frame, Math.max(...runs.map(({ run }) => run)));
+    this.origin = origin;
     this.height = fiber.height;
-    this.size(this.width + MARGIN, Math.ceil(fiber.height) + 2 * MARGIN);
-    this.canvas.style.left = `${left - this.width - frame.left}px`;
-    this.canvas.style.top = `${top - MARGIN - frame.top}px`;
-    /* El hilo cae centrado en una fila de píxeles. */
-    this.spots = runs.map(({ run, top: height }) => ({ run, top: (Math.floor((height - top) * density) + 0.5) / density }));
+    this.grid = gridOf(window.devicePixelRatio);
+    /* El hilo y el punto van centrados en una fila de píxeles. */
+    this.spots = runs.map(({ run, top: dot, size }) => ({ run: run + aside, top: middleOf(dot - top), dot: DOT * size }));
 
     const row = (runs[runs.length - 1].top - runs[0].top) / (runs.length - 1);
     const radius = Math.min(0.58 * (answer.left - fiber.left), 0.46 * row);
@@ -83,15 +81,6 @@ export class Bridge {
 
   dispose() {
     this.clock.stop();
-  }
-
-  private size(width: number, height: number) {
-    const { canvas, samples } = this;
-    const [across, down] = [width, height].map((side) => Math.round(side * samples));
-    if (canvas.width !== across) canvas.width = across;
-    if (canvas.height !== down) canvas.height = down;
-    canvas.style.width = `${across / samples}px`;
-    canvas.style.height = `${down / samples}px`;
   }
 
   private get seen() {
@@ -110,19 +99,25 @@ export class Bridge {
     return moving.includes(true) || (this.seen && this.grown < 1);
   }
 
+  /* El punto se dibuja donde esté el texto, que se acerca al señalarlo. */
+  private frame(index: number, horn: Horn, pull: Pull) {
+    const { run, ...spot } = this.spots[index];
+    return frameOf({ ...spot, run: wholeOf(run - shiftOf(this.questions[index])), foot: this.height }, horn, pull);
+  }
+
   private paint() {
-    const { horn, pen, height } = this;
+    const { canvas, grid, horn, origin, pen, height } = this;
     if (!horn) return;
-    /* La fibra mide un píxel: su centro queda a medio. */
-    pen.clear(this.samples, this.width + 0.5, MARGIN);
-    const frames = this.pulls.flatMap((pull, index) => pull.idle ? [] : [
-      frameOf({ ...this.spots[index], foot: height, shift: shiftOf(this.questions[index]) }, horn, pull),
-    ]);
+    pen.clear(canvas.width / parseFloat(canvas.style.width), origin.x, origin.y);
+    const frames = this.pulls.flatMap((pull, index) => pull.idle ? [] : [this.frame(index, horn, pull)]);
     const bend = bendOf(frames);
-    drawFiber(pen, frames, bend, height, 1 - (1 - smooth(this.grown)) ** 1.5);
+    const look = lookOf(height, 1 - (1 - smooth(this.grown)) ** 1.5);
+    drawFiber(pen, frames, bend, height, look);
     for (const frame of frames) {
-      drawThread(pen, frame, bend, frame.top);
-      drawHorn(pen, frame, bend);
+      drawMesh(pen, frame, bend, grid);
+      drawLip(pen, frame, bend, look, grid);
+      drawThread(pen, frame, bend, look, grid);
+      drawDot(pen, frame, bend);
     }
   }
 }

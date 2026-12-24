@@ -50,7 +50,8 @@
   ry: calc(var(--round) * 66.5px);
   transform-box: fill-box;
   transform-origin: center;
-  scale: calc(1 + 0.12 * var(--near) + 0.38 * var(--out));
+  /* Crece lo justo: entre el gancho y el punto queda siempre aire. */
+  scale: calc(1 + 0.15 * var(--round) + 0.15 * var(--out));
 }
 
 /* Del centro del punto al final del recorrido, que mide `--run`. */
@@ -63,7 +64,8 @@
   pointer-events: none;
 }
 
-/* En una columna, el hilo de granos se afina hasta unirse a la raya del final. */
+/* En una columna, el hilo sale claro del borde del punto, toma color y se afina
+   hasta unirse a la raya del final. */
 .line::before,
 .line::after {
   content: "";
@@ -72,7 +74,8 @@
 }
 
 .line::before {
-  background: radial-gradient(circle, var(--secondary) 0.8px, transparent 1.25px) 0 50% / 3.25px 3px repeat-x;
+  left: 0.0865em;
+  background: linear-gradient(90deg, var(--color-plum-200), var(--secondary) min(6rem, 50%)) 0 50% / 100% 1px no-repeat;
   mask-image: linear-gradient(90deg, #000 45%, rgb(0 0 0 / 0.35));
   clip-path: inset(0 calc((1 - var(--out)) * 100%) 0 0);
 }
@@ -86,8 +89,10 @@
 }
 
 /* En dos columnas la unión se dibuja en `bridge/`. De la línea queda la caja,
-   que da la medida. */
+   que da la medida. El punto abierto también se dibuja allí, centrado en un
+   píxel, y este se encoge debajo. */
 @media (scripting: enabled) and (width >= 64rem) {
+  .dot { scale: calc(1 + 0.15 * var(--round) - 0.4 * var(--out)); }
   .line::before, .line::after { display: none; }
 }
 

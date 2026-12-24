@@ -1,62 +1,56 @@
-/* La forma que toma la fibra cuando una pregunta tira de ella: una tractriz.
-   Sale tangente a la fibra y se afila hasta quedar en un hilo, sin esquinas. */
+/* La forma que toma la fibra cuando una pregunta tira de ella: dos labios que
+   salen de la fibra y se afilan hasta quedar en un hilo, sin esquinas. */
 
-/* Meridianos en la boca. Al estrecharse se queda uno de cada dos. */
-const MERIDIANS = 17;
-/* Distancia entre anillos y la mínima entre meridianos, en píxeles. */
-const PITCH = 3.7;
-const CLOSEST = 2.3;
-/* Donde la bocina ya cabe dentro del hilo. */
-const THROAT = 0.9;
-/* La luz de la página: desde arriba a la izquierda y algo de frente. */
-const LIGHT = [-0.45, -0.68, 0.58] as const;
+/* Lo que ocupa cada labio sobre la fibra y lo que se alarga, en radios. */
+const LIP = 1.3;
+const LENGTH = 0.95;
+/* Por encima de 1, el labio deja la fibra sin curva: no se ve dónde empieza. */
+const EASE = 1.6;
+/* Píxeles de radio en los que los dos labios se juntan en el hilo. Tiene que
+   ocurrir deprisa: un trazo casi recto que cambia de fila de píxeles se ve
+   quebrado. */
+const THROAT = 1.6;
+/* Radio que ya cabe dentro del hilo. */
+const CLOSED = 0.1;
+
+/* Un anillo: distancia a la fibra, radio y cuánto mira a la pregunta, de 0 a 1. */
+export type Ring = { away: number; ring: number; tilt: number };
 
 export type Horn = {
   radius: number;
-  /* De la fibra a la garganta. El hilo entra por ella y se disuelve en `fade`. */
+  /* Hasta dónde llega cada labio sobre la fibra. */
+  lip: number;
+  /* De la fibra a la garganta. */
   length: number;
-  fade: number;
-  /* Cinco datos por grano: distancia a la fibra, altura sobre el eje, radio,
-     tono y rango. Los de rango mayor aparecen cuando la bocina se estira. */
-  grains: Float32Array;
+  /* De la boca a la garganta. */
+  rings: readonly Ring[];
 };
 
-/* Distancia a la fibra del anillo que mide `ring` de radio. */
-function awayOf(ring: number, radius: number) {
-  const t = Math.acosh(Math.max(1, radius / ring));
-  return radius * (t - Math.tanh(t));
-}
-
-/* De 0, en sombra, a 1. La boca mira a la pregunta y el cuello, hacia fuera. */
-function lightOn(angle: number, tilt: number) {
-  const side = Math.sqrt(1 - tilt * tilt);
-  const facing = -tilt * LIGHT[0] + side * (Math.sin(angle) * LIGHT[1] + Math.cos(angle) * LIGHT[2]);
-  return Math.min(1, Math.max(0, 0.46 + 0.6 * facing));
-}
-
 export function hornOf(radius: number): Horn {
-  const grains: number[] = [];
-  let lines = MERIDIANS;
+  const lip = LIP * radius;
+  const rings: Ring[] = [];
   for (let index = 0; ; index++) {
-    /* El radio cae con la longitud recorrida sobre la superficie. */
-    const ring = radius * Math.exp(-index * PITCH / radius);
-    if (ring < THROAT) break;
-    while (lines > 3 && Math.PI * ring / (lines - 1) < CLOSEST) lines = (lines + 1) / 2;
-    const away = awayOf(ring, radius);
-    const rank = index % 4 === 0 ? 0 : index % 2 === 0 ? 1 : 2;
-    /* En la garganta el grano no es más grueso que el hilo. */
-    const body = 0.55 + 0.45 * Math.min(1, (ring - THROAT) / 5);
-    for (let line = 0; line < lines; line++) {
-      const angle = (line / (lines - 1) - 0.5) * Math.PI;
-      const tone = lightOn(angle, ring / radius);
-      /* Como en un grabado: en sombra el grano engorda y con luz se afina. */
-      grains.push(away, Math.sin(angle) * ring, (1.34 - 0.72 * tone) * body, tone, rank);
-    }
+    const part = Math.exp(-0.06 * index);
+    const away = LENGTH * radius * Math.log(1 / part) * (1 - part) ** EASE;
+    const ring = (lip * part) ** 3 / ((lip * part) ** 2 + THROAT ** 2);
+    const last = rings[index - 1];
+    const slope = last ? (away - last.away) / (last.ring - ring) : 0;
+    rings.push({ away, ring, tilt: 1 / Math.hypot(1, slope) });
+    if (ring < CLOSED) return { radius, lip: rings[0].ring, length: away, rings };
   }
-  return {
-    radius,
-    length: awayOf(THROAT, radius),
-    fade: awayOf(radius * 0.22, radius),
-    grains: Float32Array.from(grains),
-  };
+}
+
+/* El anillo a esa distancia de la fibra. Pasada la garganta no queda ninguno. */
+export function ringAt({ rings, length }: Horn, away: number): Ring | null {
+  if (away >= length) return null;
+  let low = 0;
+  let high = rings.length - 1;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (rings[middle].away > away) high = middle;
+    else low = middle;
+  }
+  const [from, to] = [rings[low], rings[high]];
+  const part = Math.max(0, (away - from.away) / (to.away - from.away));
+  return { away, ring: from.ring + (to.ring - from.ring) * part, tilt: from.tilt + (to.tilt - from.tilt) * part };
 }

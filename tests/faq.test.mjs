@@ -9,15 +9,21 @@ const { figureOf } = await import("../components/home/faq/relief/shapes.ts");
 const { Illustration } = await import("../components/home/faq/relief/illustration.ts");
 const { Surface } = await import("../components/home/faq/relief/surface.ts");
 const { Rim } = await import("../components/home/faq/relief/figures/face.ts");
-const { gear, plate } = await import("../components/home/faq/relief/figures/outline.ts");
+const { cut, gear, plate, scaled, shield } = await import("../components/home/faq/relief/figures/outline.ts");
 const { support } = await import("../components/home/faq/relief/figures/care.ts");
 const { STRIDE } = await import("../components/home/faq/relief/figures/cloud.ts");
+const { HALF } = await import("../components/home/faq/relief/figures/sheet.ts");
+const { VERTEX } = await import("../components/home/faq/relief/figures/shell.ts");
 const { Workshop } = await import("../components/home/faq/relief/figures/solids.ts");
 const { EYE, Stipple } = await import("../components/home/faq/relief/figures/stipple.ts");
 const { walk } = await import("../components/home/faq/relief/figures/walk.ts");
 const { Studio } = await import("../components/home/faq/relief/studio.ts");
-const { hornOf } = await import("../components/home/faq/bridge/horn.ts");
+const { lookOf } = await import("../components/home/faq/bridge/fiber.ts");
+const { bendOf, frameOf } = await import("../components/home/faq/bridge/frame.ts");
+const { gridOf } = await import("../components/home/faq/bridge/grid.ts");
+const { hornOf, ringAt } = await import("../components/home/faq/bridge/horn.ts");
 const { Pull } = await import("../components/home/faq/bridge/pull.ts");
+const { drawDot, drawThread } = await import("../components/home/faq/bridge/thread.ts");
 
 const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
@@ -32,8 +38,8 @@ for (const [lang, messages] of Object.entries({ es, en })) {
     const items = section.split(/(?=<div [^>]*data-item=)/).slice(1);
     assert.deepEqual(items.map((item) => item.match(/data-item="([^"]+)"/)[1]), [...faqKeys]);
     for (const [index, item] of items.entries()) {
-      const { question, lead, rest } = messages.items[faqKeys[index]];
-      assert.equal(plain(item.match(/<h3\b.*?<\/h3>/s)?.[0] ?? ""), question);
+      const { before, question, lead, rest } = messages.items[faqKeys[index]];
+      assert.equal(plain(item.match(/<h3\b.*?<\/h3>/s)?.[0] ?? ""), [before, question].filter(Boolean).join(" "));
       const paragraphs = [...item.matchAll(/<p\b.*?<\/p>/gs)].map(([p]) => plain(p));
       assert.deepEqual(paragraphs, [lead, rest], question);
       const id = "faq-" + faqKeys[index] + "-answer";
@@ -241,6 +247,46 @@ test("ningún grano se sale de la silueta y los contornos llevan los suyos más 
   assert.ok(edge > 2 * around / 0.8 && edge < 2 * around / 0.6);
 });
 
+const spots = (list, size) => Array.from({ length: list.length / size }, (_, i) => list.subarray(i * size, i * size + 3));
+const box = (points) => [0, 1, 2].flatMap((axis) => [Math.min, Math.max].map((most) => points.reduce((far, point) => most(far, point[axis]), points[0][axis])));
+
+test("la superficie ocupa el mismo sitio que los granos a los que releva", () => {
+  const make = new Workshop(0.8);
+  const outline = shield(98, 116);
+  const whole = make.slab([outline, cut(scaled(outline, 0.85))], 12, 3.4);
+  const bodies = [
+    whole, make.half(whole, -1), make.half(whole, 1), make.slab([scaled(outline, 0.87)], 5, 20), make.ball(8),
+    make.tube([[-18, 0], [-5, -13], [19, 14]], 3.8), make.drum([plate(60, 40, 5)], 10, 1.2),
+  ];
+  for (const [index, { cloud, solid: { faces } }] of bodies.entries()) {
+    assert.ok(faces.length && faces.length % (3 * VERTEX) === 0 && faces.every(Number.isFinite), `cuerpo ${index}`);
+    const [grains, surface] = [box(spots(cloud, STRIDE)), box(spots(faces, VERTEX))];
+    grains.forEach((side, i) => assert.ok(Math.abs(side - surface[i]) < 1.2, `cuerpo ${index}: ${side} y ${surface[i]}`));
+  }
+  /* El corte del escudo es recto: nada pasa al otro lado. */
+  for (const [index, side] of [[1, -1], [2, 1]]) assert.ok(spots(bodies[index].solid.faces, VERTEX).every(([x]) => x * side > -1e-4));
+});
+
+test("ninguna figura se sale de la hoja en la que se dibuja, ni al seguir al puntero", () => {
+  const room = view.height * 0.78;
+  for (const key of faqKeys) {
+    const scene = new Illustration(view);
+    scene.show(key, false, room);
+    for (let frame = 0; frame < 180; frame++) {
+      if (frame > 45) scene.touch(frame % 40 < 20 ? 0 : view.width, frame % 80 < 40 ? 0 : view.height);
+      scene.step(1 / 30, room);
+      if (frame % 6) continue;
+      for (const { solid: { faces }, turn, place } of scene.pen.strokes) {
+        for (let at = 0; at < faces.length; at += 3 * VERTEX) {
+          const [x, y, z] = placed({ cloud: faces, turn, place }, at);
+          const near = EYE / (EYE - z);
+          assert.ok(Math.abs(x * near) < HALF[0] && Math.abs(y * near) < HALF[1], key);
+        }
+      }
+    }
+  }
+});
+
 test("los dientes de los engranajes no se atraviesan mientras giran", () => {
   const draw = support.build(new Workshop(1.6));
   const pen = new Stipple();
@@ -293,17 +339,43 @@ test("cada grano encuentra su borde más próximo sin mirarlos todos", () => {
 
 test("la bocina sale tangente a la fibra y se afila hasta caber en el hilo", () => {
   for (const radius of [20, 46]) {
-    const { grains, length, fade } = hornOf(radius);
-    assert.ok(0 < fade && fade < length);
-    let widest = 0;
-    for (let at = 0; at < grains.length; at += 5) {
-      const [away, up, size, tone] = grains.slice(at, at + 4);
-      assert.ok(away >= 0 && away <= length && Math.abs(up) <= radius + 0.01);
-      assert.ok(size > 0.3 && size < 1.4 && tone >= 0 && tone <= 1);
-      if (away > length * 0.9) assert.ok(Math.abs(up) < 2);
-      if (away < radius * 0.02) widest = Math.max(widest, Math.abs(up));
+    const horn = hornOf(radius);
+    const { rings, length, lip } = horn;
+    assert.ok(rings[0].away === 0 && rings[0].ring === lip && lip > radius);
+    for (const [index, { away, ring, tilt }] of rings.entries()) {
+      if (index) assert.ok(away > rings[index - 1].away && ring < rings[index - 1].ring);
+      assert.ok(tilt > 0 && tilt <= 1);
+      // Junto a la fibra apenas se separa de ella y al final ya es el hilo.
+      if (ring > lip * 0.9) assert.ok(away < radius * 0.02);
+      if (away > length * 0.8) assert.ok(ring < 1);
     }
-    assert.ok(widest > radius * 0.9);
+    assert.equal(ringAt(horn, length), null);
+    assert.ok(Math.abs(ringAt(horn, rings[20].away).ring - rings[20].ring) < 1e-9);
+  }
+});
+
+test("un solo trazo une el punto con la fibra, también en una pregunta larga", () => {
+  const height = 740;
+  const look = lookOf(height, 1);
+  for (const run of [60, 215, 420]) {
+    const pull = new Pull();
+    pull.settle({ near: false, out: true, shots: 1, wait: 0 });
+    const frame = frameOf({ run, top: 300.5, dot: 1.76, foot: height }, hornOf(44), pull);
+    const strokes = [];
+    drawThread({ stroke: (nodes) => strokes.push(nodes) }, frame, bendOf([frame]), look, gridOf(1));
+    assert.equal(strokes.length, 1);
+    const [nodes] = strokes;
+    const last = nodes.at(-1);
+    // Nace en el centro del punto, claro y de un píxel, y gana tinta al cruzar.
+    assert.ok(Math.abs(last.x + run) < 1e-6 && Math.abs(last.y - 300.5) < 0.01 && last.half === 0.5);
+    assert.ok(last.tone > 0.99 && nodes.some(({ tone }) => tone < 0.3));
+    const dots = [];
+    drawDot({ grain: (node) => dots.push(node) }, frame, bendOf([frame]));
+    assert.deepEqual(dots.map(({ x, y, half }) => [x, y, half]), [[-run, 300.5, 1.76]]);
+    for (const [index, { x, alpha }] of nodes.entries()) {
+      assert.ok(alpha > 0.99, `se corta a ${x} px de la fibra`);
+      if (index) assert.ok(x < nodes[index - 1].x && nodes[index - 1].x - x < 8);
+    }
   }
 });
 

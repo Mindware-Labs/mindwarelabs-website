@@ -51,10 +51,10 @@ export const errors: Scene = {
     return (pen, t) => {
       const joined = ramp(0.7, 1.4, t);
       const trip = (t - 1.35) / 1.2;
-      pen.put(badge, { z: -3.4 });
+      pen.put(badge, { z: -5.4 });
       pen.put(rim);
-      strokes.forEach((stroke) => pen.put(stroke, { z: 0.6, alpha: ramp(1.35, 0.95, t) }));
-      pen.put(check, { z: 0.6, shown: ramp(1.3, 1.95, t) });
+      strokes.forEach((stroke) => pen.put(stroke, { z: -1.4, alpha: ramp(1.35, 0.95, t) }));
+      pen.put(check, { z: -1.4, shown: ramp(1.3, 1.95, t) });
       /* Las dos puntas se habían soltado: caen fuera de sitio y vuelven. */
       signals.forEach((signal, index) => {
         const side = index * 2 - 1;
@@ -81,7 +81,7 @@ export const support: Scene = {
   build: (make) => {
     const wheels = [DRIVER, DRIVEN].map(({ teeth, bore, root, tip, x, y }, index) => ({
       x, y,
-      wheel: make.slab([gear(teeth, root, tip), cut(disc(bore + 5))], 14, 1.6),
+      wheel: make.slab([gear(teeth, root, tip), cut(disc(bore + 5))], 14, 1.6, { satin: false }),
       /* El cubo, alzado sobre la rueda. */
       hub: make.slab([disc(bore + 5.5), cut(disc(bore))], 19, 1.4),
       turn: index ? -DRIVER.teeth / DRIVEN.teeth : 1,
