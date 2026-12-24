@@ -47,19 +47,17 @@ export function reveal(item: HTMLElement) {
   item.dataset.open = "";
 }
 
-/* De cada punto a la fibra, o al borde de la columna. En la fibra se enciende
-   el tramo que va de la pregunta abierta al relieve. Se lee todo antes de
-   escribir. */
-export function measure(root: HTMLElement) {
-  const fiber = root.querySelector<HTMLElement>("[data-fiber]")!;
-  const { bottom, height } = fiber.getBoundingClientRect();
+/* Del punto de una pregunta a la fibra, o al borde de la columna, y la altura
+   de ese punto en la ventana. */
+export type Run = { run: number; top: number };
+
+/* Se lee todo antes de escribir. */
+export function measure(root: HTMLElement): Run[] {
   const runs = itemsOf(root).map((item) => {
     const line = item.querySelector("[data-line]")!.getBoundingClientRect();
     const port = item.querySelector("[data-port]")!.getBoundingClientRect();
-    return { item, top: line.top, run: port.left + port.width / 2 - line.left };
+    return { item, top: line.top + line.height / 2, run: port.left + port.width / 2 - line.left };
   });
-  for (const { item, top, run } of runs) {
-    item.style.setProperty("--run", `${run.toFixed(2)}px`);
-    if (height && isOpen(item)) fiber.style.setProperty("--lit", ((bottom - top) / height).toFixed(4));
-  }
+  for (const { item, run } of runs) item.style.setProperty("--run", `${run.toFixed(2)}px`);
+  return runs;
 }

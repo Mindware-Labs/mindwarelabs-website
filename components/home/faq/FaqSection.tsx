@@ -5,6 +5,7 @@ import { newsreader } from "../newsreader";
 import heading from "../section-title.module.css";
 import { Faq } from "./Faq";
 import { Item } from "./Item";
+import bridge from "./bridge/bridge.module.css";
 import styles from "./faq.module.css";
 import fiber from "./fiber.module.css";
 
@@ -24,6 +25,7 @@ export function FaqSection({ lang }: { lang: Lang }) {
         <h2 id="faq-title" className={`${heading.title} ${styles.title}`}>{messages.title} <em>{messages.titleRest}</em></h2>
         {faqKeys.map((name, index) => <Item key={name} name={name} index={index} messages={messages} />)}
         <span className={fiber.fiber} data-fiber="" aria-hidden="true" />
+        <canvas className={bridge.bridge} data-bridge="" aria-hidden="true" />
         <div className={styles.stage} data-stage="" aria-hidden="true" />
       </Faq>
     </section>

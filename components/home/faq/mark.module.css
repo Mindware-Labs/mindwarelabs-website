@@ -76,6 +76,12 @@
   scale: calc(0.144 + 0.856 * var(--out));
 }
 
+/* En dos columnas la unión se dibuja en `bridge/`. De la línea queda la caja,
+   que da la medida. */
+@media (scripting: enabled) and (width >= 64rem) {
+  .line::before, .path { display: none; }
+}
+
 /* Sin JavaScript no hay nada que ir a buscar. */
 @media (scripting: none) {
   .line, .path { display: none; }

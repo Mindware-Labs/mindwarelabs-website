@@ -1,10 +1,11 @@
 import { shoot } from "../projects/wall/turn";
+import { Bridge } from "./bridge/bridge";
 import { listen } from "./gestures";
 import { Landscape } from "./landscape";
 import { describe, isOpen, itemsOf, measure, questionOf, REDUCED, reveal, seal, TWO_COLUMNS, twoColumns, unseal } from "./state";
 
 /* Milisegundos que tarda la señal en llegar al relieve, y la primera vez. */
-const SIGNAL = 320;
+const SIGNAL = 480;
 const FIRST = 700;
 /* Al acabar el cierre más lento, lo cerrado queda al alcance del buscador y
    cada relieve, a la medida de su hueco. */
@@ -14,6 +15,7 @@ const CLOSED = 400;
    pueden quedar varias: nada se mueve bajo el dedo al abrir otra. */
 export class Answers {
   readonly landscape: Landscape;
+  readonly bridge: Bridge;
   private readonly root: HTMLElement;
   private readonly size: ResizeObserver;
   private readonly arrival: IntersectionObserver;
@@ -26,7 +28,8 @@ export class Answers {
     this.root = root;
     this.current = itemsOf(root).find(isOpen) ?? itemsOf(root)[0];
     this.landscape = new Landscape(root);
-    this.size = new ResizeObserver(() => measure(root));
+    this.bridge = new Bridge(root);
+    this.size = new ResizeObserver(() => this.bridge.fit(measure(root)));
     this.size.observe(root);
     this.arrival = new IntersectionObserver((entries) => this.arrive(entries[entries.length - 1]), { rootMargin: "0px 0px -25%" });
     this.arrival.observe(questionOf(this.current));
@@ -36,6 +39,7 @@ export class Answers {
     window.matchMedia(TWO_COLUMNS).addEventListener("change", () => this.arrange(), { signal });
     window.matchMedia(REDUCED).addEventListener("change", ({ matches }) => {
       describe(root);
+      this.bridge.wake();
       if (matches && isOpen(this.current)) this.landscape.call(this.current, 0);
     }, { signal });
     window.addEventListener("hashchange", () => this.follow(), { signal });
@@ -57,7 +61,7 @@ export class Answers {
     this.current = item;
     this.arrival.disconnect();
     this.update();
-    shoot(questionOf(item));
+    this.signal(item);
     this.landscape.call(item, SIGNAL);
   }
 
@@ -74,7 +78,14 @@ export class Answers {
     this.size.disconnect();
     this.arrival.disconnect();
     this.landscape.dispose();
+    this.bridge.dispose();
     clearTimeout(this.closing);
+  }
+
+  /* La tinta recorre el signo y sale hacia la fibra. */
+  private signal(item: HTMLElement) {
+    shoot(questionOf(item));
+    this.bridge.wake();
   }
 
   /* Con otra ventana u otra letra, lo sellado vuelve a medirse. En una columna
@@ -86,7 +97,7 @@ export class Answers {
 
   private update() {
     describe(this.root);
-    measure(this.root);
+    this.bridge.fit(measure(this.root));
     clearTimeout(this.closing);
     this.closing = window.setTimeout(() => { seal(this.root); this.landscape.fit(); }, CLOSED);
   }
@@ -97,7 +108,7 @@ export class Answers {
     this.arrival.disconnect();
     if (this.root.dataset.seen !== undefined) return this.landscape.call(this.current, 0);
     this.root.dataset.seen = "";
-    shoot(questionOf(this.current));
+    this.signal(this.current);
     this.landscape.call(this.current, FIRST);
   }
 

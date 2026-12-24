@@ -8,6 +8,8 @@ import { faqKeys } from "../lib/faq/types.ts";
 const { figureOf } = await import("../components/home/faq/relief/shapes.ts");
 const { Illustration } = await import("../components/home/faq/relief/illustration.ts");
 const { Surface } = await import("../components/home/faq/relief/surface.ts");
+const { hornOf } = await import("../components/home/faq/bridge/horn.ts");
+const { Pull } = await import("../components/home/faq/bridge/pull.ts");
 
 const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
@@ -143,4 +145,47 @@ test("el puntero atrae los puntos y una nueva pregunta interrumpe la animación 
   pen.show("errors", true);
   assert.equal(pen.step(0, 400), false);
   assert.notDeepEqual(positions(pen), idle);
+});
+
+test("la bocina sale tangente a la fibra y se afila hasta caber en el hilo", () => {
+  for (const radius of [20, 46]) {
+    const { grains, length, fade } = hornOf(radius);
+    assert.ok(0 < fade && fade < length);
+    let widest = 0;
+    for (let at = 0; at < grains.length; at += 5) {
+      const [away, up, size, tone] = grains.slice(at, at + 4);
+      assert.ok(away >= 0 && away <= length && Math.abs(up) <= radius + 0.01);
+      assert.ok(size > 0.3 && size < 1.4 && tone >= 0 && tone <= 1);
+      if (away > length * 0.9) assert.ok(Math.abs(up) < 2);
+      if (away < radius * 0.02) widest = Math.max(widest, Math.abs(up));
+    }
+    assert.ok(widest > radius * 0.9);
+  }
+});
+
+test("la fibra llega a la pregunta, cambia de idea sin saltos y vuelve a su sitio", () => {
+  const rest = { near: false, out: false, shots: 0, wait: 0 };
+  const open = { ...rest, out: true, shots: 1 };
+  for (const delta of [1 / 120, 1 / 30]) {
+    const pull = new Pull();
+    const settles = (orders) => {
+      let time = 0;
+      while (pull.step(orders, delta)) assert.ok((time += delta) < 2.5);
+    };
+    settles({ ...rest, near: true });
+    assert.ok(pull.stretch > 0 && pull.stretch < 0.3 && pull.reach === 0);
+    settles(open);
+    assert.deepEqual([pull.stretch, pull.reach, pull.drop, pull.glow], [1, 1, 1, 1]);
+
+    const steps = [[{ ...rest, shots: 1 }, 0.08], [{ ...open, shots: 2 }, 0.1], [{ ...rest, shots: 2 }, 0.05]];
+    for (const [orders, span] of steps) {
+      for (let time = 0; time < span; time += delta) {
+        const before = pull.stretch;
+        pull.step(orders, delta);
+        assert.ok(Math.abs(pull.stretch - before) < 14 * delta);
+      }
+    }
+    settles({ ...rest, shots: 2 });
+    assert.ok(pull.idle);
+  }
 });

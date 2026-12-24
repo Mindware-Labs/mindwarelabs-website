@@ -1,5 +1,5 @@
-/* Donde termina la línea: un nodo sobre la fibra o, en una columna, el cruce
-   de dos fibras que anuncia que hay más. Sigue a `--near` y `--out`. */
+/* Donde termina la línea. En una columna es el cruce de dos fibras que anuncia
+   que hay más y sigue a `--out`. En dos, solo marca el sitio de la fibra. */
 
 .port { display: none; }
 
@@ -32,26 +32,12 @@
   }
 }
 
-@media (scripting: enabled) and (width >= 64rem) {
-  .port::before {
-    content: "";
-    position: absolute;
-    inset: calc(50% - 0.171875rem);
-    border-radius: 50%;
-    background: var(--secondary);
-    opacity: var(--near);
-    scale: calc(0.4 + 0.6 * var(--near));
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .port { transition: translate 320ms var(--ease-out), background-size 260ms var(--ease-out); }
   [data-open] .port { transition: translate 320ms var(--ease-out) 60ms, background-size 200ms var(--ease-out) 240ms; }
-  .port::before { transition: opacity 160ms ease, scale 280ms var(--ease-out); }
 }
 
 /* El navegador quita los degradados: aquí el cruce es la única señal. */
 @media (forced-colors: active) {
   .port { --bar: ButtonText; forced-color-adjust: none; }
-  .port::before { background: ButtonText; }
 }

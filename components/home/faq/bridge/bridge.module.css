@@ -1,0 +1,17 @@
+/* La unión entre la pregunta abierta y la fibra. Se dibuja sobre ella y no
+   recibe el puntero. En una columna, la línea del signo hace su papel. */
+
+.bridge { display: none; }
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .bridge {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    pointer-events: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .bridge { display: none; }
+}

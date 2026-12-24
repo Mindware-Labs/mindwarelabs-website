@@ -12,7 +12,7 @@ const closest = (target: EventTarget | null, name: string) => (target as Element
 
 /* Traduce ratón, dedo y teclado a lo que hacen las respuestas. */
 export function listen(root: HTMLElement, answers: Answers, signal: AbortSignal) {
-  const { landscape } = answers;
+  const { bridge, landscape } = answers;
   const on = <K extends keyof HTMLElementEventMap>(type: K, handle: (event: HTMLElementEventMap[K]) => void) =>
     root.addEventListener(type, handle, { signal });
 
@@ -38,6 +38,11 @@ export function listen(root: HTMLElement, answers: Answers, signal: AbortSignal)
 
   /* El navegador encontró un texto dentro de una respuesta cerrada. */
   on("beforematch", ({ target }) => answers.open(closest(target, "item")!));
+
+  /* La fibra se inclina hacia la pregunta señalada o enfocada. */
+  for (const type of ["pointerover", "pointerout", "pointerdown", "focusin", "focusout"] as const) {
+    on(type, ({ target }) => { if (closest(target, "question")) bridge.wake(); });
+  }
 
   on("pointerdown", ({ clientX, clientY }) => landscape.touch(clientX, clientY, true));
   on("pointermove", ({ clientX, clientY, pointerType }) => {
