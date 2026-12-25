@@ -7,9 +7,9 @@ const RADIUS = 0.0106;
 
 export const occluderVertex = `
   uniform float uHeight;
-  varying vec3 vNormalView;
-  varying float vDepth;
-  varying float vRadius;
+  out vec3 vNormalView;
+  out float vDepth;
+  out float vRadius;
   ${surface}
   ${formation}
 
@@ -36,10 +36,11 @@ export const occluderVertex = `
 `;
 
 export const occluderFragment = `
-  uniform highp mat4 projectionMatrix;
-  varying vec3 vNormalView;
-  varying float vDepth;
-  varying float vRadius;
+  uniform mat4 projectionMatrix;
+  in vec3 vNormalView;
+  in float vDepth;
+  in float vRadius;
+  out vec4 color;
 
   void main() {
     vec2 p = vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y) * 2.0 - 1.0;
@@ -47,6 +48,6 @@ export const occluderFragment = `
     if (dot(p, p) + slope * slope > 1.0) discard;
     float z = vDepth + slope * vRadius;
     gl_FragDepth = 0.5 - 0.5 * (projectionMatrix[2][2] * z + projectionMatrix[3][2]) / z;
-    gl_FragColor = vec4(0.0);
+    color = vec4(0.0);
   }
 `;

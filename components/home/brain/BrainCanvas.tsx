@@ -3,12 +3,13 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { entranceOf, showPoster } from "./entrance";
 import { BrainScene } from "./scene/brain-scene";
+import { takeCanvas } from "./scene/context";
 import { loadSurface } from "./scene/load-surface";
 import { alignToPixelGrid } from "./scene/pixel-grid";
 import type { BrainPointer } from "./scene/pointer";
 import styles from "./brain.module.css";
 
-type BrainCanvasProps = {
+export type BrainCanvasProps = {
   pointer: RefObject<BrainPointer>;
   running: boolean;
 };
@@ -29,10 +30,8 @@ export default function BrainCanvas({ pointer, running }: BrainCanvasProps) {
   useEffect(() => {
     const element = frame.current;
     if (failed || !element) return;
-    /* Un contexto liberado no se puede reutilizar: cada montaje estrena lienzo. */
-    const canvas = document.createElement("canvas");
-    element.append(canvas);
     let active = true;
+    let canvas: HTMLCanvasElement | null = null;
     let stopAligning = () => {};
     const fail = () => {
       if (!active) return;
@@ -42,6 +41,8 @@ export default function BrainCanvas({ pointer, running }: BrainCanvasProps) {
 
     loadSurface().then((loaded) => {
       if (!active) return;
+      canvas = takeCanvas();
+      element.append(canvas);
       const current = new BrainScene({
         canvas,
         loaded,
@@ -61,7 +62,7 @@ export default function BrainCanvas({ pointer, running }: BrainCanvasProps) {
       stopAligning();
       scene.current?.dispose();
       scene.current = null;
-      canvas.remove();
+      canvas?.remove();
     };
   }, [failed, pointer]);
 

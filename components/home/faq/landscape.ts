@@ -1,4 +1,5 @@
 import type { FaqKey } from "@/lib/faq";
+import { calm } from "../calm";
 import type { Relief } from "./relief/relief";
 import type { Scene } from "./relief/stage";
 import { describe, isOpen, itemsOf, still, twoColumns } from "./state";
@@ -65,7 +66,7 @@ export class Landscape {
   }
 
   private load() {
-    import("./relief/relief").then(({ Relief }) => {
+    Promise.all([import("./relief/relief"), calm()]).then(([{ Relief }]) => {
       if (this.gone) return;
       this.relief = new Relief(() => this.flatten());
       if (this.item) this.show(this.item);

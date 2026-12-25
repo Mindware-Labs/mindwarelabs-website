@@ -67,6 +67,12 @@ export class Sculptor {
     this.strike(pen.strokes, at, (index) => gl.uniform3f(at.flight, phase, frame.room, index));
   }
 
+  /* Fuera de pantalla, el mapa y la hoja devuelven su memoria. */
+  rest() {
+    this.fit(1, 1);
+    this.modeler.rest();
+  }
+
   /* Los cuerpos de otra medida ya no sirven. */
   clear() {
     this.modeler.clear();

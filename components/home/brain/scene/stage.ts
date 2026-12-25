@@ -1,130 +1,123 @@
-import { BufferGeometry, DataTexture, FloatType, Group, MathUtils, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Vector3 } from "three";
+import { compiled, programOf } from "../../faq/relief/program";
 import { grainsFragment, grainsVertex } from "../shaders/grains";
 import { occluderFragment, occluderVertex } from "../shaders/occluder";
 import { shadowFragment, shadowVertex } from "../shaders/shadow";
-import { CAMERA, GRAINS, LIGHT, POSE, REST_TIME, SHADOW, TILT } from "./config";
+import { GRAINS, REST_TIME } from "./config";
 import type { StageMotion } from "./motion";
+import { clipOf, poseOf, PROJECTION } from "./pose";
 import type { Pulses } from "./pulses";
 import { type Surface, SURFACE_WIDTH } from "./surface";
 
-function dataTexture(data: Float32Array | Uint8Array) {
-  const texture = new DataTexture(data, SURFACE_WIDTH, data.length / 4 / SURFACE_WIDTH, RGBAFormat);
-  if (data instanceof Float32Array) texture.type = FloatType;
-  texture.needsUpdate = true;
-  return texture;
-}
+const shared = ["projectionMatrix", "modelViewMatrix", "normalMatrix", "uHeight", "uForm", "uPosition", "uNormal"] as const;
 
-/* Las posiciones salen de las texturas: la geometría solo indica cuántos
-   vértices se dibujan. */
-function points(vertices: number, material: ShaderMaterial, order: number) {
-  const geometry = new BufferGeometry();
-  geometry.setDrawRange(0, vertices);
-  const object = new Points(geometry, material);
-  object.frustumCulled = false;
-  object.renderOrder = order;
-  return object;
-}
-
-/* Cámara, sombra y las dos pasadas del cerebro, en la pose del póster. */
+/* Sombra y las dos pasadas del cerebro. Las posiciones salen de las texturas:
+   no hay geometría, solo cuántos vértices se dibujan. */
 export class Stage {
-  readonly scene = new Scene();
-  readonly camera = new PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
+  private readonly gl: WebGL2RenderingContext;
+  private readonly occluder;
+  private readonly grains;
+  private readonly shadow;
+  private readonly count: number;
+  private readonly pulses: Pulses;
+  /* Alto del lienzo en muestras: de él depende el tamaño del grano. */
+  private height = 1;
 
-  private readonly brain = new Group();
-  private readonly shadow: Mesh<PlaneGeometry, ShaderMaterial>;
-  private readonly arrival: DataTexture;
-  private readonly uniforms;
-  private readonly resources: { dispose(): void }[];
-
-  constructor(surface: Surface, pulses: Pulses) {
-    const position = dataTexture(surface.position);
-    const normal = dataTexture(surface.normal);
-    this.arrival = dataTexture(pulses.arrival);
-    this.uniforms = {
-      uHeight: { value: 1 },
-      uForm: { value: 1 },
-      uPosition: { value: position },
-      uNormal: { value: normal },
-      uArrival: { value: this.arrival },
-      uTime: { value: REST_TIME },
-      uAge: { value: pulses.ages },
-      uLens: { value: new Vector3() },
-      uLight: { value: new Vector3() },
-      uStrength: { value: SHADOW.strength as number },
-    };
-    const { uHeight, uForm, uPosition, uNormal, uArrival, uTime, uAge, uLens, uLight, uStrength } = this.uniforms;
-
-    const occluder = points(surface.count, new ShaderMaterial({
-      uniforms: { uHeight, uForm, uPosition, uNormal },
-      vertexShader: occluderVertex,
-      fragmentShader: occluderFragment,
-      colorWrite: false,
-    }), 1);
-    const grains = points(surface.count * GRAINS, new ShaderMaterial({
-      uniforms: { uHeight, uForm, uPosition, uNormal, uArrival, uTime, uAge, uLens, uLight },
-      vertexShader: grainsVertex,
-      fragmentShader: grainsFragment,
-      transparent: true,
-      depthWrite: false,
-    }), 2);
-    this.shadow = new Mesh(new PlaneGeometry(SHADOW.width, SHADOW.height), new ShaderMaterial({
-      uniforms: { uStrength },
-      vertexShader: shadowVertex,
-      fragmentShader: shadowFragment,
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-    }));
-    this.shadow.position.set(POSE.x, SHADOW.y, 0);
-
-    this.brain.add(occluder, grains);
-    this.scene.add(this.shadow, this.brain);
-    this.camera.position.z = CAMERA.distance;
-    this.camera.updateMatrixWorld();
-    this.resources = [
-      position, normal, this.arrival,
-      ...[occluder, grains, this.shadow].flatMap(({ geometry, material }) => [geometry, material]),
-    ];
+  constructor(gl: WebGL2RenderingContext, surface: Surface, pulses: Pulses) {
+    this.gl = gl;
+    this.count = surface.count;
+    this.pulses = pulses;
+    this.occluder = programOf(gl, occluderVertex, occluderFragment, shared);
+    this.grains = programOf(gl, grainsVertex, grainsFragment, [...shared, "uArrival", "uTime", "uAge", "uLens", "uLight"]);
+    this.shadow = programOf(gl, shadowVertex, shadowFragment, ["projectionMatrix", "place", "uStrength"]);
+    [surface.position, surface.normal, pulses.arrival].forEach((data, unit) => this.keep(data, unit));
+    gl.depthFunc(gl.LEQUAL);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  /* Alto del lienzo en píxeles: de él depende el tamaño del grano. */
-  set height(pixels: number) {
-    this.uniforms.uHeight.value = pixels;
+  /* Si los sombreadores ya están compilados. */
+  get ready() {
+    return compiled(this.gl);
+  }
+
+  /* `side` en píxeles CSS y `samples`, muestras en cada uno. */
+  resize(side: number, samples: number) {
+    const { canvas } = this.gl;
+    canvas.width = canvas.height = Math.floor(side * samples);
+    this.height = side * samples;
   }
 
   uploadPulses() {
-    this.arrival.needsUpdate = true;
+    const { gl, pulses: { arrival } } = this;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SURFACE_WIDTH, arrival.length / 4 / SURFACE_WIDTH, gl.RGBA, gl.UNSIGNED_BYTE, arrival);
   }
 
-  pose({ time, formation, lens, tiltX: { value: x }, tiltY: { value: y }, lensX, lensY }: StageMotion) {
-    this.uniforms.uTime.value = REST_TIME + time;
-    this.uniforms.uForm.value = formation;
-    this.uniforms.uLens.value.set(lensX.value, lensY.value, lens);
-    /* La luz acompaña al puntero y hace correr el brillo por los giros. */
-    this.uniforms.uLight.value.set(LIGHT.x + x * LIGHT.follow.x, LIGHT.y + y * LIGHT.follow.y, LIGHT.z).normalize();
-    this.brain.rotation.set(
-      POSE.pitch + y * TILT.pitch,
-      POSE.yaw + x * TILT.yaw + Math.sin(time * 0.28) * TILT.sway,
-      POSE.roll + x * TILT.roll,
-    );
-    const lift = Math.sin(time * 0.7) * 0.012 - y * 0.018;
-    this.brain.position.set(POSE.x + x * 0.022, POSE.y + lift, 0);
-    /* Al subir la pieza, la sombra se abre y se aclara. */
-    this.shadow.position.x = POSE.x + x * 0.03;
-    this.shadow.scale.setScalar(1 + lift * 3);
-    this.uniforms.uStrength.value = SHADOW.strength * (1 - lift * 9) * MathUtils.smoothstep(formation, 0.3, 1);
+  draw(motion: StageMotion) {
+    const { gl, occluder, grains, shadow, count, pulses } = this;
+    const pose = poseOf(motion);
+    const { width, height } = gl.canvas;
+    gl.viewport(0, 0, width, height);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.colorMask(false, false, false, false);
+    this.place(occluder, pose, motion.formation);
+    gl.drawArrays(gl.POINTS, 0, count);
+
+    gl.colorMask(true, true, true, true);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+    shadow.start();
+    gl.uniformMatrix4fv(shadow.at.projectionMatrix, false, PROJECTION);
+    gl.uniform3fv(shadow.at.place, pose.shadow.place);
+    gl.uniform1f(shadow.at.uStrength, pose.shadow.strength);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    gl.enable(gl.DEPTH_TEST);
+    this.place(grains, pose, motion.formation);
+    gl.uniform1i(grains.at.uArrival, 2);
+    gl.uniform1f(grains.at.uTime, REST_TIME + motion.time);
+    gl.uniform4fv(grains.at.uAge, pulses.ages);
+    gl.uniform3f(grains.at.uLens, motion.lensX.value, motion.lensY.value, motion.lens);
+    gl.uniform3fv(grains.at.uLight, pose.light);
+    gl.drawArrays(gl.POINTS, 0, count * GRAINS);
   }
 
-  /* Del modelo a coordenadas de recorte, para buscar el punto bajo el puntero. */
-  projection() {
-    this.brain.updateMatrixWorld();
-    return new Matrix4()
-      .multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
-      .multiply(this.brain.matrixWorld)
-      .toArray();
+  /* La matriz con la que el worker busca el punto bajo el puntero. */
+  projection(motion: StageMotion) {
+    return clipOf(poseOf(motion).view);
   }
 
   dispose() {
-    for (const resource of this.resources) resource.dispose();
+    /* Libera de una vez los programas, las texturas y el lienzo. */
+    this.gl.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+
+  private place({ start, at }: Pick<Stage["occluder"], "start" | "at">, { view, turn }: ReturnType<typeof poseOf>, formation: number) {
+    const { gl } = this;
+    start();
+    gl.uniformMatrix4fv(at.projectionMatrix, false, PROJECTION);
+    gl.uniformMatrix4fv(at.modelViewMatrix, false, view);
+    gl.uniformMatrix3fv(at.normalMatrix, false, turn);
+    gl.uniform1f(at.uHeight, this.height);
+    gl.uniform1f(at.uForm, formation);
+    gl.uniform1i(at.uPosition, 0);
+    gl.uniform1i(at.uNormal, 1);
+  }
+
+  /* Una textura de datos en su unidad: se lee punto a punto, sin suavizar. */
+  private keep(data: Float32Array | Uint8Array, unit: number) {
+    const { gl } = this;
+    const exact = data instanceof Float32Array;
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, name, gl.NEAREST);
+    gl.texImage2D(
+      gl.TEXTURE_2D, 0, exact ? gl.RGBA32F : gl.RGBA8, SURFACE_WIDTH, data.length / 4 / SURFACE_WIDTH, 0,
+      gl.RGBA, exact ? gl.FLOAT : gl.UNSIGNED_BYTE, data,
+    );
   }
 }

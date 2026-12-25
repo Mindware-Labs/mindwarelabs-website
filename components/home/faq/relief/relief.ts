@@ -19,14 +19,16 @@ export class Relief {
   private readonly sight = new Sight(() => { this.enter(); this.wake(); });
   private readonly size = new ResizeObserver(() => this.fit());
   private readonly clock = new Clock((delta) => {
+    /* No empieza hasta que se puede dibujar sin detener la página. */
+    if (!this.sight.visible || !this.painter.ready) return this.sight.visible;
     const moving = this.surface?.step(delta) ?? false;
     this.paint(this.thrift.measure(delta, moving));
     if (!moving) this.idle.start();
     return moving && this.sight.visible;
   });
-  private readonly studio = new Studio();
   /* Con todo quieto se adelantan las demás figuras: al pulsar ya están. */
-  private readonly idle = new Idle(() => this.studio.ahead());
+  private readonly studio = new Studio();
+  private readonly idle = new Idle((spare) => this.studio.ahead(spare));
   private readonly thrift = new Thrift();
   private scene: Scene | null = null;
   private surface: Surface | null = null;
@@ -83,7 +85,7 @@ export class Relief {
 
   private move(host: HTMLElement) {
     if (this.surface && this.scene && !this.scene.place.wide) {
-      this.finish();
+      this.finish(true);
       leaveCopy(this.canvas);
     }
     this.formed = placeIn(host, this.canvas);
@@ -120,15 +122,17 @@ export class Relief {
 
   private wake() {
     this.idle.pause();
-    if (this.sight.visible) this.clock.wake();
-    else this.idle.start();
+    if (this.sight.visible) return this.clock.wake();
+    this.painter.rest();
+    this.idle.start();
   }
 
-  /* La figura terminada, sin esperar: al cambiar de medida, el lienzo se borra. */
-  private finish() {
+  /* La figura terminada, sin esperar: al cambiar de medida, el lienzo se borra. Si
+     aún se compila, la dibuja el reloj. Una copia no puede esperar. */
+  private finish(now = false) {
     this.surface!.settle(this.figure, this.room);
     this.surface!.step(0);
-    this.paint();
+    if (now || this.painter.ready) this.paint();
   }
 
   private paint(thrifty = false) {

@@ -1,6 +1,6 @@
 import { dot } from "../../faq/relief/figures/dot";
 import { mapFragment } from "../../faq/relief/figures/optics";
-import { programOf } from "../../faq/relief/program";
+import { compiled, programOf } from "../../faq/relief/program";
 import { type Fabric, PLACES, SKINS } from "./fabric/loom";
 import { Paper } from "./paper";
 import { depthVertex, grainNames, grainVertex } from "./shaders/grain";
@@ -58,6 +58,11 @@ export class Sculptor {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
 
+  /* Si los sombreadores ya están compilados. */
+  get ready() {
+    return compiled(this.gl);
+  }
+
   load({ places, skins, count }: Fabric) {
     const { gl } = this;
     this.count = count;
@@ -94,6 +99,13 @@ export class Sculptor {
     gl.uniform1i(grain.at.map, 0);
     gl.uniform3fv(grain.at.lens, frame.lens);
     this.strike(grain.at, paper);
+  }
+
+  /* Fuera de pantalla, el mapa y la hoja devuelven su memoria. */
+  rest() {
+    this.gl.bindTexture(this.gl.TEXTURE_2D, this.map);
+    this.fit(1, 1);
+    this.paper.modeler.rest();
   }
 
   dispose() {

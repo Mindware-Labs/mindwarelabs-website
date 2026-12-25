@@ -29,6 +29,8 @@ export class Scene {
   private readonly sight = new Sight(() => this.wake());
   private readonly size = new ResizeObserver(() => this.fit());
   private readonly clock = new Clock((delta) => {
+    /* No empieza hasta que se puede dibujar sin detener la página. */
+    if (!this.sight.visible || !this.sculptor.ready) return this.sight.visible;
     const moving = this.step(delta);
     this.paint(this.thrift.measure(delta, moving));
     return moving && this.sight.visible;
@@ -102,7 +104,10 @@ export class Scene {
     this.wake();
   }
 
-  private wake() { if (this.sight.visible) this.clock.wake(); }
+  private wake() {
+    if (this.sight.visible) this.clock.wake();
+    else this.sculptor.rest();
+  }
 
   private step(delta: number) {
     if (!this.place || !this.weaver.woven) return false;
@@ -119,7 +124,7 @@ export class Scene {
 
   private paint(thrifty = false) {
     const { place, canvas, mood: { now, entry, mark }, lens, weaver: { woven } } = this;
-    if (!place || !woven) return;
+    if (!place || !woven || !this.sculptor.ready) return;
     sample(canvas, place, thrifty);
     const { width, height, density, center: [x, y], scale } = place;
     const [lean, nod] = lens.lean(x, y, width / 2);

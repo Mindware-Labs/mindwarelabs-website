@@ -31,22 +31,23 @@ export class Body {
   }
 }
 
-/* Cuerpos hechos de granos a la misma distancia, `gap`. Se pueden construir de
-   uno en uno, para repartir el trabajo entre fotogramas. */
+/* Cuerpos hechos de granos a la misma distancia, `gap`. Se pueden construir por
+   partes, para repartir el trabajo entre fotogramas. */
 export class Workshop {
   readonly gap: number;
-  private readonly bodies: Body[] = [];
+  private readonly parts: (() => unknown)[] = [];
 
   constructor(gap: number) {
     this.gap = gap;
   }
 
-  /* Construye el siguiente. Devuelve `true` si queda alguno. */
-  work() {
-    const body = this.bodies.shift();
-    void body?.cloud;
-    void body?.solid;
-    return this.bodies.length > 0;
+  /* Construye durante esos milisegundos, y al menos una parte. Devuelve `true`
+     si queda alguna. */
+  work(spare: number) {
+    const end = performance.now() + spare;
+    do this.parts.shift()?.();
+    while (this.parts.length && performance.now() < end);
+    return this.parts.length > 0;
   }
 
   slab(rings: readonly Ring[], depth: number, bevel: number, finish?: Finish) {
@@ -83,7 +84,7 @@ export class Workshop {
 
   private body(grains: () => Cloud, surface: () => Solid) {
     const body = new Body(grains, surface);
-    this.bodies.push(body);
+    this.parts.push(() => body.cloud, () => body.solid);
     return body;
   }
 }

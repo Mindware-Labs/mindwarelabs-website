@@ -183,13 +183,13 @@ test("la figura mira al puntero, vuelve a su sitio y se interrumpe sin saltos", 
   assert.ok(scene.pen.strokes.length);
 });
 
-test("los cuerpos se preparan de uno en uno y solo una vez por medida", () => {
+test("los cuerpos se preparan por partes y solo una vez por medida", () => {
   const studio = new Studio();
-  assert.equal(studio.ahead(), false);
+  assert.equal(studio.ahead(0), false);
   studio.fit(view, 400);
   let parts = 0;
-  while (studio.ahead()) assert.ok(++parts < 200);
-  assert.ok(parts > 30);
+  while (studio.ahead(0)) assert.ok(++parts < 400);
+  assert.ok(parts > 60);
   const known = studio.sceneOf("privacy");
   studio.fit(view, 404);
   assert.equal(studio.sceneOf("privacy"), known);

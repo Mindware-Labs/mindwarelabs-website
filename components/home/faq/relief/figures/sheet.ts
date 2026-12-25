@@ -64,6 +64,11 @@ export class Sheet {
     gl.bindVertexArray(null);
   }
 
+  /* Fuera de pantalla no se dibuja: devuelve su memoria hasta la próxima vez. */
+  rest() {
+    this.fit(1, 1);
+  }
+
   private fit(width: number, height: number) {
     const { gl, side } = this;
     if (side[0] === width && side[1] === height) return;

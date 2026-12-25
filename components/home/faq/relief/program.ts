@@ -3,8 +3,29 @@ type Program<Name extends string> = {
   at: Record<Name, WebGLUniformLocation | null>;
 };
 
-/* Un programa y el lugar de sus variables. El compilador trabaja aparte: solo
-   se le espera la primera vez que se usa. */
+/* Lo que aún se compila en cada contexto. Preguntarlo no espera a nadie. */
+const pending = new WeakMap<WebGL2RenderingContext, Set<() => boolean>>();
+
+/* Si ya se puede dibujar sin que la página se detenga a esperar al compilador.
+   Donde el navegador no lo dice, se da por hecho. */
+export function compiled(gl: WebGL2RenderingContext) {
+  const waiting = pending.get(gl);
+  if (!waiting) return true;
+  for (const done of waiting) if (done()) waiting.delete(done);
+  return !waiting.size;
+}
+
+function watch(gl: WebGL2RenderingContext, program: WebGLProgram) {
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  if (!parallel) return;
+  const waiting = pending.get(gl) ?? new Set();
+  waiting.add(() => gl.isContextLost() || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
+  pending.set(gl, waiting);
+}
+
+/* Un programa y el lugar de sus variables. El compilador trabaja aparte: quien
+   dibuja pregunta antes con `compiled`. Usarlo sin esperar detiene la página
+   hasta que termine. */
 export function programOf<Name extends string>(gl: WebGL2RenderingContext, vertex: string, fragment: string, names: readonly Name[]): Program<Name> {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
@@ -15,6 +36,7 @@ export function programOf<Name extends string>(gl: WebGL2RenderingContext, verte
     gl.deleteShader(shader);
   }
   gl.linkProgram(program);
+  watch(gl, program);
   const at = {} as Record<Name, WebGLUniformLocation | null>;
   let known = false;
   return {

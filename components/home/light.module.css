@@ -157,21 +157,33 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* La luz llega un fotograma después del logo. La primera vez, la gráfica tarda
+     unas décimas en preparar sus degradados y retrasaba toda la página. */
   .luzScene {
-    animation: studioLight var(--opening-end) ease-out;
+    animation: studioLight var(--opening-end) ease-out, luzWait 1ms step-end;
   }
 
-  /* Arrancan en movimiento y cambian de sentido en momentos distintos. */
+  /* Arrancan en movimiento y cambian de sentido en momentos distintos. Avanzan
+     ocho veces por segundo y a la vez, menos de 0,4 px en cada paso: no se
+     distingue de un movimiento continuo y la pantalla solo se recompone entonces.
+     Cada tramo es un cuarto del recorrido, así que los pasos son su duración
+     en segundos por dos. Los retrasos caen en el mismo compás de 125 ms. */
   .luzBeam::before {
-    animation: luzSway 22s cubic-bezier(0.37, 0, 0.63, 1) -6s infinite alternate;
+    animation: luzSway 22s steps(44) -6s infinite alternate;
   }
 
   .luzBeam::after {
-    animation: luzSway 18s cubic-bezier(0.37, 0, 0.63, 1) -9s infinite alternate;
+    animation: luzSway 18s steps(36) -9s infinite alternate;
   }
 
   .luzAccent {
-    animation: luzBreathe 26s ease-in-out infinite alternate;
+    animation: luzBreathe 26s steps(52) infinite alternate;
+  }
+}
+
+@keyframes luzWait {
+  from {
+    visibility: hidden;
   }
 }
 
@@ -181,9 +193,19 @@
   }
 }
 
+/* Los cuartos intermedios suavizan los cambios de sentido. */
 @keyframes luzSway {
   from {
     translate: calc(-1 * var(--sway)) var(--sway);
+  }
+  25% {
+    translate: calc(-0.707 * var(--sway)) calc(0.707 * var(--sway));
+  }
+  50% {
+    translate: 0 0;
+  }
+  75% {
+    translate: calc(0.707 * var(--sway)) calc(-0.707 * var(--sway));
   }
   to {
     translate: var(--sway) calc(-1 * var(--sway));
@@ -194,6 +216,18 @@
   from {
     translate: 1.5% 1%;
     opacity: 0.8;
+  }
+  25% {
+    translate: 0.988% 0.634%;
+    opacity: 0.829;
+  }
+  50% {
+    translate: -0.25% -0.25%;
+    opacity: 0.9;
+  }
+  75% {
+    translate: -1.488% -1.134%;
+    opacity: 0.971;
   }
   to {
     translate: -2% -1.5%;

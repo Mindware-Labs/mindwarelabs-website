@@ -44,7 +44,7 @@ La portada presenta el estudio de ingeniería de software a responsables de nego
 
 ## Ejecución y revisión
 
-El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Tailwind CSS 4, CSS Modules y Three.js. El mínimo de Next.js es Node.js 20.9. Para reproducir la validación se usaron Node.js 24.19 y npm 11.17.
+El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Tailwind CSS 4, CSS Modules y WebGL 2 sin biblioteca. De Three.js solo se usan Earcut, que recorta las caras de las figuras, y las matrices de los guiones. El mínimo de Next.js es Node.js 20.9. Para reproducir la validación se usaron Node.js 24.19 y npm 11.17.
 
 | Paso | Comando | Resultado |
 |---|---|---|
@@ -53,7 +53,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | La suite incluye trece pruebas del contacto, siete del pie de página y siete de sus redes, además de la portada, el cerebro, las preguntas y los proyectos. Requiere Node.js 22.18 o posterior |
+| Probar con el servidor activo | `npm test` | La suite incluye trece pruebas del contacto, siete del pie de página y siete de sus redes, trece de rendimiento, además de la portada, el cerebro, las preguntas y los proyectos. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -105,7 +105,7 @@ Los valores se declaran en [app/globals.css](app/globals.css). La clase `.home-h
 | Lavanda | `#EADFF0` | Bordes y halo detrás del cerebro |
 | Niebla | `#F8EDFB` | Fondo de selección y menú móvil |
 
-El texto conserva colores sólidos. La iluminación usa tres haces diagonales de 58°, 49° y 41°. El primero permanece fijo. Los otros dos se desplazan en ciclos alternos de 22 y 18 segundos. El reflejo de orquídea respira en 26 segundos. Un grano al 3,2 % suaviza las bandas de los degradados. Los dos tintes de la luz, `--light-warm` y `--light-cool`, están en `app/globals.css` y los comparten el hero y los artículos. La zona de lectura conserva una base blanca. La luz se disuelve en el último cuarto del hero para dar paso a los proyectos sin un corte.
+El texto conserva colores sólidos. La iluminación usa tres haces diagonales de 58°, 49° y 41°. El primero permanece fijo. Los otros dos se desplazan en ciclos alternos de 22 y 18 segundos. El reflejo de orquídea respira en 26 segundos. Los tres avanzan a la vez, ocho veces por segundo y menos de 0,4 px en cada paso: se ve continuo y la pantalla no se recompone en cada fotograma. Al cambiar una duración o un retraso, conservar ese compás de 125 ms. La luz aparece un fotograma después del logo, porque la primera vez la gráfica tarda en preparar sus degradados. Un grano al 3,2 % suaviza las bandas de los degradados. Los dos tintes de la luz, `--light-warm` y `--light-cool`, están en `app/globals.css` y los comparten el hero y los artículos. La zona de lectura conserva una base blanca. La luz se disuelve en el último cuarto del hero para dar paso a los proyectos sin un corte.
 
 ### Tipografía
 
@@ -164,9 +164,9 @@ Cada fotograma tiene dos pasadas. La primera escribe solo profundidad con un dis
 
 El impulso avanza por el camino más corto sobre la corteza: corre por las crestas y se frena en los surcos. El recorrido se calcula en un worker y solo se suben a la GPU unos 56 KB por impulso. Una lente amplía la zona bajo el puntero, un resorte amortigua la inclinación y cada clic inicia un impulso local. La sombra ajusta su tamaño y opacidad según la altura de la pieza.
 
-**Entrada.** Con puntero fino la pieza se forma con sus propios granos, los mismos que quedan después en movimiento. No hay relevo de imagen ni pausa. Cada grano llega en corriente junto a sus vecinos, frena y se posa. El orden cruza la pieza desde la luz y dura 2,3 s. El reloj, el vaivén y la luz corren desde el primer fotograma, y el impulso de apertura sale mientras se posan los últimos granos. La escena arranca en cuanto está lista, entre 0,7 y 0,9 s después de abrir la página en local. La duración se ajusta en `FORMATION`, en `scene/motion.ts`, y el recorrido en `shaders/formation.ts`.
+**Entrada.** Con puntero fino la pieza se forma con sus propios granos, los mismos que quedan después en movimiento. No hay relevo de imagen ni pausa. Cada grano llega en corriente junto a sus vecinos, frena y se posa. El orden cruza la pieza desde la luz y dura 2,3 s. El reloj, el vaivén y la luz corren desde el primer fotograma, y el impulso de apertura sale mientras se posan los últimos granos. La escena arranca en cuanto está lista: en local, unos 0,35 s después de abrir la página y 1,3 s en la primera visita de un Chrome recién instalado. La escena se pide después de la primera pintura, cuando los fotogramas llegan a su ritmo (`calm.ts`). La duración se ajusta en `FORMATION`, en `scene/motion.ts`, y el recorrido en `shaders/formation.ts`.
 
-**Nitidez.** El lienzo se ajusta a la rejilla de píxeles físicos y su resolución es siempre un múltiplo exacto de ella: dos muestras por píxel por debajo de densidad 1,5 y una a partir de ahí, con un máximo de densidad 2. Así el navegador no lo remuestrea. Los surcos se llenan de tinta y las crestas quedan limpias, porque a densidad 1 el contraste entre ambos define la forma más que el grano. Si la media baja de 45 fps en dos tramos seguidos de 45 fotogramas, la resolución pasa al 75 % y después al 58 %.
+**Nitidez.** El lienzo se ajusta a la rejilla de píxeles físicos y su resolución es siempre un múltiplo exacto de ella: dos muestras por píxel por debajo de densidad 1,5 y una a partir de ahí, con un máximo de densidad 2. Así el navegador no lo remuestrea. Los surcos se llenan de tinta y las crestas quedan limpias, porque a densidad 1 el contraste entre ambos define la forma más que el grano. Si la media baja de 45 fps en dos tramos seguidos de 45 fotogramas, la resolución pasa al 75 % y después al 58 %. Al volver a la portada se prueba de nuevo con toda la calidad, dos veces como mucho.
 
 | Archivo en `public/media/hero` | Función | Bytes |
 |---|---|---:|
@@ -211,6 +211,7 @@ Los cinco proyectos son pantallas grandes sobre un muro curvo que gira cuando la
 - **Medidas.** El panel ocupa hasta el 64 % del ancho en escritorio y el 88 % en móvil, y cede para que todo quepa en una pantalla. Los ajustes son `--step` (ángulo), `--cap` y `--w` (ancho), en `wall/wall.module.css`. Al añadir o quitar un proyecto no hay que tocar el giro.
 - Un sitio público ofrece «Visitar el sitio» en otra pestaña.
 - **Qué muestra cada captura.** Center Quest, la fundación y FDI enseñan la primera pantalla de su portada. La de la fundación no lleva personas. El sistema de llamadas tiene abiertos los grupos Campaigns y Yards del menú, y el de solicitudes, el de Correo.
+- **Descarga por orden.** Al abrir la página solo se pide la captura que está delante. Las demás, y la onda de las pantallas en reposo, llegan con el primer gesto o cuando asoma el muro. Lo decide `wall/use-supply.ts` con `data-near`.
 - **Nitidez.** Cada captura de escritorio existe en seis anchos, de 960 a 3840 px. `webSizes`, en `shots.ts`, pide un archivo más ancho que el panel, y el muro y el artículo lo comparten para descargarlo una sola vez. El script añade un enfoque leve que compensa el suavizado del navegador al reducir la imagen.
 - Para cambiar una captura, guardar `<proyecto>-web.png` a 3840 × 2400 (una ventana de 1440 × 900 o de 1280 × 800 a la densidad que dé ese ancho) o `<proyecto>-phone.png` (390 × 844 a densidad 2) y ejecutar `node scripts/projects/assets.mjs carpeta`. Basta con incluir las que cambian. Genera los AVIF de cada tamaño y un WebP en `public/media/projects`, que sirve de reserva y de imagen social del artículo. Partir siempre del PNG: un AVIF obtenido de otro AVIF se ve borroso. Las capturas de sistemas internos se hacen en local, contra una API simulada. No usar nunca datos de clientes. Quitar también logos, créditos y cualquier nombre de empresa. Revisar después el texto alternativo en `lib/projects/es.ts` y `en.ts`.
 - Para cambiar la onda de las pantallas en reposo, editar `scripts/projects/rest-wave.mjs` y ejecutar `node scripts/projects/rest-wave.mjs`. Genera `rest-wave.avif`, de 1600 × 893 px y 34 321 bytes, con el color de Ciruela 450 declarado en `app/globals.css`. Sirve para los dos lados y solo se descarga desde 60 rem de ancho. En pantallas menores quedan el cristal y sus reflejos.
@@ -273,8 +274,8 @@ Siete preguntas preceden al contacto. Los textos en español e inglés viven en 
 - **Una columna.** La primera pregunta se abre al entrar. Cada botón despliega la respuesta completa con su relieve de borde a borde. Pueden quedar varias abiertas a la vez. El lienzo pasa a la última y deja una copia estática en las anteriores. Al girar el teléfono se recalculan las copias. Por debajo de 38 rem, la segunda frase del título ocupa su propia línea.
 - **Tipografía.** «Sin rodeos.» va en Newsreader Italic a 340 de peso, casi al cuerpo de Geist y en un amatista que tira a tinta. El título aparece con el desplazamiento: 12 px y un fundido, donde el navegador permite ligarlo. La apertura de cada respuesta va en Newsreader a 400 y contesta por sí sola en una frase. El resto va en Geist, con un ancho máximo de 34 em.
 - **Teclado y buscador.** En dos columnas, ↑, ↓, Inicio y Fin recorren la lista y abren la respuesta. En una columna son botones normales y la línea del signo termina en el cruce de cada fila. Buscar en la página encuentra también lo cerrado y lo abre. Cada pregunta tiene dirección: `/#faq-cost` llega con ella abierta.
-- **Relieve a demanda.** El código WebGL 2 se descarga al acercarse a la sección. Con movimiento habilitado, la figura espera a que se vea la mitad de su hueco. Solo dibuja mientras algo se mueve y el lienzo está en pantalla. La rejilla del relieve se sube una sola vez y cada fotograma envía ocho bytes por grano. Los granos y las superficies de las figuras también se suben una vez: después solo se envía dónde está cada cuerpo.
-- **Cuerpos por adelantado.** Con todo quieto, el navegador construye en sus ratos libres los cuerpos de las demás respuestas, de uno en uno. Si se pulsa antes, se construyen de uno en uno, por fotograma, mientras la señal viaja. Se rehacen si la escala cambia más de un 4 % o si cambia la densidad de la pantalla.
+- **Relieve a demanda.** El código WebGL 2 se descarga al acercarse a la sección. Con movimiento habilitado, la figura espera a que se vea la mitad de su hueco. Solo dibuja mientras algo se mueve y el lienzo está en pantalla. No empieza hasta que los sombreadores están compilados. Al salir de pantalla devuelve la memoria de la hoja y del mapa de profundidad; lo dibujado sigue en el lienzo. La rejilla del relieve se sube una sola vez y cada fotograma envía ocho bytes por grano. Los granos y las superficies de las figuras también se suben una vez: después solo se envía dónde está cada cuerpo.
+- **Cuerpos por adelantado.** Con todo quieto, el navegador construye en sus ratos libres los cuerpos de las demás respuestas, por partes de hasta 8 ms. Si se pulsa antes, se construyen durante 4 ms de cada fotograma mientras la señal viaja. Se rehacen si la escala cambia más de un 4 % o si cambia la densidad de la pantalla.
 - **Equipos lentos.** Si la media baja de 45 fps en dos tramos seguidos, el lienzo lleva el 60 % de las muestras por eje mientras algo se mueve, y si no llega a una por píxel la trama se sustituye por su tono medio. En reposo vuelve a tenerlas todas. Las copias quietas de una columna se guardan siempre a resolución completa.
 - **Sin relieve.** Sin WebGL 2, o con colores forzados, queda el texto sin hueco. La unión usa un lienzo 2D propio, así que no depende de WebGL. Con colores forzados desaparece y el subrayado marca la pregunta abierta. Con movimiento reducido, las figuras y la unión aparecen ya formadas. Sin JavaScript se lee todo abierto, en una columna. Los navegadores que no reconocen `(scripting)`, como Chrome anterior al 120, reciben esa misma versión.
 - **Revisión.** Probar en ambos idiomas la primera llegada a la sección, varias preguntas seguidas sin esperar, el cursor sobre cada pregunta cerrada, la unión de la primera y de la última, el paso del puntero sobre el relieve, ↑ y ↓, la búsqueda del navegador y `/#faq-privacy`. En el teléfono, abrir tres respuestas, cerrar una, volver a abrirla y girarlo. Cambiar el ancho de la ventana a ambos lados de 64 rem. Si se toca una figura, compararla al 200 % en densidad 1, 2 y 3.
@@ -304,7 +305,7 @@ La portada termina en `#contact`. Un sobre de partículas conecta la invitación
 - **Llegar.** El botón del hero es un enlace a `#contact`. El desplazamiento es suave si el movimiento está permitido y el foco pasa al título. Cada artículo ofrece el mismo enlace en su pie, con el idioma en la dirección.
 - **Correo.** La invitación «Escríbenos directamente» y la dirección de `lib/site.ts` forman un enlace de correo. El icono de copia se alinea con la dirección y conserva un área táctil de 44 × 44 px. Al copiar, el icono se convierte en una marca de verificación y «Copiado» ocupa el renglón de la invitación durante 2,4 segundos. Si el navegador deniega el permiso, queda seleccionada solo la dirección.
 - **Desde las preguntas.** El texto sube ligeramente y las líneas se extienden al entrar en pantalla en los navegadores que admiten animaciones vinculadas al desplazamiento. El foco muestra el contenido de inmediato. Las partículas forman el sobre y sus ondas en 1,15 segundos.
-- **Dibujo.** El sobre usa el mismo renderizador que las figuras de las preguntas. Al final de la entrada, las superficies relevan a los granos de abajo arriba, con la misma trama, perspectiva, luz y cuatro muestras por píxel en las siluetas. Al enviar, el papel vuelve a ser partículas antes de recogerse. Las ondas y la marca se dibujan siempre en granos. El impulso cruza las fibras y el papel con el mismo cálculo. Al tocar `figures/modeler.ts` o los sombreadores compartidos, revisar ambas secciones. Un worker teje las fibras fuera del hilo principal. En reposo o fuera de pantalla no se dibuja.
+- **Dibujo.** El sobre usa el mismo renderizador que las figuras de las preguntas. Al final de la entrada, las superficies relevan a los granos de abajo arriba, con la misma trama, perspectiva, luz y cuatro muestras por píxel en las siluetas. Al enviar, el papel vuelve a ser partículas antes de recogerse. Las ondas y la marca se dibujan siempre en granos. El impulso cruza las fibras y el papel con el mismo cálculo. Al tocar `figures/modeler.ts` o los sombreadores compartidos, revisar ambas secciones. Un worker teje las fibras fuera del hilo principal y se despide al acabar. En reposo o fuera de pantalla no se dibuja, y fuera de pantalla se devuelve la memoria de la hoja y del mapa.
 - **Alternativas.** Sin WebGL 2, o con colores forzados, el sobre, las ondas y la confirmación se dibujan en SVG. Con movimiento reducido se pasa de un estado a otro sin recorrido. Sin JavaScript se leen el título, el texto y el correo, y el formulario no se muestra porque no podría responder. Si se pulsa antes de que cargue el guion, `method="dialog"` impide que lo escrito acabe en la dirección.
 - **Revisión.** Probar en ambos idiomas la llegada desde el hero y desde un artículo, los campos en distinto orden, el envío vacío, un correo incompleto, el fallo, el reintento y otro mensaje. Escribir, pegar y borrar un mensaje de varios renglones. En el teléfono, enviar con la escultura fuera de pantalla y repetirlo en horizontal. Comprobar que las columnas miden lo mismo y que el correo directo y el botón de envío comparten el mismo eje horizontal entre 1024 y 2560 px de ancho.
 
@@ -339,7 +340,7 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 - **Distancia a Contacto.** Desde 64 rem, el nombre queda tan lejos del botón de envío como el título del borde de la ventana, entre 1,25 y 2 pasos del formulario. Son 188 px a 1440 × 900, antes 255. Para lograrlo, el pie sube `--footer-lap` sobre el hueco que Contacto deja abajo y esa sección lo reserva, así que un mensaje largo no alcanza el nombre. Las medidas comunes, `--contact-pitch`, `--contact-start` y `--footer-lap`, están en `app/globals.css`. Entre el nombre y la fila hay medio paso.
 - **La luz no se corta.** `footer/light.module.css` retoma los focos y los haces de Contacto donde esa sección termina, `--footer-lap` por debajo del borde del pie, y los disuelve en blanco. Si cambian allí, repetir los números aquí. Para comprobar la unión, amplificar el contraste de una captura.
 - **Nitidez.** El lienzo tiene los píxeles físicos de la pantalla, cae en su rejilla y promedia ocho muestras en cada uno. De cada píxel se guarda la distancia a su eje y hacia qué lado queda, una vez por tamaño. Con la dirección, el fondo del surco y las uniones son una línea. Antes se deducían de los píxeles vecinos y ocupaban una franja de dos. Después solo cambia la luz. Las transiciones suaves de las curvas son intencionadas: es la pared que gira ante la lámpara.
-- **A demanda.** El código WebGL 2 se descarga al acercarse. Solo dibuja mientras la lámpara se mueve y el nombre está en pantalla.
+- **A demanda.** El código WebGL 2 se descarga al acercarse. Un worker mide el surco y el lienzo aparece ya tallado. Solo dibuja mientras la lámpara se mueve y el nombre está en pantalla.
 - **Alternativas.** Con movimiento reducido el nombre aparece ya tallado y la lámpara no sigue al puntero. Sin WebGL 2 o sin JavaScript queda el dibujo plano, que llega del servidor en SVG, con la cara iluminada en un segundo trazo más fino. Con colores forzados toma el color del texto.
 - **Revisión.** Probar en ambos idiomas los cinco enlaces, las redes con y sin dirección, el puntero sobre el nombre, un toque breve, la subida interrumpida, el giro del teléfono y el texto ampliado. Con el formulario: errores, un mensaje de siete renglones y la confirmación.
 
@@ -356,7 +357,7 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 | `lib/faq/` | Orden de las preguntas y contrato en `types.ts`. Preguntas y respuestas en `es.ts` y `en.ts` |
 | `lib/contact/` | Campos y contrato en `types.ts`. Textos en `es.ts` y `en.ts`, reglas en `validate.ts` y envío en `submit.ts` |
 | `app/proyectos/[slug]/page.tsx` | Dirección y metadatos de cada artículo |
-| `components/home/projects/wall/` | El muro. `ProjectsSection.tsx` lo compone en el servidor con `Panel`, `Note` y `Rail`. `Wall.tsx` atiende al puntero, `turn.ts` gira, `use-scroll-turn.ts` sigue el desplazamiento, `use-keys.ts` atiende al teclado y `use-drag.ts` arrastra |
+| `components/home/projects/wall/` | El muro. `ProjectsSection.tsx` lo compone en el servidor con `Panel`, `Note` y `Rail`. `Wall.tsx` atiende al puntero, `turn.ts` gira, `use-scroll-turn.ts` sigue el desplazamiento, `use-keys.ts` atiende al teclado, `use-drag.ts` arrastra y `use-supply.ts` decide cuándo se descargan las demás capturas |
 | `components/home/projects/article/` | El artículo: cabecera, hoja, desplegables, luz y pie |
 | `components/home/projects/controls/` | Flechas y acciones. `control.module.css` reúne el material, la tinta y la pulsación que comparten |
 | `components/home/projects/transitions/` | Transiciones entre documentos: guiones, lo común, del muro al artículo y de un artículo a otro |
@@ -372,7 +373,8 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 | `components/home/contact/sculpture/fabric/` | El sobre en `letter.ts`, las ondas en `arm.ts`, la marca trenzada en `cable.ts`, granos de cada fibra en `fiber.ts` y la pareja entre ambos en `weave.ts` |
 | `components/home/footer/` | El pie de página. `SiteFooter.tsx` lo compone en el servidor. `FooterLink.tsx` y `TopLink.tsx` son los enlaces y `light.module.css`, la continuación de la luz de Contacto |
 | `components/home/footer/social/` | Las redes. `SocialLinks.tsx` decide entre enlace e icono en espera y `glyphs.tsx` guarda los dibujos |
-| `components/home/footer/name/` | El nombre tallado. `Name.tsx` lleva el dibujo plano y pide la escena al acercarse. Letras en `letters.ts`, el surco en `groove.ts`, luz en `light.ts`, dibujo en `engraver.ts` y movimiento de la lámpara en `lamp.ts`. `scene.ts` decide cuándo se dibuja |
+| `components/home/footer/name/` | El nombre tallado. `Name.tsx` lleva el dibujo plano y pide la escena al acercarse. Letras en `letters.ts`, el surco en `groove.ts`, luz en `light.ts`, dibujo en `engraver.ts` y movimiento de la lámpara en `lamp.ts`. `layout.ts` ajusta el lienzo a la pantalla y `groove.worker.ts` mide el surco aparte. `scene.ts` decide cuándo se dibuja |
+| `components/home/calm.ts`, `errand.ts` | Espera a que la gráfica vaya al día antes de crear una escena. Encargos a un worker, de uno en uno |
 | `components/home/travel.ts` | Desplazamiento a una sección o al principio, con el foco. Lo comparten el botón del hero y el pie |
 | `next.config.ts`, `types/avif.d.ts` | Importación de los AVIF con `?url` |
 | `instrumentation-client.ts` | Limpieza de las marcas de extensiones, solo en desarrollo |
@@ -387,7 +389,8 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 | `components/home/brain/BrainStage.tsx`, `use-live-scene.ts` | Eventos del puntero y decisión de cargar, pausar o conservar el póster |
 | `components/home/brain/BrainCanvas.tsx` | Une la escena con React: la crea, la pausa y la libera |
 | `components/home/brain/scene/config.ts` | Cámara, pose, luz, sombra y canales de impulso |
-| `components/home/brain/scene/brain-scene.ts`, `stage.ts` | Renderizador, bucle y calidad. Objetos, materiales y pose |
+| `components/home/brain/scene/brain-scene.ts`, `stage.ts` | Bucle y calidad. Las tres pasadas con WebGL 2 |
+| `components/home/brain/scene/pose.ts`, `context.ts` | Matrices, luz y sombra de cada pose. El único contexto de WebGL del cerebro |
 | `components/home/brain/scene/motion.ts`, `frame-pacer.ts`, `pixel-grid.ts` | Entrada, resortes y lente, ritmo de fotogramas, ajuste a píxeles físicos |
 | `components/home/brain/scene/pulses.ts`, `impulses.ts`, `pulse-graph.ts`, `pulse.worker.ts` | Canales, calendario y recorrido de los impulsos por la corteza |
 | `components/home/brain/scene/surface.ts`, `surface-url.ts`, `load-surface.ts` | Formato y descarga del modelo |
@@ -401,6 +404,8 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 | `tests/faq.test.mjs`, `resolve.mjs` | Preguntas por HTTP y figuras del relieve, sin servidor. El segundo completa las extensiones que Node.js necesita |
 | `tests/footer.test.mjs` | Pie por HTTP. Letras contra el logo, surco y lámpara, sin servidor |
 | `tests/social.test.mjs`, `render.mjs` | Redes con dos direcciones, una y ninguna. El segundo dibuja componentes del servidor sin levantar Next.js |
+| `tests/performance.test.mjs`, `fake-gl.mjs` | Lo que mantiene ligera la página: pausas, memoria, calidad, workers y orden de descarga. El segundo es un WebGL de mentira |
+| `scripts/perf/` | Mediciones con Chrome. `measure.mjs` mide, `compare.mjs` compara y `scenarios.mjs` describe cada recorrido. No forma parte de la página |
 | `tests/contact.test.mjs` | Formulario y enlaces por HTTP. Validación, envío simulado, estados y tejido de la escultura, sin servidor |
 
 En proyectos, en las preguntas, en el contacto y en el pie, cada pieza tiene su componente y su hoja de estilos, y ningún archivo llega a 140 líneas. Si uno crece, separarlo por tema.
@@ -409,7 +414,17 @@ En proyectos, en las preguntas, en el contacto y en el pie, cada pieza tiene su 
 
 El contenido y la marca se presentan desde el servidor. El cliente recibe las etiquetas necesarias para cada control en el idioma seleccionado. La lógica de puntero y los impulsos se mantienen en referencias para evitar renderizados de React por fotograma. Tailwind analiza los componentes TSX de la aplicación. Los recursos de la propuesta se sirven localmente.
 
-La escena usa Three.js directamente: son tres objetos que se actualizan por fotograma y no necesitan un árbol de React. Respecto a la versión con React Three Fiber, el JavaScript diferido baja de 248 548 a 136 662 bytes (45 %) y la escena aparece unos 0,3 s antes en la misma máquina. El modelo se pide a la vez que el código, los shaders compilan en paralelo cuando el navegador lo permite y no se dibuja nada hasta tener el primer impulso.
+La escena del cerebro usa WebGL 2 directamente, como las figuras, el sobre y el nombre: son tres pasadas y no necesitan una biblioteca. Con las mismas matrices y los mismos sombreadores, el resultado coincide píxel a píxel con el que daba Three.js y la página descarga 129 KB menos de JavaScript. El modelo se pide a la vez que el código, los sombreadores se compilan aparte cuando el navegador lo permite y no se dibuja nada hasta tener el primer impulso.
+
+Las mediciones, antes y después, están en [PERFORMANCE.md](PERFORMANCE.md). Estas reglas las sostienen:
+
+- **Nada se crea con la gráfica ocupada.** Crear un contexto de WebGL, cambiar su tamaño o preguntar por una variable detiene la página hasta que la gráfica responde. Esperar a `calm()` antes de crear una escena y a `compiled(gl)` antes de dibujar.
+- **Un contexto por escena.** No crear otro para comprobar si hay WebGL 2.
+- **Fuera de pantalla no hay trabajo ni memoria de sobra.** Cada escena se detiene con `Sight` y suelta lo que solo sirve para dibujar.
+- **Los cálculos largos van a un worker** con `Errand`, o por partes si dependen de la página.
+- **Lo que aparece al pulsar no debe estrenar un dibujo.** La primera vez, la gráfica tarda unas dos décimas en preparar un degradado recortado con `border-radius`, y la respuesta espera. Por eso la onda de los botones acaba en su propio degradado.
+- **El lienzo del cerebro toma su tamaño de `brain.module.css`.** Tiene más píxeles que su sitio en la página.
+- **El cerebro no se carga con `lazy`.** React retiene hasta 300 ms lo que llega por `Suspense`.
 
 El póster, la máscara y el modelo se importan desde el código, así que Next.js los sirve con la huella de su contenido en el nombre y caché permanente. No enlazarlos por su ruta en `/media/hero`: el navegador podría mostrar un póster guardado con otro color y cambiarlo al llegar la escena. Los planos de la entrada usan Amatista, próximo al morado de los surcos.
 
@@ -461,7 +476,7 @@ Mediciones históricas de la versión anterior del contacto, con dos haces de fi
 
 La tabla se midió con la GPU ya acelerada por otra tarea, entre 0,75 y 1,2 GHz. Si la animación la encuentra en reposo, la mediana sube a entre 1,6 y 4 ms y el máximo, a 12,5 ms. En los dos casos va a 60 fps sin tareas largas. Con la CPU cuatro veces más lenta, el teléfono mantiene 60 fps al escribir y al enviar. Al llegar a la sección baja a 55 fps, con pausas de hasta 76 ms. En reposo y fuera de pantalla no se dibuja. La escena son 27 670 bytes de JavaScript, 11 539 comprimidos, que se piden al acercarse.
 
-En el pie, tallar el nombre ocupa una sola vez al hilo principal mientras aún está fuera de pantalla: una tarea de unos 57 ms en 1440 × 900 a densidad 2 y de unos 95 ms en 2560 × 1300 a densidad 2. Guardar la dirección del surco añade entre 6 y 25 ms a esa tarea. A densidad 1 y en un teléfono de densidad 3 no llega a 50 ms. La entrada va a 60 fps, también en un teléfono simulado con la CPU cuatro veces más lenta. En reposo no se dibuja ningún fotograma y no se registraron saltos de maquetación.
+En el pie, un worker mide el surco: entre 50 y 100 ms que antes ocupaban el hilo principal. La entrada va a 60 fps, también en un teléfono simulado con la CPU cuatro veces más lenta. En reposo no se dibuja ningún fotograma y no se registraron saltos de maquetación.
 
 ### Lista de revisión
 

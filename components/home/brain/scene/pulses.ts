@@ -18,6 +18,8 @@ export class Pulses {
   /* Segundos desde el inicio de cada canal. */
   readonly ages = new Float32Array(CHANNELS).fill(PULSE_LIFE + 1);
 
+  private readonly pointer: BrainPointer;
+  private readonly projection: Projection;
   private readonly worker: Worker;
   private readonly starts = new Array<number>(CHANNELS).fill(-Infinity);
   private upcoming = OPENING;
@@ -29,13 +31,9 @@ export class Pulses {
   private seenTaps: number;
   private time = 0;
 
-  constructor(
-    texels: number,
-    private readonly pointer: BrainPointer,
-    private readonly projection: Projection,
-    onReply: () => void,
-    onFailure: () => void,
-  ) {
+  constructor(texels: number, pointer: BrainPointer, projection: Projection, onReply: () => void, onFailure: () => void) {
+    this.pointer = pointer;
+    this.projection = projection;
     this.arrival = new Uint8Array(texels * 4).fill(255);
     this.seenTaps = pointer.taps;
     this.worker = new Worker(new URL("./pulse.worker.ts", import.meta.url), { type: "module" });

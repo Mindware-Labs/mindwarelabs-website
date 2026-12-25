@@ -2,13 +2,11 @@ import { physical } from "../../faq/relief/canvas";
 import { Clock } from "../../faq/relief/clock";
 import { Sight } from "../../faq/relief/sight";
 import { still } from "../../faq/state";
+import { Errand } from "../../errand";
 import { Engraver } from "./engraver";
-import type { Placed } from "./groove";
 import { Lamp } from "./lamp";
-import { labs, mindware } from "./letters";
+import { type Layout, layoutOf } from "./layout";
 
-/* Aire alrededor de las letras, en píxeles CSS, para que ningún borde se corte. */
-const AIR = 2;
 /* Altura de la lámpara junto al puntero, en altos de letra. */
 const CLOSE = 1.7;
 
@@ -20,29 +18,34 @@ export class Scene {
   private readonly lamp = new Lamp();
   private readonly sight = new Sight(() => this.look());
   private readonly size = new ResizeObserver(() => this.fit());
+  private readonly errand: Errand<Layout, Float32Array>;
   private readonly clock = new Clock((delta) => {
-    const moving = this.lamp.step(delta);
+    /* Hasta que se puede dibujar sin detener la página queda la marca de agua. */
+    const moving = !this.engraver.ready || this.lamp.step(delta);
     this.paint();
     return moving && this.sight.visible;
   });
   private close = 0;
-  private carved = "";
+  private wanted = "";
+  private carved = false;
   /* Al volver al principio, la lámpara espera apagada a la próxima visita. */
   private resting = false;
 
-  /* Lanza un error sin WebGL 2. Avisa en `onLost` si se pierde. */
+  /* Lanza un error sin WebGL 2. Avisa en `onLost` si se pierde o si no talla. */
   constructor(host: HTMLElement, onLost: () => void) {
     this.host = host;
+    this.errand = new Errand(
+      () => new Worker(new URL("./groove.worker.ts", import.meta.url), { type: "module" }),
+      (groove, layout) => this.carve(layout, groove),
+      onLost,
+    );
     this.canvas.addEventListener("webglcontextlost", onLost, { once: true });
-    host.append(this.canvas);
     this.size.observe(host);
     this.fit();
-    host.dataset.carved = "";
-    this.sight.watch(this.canvas);
   }
 
   follow(clientX: number, clientY: number) {
-    if (still() || this.resting) return;
+    if (still() || this.resting || !this.carved) return;
     const { left, bottom } = this.canvas.getBoundingClientRect();
     this.lamp.follow(physical(clientX - left), physical(bottom - clientY));
     this.wake();
@@ -66,6 +69,7 @@ export class Scene {
     this.clock.stop();
     this.sight.stop();
     this.size.disconnect();
+    this.errand.stop();
     this.engraver.dispose();
     this.canvas.remove();
     delete this.host.dataset.carved;
@@ -89,36 +93,32 @@ export class Scene {
     this.wake();
   }
 
-  /* El lienzo cae en la rejilla de la pantalla: un píxel suyo es uno físico. */
   private fit() {
-    const density = window.devicePixelRatio;
-    const box = this.host.getBoundingClientRect();
-    if (!box.width) return;
-    const start = (side: number, scroll: number) => Math.floor((side + scroll - AIR) * density) / density - scroll;
-    const [left, top] = [start(box.left, window.scrollX), start(box.top, window.scrollY)];
-    const width = physical(box.right + AIR - left);
-    const height = physical(box.bottom + AIR - top);
-    Object.assign(this.canvas.style, {
-      transform: `translate(${left - box.left}px, ${top - box.top}px)`,
-      width: `${width / density}px`,
-      height: `${height / density}px`,
-    });
-    const words = [...this.host.querySelectorAll("svg")].map((drawing, index): Placed => {
-      const at = drawing.getBoundingClientRect();
-      const word = [mindware, labs][index];
-      return { word, x: (at.left - left) * density, y: (at.top - top) * density, scale: (at.width * density) / word.width };
-    });
-    /* La sección anterior puede haber crecido una fracción de píxel. */
-    const key = [width, height, ...words.flatMap(({ x, y, scale }) => [x, y, scale * 100])].map(Math.round).join();
-    if (key === this.carved) return;
-    this.carved = key;
-    this.engraver.carve(width, height, words);
-    this.close = words[0].scale * 353 * CLOSE;
+    const layout = layoutOf(this.host);
+    if (!layout || layout.key === this.wanted) return;
+    this.wanted = layout.key;
+    this.errand.ask(layout);
+  }
+
+  /* Con otra medida, el lienzo anterior sigue a la vista hasta este momento. */
+  private carve({ width, height, words: [{ scale }], style }: Layout, groove: Float32Array) {
+    Object.assign(this.canvas.style, style);
+    this.engraver.carve(width, height, scale, groove);
+    this.close = scale * 353 * CLOSE;
     if (still()) this.lamp.settle();
     this.paint();
+    if (this.canvas.isConnected) return;
+    this.host.append(this.canvas);
+    this.sight.watch(this.canvas);
   }
 
   private wake() { if (this.sight.visible) this.clock.wake(); }
 
-  private paint() { this.engraver.draw(this.lamp, this.close); }
+  private paint() {
+    if (!this.engraver.ready) return;
+    this.engraver.draw(this.lamp, this.close);
+    if (this.carved) return;
+    this.carved = true;
+    this.host.dataset.carved = "";
+  }
 }

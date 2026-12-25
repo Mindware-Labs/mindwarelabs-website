@@ -262,9 +262,10 @@
   pointer-events: none;
 }
 
+/* El degradado ya acaba en su borde. Con `border-radius`, la gráfica tarda unas
+   dos décimas en prepararlo la primera vez, justo al pulsar. */
 .wave {
   position: absolute;
-  border-radius: 50%;
   background: radial-gradient(
     closest-side,
     color-mix(in oklab, var(--secondary-foreground) 10%, transparent),

@@ -45,7 +45,7 @@
 
   /* En pantallas menores bastan los reflejos y la onda no se descarga. */
   @media (width >= 60rem) {
-    .rest::before, .rest::after {
+    [data-near] .rest::before, [data-near] .rest::after {
       background: var(--light), url("../../../../public/media/projects/rest-wave.avif") center / 100% 100% no-repeat;
     }
   }

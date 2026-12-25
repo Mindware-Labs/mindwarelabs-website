@@ -184,8 +184,11 @@
   visibility: hidden;
 }
 
+/* El lienzo tiene más píxeles que su sitio: el tamaño lo pone la capa. */
 .canvas > canvas {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .canvas[data-ready] {

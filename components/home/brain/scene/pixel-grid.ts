@@ -9,7 +9,7 @@ export function alignToPixelGrid(element: HTMLElement, onChange: (side: number, 
     const bounds = container.getBoundingClientRect();
     if (!bounds.width) return;
     const snap = (value: number) => Math.round(value * density) / density - value;
-    /* El margen evita que el redondeo hacia abajo de three pierda un píxel. */
+    /* El margen evita que el redondeo hacia abajo de la escena pierda un píxel. */
     const side = (Math.round(bounds.width * density) + 0.02) / density;
     element.style.left = `${snap(bounds.left + window.scrollX)}px`;
     element.style.top = `${snap(bounds.top + window.scrollY)}px`;

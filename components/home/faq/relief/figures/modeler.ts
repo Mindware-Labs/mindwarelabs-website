@@ -15,6 +15,8 @@ type Kind = "faces" | "lines";
 type Part = { array: WebGLVertexArrayObject; count: number };
 type Program = { start: () => void; at: Record<(typeof solidNames)[number], WebGLUniformLocation | null> };
 
+const SENT = new Float32Array(0);
+
 /* Dibuja las superficies de los cuerpos. Se suben una vez y cada fotograma solo
    dice dónde están. */
 export class Modeler {
@@ -72,6 +74,10 @@ export class Modeler {
     sheet.close(view, frame.camera, phase);
   }
 
+  rest() {
+    this.sheet.rest();
+  }
+
   /* Los cuerpos de otra medida ya no sirven. */
   clear() {
     for (const { faces, lines } of this.bodies.values()) for (const { array } of [faces, lines]) this.gl.deleteVertexArray(array);
@@ -119,6 +125,8 @@ export class Modeler {
     };
     const body = { faces: part(solid.faces, VERTEX, [4, 4, 1], 0), lines: part(solid.lines, LINE, [4, 4], 1) };
     this.bodies.set(solid, body);
+    /* Ya está en la tarjeta gráfica: la copia de la página sobra. */
+    solid.faces = solid.lines = SENT;
     return body;
   }
 }

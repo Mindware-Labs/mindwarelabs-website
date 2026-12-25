@@ -12,6 +12,8 @@ const scenes: Record<FaqKey, Scene> = { projects, existing, cost, time, privacy,
 
 /* Límite para pantallas enormes, en unidades de dibujo. */
 const LEAST_GAP = 0.62;
+/* Milisegundos de cada fotograma para construir la escena que viene. */
+const SPARE = 4;
 /* Cuánto puede cambiar la escala, mientras el texto se acomoda o se mueve la
    ventana, sin rehacer los cuerpos. */
 const SLACK = 0.04;
@@ -53,22 +55,22 @@ export class Studio {
     return scene;
   }
 
-  /* Adelanta los cuerpos de la escena que viene, uno por fotograma. */
+  /* Adelanta los cuerpos de la escena que viene, un poco en cada fotograma. */
   prepare(key: FaqKey) {
     this.next = this.sceneOf(key).make;
   }
 
   /* Devuelve `true` si queda alguno por hacer. */
-  work() {
-    if (this.next && !this.next.work()) this.next = undefined;
+  work(spare = SPARE) {
+    if (this.next && !this.next.work(spare)) this.next = undefined;
     return Boolean(this.next);
   }
 
-  /* Un cuerpo más de las escenas que aún no se han pedido. Devuelve `true` si
-     quedan. */
-  ahead() {
+  /* Algo más de las escenas que aún no se han pedido, lo que quepa en el rato
+     libre. Devuelve `true` si queda. */
+  ahead(spare: number) {
     if (!this.scale) return false;
-    if (this.work()) return true;
+    if (this.work(spare)) return true;
     const key = (Object.keys(scenes) as FaqKey[]).find((other) => !this.built.has(other));
     if (key) this.prepare(key);
     return Boolean(key);

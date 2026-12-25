@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { calm } from "../../calm";
 import { opensAside } from "../../travel";
 import { labs, mindware, pathOf, PEN, TALL, type Word } from "./letters";
 import styles from "./name.module.css";
@@ -33,7 +34,7 @@ export function Name() {
     const near = new IntersectionObserver((entries) => {
       if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
       near.disconnect();
-      import("./scene").then(({ Scene }) => {
+      Promise.all([import("./scene"), calm()]).then(([{ Scene }]) => {
         if (!signal.aborted) scene = new Scene(name, flatten);
       }).catch(flatten);
     }, { rootMargin: "60% 0px" });

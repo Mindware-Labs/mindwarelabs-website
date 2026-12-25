@@ -5,6 +5,7 @@ import { aim, closest, openerOf, shoot } from "./turn";
 import { useDrag } from "./use-drag";
 import { useKeys } from "./use-keys";
 import { useScrollTurn } from "./use-scroll-turn";
+import { useSupply } from "./use-supply";
 import styles from "./wall.module.css";
 
 /* También Atrás sin caché debe recuperar este panel desde el HTML. */
@@ -54,6 +55,7 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
     return () => arrival.disconnect();
   }, [returning]);
 
+  useSupply(track);
   useKeys(track, (step) => goTo(position.current + step));
 
   const { endsDrag, handlers } = useDrag({
@@ -68,6 +70,7 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
       style={{ "--at": initial } as CSSProperties}
       data-track=""
       data-seen={returning ? "" : undefined}
+      data-near={returning ? "" : undefined}
       {...handlers}
       onPointerOver={({ currentTarget, target }) => aim(currentTarget, position.current, closest(target, "stop"))}
       onPointerLeave={({ currentTarget }) => aim(currentTarget, position.current, null)}

@@ -83,6 +83,9 @@
   .screen { visibility: hidden; background: none; }
   .panel[data-active] > .screen { visibility: visible; }
 
+  /* Una imagen diferida que no ocupa sitio no se descarga. Ver `use-supply.ts`. */
+  [data-track]:not([data-near]) .panel:not([data-active]) picture { display: none; }
+
   @media (hover: hover) and (pointer: fine) {
     /* La flecha y su panel responden juntos. */
     .panel:not([data-active]):hover,

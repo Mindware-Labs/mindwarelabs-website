@@ -1,5 +1,4 @@
-import { programOf } from "../../faq/relief/program";
-import { grooveOf, type Placed } from "./groove";
+import { compiled, programOf } from "../../faq/relief/program";
 import type { Lamp } from "./lamp";
 import { PEN } from "./letters";
 import { lightFragment, lightNames, lightVertex } from "./light";
@@ -25,11 +24,17 @@ export class Engraver {
     for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
   }
 
-  carve(width: number, height: number, words: readonly Placed[]) {
+  /* Si el sombreador ya está compilado. */
+  get ready() {
+    return compiled(this.gl);
+  }
+
+  /* `scale` es la de las letras y `groove`, lo que devuelve `grooveOf`. */
+  carve(width: number, height: number, scale: number, groove: Float32Array) {
     const { canvas, gl } = this;
     [canvas.width, canvas.height] = [width, height];
-    this.pen = PEN * words[0].scale;
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB16F, width, height, 0, gl.RGB, gl.FLOAT, grooveOf(width, height, words));
+    this.pen = PEN * scale;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB16F, width, height, 0, gl.RGB, gl.FLOAT, groove);
   }
 
   /* `height` es lo que se separa la lámpara del papel junto al puntero. */

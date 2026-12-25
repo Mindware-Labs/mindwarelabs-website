@@ -1,6 +1,6 @@
 import { Sculptor } from "./figures/sculptor";
 import { fragment, vertex } from "./grain";
-import { programOf } from "./program";
+import { compiled, programOf } from "./program";
 import type { Surface } from "./surface";
 
 /* Dibuja el paisaje y, encima, la figura con WebGL 2, sin biblioteca. El
@@ -35,6 +35,11 @@ export class Painter {
     this.sculptor = new Sculptor(gl);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  /* Si los sombreadores ya están compilados. */
+  get ready() {
+    return compiled(this.gl);
   }
 
   /* Una rejilla nueva: lo que no cambia se sube una sola vez. */
@@ -75,6 +80,11 @@ export class Painter {
     gl.bindTexture(gl.TEXTURE_2D, sculptor.map);
     gl.drawArrays(gl.POINTS, 0, this.count);
     if (drawn) sculptor.paint(illustration, view);
+  }
+
+  /* Lo dibujado sigue en el lienzo. Se libera lo que solo sirve para dibujar. */
+  rest() {
+    this.sculptor.rest();
   }
 
   dispose() {

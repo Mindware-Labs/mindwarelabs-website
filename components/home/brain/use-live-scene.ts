@@ -1,6 +1,9 @@
-import { type RefObject, useEffect, useState, useSyncExternalStore } from "react";
+import { type ComponentType, type RefObject, useEffect, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
+import { calm } from "../calm";
+import type { BrainCanvasProps } from "./BrainCanvas";
 import { showPoster } from "./entrance";
+import { supportsWebgl } from "./scene/context";
 import { SURFACE_URL } from "./scene/surface-url";
 
 const LIVE_MEDIA = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
@@ -11,20 +14,16 @@ function watchLiveMedia(update: () => void) {
   return () => query.removeEventListener("change", update);
 }
 
-function supportsWebgl() {
-  const context = document.createElement("canvas").getContext("webgl2");
-  context?.getExtension("WEBGL_lose_context")?.loseContext();
-  return context !== null;
-}
-
 /* Decide si se carga la escena y si está en marcha.
    `live`: puntero fino y movimiento permitido.
-   `mounted`: además hay WebGL 2.
+   `Canvas`: la escena, cuando ha llegado su código y hay WebGL 2. Se pide aquí
+   y no con `lazy`: React retiene hasta 300 ms lo que llega por `Suspense`.
    `running`: la pieza está en pantalla y la pestaña, delante. */
 export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefObject<HTMLElement | null>) {
   const [visible, setVisible] = useState(false);
   const [foreground, setForeground] = useState(true);
-  const [webgl, setWebgl] = useState<boolean | null>(null);
+  const [Canvas, setCanvas] = useState<ComponentType<BrainCanvasProps> | null>(null);
+  const [failed, setFailed] = useState(false);
   const live = useSyncExternalStore(
     watchLiveMedia,
     () => window.matchMedia(LIVE_MEDIA).matches,
@@ -47,17 +46,24 @@ export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefOb
   }, [live, visual]);
 
   useEffect(() => {
-    if (!live || !running || webgl !== null) return;
+    if (!live || !running || Canvas || failed) return;
     /* La escena forma la pieza con su propio grano: se pide cuanto antes, y el
        modelo a la vez que el código que lo dibuja. */
-    const request = requestAnimationFrame(() => {
-      const supported = supportsWebgl();
-      if (supported) preload(SURFACE_URL, { as: "fetch", crossOrigin: "anonymous" });
-      else showPoster(stage.current);
-      setWebgl(supported);
+    let active = true;
+    const calmed = calm().then(() => {
+      if (!active) return;
+      if (!supportsWebgl()) throw new Error("Sin WebGL 2");
+      preload(SURFACE_URL, { as: "fetch", crossOrigin: "anonymous" });
     });
-    return () => cancelAnimationFrame(request);
-  }, [live, running, stage, webgl]);
+    Promise.all([import("./BrainCanvas"), calmed]).then(([{ default: Scene }]) => {
+      if (active) setCanvas(() => Scene);
+    }).catch(() => {
+      if (!active) return;
+      showPoster(stage.current);
+      setFailed(true);
+    });
+    return () => { active = false; };
+  }, [Canvas, failed, live, running, stage]);
 
-  return { live, mounted: live && webgl === true, running };
+  return { live, Canvas: live ? Canvas : null, running };
 }

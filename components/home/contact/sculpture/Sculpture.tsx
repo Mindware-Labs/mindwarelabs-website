@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { calm } from "../../calm";
 import { useChannel } from "../channel";
 import { FlatFibers } from "./flat/Flat";
 import type { Scene } from "./scene";
@@ -24,7 +25,7 @@ export function Sculpture() {
       scene?.dispose();
       scene = null;
     };
-    const load = () => import("./scene").then(({ Scene }) => {
+    const load = () => Promise.all([import("./scene"), calm()]).then(([{ Scene }]) => {
       if (signal.aborted) return;
       scene = new Scene(root, channel, flatten);
       scene.fit();

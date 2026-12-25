@@ -1,5 +1,4 @@
-/* Segunda pasada: el grano. Colores en sRGB de pantalla: el material no pasa
-   por la conversión de espacio de color de three.
+/* Segunda pasada: el grano. Colores en sRGB de pantalla.
 
    Sobre blanco no hay brillo aditivo: la luz se dibuja con tinta, como en un
    grabado de puntos. En sombra y en los surcos el grano es más grande y
@@ -10,13 +9,13 @@ import { formation } from "./formation";
 import { inks } from "./inks";
 import { surface } from "./surface";
 
-const varyings = `
-  varying vec3 vInk;
-  varying float vAlpha;
-  varying float vDiameter;
-  varying float vSpread;
-  varying float vHalo;
-  varying float vGloss;
+const passed = (way: "in" | "out") => `
+  ${way} vec3 vInk;
+  ${way} float vAlpha;
+  ${way} float vDiameter;
+  ${way} float vSpread;
+  ${way} float vHalo;
+  ${way} float vGloss;
 `;
 
 export const grainsVertex = `
@@ -26,7 +25,7 @@ export const grainsVertex = `
   uniform vec3 uLens;
   uniform vec3 uLight;
   uniform sampler2D uArrival;
-  ${varyings}
+  ${passed("out")}
   ${surface}
   ${formation}
 
@@ -156,7 +155,8 @@ export const grainsVertex = `
 `;
 
 export const grainsFragment = `
-  ${varyings}
+  ${passed("in")}
+  out vec4 color;
 
   void main() {
     vec2 p = gl_PointCoord * 2.0 - 1.0;
@@ -166,7 +166,7 @@ export const grainsFragment = `
     /* Solo las neuronas llevan halo y volumen propio. */
     if (vGloss <= 0.0) {
       if (ink < 0.004) discard;
-      gl_FragColor = vec4(vInk, ink);
+      color = vec4(vInk, ink);
       return;
     }
     float halo = exp(-4.2 * r2) * (1.0 - smoothstep(0.7, 1.0, r2)) * vHalo;
@@ -179,6 +179,6 @@ export const grainsFragment = `
     vec2 bounce = local - vec2(0.36, 0.48);
     float shine = exp(-13.0 * dot(highlight, highlight)) + 0.24 * exp(-6.0 * dot(bounce, bounce));
     core = mix(core, vec3(1.0, 0.97, 1.0), min(1.0, shine) * vGloss);
-    gl_FragColor = vec4(mix(haze, core, ink / alpha), alpha);
+    color = vec4(mix(haze, core, ink / alpha), alpha);
   }
 `;
