@@ -2,6 +2,7 @@
 @import "../components/home/projects/transitions/base.css";
 @import "../components/home/projects/transitions/journey.css";
 @import "../components/home/projects/transitions/between.css";
+@import "../components/home/passage/passage.css";
 @source "./**/*.tsx";
 @source "../components/**/*.tsx";
 

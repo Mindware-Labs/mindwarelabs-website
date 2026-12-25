@@ -1,27 +1,30 @@
 import type { FaqKey } from "@/lib/faq";
 import { calm } from "../calm";
+import { register } from "../passage/stops";
 import type { Relief } from "./relief/relief";
 import type { Scene } from "./relief/stage";
 import { describe, isOpen, itemsOf, still, twoColumns } from "./state";
 
-/* Carga el relieve al acercarse a la sección y le pide la figura de cada
+/* Carga el relieve al acercarse a la sección, o a su enlace, y le pide la figura de cada
    respuesta. Sin WebGL 2, o con colores forzados, solo queda el texto. */
 export class Landscape {
   private readonly root: HTMLElement;
   private readonly near: IntersectionObserver;
+  private readonly leave: () => void;
   private relief: Relief | null = null;
   private item: HTMLElement | null = null;
+  private asked = false;
   private gone = false;
   private signal = 0;
 
   constructor(root: HTMLElement) {
     this.root = root;
     this.near = new IntersectionObserver((entries) => {
-      if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
-      this.near.disconnect();
-      this.load();
+      if (entries.some(({ isIntersecting }) => isIntersecting)) this.load();
     }, { rootMargin: "50% 0px" });
-    if (window.matchMedia("(forced-colors: active)").matches) this.flatten();
+    this.leave = register("#faq", { approach: () => this.load() });
+    this.asked = window.matchMedia("(forced-colors: active)").matches;
+    if (this.asked) this.flatten();
     else this.near.observe(root);
   }
 
@@ -61,11 +64,15 @@ export class Landscape {
   dispose() {
     this.gone = true;
     clearTimeout(this.signal);
+    this.leave();
     this.near.disconnect();
     this.relief?.dispose();
   }
 
   private load() {
+    if (this.asked) return;
+    this.asked = true;
+    this.near.disconnect();
     Promise.all([import("./relief/relief"), calm()]).then(([{ Relief }]) => {
       if (this.gone) return;
       this.relief = new Relief(() => this.flatten());

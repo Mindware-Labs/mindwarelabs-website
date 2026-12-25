@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useRef } from "react";
+import { atOnce, register } from "../../passage/stops";
 import { projectIndex } from "../rotation";
 import { turnTo } from "./turn";
 
@@ -75,6 +76,18 @@ export function useScrollTurn(track: RefObject<HTMLDivElement | null>, initial: 
       timer = window.setTimeout(() => { timer = 0; follow(); }, STEP_PAUSE);
     };
 
+    /* Desde otra sección se llega sin recorrido: el muro ya está en su sitio, con
+       la captura formada, y no repasa los proyectos que quedaban en medio. */
+    const arrive = () => atOnce(root, () => {
+      clearTimeout(timer);
+      timer = 0;
+      root.dataset.seen = "";
+      const travel = readTravel(root);
+      if (pending.current) pending.current = !place(root, position.current);
+      else if (travel) position.current = turnTo(root, position.current, travel.index);
+    });
+    const leave = register("#projects", { arrive });
+
     /* La primera medida respeta la posición que restaura el navegador. Al
        volver de un artículo, la página llega al inicio del muro y va a la
        parada de su proyecto. Si la ventana cambia, se conserva el proyecto. */
@@ -88,6 +101,7 @@ export function useScrollTurn(track: RefObject<HTMLDivElement | null>, initial: 
     resize.observe(root.firstElementChild!);
     window.addEventListener("scroll", follow, { passive: true });
     return () => {
+      leave();
       resize.disconnect();
       window.removeEventListener("scroll", follow);
       clearTimeout(timer);

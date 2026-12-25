@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { register } from "../../passage/stops";
 import { Arrow } from "../../projects/controls/Arrow";
 import { FlatMark } from "../sculpture/flat/Flat";
 import surface from "../../projects/controls/control.module.css";
@@ -27,6 +28,12 @@ export function Done({ open, thanks, done, detail, again, onAgain }: Props) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     pair.current!.querySelector("h2")!.focus({ preventScroll: true });
     pair.current!.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" });
+  }, [open]);
+
+  /* Al volver a la sección, la confirmación puede quedar más abajo. */
+  useEffect(() => {
+    if (!open) return;
+    return register("#contact", { arrive: () => pair.current!.scrollIntoView({ block: "nearest", behavior: "instant" }) });
   }, [open]);
 
   return (

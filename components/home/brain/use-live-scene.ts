@@ -1,6 +1,7 @@
 import { type ComponentType, type RefObject, useEffect, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
 import { calm } from "../calm";
+import { register } from "../passage/stops";
 import type { BrainCanvasProps } from "./BrainCanvas";
 import { showPoster } from "./entrance";
 import { supportsWebgl } from "./scene/context";
@@ -18,10 +19,13 @@ function watchLiveMedia(update: () => void) {
    `live`: puntero fino y movimiento permitido.
    `Canvas`: la escena, cuando ha llegado su código y hay WebGL 2. Se pide aquí
    y no con `lazy`: React retiene hasta 300 ms lo que llega por `Suspense`.
-   `running`: la pieza está en pantalla y la pestaña, delante. */
+   `running`: la pieza está en pantalla y la pestaña, delante.
+   Si la página se abrió más abajo, la escena se adelanta al señalar un enlace al
+   principio: en pausa dibuja la pieza ya formada. */
 export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefObject<HTMLElement | null>) {
   const [visible, setVisible] = useState(false);
   const [foreground, setForeground] = useState(true);
+  const [called, setCalled] = useState(false);
   const [Canvas, setCanvas] = useState<ComponentType<BrainCanvasProps> | null>(null);
   const [failed, setFailed] = useState(false);
   const live = useSyncExternalStore(
@@ -45,8 +49,10 @@ export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefOb
     };
   }, [live, visual]);
 
+  useEffect(() => register("#top", { approach: () => setCalled(true) }), []);
+
   useEffect(() => {
-    if (!live || !running || Canvas || failed) return;
+    if (!live || !(running || called) || Canvas || failed) return;
     /* La escena forma la pieza con su propio grano: se pide cuanto antes, y el
        modelo a la vez que el código que lo dibuja. */
     let active = true;
@@ -63,7 +69,7 @@ export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefOb
       setFailed(true);
     });
     return () => { active = false; };
-  }, [Canvas, failed, live, running, stage]);
+  }, [Canvas, called, failed, live, running, stage]);
 
   return { live, Canvas: live ? Canvas : null, running };
 }

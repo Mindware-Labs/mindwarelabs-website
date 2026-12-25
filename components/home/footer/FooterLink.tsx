@@ -1,9 +1,10 @@
 "use client";
 
-import { travel } from "../travel";
+import { passage } from "../passage/passage";
 import styles from "./link.module.css";
 
-/* La etiqueta y, al señalarla, una fibra que sale de su primera letra. */
+/* La etiqueta y, al señalarla, una fibra que sale de su primera letra. Lleva a
+   su sección sin recorrer las que hay en medio. */
 export function FooterLink({ href, children }: { href: string; children: string }) {
-  return <a href={href} className={styles.link} onClick={travel}><span>{children}</span></a>;
+  return <a href={href} className={styles.link} {...passage}><span>{children}</span></a>;
 }

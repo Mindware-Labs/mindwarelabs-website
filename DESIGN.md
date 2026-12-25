@@ -53,7 +53,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | La suite incluye trece pruebas del contacto, siete del pie de página y siete de sus redes, trece de rendimiento, además de la portada, el cerebro, las preguntas y los proyectos. Requiere Node.js 22.18 o posterior |
+| Probar con el servidor activo | `npm test` | La suite incluye trece pruebas del contacto, siete del pie de página y siete de sus redes, diecisiete del paso entre secciones, trece de rendimiento, además de la portada, el cerebro, las preguntas y los proyectos. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -151,6 +151,29 @@ Las cuatro opciones de navegación acompañan los cuatro primeros pasos del text
 - Por debajo de 48 rem la lista se abre con un control de 44 × 44 px. Las filas miden al menos 52 px. Escape devuelve el foco al botón. Seleccionar, salir con el teclado, tocar fuera o cruzar el umbral de escritorio cierra el panel. La selección se conserva al rotar.
 - El botón principal tiene una superficie de amatista, borde fino, reflejo diagonal y sombra. La altura normal va de 60 a 68 px con un margen interior de 8 px. En móvil compacto se reduce a 52 px y 6 px de margen. Al señalarlo, la superficie se eleva 2 px sin mover el área activa.
 - El icono del globo reúne dos nodos y al activarse muestra un tercero. Una onda parte del punto pulsado o del centro al usar Enter o Espacio. El foco tiene 2 px de contorno y 4 px de separación. Es un enlace a `#contact`: la onda acompaña al desplazamiento. El botón de envío del formulario comparte su superficie.
+
+### Paso entre secciones
+
+Los cuatro enlaces del pie llevan a su sección sin mostrar el recorrido. La vista del pie se disuelve en la luz del estudio y la sección aparece ya en su sitio. Es el lenguaje de las transiciones de proyectos: salida breve, entrada con desaceleración y la misma profundidad. De momento solo lo usan esos enlaces. La flecha para volver al principio, el menú y el botón del hero conservan su desplazamiento.
+
+| Tiempo | Suceso |
+|---:|---|
+| 0 ms | El navegador guarda la vista, coloca la página y sitúa el foco. Nada de eso se ve |
+| 0–200 ms | La vista anterior se apaga con la curva de las capturas entre artículos y crece un 1,2 % |
+| 90–530 ms | La nueva se enciende con la curva de la apertura y se asienta desde el 101,8 % |
+
+- **Siempre dura lo mismo.** No depende de la distancia. Medido en local, el primer fotograma de la fusión sale entre 20 y 45 ms después de pulsar y todo termina antes de 600, salvo en la primera llegada.
+- **Poco solape.** Cuando la vista nueva empieza a leerse, la anterior ya casi no está. Con más solape, dos textos a la vez parecen una doble exposición, sobre todo hacia Contacto, que comparte formulario con el pie.
+- **La luz del estudio.** Está fija detrás de las dos vistas, en `::view-transition`, con los tintes del hero al 62 %. Solo se ve donde ambas son translúcidas, así que no hay fondo vacío ni nada más que animar. No subirla: teñiría el blanco de lectura.
+- **La escala nunca baja de 1.** Por debajo asomarían los bordes de la imagen.
+- **Primera llegada.** La primera vez que se pinta una sección, la gráfica prepara sus degradados y no entrega fotogramas: unos 100 ms en escritorio y 300 en un teléfono simulado, siempre con la gráfica en frío. La fusión espera cuatro fotogramas con la vista anterior a la vista. Así no aparece a medias. Las siguientes llegadas no esperan. No devolver ese tiempo rebobinando la animación: se vería un paso atrás.
+- **Las secciones se preparan.** Al señalar o enfocar el enlace, el cerebro y el relieve de las preguntas se piden si aún no estaban. Al llegar, cada sección se asienta de una vez, sin sumar su entrada a la fusión.
+- **Qué conserva cada una.** Inicio muestra el cerebro formado. Proyectos se abre por su primer proyecto, con la captura ya revelada, porque en pantalla el desplazamiento elige el proyecto y el pie siempre se alcanza desde el último. En ventanas bajas, donde el muro no sigue el desplazamiento, queda el que estaba elegido. Las preguntas mantienen la respuesta abierta. Contacto mantiene lo escrito, los avisos y la confirmación.
+- **Interrumpir.** Gana el último enlace pulsado y no hay cola. Escape, o pulsar algo del destino, termina la fusión en el acto, y el clic llega a lo que se ha pulsado. Mientras aún se ve el pie, mandan sus enlaces. La segunda pulsación de un doble clic se descarta. La rueda y el dedo mueven la página nueva desde el primer momento. Al girar el teléfono a mitad, la sección se vuelve a colocar.
+- **Dirección.** Cambia como en un ancla: `#projects`, `#faq`, `#contact` o ninguna, con el idioma. Atrás devuelve al pie. Si la dirección del pie ya tenía ancla, la primera vez que se usa Atrás en una pestaña Chrome va a esa sección, igual que con un ancla nativa.
+- **Alternativas.** Sin View Transitions con tipos, el cuerpo de la página se apaga en 170 ms, cambia y se enciende en 380 sobre el mismo blanco. Con movimiento reducido el cambio es directo. Sin JavaScript, o antes de que cargue, son anclas. Con Ctrl, ⌘, Mayús o Alt decide el navegador.
+- **Reutilizarlo.** En un enlace a una sección de la misma página basta con `<a href="#faq" {...passage}>`, en un componente de cliente. Si la sección necesita prepararse o asentarse, se apunta con `register`, en `passage/stops.ts`.
+- **Revisión.** Probar los cuatro enlaces en ambos idiomas, dos veces cada uno, porque la primera puede estrenar dibujos. Pulsar dos enlaces seguidos, hacer doble clic, usar la rueda y Escape a mitad, girar el teléfono y usar Atrás y Adelante. Comprobar que el foco de teclado se ve en el destino y que con el ratón no aparece. Repetir sin la API borrando `Document.prototype.startViewTransition` antes de pulsar.
 
 ### Cerebro de partículas
 
@@ -330,7 +353,7 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 - **Entrada.** El nombre espera como una marca de agua. Cuando se ve la mitad, la luz lo cruza de izquierda a derecha en 1,5 s y lo talla a su paso. Los enlaces no se mueven y responden desde el principio.
 - **La lámpara sigue al puntero.** En el pie se acerca a él: las letras de debajo se aclaran, las lejanas se oscurecen y cada sombra cambia de lado. Al salir, vuelve a su sitio. En pantallas táctiles sigue al dedo y un toque breve completa el recorrido. Todo parte de donde esté y se puede interrumpir.
 - **Volver al principio.** Es la flecha del muro girada hacia arriba, con su disco, su tinta y su recorrido al pulsar. El disco no gira, para que su luz siga llegando desde arriba. Al pulsar, la lámpara se retira y el nombre vuelve al papel. Se talla de nuevo en la siguiente visita, o en el sitio si la subida se interrumpe.
-- **Enlaces.** Inicio, Proyectos, Preguntas frecuentes y Contacto, con la línea del menú: al señalarlos, un nodo sale de la primera letra y deja una fibra de un píxel. En la portada son anclas y la dirección conserva el idioma. `SiteFooter` sin `here` escribe direcciones completas para usarlo en otra página. El foco pasa al título de la sección, o al logo al volver al principio.
+- **Enlaces.** Inicio, Proyectos, Preguntas frecuentes y Contacto, con la línea del menú: al señalarlos, un nodo sale de la primera letra y deja una fibra de un píxel. Al pulsarlos, la página se funde con la sección, sin recorrido: ver «Paso entre secciones». En la portada son anclas y la dirección conserva el idioma. `SiteFooter` sin `here` escribe direcciones completas para usarlo en otra página. El foco pasa al título de la sección, o al logo al volver al principio.
 - **Redes.** Instagram y LinkedIn son dos dibujos sueltos, sin fondo ni borde, con la pizarra de los enlaces. Miden 18 px, hasta 22 en pantallas grandes, dentro de una superficie de 44 × 44 px que no se ve. Comparten marco, de 3 a 21 en una retícula de 24, para que cada borde caiga en un píxel entero, y un trazo de 1,5. No añadir los colores de cada marca ni etiquetas.
 - **Señalar una red.** La amatista vuelve a trazar el icono desde abajo a la izquierda, donde nace también la fibra de los enlaces, en 320 ms, y se retira por el mismo camino en 240. Al pulsar cede un 8 %. Es el único efecto: el icono no se mueve, porque sobre él ya se mueve la luz del nombre. Con movimiento reducido solo cambia el color.
 - **Direcciones de las redes.** Se escriben en `SOCIAL_PROFILES`, en `lib/site.ts`. Sin dirección, el icono se ve en desarrollo, sin enlace ni foco, y no se publica. Una dirección sin https o que solo lleve a la página de inicio de la red cuenta como vacía. La fila se compone igual con dos, una o ninguna.
@@ -375,7 +398,8 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 | `components/home/footer/social/` | Las redes. `SocialLinks.tsx` decide entre enlace e icono en espera y `glyphs.tsx` guarda los dibujos |
 | `components/home/footer/name/` | El nombre tallado. `Name.tsx` lleva el dibujo plano y pide la escena al acercarse. Letras en `letters.ts`, el surco en `groove.ts`, luz en `light.ts`, dibujo en `engraver.ts` y movimiento de la lámpara en `lamp.ts`. `layout.ts` ajusta el lienzo a la pantalla y `groove.worker.ts` mide el surco aparte. `scene.ts` decide cuándo se dibuja |
 | `components/home/calm.ts`, `errand.ts` | Espera a que la gráfica vaya al día antes de crear una escena. Encargos a un worker, de uno en uno |
-| `components/home/travel.ts` | Desplazamiento a una sección o al principio, con el foco. Lo comparten el botón del hero y el pie |
+| `components/home/travel.ts` | Desplazamiento a una sección o al principio, con la dirección y el foco. Lo usan el botón del hero y la flecha del pie |
+| `components/home/passage/` | El paso entre secciones, sin recorrido. `passage.ts` atiende al enlace, `dissolve.ts` funde las dos vistas, `drawn.ts` espera a la primera pintura, `presses.ts` decide qué hace una pulsación a mitad y `stops.ts` avisa a cada sección. Tiempos y luz en `passage.css` |
 | `next.config.ts`, `types/avif.d.ts` | Importación de los AVIF con `?url` |
 | `instrumentation-client.ts` | Limpieza de las marcas de extensiones, solo en desarrollo |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección, foco y grano. Contiene solo lo que usan la portada y los artículos |
@@ -404,6 +428,7 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 | `tests/faq.test.mjs`, `resolve.mjs` | Preguntas por HTTP y figuras del relieve, sin servidor. El segundo completa las extensiones que Node.js necesita |
 | `tests/footer.test.mjs` | Pie por HTTP. Letras contra el logo, surco y lámpara, sin servidor |
 | `tests/social.test.mjs`, `render.mjs` | Redes con dos direcciones, una y ninguna. El segundo dibuja componentes del servidor sin levantar Next.js |
+| `tests/passage.test.mjs` | Paso entre secciones con una página de mentira: último enlace, interrupciones, alternativas y tiempos. Anclas del pie por HTTP |
 | `tests/performance.test.mjs`, `fake-gl.mjs` | Lo que mantiene ligera la página: pausas, memoria, calidad, workers y orden de descarga. El segundo es un WebGL de mentira |
 | `scripts/perf/` | Mediciones con Chrome. `measure.mjs` mide, `compare.mjs` compara y `scenarios.mjs` describe cada recorrido. No forma parte de la página |
 | `tests/contact.test.mjs` | Formulario y enlaces por HTTP. Validación, envío simulado, estados y tejido de la escultura, sin servidor |
