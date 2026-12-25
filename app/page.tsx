@@ -1,5 +1,6 @@
 import { ContactSection } from "@/components/home/contact/ContactSection";
 import { FaqSection } from "@/components/home/faq/FaqSection";
+import { SiteFooter } from "@/components/home/footer/SiteFooter";
 import { HomeHero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
 import { ProjectsSection } from "@/components/home/projects/wall/ProjectsSection";
@@ -21,6 +22,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <FaqSection lang={lang} />
         <ContactSection lang={lang} />
       </main>
+      <SiteFooter lang={lang} here />
       <Opening />
     </>
   );

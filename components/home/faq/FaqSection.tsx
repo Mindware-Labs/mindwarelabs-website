@@ -22,7 +22,7 @@ export function FaqSection({ lang }: { lang: Lang }) {
       style={{ "--count": faqKeys.length } as CSSProperties}
     >
       <Faq className={styles.faq}>
-        <h2 id="faq-title" className={`${heading.title} ${styles.title}`}>{messages.title} <em>{messages.titleRest}</em></h2>
+        <h2 id="faq-title" tabIndex={-1} className={`${heading.title} ${styles.title}`}>{messages.title} <em>{messages.titleRest}</em></h2>
         {faqKeys.map((name, index) => <Item key={name} name={name} index={index} messages={messages} />)}
         <span className={fiber.fiber} data-fiber="" aria-hidden="true" />
         <canvas className={bridge.bridge} data-bridge="" aria-hidden="true" />

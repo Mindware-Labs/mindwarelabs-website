@@ -73,6 +73,16 @@
   /* Unidad de composición de la portada: 1 px a 1440 px de ancho. */
   --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
 
+  /* Ritmo vertical de Contacto a dos columnas: de un campo al siguiente y del
+     borde de la ventana al título. El pie lo continúa. El nombre queda tan lejos
+     del formulario como el título del borde, entre 1,25 y 2 pasos, y para eso
+     sube `--footer-lap` sobre el hueco que deja la sección. */
+  --contact-pitch: clamp(6.25rem, min(116 * var(--hu-w), 13svh), 9.5rem);
+  --contact-air: clamp(2rem, 6svh, 7rem);
+  --contact-start: max(var(--contact-air), (100svh - 4 * var(--contact-pitch) - clamp(3.75rem, 58 * var(--hu-w), 4.25rem)) / 2);
+  --footer-air: clamp(3rem, 7.5svh, 6.5rem);
+  --footer-lap: max(0px, var(--footer-air) + var(--contact-start) - clamp(1.25 * var(--contact-pitch), var(--contact-start), 2 * var(--contact-pitch)));
+
   /* Título de sección: en una columna y cuando la sección ocupa una pantalla. */
   --section-title: clamp(2.125rem, 0.9rem + 5.2vw, 3.5rem);
   --section-title-wide: clamp(2rem, min(3.4vw, 5.6svh), 4rem);

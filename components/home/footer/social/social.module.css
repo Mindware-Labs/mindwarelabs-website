@@ -1,0 +1,24 @@
+/* Iconos sueltos, con el peso y el color de los enlaces vecinos. La superficie de
+   pulsación mide 44 px y no se ve. */
+.social { display: flex; }
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--muted-foreground);
+}
+
+a.mark:is(:focus-visible, :active) { --lit: 1; }
+a.mark:focus-visible { outline-offset: -3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  a.mark:hover { --lit: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a.mark:is(:hover, :focus-visible) svg { transition-duration: 320ms, 200ms; }
+  a.mark:active svg { scale: 0.92; transition-duration: 200ms, 90ms; }
+}

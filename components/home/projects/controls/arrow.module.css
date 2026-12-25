@@ -18,7 +18,7 @@
 }
 
 /* El trazo apunta a la derecha. La luz del disco no se refleja con él. */
-.arrow { flex: none; width: 1.3125em; scale: var(--direction) 1; }
+.arrow { flex: none; width: 1.3125em; scale: var(--direction) 1; rotate: var(--tilt, 0deg); }
 .disc .arrow { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: circle(); }
 
 /* Media luna que sale hacia el lado del giro. */
@@ -30,6 +30,7 @@
   mask-image: linear-gradient(90deg, transparent 38%, #000);
   opacity: 0;
   scale: var(--direction) 1;
+  rotate: var(--tilt, 0deg);
 }
 
 @media (prefers-reduced-motion: no-preference) {

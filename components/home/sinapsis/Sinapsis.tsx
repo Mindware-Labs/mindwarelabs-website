@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { travel } from "../travel";
 import { Surface } from "./Surface";
 import styles from "./sinapsis.module.css";
 import { useSinapsis } from "./use-sinapsis";
@@ -18,21 +18,6 @@ function SynapseChat() {
       </g>
     </svg>
   );
-}
-
-/* Lleva a una sección de la misma página. El desplazamiento es suave si se
-   permite el movimiento, y el teclado y los lectores continúan desde su título.
-   Sin JavaScript queda el ancla del navegador. */
-function travel(event: MouseEvent<HTMLAnchorElement>) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const { hash } = event.currentTarget;
-  const section = document.getElementById(hash.slice(1));
-  if (!section) return;
-  event.preventDefault();
-  if (location.hash !== hash) history.pushState(null, "", hash);
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  section.scrollIntoView({ behavior: still ? "instant" : "smooth" });
-  section.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
 }
 
 export function SinapsisCta({ label, href }: { label: string; href: `#${string}` }) {

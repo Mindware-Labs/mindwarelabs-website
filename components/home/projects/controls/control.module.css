@@ -82,7 +82,7 @@
      Tras un toque breve, la curva de `--ink-held` termina de llenar el disco,
      espera a que cruce la flecha y se retira. */
   .ink {
-    clip-path: circle(max(0%, var(--ink) * 75% - 9%) at calc(50% - var(--direction) * 13.8%) 50%);
+    clip-path: circle(max(0%, var(--ink) * 75% - 9%) at var(--root, calc(50% - var(--direction) * 13.8%) 50%));
     opacity: 1;
     transition:
       --ink-lit calc(460ms + var(--lit) * 140ms) var(--ink-ease, var(--ease-out)) calc(40ms - var(--lit) * 40ms),

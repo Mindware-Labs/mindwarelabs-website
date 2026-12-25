@@ -6,8 +6,10 @@ import { registerHooks } from "node:module";
 registerHooks({
   resolve(name, context, next) {
     if (name.startsWith(".") && context.parentURL?.endsWith(".ts")) {
-      const file = new URL(`${name}.ts`, context.parentURL);
-      if (existsSync(file)) return { url: file.href, shortCircuit: true };
+      for (const path of [`${name}.ts`, `${name}/index.ts`]) {
+        const file = new URL(path, context.parentURL);
+        if (existsSync(file)) return { url: file.href, shortCircuit: true };
+      }
     }
     return next(name, context);
   },

@@ -1,11 +1,15 @@
 import type { Lang } from "./detect-lang";
 import { type ProjectsMessages, projectsMessages } from "./projects";
 
+/* `on` precede al nombre de la red. */
+export type SocialMessages = { label: string; on: string; newTab: string };
+
 export type Messages = {
   nav: { home: string; label: string; menu: string; options: readonly string[] };
   meta: { title: string; description: string; socialAlt: string };
   hero: { headline: [string, string]; headlineRest: string; lead: string; cta: string };
   projects: ProjectsMessages;
+  footer: { label: string; home: string; projects: string; faq: string; contact: string; top: string; social: SocialMessages };
 };
 
 /* El servidor selecciona un único idioma por petición. */
@@ -30,6 +34,15 @@ export const messages: Record<Lang, Messages> = {
       cta: "Let's discuss your project",
     },
     projects: projectsMessages.en,
+    footer: {
+      label: "Footer",
+      home: "Home",
+      projects: "Projects",
+      faq: "Common questions",
+      contact: "Contact",
+      top: "Back to top",
+      social: { label: "Social media", on: "Mindware Labs on", newTab: projectsMessages.en.newTab },
+    },
   },
   es: {
     nav: {
@@ -51,5 +64,14 @@ export const messages: Record<Lang, Messages> = {
       cta: "Hablemos de tu proyecto",
     },
     projects: projectsMessages.es,
+    footer: {
+      label: "Pie de página",
+      home: "Inicio",
+      projects: "Proyectos",
+      faq: "Preguntas frecuentes",
+      contact: "Contacto",
+      top: "Volver al principio",
+      social: { label: "Redes sociales", on: "Mindware Labs en", newTab: projectsMessages.es.newTab },
+    },
   },
 };

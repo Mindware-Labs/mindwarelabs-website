@@ -47,17 +47,16 @@
     --copy: clamp(1.0625rem, min(19.5 * var(--hu-w), 2.45svh), 1.5rem);
     --small: clamp(1rem, 17 * var(--hu-w), 1.3125rem);
     --input: clamp(1rem, 17.5 * var(--hu-w), 1.375rem);
-    --pitch: clamp(6.25rem, min(116 * var(--hu-w), 13svh), 9.5rem);
+    --pitch: var(--contact-pitch);
     --sculpture: calc(3.4 * var(--pitch));
-    --tall: calc(4 * var(--pitch) + clamp(3.75rem, 58 * var(--hu), 4.25rem));
-    --air: clamp(2rem, 6svh, 7rem);
-    --start: max(var(--air), (100svh - var(--tall)) / 2);
+    --start: var(--contact-start);
     display: grid;
     grid-template: repeat(5, auto) / repeat(2, minmax(0, 1fr));
     column-gap: var(--between);
     align-content: start;
     min-height: 100svh;
-    padding-block: var(--start) var(--air);
+    /* Lo que sube el pie se reserva: un mensaje largo no lo alcanza. */
+    padding-block: var(--start) calc(var(--contact-air) + var(--footer-lap));
   }
 
   .story {

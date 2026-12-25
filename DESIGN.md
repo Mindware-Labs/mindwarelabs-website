@@ -38,7 +38,7 @@ spacing:
 
 La portada presenta el estudio de ingeniería de software a responsables de negocio y tecnología en Latinoamérica y Estados Unidos. El mensaje principal explica qué hace el equipo. La segunda frase expresa el alcance de principio a fin. El párrafo concreta las capacidades y el botón propone iniciar una conversación.
 
-**Alcance de la entrega.** La portada vive en `/` y cada proyecto tiene un artículo en `/proyectos/[slug]`. La cabecera, el hero, el cerebro, los proyectos, las preguntas frecuentes y el contacto funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú, todavía sin destinos definitivos. El botón «Hablemos de tu proyecto» lleva al formulario de contacto, que simula el envío. Antes de publicar como sitio comercial se deben definir los destinos del menú, conectar el formulario y confirmar el dominio definitivo.
+**Alcance de la entrega.** La portada vive en `/` y cada proyecto tiene un artículo en `/proyectos/[slug]`. La cabecera, el hero, el cerebro, los proyectos, las preguntas frecuentes, el contacto y el pie de página funcionan en español e inglés. Las cuatro opciones de navegación sirven para demostrar el estado activo y la interacción del menú, todavía sin destinos definitivos. El botón «Hablemos de tu proyecto» lleva al formulario de contacto, que simula el envío. Antes de publicar como sitio comercial se deben definir los destinos del menú, conectar el formulario, escribir las direcciones de Instagram y LinkedIn y confirmar el dominio definitivo.
 
 **Proyectos.** El muro muestra cinco trabajos en producción: tres sitios públicos (Center Quest, Fundación Manos que Ayudan y FDI), que enlazan a su dirección, y dos sistemas internos. Los sistemas se presentan por su función. No se nombra a la empresa en textos, capturas, nombres de archivo ni documentación. Se ve su interfaz real con datos ficticios, y el texto del proyecto lo indica.
 
@@ -53,7 +53,7 @@ El proyecto usa Next.js 16.5.3 con App Router, React 19, TypeScript estricto, Ta
 | Comprobar el código | `npm run lint` | ESLint |
 | Compilar para entrega | `npm run build` | Compilación optimizada y chequeo de tipos |
 | Servir el resultado | `npm start` | Servidor de producción en el puerto 3000 |
-| Probar con el servidor activo | `npm test` | La suite incluye trece pruebas del contacto, además de la portada, el cerebro, las preguntas y los proyectos. Requiere Node.js 22.18 o posterior |
+| Probar con el servidor activo | `npm test` | La suite incluye trece pruebas del contacto, siete del pie de página y siete de sus redes, además de la portada, el cerebro, las preguntas y los proyectos. Requiere Node.js 22.18 o posterior |
 
 Para la revisión final, detener el servidor de desarrollo antes de iniciar producción en el mismo puerto. Ejecutar las pruebas en otra terminal. Si se usa otro puerto, definir `HERO_URL` con la URL local. No hacen falta claves de API ni un archivo de entorno para ver la propuesta.
 
@@ -61,7 +61,7 @@ Algunas extensiones del navegador marcan el HTML antes de que React lo revise, y
 
 - [Español](http://localhost:3000/?lang=es) y [English](http://localhost:3000/?lang=en) son variantes de la misma portada. El parámetro válido tiene prioridad solo en esa petición. Si falta o es inválido, se usa la preferencia compatible del navegador según `Accept-Language`. El idioma de reserva es inglés.
 - El servidor entrega el idioma, el titular, la descripción y el marcado estructurado desde el HTML inicial. La cabecera interna de idioma se limpia en `proxy.ts`. Al colocar un CDN delante, conservar la distinción entre idiomas y evitar una única respuesta HTML compartida para todas las visitas.
-- La URL canónica y el correo de la organización están en `lib/site.ts`. Los metadatos comunes salen de `lib/metadata.ts` y el marcado estructurado, de `lib/structured-data.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa enumera la raíz y los cinco artículos. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
+- La URL canónica, el correo y las redes de la organización están en `lib/site.ts`. Los metadatos comunes salen de `lib/metadata.ts` y el marcado estructurado, de `lib/structured-data.ts`. El manifiesto, favicon, imagen para redes, robots y mapa del sitio son recursos de metadatos. El mapa enumera la raíz y los cinco artículos. Las rutas auxiliares como `/design-system`, `/dev` y `/fondo` devuelven 404.
 - La configuración conserva la indexación del dominio de la marca. Para una revisión privada, usar un entorno de acceso restringido. El paquete no contiene credenciales, directorios de herramientas locales ni artefactos de compilación.
 
 ### Iconos y enlaces compartidos
@@ -100,7 +100,7 @@ Los valores se declaran en [app/globals.css](app/globals.css). La clase `.home-h
 | Amatista | `#7A3A8E` | Acción principal, trazo y tinta de las flechas y de los botones de proyectos, pregunta abierta y su unión con la respuesta, campo activo del formulario, foco de teclado e indicadores |
 | Ciruela 450 | `#9451AA` | Centro luminoso del indicador, media luna de las flechas, onda de las pantallas en reposo, signo de cada pregunta y nodo de los campos completos |
 | Orquídea | `#AD74C3` | Reflejos del botón, de las flechas y de los botones de proyectos. Nodos de la línea de proyectos, cruz de cada pregunta en una columna |
-| Ciruela 300 | `#C190D5` | Reflejo exterior del fondo y canto de las pantallas en reposo, las flechas y los botones de proyectos |
+| Ciruela 300 | `#C190D5` | Reflejo exterior del fondo, canto de las pantallas en reposo, las flechas y los botones de proyectos y nombre del pie antes de tallarse |
 | Ciruela 200 | `#D9B8E6` | Luz de estudio, selección de texto, línea del menú y fibras de la línea de proyectos y de las preguntas |
 | Lavanda | `#EADFF0` | Bordes y halo detrás del cerebro |
 | Niebla | `#F8EDFB` | Fondo de selección y menú móvil |
@@ -319,15 +319,39 @@ El formulario es una demostración: no envía, guarda ni registra nada, y lo dic
 
 Para ver el fallo durante la demostración, usar un correo terminado en `@error.test`. Tarda 0,9 s, como los envíos correctos.
 
+### Pie de página
+
+La portada se abre con el logo en pequeño y se cierra con su nombre a todo el ancho, tallado en el papel. Las letras no tienen color propio: existen por la luz. Es el único gesto del pie. Debajo queda una sola línea: los derechos y las redes a la izquierda, las cuatro secciones y el regreso al principio a la derecha.
+
+- **La letra es la del logo.** `name/letters.ts` guarda los ejes de cada trazo, medidos sobre el archivo original. Coinciden con él al 99 %, y una prueba lo comprueba. No sustituirla por una tipografía parecida.
+- **Un surco en V.** Cada trazo baja hasta su eje y vuelve a subir. La cara que mira a la lámpara es papel y la otra se cierra en tinta, con los tonos del cerebro. El borde deja una sombra corta dentro del surco y un filo de un píxel cierra la silueta por el lado de la luz, que sobre blanco se perdía. No llevar aquí la trama de puntos: en un trazo de 15 px se deshace.
+- **Sale de la luz.** La lámpara es la de toda la página, arriba a la izquierda. Junto a ella la tinta es pálida y gana cuerpo hacia la derecha. En reposo queda más clara que el botón de envío, que conserva el protagonismo. No subir `PALE` ni la parte fija de `rich`, en `name/light.ts`.
+- **Entrada.** El nombre espera como una marca de agua. Cuando se ve la mitad, la luz lo cruza de izquierda a derecha en 1,5 s y lo talla a su paso. Los enlaces no se mueven y responden desde el principio.
+- **La lámpara sigue al puntero.** En el pie se acerca a él: las letras de debajo se aclaran, las lejanas se oscurecen y cada sombra cambia de lado. Al salir, vuelve a su sitio. En pantallas táctiles sigue al dedo y un toque breve completa el recorrido. Todo parte de donde esté y se puede interrumpir.
+- **Volver al principio.** Es la flecha del muro girada hacia arriba, con su disco, su tinta y su recorrido al pulsar. El disco no gira, para que su luz siga llegando desde arriba. Al pulsar, la lámpara se retira y el nombre vuelve al papel. Se talla de nuevo en la siguiente visita, o en el sitio si la subida se interrumpe.
+- **Enlaces.** Inicio, Proyectos, Preguntas frecuentes y Contacto, con la línea del menú: al señalarlos, un nodo sale de la primera letra y deja una fibra de un píxel. En la portada son anclas y la dirección conserva el idioma. `SiteFooter` sin `here` escribe direcciones completas para usarlo en otra página. El foco pasa al título de la sección, o al logo al volver al principio.
+- **Redes.** Instagram y LinkedIn son dos dibujos sueltos, sin fondo ni borde, con la pizarra de los enlaces. Miden 18 px, hasta 22 en pantallas grandes, dentro de una superficie de 44 × 44 px que no se ve. Comparten marco, de 3 a 21 en una retícula de 24, para que cada borde caiga en un píxel entero, y un trazo de 1,5. No añadir los colores de cada marca ni etiquetas.
+- **Señalar una red.** La amatista vuelve a trazar el icono desde abajo a la izquierda, donde nace también la fibra de los enlaces, en 320 ms, y se retira por el mismo camino en 240. Al pulsar cede un 8 %. Es el único efecto: el icono no se mueve, porque sobre él ya se mueve la luz del nombre. Con movimiento reducido solo cambia el color.
+- **Direcciones de las redes.** Se escriben en `SOCIAL_PROFILES`, en `lib/site.ts`. Sin dirección, el icono se ve en desarrollo, sin enlace ni foco, y no se publica. Una dirección sin https o que solo lleve a la página de inicio de la red cuenta como vacía. La fila se compone igual con dos, una o ninguna.
+- **Qué no lleva.** Ni descripción, ni correo, ni botón de contacto: están justo encima. Tampoco textos legales, porque todavía no existen. Los artículos conservan su propio pie.
+- **Los ejes de Contacto.** Desde 64 rem, el nombre ocupa la retícula completa y «Inicio» empieza donde el formulario. Entre 1024 y unos 1200 px no caben así y se alinean a la derecha. De los derechos a la primera red y de «Contacto» al regreso hay la misma medida, `--gap`. Por debajo de 64 rem comparte la columna de Contacto.
+- **En un teléfono.** Las dos palabras se apilan como en el logo. Debajo van los derechos y las redes, y LinkedIn queda sobre el eje del regreso. Los enlaces forman dos columnas a la medida de sus letras, con «Preguntas frecuentes» arriba para dejar libre la esquina del pulgar. No volver a dos columnas iguales: a 320 px se montaban. Por debajo de 20 rem, o con el texto al 200 %, todo pasa a una columna.
+- **Distancia a Contacto.** Desde 64 rem, el nombre queda tan lejos del botón de envío como el título del borde de la ventana, entre 1,25 y 2 pasos del formulario. Son 188 px a 1440 × 900, antes 255. Para lograrlo, el pie sube `--footer-lap` sobre el hueco que Contacto deja abajo y esa sección lo reserva, así que un mensaje largo no alcanza el nombre. Las medidas comunes, `--contact-pitch`, `--contact-start` y `--footer-lap`, están en `app/globals.css`. Entre el nombre y la fila hay medio paso.
+- **La luz no se corta.** `footer/light.module.css` retoma los focos y los haces de Contacto donde esa sección termina, `--footer-lap` por debajo del borde del pie, y los disuelve en blanco. Si cambian allí, repetir los números aquí. Para comprobar la unión, amplificar el contraste de una captura.
+- **Nitidez.** El lienzo tiene los píxeles físicos de la pantalla, cae en su rejilla y promedia ocho muestras en cada uno. De cada píxel se guarda la distancia a su eje y hacia qué lado queda, una vez por tamaño. Con la dirección, el fondo del surco y las uniones son una línea. Antes se deducían de los píxeles vecinos y ocupaban una franja de dos. Después solo cambia la luz. Las transiciones suaves de las curvas son intencionadas: es la pared que gira ante la lámpara.
+- **A demanda.** El código WebGL 2 se descarga al acercarse. Solo dibuja mientras la lámpara se mueve y el nombre está en pantalla.
+- **Alternativas.** Con movimiento reducido el nombre aparece ya tallado y la lámpara no sigue al puntero. Sin WebGL 2 o sin JavaScript queda el dibujo plano, que llega del servidor en SVG, con la cara iluminada en un segundo trazo más fino. Con colores forzados toma el color del texto.
+- **Revisión.** Probar en ambos idiomas los cinco enlaces, las redes con y sin dirección, el puntero sobre el nombre, un toque breve, la subida interrumpida, el giro del teléfono y el texto ampliado. Con el formulario: errores, un mensaje de siete renglones y la confirmación.
+
 ## Organización del proyecto
 
 | Archivo o módulo | Responsabilidad |
 |---|---|
 | `app/page.tsx` | Portada y selección inicial del muro en el servidor |
 | `app/layout.tsx` | Idioma del documento, tipografía general y transiciones entre páginas |
-| `lib/site.ts`, `metadata.ts`, `structured-data.ts` | Dominio y contacto, metadatos comunes y datos estructurados de la organización |
+| `lib/site.ts`, `social.ts`, `metadata.ts`, `structured-data.ts` | Dominio, contacto y redes, qué redes se enseñan, metadatos comunes y datos estructurados de la organización |
 | `proxy.ts`, `lib/detect-lang.ts`, `lib/request-lang.ts` | Preferencias de idioma y resolución compartida por petición |
-| `lib/translations.ts` | Mensajes de cabecera, portada y metadatos, con el mismo contrato en ambos idiomas |
+| `lib/translations.ts` | Mensajes de cabecera, portada, pie de página y metadatos, con el mismo contrato en ambos idiomas |
 | `lib/projects/` | Orden y direcciones en `routes.ts`. Textos de los proyectos y de sus imágenes en `es.ts` y `en.ts`, con el mismo contrato |
 | `lib/faq/` | Orden de las preguntas y contrato en `types.ts`. Preguntas y respuestas en `es.ts` y `en.ts` |
 | `lib/contact/` | Campos y contrato en `types.ts`. Textos en `es.ts` y `en.ts`, reglas en `validate.ts` y envío en `submit.ts` |
@@ -346,6 +370,10 @@ Para ver el fallo durante la demostración, usar un correo terminado en `@error.
 | `components/home/contact/form/`, `email/` | Campos, botón y confirmación. `use-contact-form.ts` lleva los estados y la validación, y `use-grow.ts`, el alto del mensaje sin `field-sizing`. Correo y copia |
 | `components/home/contact/sculpture/` | La escultura. `scene.ts` decide cuándo se dibuja, `mood.ts` lleva los estados, `impulses.ts` los impulsos y `place.ts` mide el hueco. `sculptor.ts` dibuja con los sombreadores de `shaders/`. `weaver.ts` encarga el tejido a un worker. `flat/` es la alternativa sin WebGL 2 |
 | `components/home/contact/sculpture/fabric/` | El sobre en `letter.ts`, las ondas en `arm.ts`, la marca trenzada en `cable.ts`, granos de cada fibra en `fiber.ts` y la pareja entre ambos en `weave.ts` |
+| `components/home/footer/` | El pie de página. `SiteFooter.tsx` lo compone en el servidor. `FooterLink.tsx` y `TopLink.tsx` son los enlaces y `light.module.css`, la continuación de la luz de Contacto |
+| `components/home/footer/social/` | Las redes. `SocialLinks.tsx` decide entre enlace e icono en espera y `glyphs.tsx` guarda los dibujos |
+| `components/home/footer/name/` | El nombre tallado. `Name.tsx` lleva el dibujo plano y pide la escena al acercarse. Letras en `letters.ts`, el surco en `groove.ts`, luz en `light.ts`, dibujo en `engraver.ts` y movimiento de la lámpara en `lamp.ts`. `scene.ts` decide cuándo se dibuja |
+| `components/home/travel.ts` | Desplazamiento a una sección o al principio, con el foco. Lo comparten el botón del hero y el pie |
 | `next.config.ts`, `types/avif.d.ts` | Importación de los AVIF con `?url` |
 | `instrumentation-client.ts` | Limpieza de las marcas de extensiones, solo en desarrollo |
 | `app/globals.css` | Paleta, roles, familias, texto base, márgenes, selección, foco y grano. Contiene solo lo que usan la portada y los artículos |
@@ -371,9 +399,11 @@ Para ver el fallo durante la demostración, usar un correo terminado en `@error.
 | `tests/brain.test.mjs` | Pruebas de la lógica de la escena, sin servidor |
 | `tests/project-pages.test.mjs`, `projects.test.mjs` | Muro y artículos por HTTP. Cuenta circular del giro, sin servidor |
 | `tests/faq.test.mjs`, `resolve.mjs` | Preguntas por HTTP y figuras del relieve, sin servidor. El segundo completa las extensiones que Node.js necesita |
+| `tests/footer.test.mjs` | Pie por HTTP. Letras contra el logo, surco y lámpara, sin servidor |
+| `tests/social.test.mjs`, `render.mjs` | Redes con dos direcciones, una y ninguna. El segundo dibuja componentes del servidor sin levantar Next.js |
 | `tests/contact.test.mjs` | Formulario y enlaces por HTTP. Validación, envío simulado, estados y tejido de la escultura, sin servidor |
 
-En proyectos, en las preguntas y en el contacto, cada pieza tiene su componente y su hoja de estilos, y ningún archivo llega a 140 líneas. Si uno crece, separarlo por tema.
+En proyectos, en las preguntas, en el contacto y en el pie, cada pieza tiene su componente y su hoja de estilos, y ningún archivo llega a 140 líneas. Si uno crece, separarlo por tema.
 
 ## Rendimiento y validación
 
@@ -430,6 +460,8 @@ Mediciones históricas de la versión anterior del contacto, con dos haces de fi
 | 390 × 844 a densidad 3 | 35 960 | 2,0 MB | 0,3 y 0,7 ms |
 
 La tabla se midió con la GPU ya acelerada por otra tarea, entre 0,75 y 1,2 GHz. Si la animación la encuentra en reposo, la mediana sube a entre 1,6 y 4 ms y el máximo, a 12,5 ms. En los dos casos va a 60 fps sin tareas largas. Con la CPU cuatro veces más lenta, el teléfono mantiene 60 fps al escribir y al enviar. Al llegar a la sección baja a 55 fps, con pausas de hasta 76 ms. En reposo y fuera de pantalla no se dibuja. La escena son 27 670 bytes de JavaScript, 11 539 comprimidos, que se piden al acercarse.
+
+En el pie, tallar el nombre ocupa una sola vez al hilo principal mientras aún está fuera de pantalla: una tarea de unos 57 ms en 1440 × 900 a densidad 2 y de unos 95 ms en 2560 × 1300 a densidad 2. Guardar la dirección del surco añade entre 6 y 25 ms a esa tarea. A densidad 1 y en un teléfono de densidad 3 no llega a 50 ms. La entrada va a 60 fps, también en un teléfono simulado con la CPU cuatro veces más lenta. En reposo no se dibuja ningún fotograma y no se registraron saltos de maquetación.
 
 ### Lista de revisión
 
