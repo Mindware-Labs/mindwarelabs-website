@@ -21,6 +21,8 @@ export class Stage {
   private readonly pulses: Pulses;
   /* Alto del lienzo en muestras: de él depende el tamaño del grano. */
   private height = 1;
+  /* Si los programas ya tienen lo que no cambia de un fotograma a otro. */
+  private settled = false;
 
   constructor(gl: WebGL2RenderingContext, surface: Surface, pulses: Pulses) {
     this.gl = gl;
@@ -44,6 +46,7 @@ export class Stage {
     const { canvas } = this.gl;
     canvas.width = canvas.height = Math.floor(side * samples);
     this.height = side * samples;
+    this.settled = false;
   }
 
   uploadPulses() {
@@ -55,6 +58,7 @@ export class Stage {
   draw(motion: StageMotion) {
     const { gl, occluder, grains, shadow, count, pulses } = this;
     const pose = poseOf(motion);
+    if (!this.settled) this.settle();
     const { width, height } = gl.canvas;
     gl.viewport(0, 0, width, height);
     gl.depthMask(true);
@@ -71,14 +75,12 @@ export class Stage {
     gl.enable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
     shadow.start();
-    gl.uniformMatrix4fv(shadow.at.projectionMatrix, false, PROJECTION);
     gl.uniform3fv(shadow.at.place, pose.shadow.place);
     gl.uniform1f(shadow.at.uStrength, pose.shadow.strength);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     gl.enable(gl.DEPTH_TEST);
     this.place(grains, pose, motion.formation);
-    gl.uniform1i(grains.at.uArrival, 2);
     gl.uniform1f(grains.at.uTime, REST_TIME + motion.time);
     gl.uniform4fv(grains.at.uAge, pulses.ages);
     gl.uniform3f(grains.at.uLens, motion.lensX.value, motion.lensY.value, motion.lens);
@@ -99,13 +101,25 @@ export class Stage {
   private place({ start, at }: Pick<Stage["occluder"], "start" | "at">, { view, turn }: ReturnType<typeof poseOf>, formation: number) {
     const { gl } = this;
     start();
-    gl.uniformMatrix4fv(at.projectionMatrix, false, PROJECTION);
     gl.uniformMatrix4fv(at.modelViewMatrix, false, view);
     gl.uniformMatrix3fv(at.normalMatrix, false, turn);
-    gl.uniform1f(at.uHeight, this.height);
     gl.uniform1f(at.uForm, formation);
-    gl.uniform1i(at.uPosition, 0);
-    gl.uniform1i(at.uNormal, 1);
+  }
+
+  /* Lente, medida y texturas: los programas las guardan. */
+  private settle() {
+    const { gl, occluder, grains, shadow } = this;
+    this.settled = true;
+    shadow.start();
+    gl.uniformMatrix4fv(shadow.at.projectionMatrix, false, PROJECTION);
+    for (const { start, at } of [occluder, grains]) {
+      start();
+      gl.uniformMatrix4fv(at.projectionMatrix, false, PROJECTION);
+      gl.uniform1f(at.uHeight, this.height);
+      gl.uniform1i(at.uPosition, 0);
+      gl.uniform1i(at.uNormal, 1);
+    }
+    gl.uniform1i(grains.at.uArrival, 2);
   }
 
   /* Una textura de datos en su unidad: se lee punto a punto, sin suavizar. */

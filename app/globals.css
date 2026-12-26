@@ -38,7 +38,9 @@
 
   /* Geist es la familia general. Newsreader se reserva a la segunda frase de
      los títulos y a las frases que abren un texto. Space Mono, a datos y código. */
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  /* La que solo cubre letras sueltas va delante: detrás, la reserva del sistema
+     se le adelantaría. */
+  --font-sans: var(--font-geist-more), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --text-body: 1rem;
@@ -89,12 +91,18 @@
   --section-title-wide: clamp(2rem, min(3.4vw, 5.6svh), 4rem);
 
   /* Luz de estudio del hero y de los artículos: la lavanda de marca y, en la
-     parte alta, la misma virada hacia el violeta frío. */
-  --light-warm: var(--color-plum-200);
-  --light-cool: var(--light-warm);
-  @supports (color: oklch(from white l c calc(h - 16))) {
-    --light-cool: oklch(from var(--light-warm) l c calc(h - 16));
-  }
+     parte alta, la misma virada 16° hacia el violeta frío. Van en canales porque
+     la luz los usa con transparencia, `rgb(var(--tint-200) / 0.4)`. Con
+     `color-mix()` el degradado se ve igual, pero la gráfica prepara otro programa
+     para él la primera vez. Por lo mismo, cada degradado de la luz lleva de
+     cinco a ocho colores: los que sobran caen en la recta y no cambian nada.
+     Ver «Rendimiento» en DESIGN.md. */
+  --tint-100: 234 223 240;
+  --tint-200: 217 184 230;
+  --tint-300: 193 144 213;
+  --tint-cool: 205 188 239;
+  --light-warm: rgb(var(--tint-200));
+  --light-cool: rgb(var(--tint-cool));
 
   /* Grano: una baldosa de ruido fractal teñida de tinta. El canal alfa sale
      del ruido; la opacidad de cada capa decide cuánto se nota. */

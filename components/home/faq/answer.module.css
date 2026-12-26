@@ -1,7 +1,7 @@
 .lead {
   max-inline-size: 15.5em;
   color: var(--color-ink-700);
-  font: italic 400 var(--lead)/1.18 var(--font-newsreader), Georgia, serif;
+  font: italic 400 var(--lead)/1.18 var(--font-newsreader-more), var(--font-newsreader), Georgia, serif;
   letter-spacing: -0.024em;
   text-wrap: balance;
 }

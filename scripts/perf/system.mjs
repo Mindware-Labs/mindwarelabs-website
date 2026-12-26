@@ -3,6 +3,7 @@
 
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
+import { round } from "./stats.mjs";
 
 /* Un solo PowerShell para toda la medición: arrancarlo cada vez tarda más que
    la consulta. */
@@ -67,5 +68,3 @@ export async function spent({ browser, page, gpu }, seconds, action = () => new 
 }
 
 const drawsOf = (page) => page.run(() => window.__tally ? window.__tally().reduce((sum, { draws }) => sum + draws, 0) : null);
-
-export const round = (value, places = 1) => Math.round(value * 10 ** places) / 10 ** places;

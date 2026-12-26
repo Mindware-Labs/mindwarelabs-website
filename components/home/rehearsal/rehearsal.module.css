@@ -1,0 +1,23 @@
+/* Con opacidad cero el navegador no pintaría nada. Con una milésima, y en una capa
+   propia, lo pinta y ningún color de la página cambia. Sin la capa, esa milésima se
+   redondea a cero. `will-change: opacity` tampoco sirve: la capa se descarta. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  contain: strict;
+  opacity: 0.001;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.stage * { view-transition-name: none !important; }
+
+/* La onda de las pantallas en reposo aún no se ha descargado. Dos píxeles en su
+   lugar preparan el mismo programa. */
+@media (width >= 60rem) {
+  .stage [data-panel] > span::before, .stage [data-panel] > span::after {
+    background: var(--light), url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQI12OYEriqAYQZYAwASfQIPUHS5owAAAAASUVORK5CYII=") center / 100% 100% no-repeat;
+  }
+}

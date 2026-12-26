@@ -40,6 +40,11 @@ export class StageMotion {
   readonly lensY = spring();
   lens = 0;
 
+  /* Si aún se forma, o si el puntero ha dejado algo en movimiento. */
+  get moving() {
+    return this.formation < 1 || this.lens > 0.01 || Math.hypot(this.tiltX.speed, this.tiltY.speed) > 0.01;
+  }
+
   gather() {
     this.time = -FORMATION.lead;
     this.formation = 0;

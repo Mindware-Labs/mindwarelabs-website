@@ -42,7 +42,7 @@
   pointer-events: none;
   background-image: var(--grain);
   background-size: 240px;
-  mask-image: linear-gradient(to top, transparent, black 20%);
+  mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.5) 10%, black 20%, black 60%, black);
   /* Sin modo de mezcla: sobre una base casi blanca se ve igual, y no obliga a
      recomponer la pantalla con cada fotograma del cerebro. */
   opacity: 0.032;
@@ -186,7 +186,7 @@
   display: block;
   margin-top: 0.45em;
   margin-inline-start: -0.025em;
-  font-family: var(--font-newsreader), Georgia, serif;
+  font-family: var(--font-newsreader-more), var(--font-newsreader), Georgia, serif;
   font-style: italic;
   font-size: 0.555em;
   font-weight: 430;

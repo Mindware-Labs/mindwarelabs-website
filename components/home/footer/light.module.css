@@ -30,8 +30,10 @@
         transparent calc(var(--from) + 25 * var(--step)),
         rgb(255 255 255 / 54%) calc(var(--from) + 33 * var(--step)),
         transparent calc(var(--from) + 48 * var(--step))),
-      radial-gradient(ellipse var(--wide) 66svh at 0 0, var(--light-warm), transparent 82%),
-      radial-gradient(ellipse calc(var(--wide) * 0.67) 64svh at var(--x) var(--y), var(--light-cool), transparent);
+      radial-gradient(ellipse var(--wide) 66svh at 0 0, rgb(var(--tint-200)), rgb(var(--tint-200) / 0.75) 20.5%,
+        rgb(var(--tint-200) / 0.5) 41%, rgb(var(--tint-200) / 0.25) 61.5%, transparent 82%),
+      radial-gradient(ellipse calc(var(--wide) * 0.67) 64svh at var(--x) var(--y), rgb(var(--tint-cool)), rgb(var(--tint-cool) / 0.75) 25%,
+        rgb(var(--tint-cool) / 0.5) 50%, rgb(var(--tint-cool) / 0.25) 75%, transparent);
     opacity: 0.52;
   }
 

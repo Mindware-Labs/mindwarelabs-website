@@ -10,8 +10,10 @@
   html:active-view-transition-type(passage)::view-transition {
     background:
       linear-gradient(51deg, transparent 22%, rgb(255 255 255 / 0.8) 41%, transparent 46%, rgb(255 255 255 / 0.5) 57%, transparent 72%),
-      linear-gradient(141deg, color-mix(in oklab, var(--light-cool) 62%, transparent), transparent 58%),
-      linear-gradient(321deg, color-mix(in oklab, var(--light-warm) 62%, transparent), transparent 52%),
+      linear-gradient(141deg, rgb(var(--tint-cool) / 0.62), rgb(var(--tint-cool) / 0.465) 14.5%, rgb(var(--tint-cool) / 0.31) 29%,
+        rgb(var(--tint-cool) / 0.155) 43.5%, transparent 58%),
+      linear-gradient(321deg, rgb(var(--tint-200) / 0.62), rgb(var(--tint-200) / 0.465) 13%, rgb(var(--tint-200) / 0.31) 26%,
+        rgb(var(--tint-200) / 0.155) 39%, transparent 52%),
       var(--background);
   }
 

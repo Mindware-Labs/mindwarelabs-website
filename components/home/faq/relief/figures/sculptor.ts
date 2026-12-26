@@ -73,9 +73,8 @@ export class Sculptor {
     this.modeler.rest();
   }
 
-  /* Los cuerpos de otra medida ya no sirven. */
+  /* Las nubes de otra medida ya no sirven. Las superficies, sí. */
   clear() {
-    this.modeler.clear();
     for (const body of this.bodies.values()) this.gl.deleteVertexArray(body);
     for (const buffer of this.buffers) this.gl.deleteBuffer(buffer);
     this.bodies.clear();

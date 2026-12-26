@@ -4,6 +4,7 @@ import type { LoadedSurface } from "./load-surface";
 import { StageMotion } from "./motion";
 import type { BrainPointer } from "./pointer";
 import { Pulses } from "./pulses";
+import { Rhythm } from "./rhythm";
 import { Stage } from "./stage";
 
 /* Muestras por píxel físico: dos en pantallas de densidad baja y una en las
@@ -26,8 +27,8 @@ type Options = {
   onFailure: () => void;
 };
 
-/* El bucle de la escena. En marcha dibuja cada fotograma; en pausa, solo
-   cuando algo cambia. */
+/* El bucle de la escena. En marcha dibuja al ritmo que decide `Rhythm`; en
+   pausa, solo cuando algo cambia. */
 export class BrainScene {
   private readonly canvas: HTMLCanvasElement;
   private readonly stage: Stage;
@@ -35,6 +36,7 @@ export class BrainScene {
   private readonly pointer: BrainPointer;
   private readonly motion = new StageMotion();
   private readonly pacer = new FramePacer();
+  private readonly rhythm = new Rhythm();
   private readonly entrance: () => Entrance;
   private readonly onReady: () => void;
   private readonly onFailure: () => void;
@@ -43,6 +45,8 @@ export class BrainScene {
   private painted = false;
   private request = 0;
   private lastTime = 0;
+  /* Último aviso del navegador, aunque no se dibujara en él. */
+  private lastBeat = 0;
   private side = 1;
   private density = 1;
   private quality = 0;
@@ -70,7 +74,7 @@ export class BrainScene {
       this.setQuality(0);
     }
     this.running = running;
-    this.lastTime = 0;
+    this.lastTime = this.lastBeat = 0;
     this.invalidate();
   }
 
@@ -98,6 +102,9 @@ export class BrainScene {
   private readonly frame = (now: number) => {
     this.request = 0;
     if (!this.stage.ready) return this.invalidate();
+    const gap = this.lastBeat ? (now - this.lastBeat) / 1000 : 0;
+    this.lastBeat = now;
+    if (this.running && this.painted && !this.rhythm.due(gap, this.busy)) return this.invalidate();
     const delta = this.lastTime ? (now - this.lastTime) / 1000 : 0;
     this.lastTime = now;
     if (this.running && this.painted) {
@@ -120,6 +127,11 @@ export class BrainScene {
     }
     if (this.running) this.invalidate();
   };
+
+  /* La entrada, el puntero y las pulsaciones piden todos los fotogramas. */
+  private get busy() {
+    return this.pointer.inside || this.motion.moving || this.pulses.tapped;
+  }
 
   private setQuality(quality: number) {
     if (quality === QUALITY.length) return;

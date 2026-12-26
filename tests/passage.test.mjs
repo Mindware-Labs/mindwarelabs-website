@@ -219,6 +219,38 @@ test("sin la API, un fallo al llegar no deja la página invisible", async () => 
   assert.deepEqual(animations.at(-1).frames.opacity, [0, 1]);
 });
 
+test("veinte cambios seguidos terminan y no dejan escuchas ni animaciones", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  // Cuántas escuchas quedan en la ventana, también las que se retiran con una señal.
+  const held = new Set();
+  const listen = window.addEventListener.bind(window);
+  window.addEventListener = (type, call, options = {}) => {
+    const own = Symbol(type);
+    held.add(own);
+    options.signal?.addEventListener("abort", () => held.delete(own));
+    listen(type, call, options);
+  };
+  for (const native of [true, false]) {
+    if (native) withApi();
+    else delete document.startViewTransition;
+    for (let i = 0; i < 20; i++) {
+      press(["#projects", "#faq", "#contact"][i % 3], { clientX: i * 90 });
+      await tick();
+      if (i % 4 === 3) window.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" }));
+    }
+    for (const { end } of transitions) end();
+    for (let i = 0; i < 6; i++) {
+      for (const animation of animations) if (animation.playState === "running") animation.finish();
+      await beat(6);
+      context.mock.timers.tick(1000);
+      await tick();
+    }
+    assert.equal(held.size, 0, native ? "con la API" : "sin la API");
+  }
+  assert.ok(animations.every(({ playState }) => playState !== "running"));
+  assert.equal(location.hash, "#faq");
+});
+
 test("cada sección se prepara y se asienta por su cuenta", () => {
   const calls = [];
   const leave = stops.register("#faq", { approach: () => calls.push("prepara"), arrive: () => calls.push("asienta") });

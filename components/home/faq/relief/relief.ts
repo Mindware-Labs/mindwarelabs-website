@@ -80,6 +80,7 @@ export class Relief {
     this.sight.stop();
     this.size.disconnect();
     this.painter.dispose();
+    this.studio.dispose();
     this.canvas.remove();
   }
 

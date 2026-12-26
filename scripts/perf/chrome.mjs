@@ -84,10 +84,13 @@ class Link {
   }
 }
 
-export async function launch({ headed = false, extra = [] } = {}) {
+/* Con `kept` se reutiliza una carpeta de perfil y no se borra al cerrar: así se
+   mide lo que encuentra quien ya había abierto la página otro día. */
+export async function launch({ headed = false, extra = [], kept } = {}) {
   const path = places.find((place) => place && existsSync(place));
   if (!path) throw new Error("No se encuentra Chrome. Indicar su ruta en CHROME_PATH.");
-  const profile = await mkdtemp(join(tmpdir(), "mindware-perf-"));
+  const profile = kept ?? await mkdtemp(join(tmpdir(), "mindware-perf-"));
+  await rm(join(profile, "DevToolsActivePort"), { force: true });
   const child = spawn(path, [...flags, ...(headed ? [] : ["--headless=new"]), ...extra, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
   const file = join(profile, "DevToolsActivePort");
   for (let tries = 0; !existsSync(file); tries++) {
@@ -109,6 +112,14 @@ export async function launch({ headed = false, extra = [] } = {}) {
       const { targetId } = await browser.send("Target.createTarget", { url: "about:blank", browserContextId });
       const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
       const page = new Session(link, sessionId);
+      /* Otra pestaña delante, como quien cambia de ventana, y vuelta. */
+      page.away = async (time) => {
+        const other = await browser.send("Target.createTarget", { url: "about:blank", browserContextId });
+        await browser.send("Target.activateTarget", other);
+        await wait(time);
+        await browser.send("Target.closeTarget", other);
+        await browser.send("Target.activateTarget", { targetId });
+      };
       page.close = () => browser.send("Target.disposeBrowserContext", { browserContextId });
       return page;
     },
@@ -116,7 +127,7 @@ export async function launch({ headed = false, extra = [] } = {}) {
       const gone = new Promise((resolve) => child.once("exit", resolve));
       await browser.send("Browser.close").catch(() => {});
       await Promise.race([gone, wait(5000).then(() => child.kill())]);
-      await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }).catch(() => {});
+      if (!kept) await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }).catch(() => {});
     },
   };
 }

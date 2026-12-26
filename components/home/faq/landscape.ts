@@ -16,6 +16,7 @@ export class Landscape {
   private asked = false;
   private gone = false;
   private signal = 0;
+  private turn = 0;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -36,9 +37,14 @@ export class Landscape {
     this.signal = window.setTimeout(() => this.show(item), wait);
   }
 
+  /* Si a otras les falta su copia, el lienzo pasa antes por ellas: una en cada
+     fotograma, para que la página no se detenga. */
   private show(item: HTMLElement) {
     this.item = item;
-    for (const next of [...this.bare(item), item]) this.relief?.show(this.sceneOf(next));
+    cancelAnimationFrame(this.turn);
+    const [other] = this.bare(item);
+    this.relief?.show(this.sceneOf(other ?? item));
+    if (other) this.turn = requestAnimationFrame(() => this.show(item));
   }
 
   /* En una columna pueden quedar varias abiertas y solo hay un lienzo. Las demás
@@ -64,6 +70,7 @@ export class Landscape {
   dispose() {
     this.gone = true;
     clearTimeout(this.signal);
+    cancelAnimationFrame(this.turn);
     this.leave();
     this.near.disconnect();
     this.relief?.dispose();

@@ -3,13 +3,13 @@
 
 /* Métricas de carga, tareas largas y ritmo de fotogramas. */
 export function watch() {
-  const log = { lcp: 0, lcpOf: "", cls: 0, shifts: [], long: [], loaf: [], events: [], frames: [], asked: 0 };
+  const log = { lcp: 0, lcpOf: "", lcpUrl: "", cls: 0, shifts: [], long: [], loaf: [], events: [], frames: [], asked: 0, clicks: 0 };
   window.__perf = log;
   const see = (type, each, options = {}) => {
     try { new PerformanceObserver((list) => list.getEntries().forEach(each)).observe({ type, buffered: true, ...options }); } catch { /* No existe en este navegador. */ }
   };
   const nameOf = (node) => node ? `${node.nodeName?.toLowerCase()}${node.id ? `#${node.id}` : ""}${typeof node.className === "string" && node.className ? `.${node.className.split(" ")[0]}` : ""}` : "";
-  see("largest-contentful-paint", (entry) => { log.lcp = entry.startTime; log.lcpOf = nameOf(entry.element); });
+  see("largest-contentful-paint", (entry) => { log.lcp = entry.startTime; log.lcpOf = nameOf(entry.element); log.lcpUrl = entry.url; });
   see("layout-shift", (entry) => {
     if (entry.hadRecentInput) return;
     log.cls += entry.value;
@@ -23,6 +23,8 @@ export function watch() {
   see("event", ({ name, duration, startTime, processingStart, processingEnd, interactionId }) => {
     if (interactionId) log.events.push({ name, at: startTime, ms: duration, delay: processingStart - startTime, work: processingEnd - processingStart });
   }, { durationThreshold: 16 });
+
+  window.addEventListener("click", () => log.clicks++, { capture: true });
 
   const next = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (callback) => { log.asked++; return next(callback); };

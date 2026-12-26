@@ -1,0 +1,12 @@
+{
+ "que": "Primer salto del pie a Proyectos en el teléfono simulado (390 × 844, CPU cuatro veces más lenta). Chrome nuevo en cada repetición, versiones alternadas, pantalla encendida.",
+ "a_los_3_s": {
+  "antes": { "fps": [23.9, 28.2, 28.6, 29.3, 32.7, 26.6, 28.5, 28.7, 28, 28.3, 28.6], "peor": [433, 500, 500, 500, 533, 450, 469, 486, 434, 435, 503], "perdidos": [40, 44, 46, 46, 56, 44, 44, 48, 45, 46, 46] },
+  "despues": { "fps": [25.5, 27.2, 27.3, 27.7, 28.1, 25, 26.2, 39.8, 25.5, 28.1, 28.7], "peor": [467, 467, 550, 567, 567, 262, 560, 567, 450, 472, 557], "perdidos": [47, 48, 49, 50, 50, 29, 47, 49, 45, 45, 49] }
+ },
+ "a_los_9_s": {
+  "antes": { "fps": [22.8, 23.6, 21.6, 22, 24.6], "peor": [506, 558, 513, 516, 520], "perdidos": [55, 56, 53, 60, 63] },
+  "despues": { "fps": [51.2, 51.5, 45.8, 45.9, 49.3], "peor": [159, 209, 221, 328, 330], "perdidos": [10, 12, 13, 20, 23] }
+ },
+ "nota": "En las cinco primeras repeticiones a los 3 s, «despues» llevaba un paso más en la máscara del revelado, que después se retiró porque no aportaba nada."
+}

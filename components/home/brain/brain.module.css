@@ -16,9 +16,11 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse 50% 46% at 52% 47%,
-    color-mix(in oklab, var(--secondary-border-hover) 40%, transparent),
-    color-mix(in oklab, var(--secondary-border) 30%, transparent) 46%,
-    transparent 100%
+    rgb(var(--tint-200) / 0.4),
+    rgb(var(--tint-100) / 0.3) 46%,
+    rgb(var(--tint-100) / 0.15) 73%,
+    rgb(var(--tint-100) / 0.075) 86.5%,
+    transparent
   );
 }
 
@@ -89,7 +91,16 @@
     --plane: 4;
     --orbit: translate(10%, 5%) rotate(14deg) scale(1.19);
     /* El núcleo anticipa la luz del impulso de apertura del shader. */
-    background: radial-gradient(ellipse 26% 22% at 36% 44%, #9929db, var(--secondary));
+    background:
+      radial-gradient(
+        ellipse 26% 22% at 36% 44%,
+        #9929db,
+        rgb(153 41 219 / 0.75) 25%,
+        rgb(153 41 219 / 0.5) 50%,
+        rgb(153 41 219 / 0.25) 75%,
+        transparent
+      ),
+      var(--secondary);
   }
 
   /* En la composición apilada, la escena ya ocupa casi todo el ancho

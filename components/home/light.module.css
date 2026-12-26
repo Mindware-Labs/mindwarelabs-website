@@ -18,7 +18,6 @@
   --light-y: calc(50cqh + var(--header-h) / 2 - 18 * var(--hu));
   --u: calc(min(var(--luz-frame) * 520 / 1216, 35rem) / 520);
   --floor-y: calc(var(--light-y) + 226 * var(--u));
-  --orchid: var(--color-plum-300);
 }
 
 .luzField,
@@ -31,7 +30,7 @@
 /* La luz y la penumbra comparten el mismo recorte. La parte de arriba
    se aclara antes de la cabecera para mantener el contraste del menú. */
 .luzField {
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.24), black 26%);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.24), rgb(0 0 0 / 0.62) 13%, black 26%, black 60%, black);
 }
 
 .luzField::before {
@@ -40,15 +39,19 @@
     radial-gradient(
       ellipse calc(900 * var(--u)) calc(630 * var(--u))
       at calc(var(--light-x) + 90 * var(--u)) calc(var(--light-y) - 242 * var(--u)),
-      color-mix(in oklab, var(--light-cool) 72%, transparent),
-      color-mix(in oklab, var(--light-cool) 40%, transparent) 53%,
+      rgb(var(--tint-cool) / 0.72),
+      rgb(var(--tint-cool) / 0.4) 53%,
+      rgb(var(--tint-cool) / 0.2) 76.5%,
+      rgb(var(--tint-cool) / 0.1) 88.25%,
       transparent
     ),
     radial-gradient(
       ellipse calc(930 * var(--u)) calc(720 * var(--u))
       at calc(var(--light-x) + 164 * var(--u)) var(--floor-y),
-      color-mix(in oklab, var(--light-warm) 60%, transparent),
-      color-mix(in oklab, var(--light-warm) 28%, transparent) 52%,
+      rgb(var(--tint-200) / 0.6),
+      rgb(var(--tint-200) / 0.28) 52%,
+      rgb(var(--tint-200) / 0.14) 76%,
+      rgb(var(--tint-200) / 0.07) 88%,
       transparent
     );
 }
@@ -62,8 +65,10 @@
   height: calc(760 * var(--u));
   background: radial-gradient(
     closest-side,
-    color-mix(in oklab, var(--orchid) 30%, transparent),
-    color-mix(in oklab, var(--orchid) 12%, transparent) 54%,
+    rgb(var(--tint-300) / 0.3),
+    rgb(var(--tint-300) / 0.12) 54%,
+    rgb(var(--tint-300) / 0.06) 77%,
+    rgb(var(--tint-300) / 0.03) 88.5%,
     transparent
   );
 }
@@ -103,11 +108,12 @@
   inset: calc(-20 * var(--u));
 }
 
-/* El haz cercano tiene un filo fino y una caída ancha. Se atenúa
-   al llegar al suelo para dejar limpia la sombra de la pieza. */
+/* El haz cercano tiene un filo fino y una caída ancha, en dos mitades que se
+   tocan en su parte más clara. Se atenúa al llegar al suelo para dejar limpia
+   la sombra de la pieza. */
 .luzBeam::before {
   --sway: calc(8 * var(--u));
-  mask-image: linear-gradient(to bottom, black 44%, rgb(0 0 0 / 0.55) 88%);
+  mask-image: linear-gradient(to bottom, black, black 44%, rgb(0 0 0 / 0.775) 66%, rgb(0 0 0 / 0.55) 88%, rgb(0 0 0 / 0.55));
   background:
     linear-gradient(
       var(--near),
@@ -120,6 +126,12 @@
       transparent calc(var(--near-stop) - 188 * var(--u)),
       rgb(255 255 255 / 0.2) calc(var(--near-stop) - 80 * var(--u)),
       rgb(255 255 255 / 0.28) calc(var(--near-stop) - 50 * var(--u)),
+      rgb(255 255 255 / 0.85) var(--near-stop),
+      transparent var(--near-stop)
+    ),
+    linear-gradient(
+      var(--near),
+      transparent var(--near-stop),
       rgb(255 255 255 / 0.85) var(--near-stop),
       rgb(255 255 255 / 0.57) calc(var(--near-stop) + 46 * var(--u)),
       rgb(255 255 255 / 0.12) calc(var(--near-stop) + 110 * var(--u)),
@@ -152,7 +164,11 @@
     ),
     radial-gradient(
       ellipse calc(760 * var(--u)) calc(92 * var(--u)) at var(--light-x) var(--floor-y),
-      rgb(255 255 255 / 0.83), rgb(255 255 255 / 0.37) 52%, transparent
+      rgb(255 255 255 / 0.83),
+      rgb(255 255 255 / 0.6) 26%,
+      rgb(255 255 255 / 0.37) 52%,
+      rgb(255 255 255 / 0.185) 76%,
+      transparent
     );
 }
 
@@ -248,6 +264,7 @@
     mask-image: linear-gradient(
       to bottom,
       transparent calc(var(--light-y) - 425 * var(--u)),
+      rgb(0 0 0 / 0.5) calc(var(--light-y) - 284 * var(--u)),
       black calc(var(--light-y) - 143 * var(--u))
     );
   }

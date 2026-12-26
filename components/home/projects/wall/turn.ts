@@ -44,6 +44,12 @@ function placePanels(root: HTMLElement, position: number, next: number, index: n
   }
 }
 
+/* Pide la captura de un proyecto y las de sus dos vecinos. Ver `use-supply.ts`. */
+export function supplyAround(root: HTMLElement, index: number) {
+  const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
+  for (const step of [0, 1, -1]) panels[(index + step + panels.length) % panels.length].dataset.near = "";
+}
+
 function markActive(root: HTMLElement, index: number) {
   for (const item of root.querySelectorAll<HTMLElement>("[data-panel], [data-note], [data-stop]")) {
     const { panel, note, stop } = item.dataset;
@@ -66,6 +72,7 @@ export function turnTo(root: HTMLElement, position: number, target: number) {
   if (next === position) return position;
   root.dataset.seen = "";
   root.dataset.touched = "";
+  supplyAround(root, index);
   placePanels(root, position, next, index);
   markActive(root, index);
   return next;

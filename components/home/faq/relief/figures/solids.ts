@@ -14,8 +14,9 @@ import { tube } from "./tube";
 export class Body {
   private readonly grains: () => Cloud;
   private readonly surface: () => Solid;
-  private made?: Cloud;
-  private built?: Solid;
+  /* Lo que ya está hecho. */
+  made?: Cloud;
+  built?: Solid;
 
   constructor(grains: () => Cloud, surface: () => Solid) {
     this.grains = grains;
@@ -31,11 +32,15 @@ export class Body {
   }
 }
 
-/* Cuerpos hechos de granos a la misma distancia, `gap`. Se pueden construir por
-   partes, para repartir el trabajo entre fotogramas. */
+/* Los cuerpos de una escena, en su orden: lo que esté hecho. */
+export type Cast = { clouds: (Cloud | undefined)[]; solids: (Solid | undefined)[] };
+
+/* Cuerpos hechos de granos a la misma distancia, `gap`. Los construye un worker.
+   Sin él, se hacen por partes, para repartir el trabajo entre fotogramas. */
 export class Workshop {
   readonly gap: number;
   private readonly parts: (() => unknown)[] = [];
+  private readonly bodies: Body[] = [];
 
   constructor(gap: number) {
     this.gap = gap;
@@ -48,6 +53,28 @@ export class Workshop {
     do this.parts.shift()?.();
     while (this.parts.length && performance.now() < end);
     return this.parts.length > 0;
+  }
+
+  /* Si ya no queda nada por construir. */
+  get whole() {
+    return this.bodies.every(({ made, built }) => made && built);
+  }
+
+  /* Construye todas las nubes y, si se piden, las superficies. */
+  cast(solids: boolean) {
+    return { clouds: this.bodies.map(({ cloud }) => cloud), solids: solids ? this.bodies.map(({ solid }) => solid) : [] };
+  }
+
+  get done(): Cast {
+    return { clouds: this.bodies.map(({ made }) => made), solids: this.bodies.map(({ built }) => built) };
+  }
+
+  /* Recibe cuerpos hechos en otra parte. Una superficie no cambia nunca. */
+  adopt({ clouds, solids }: Cast) {
+    this.bodies.forEach((body, index) => {
+      body.made = clouds[index] ?? body.made;
+      body.built ??= solids[index];
+    });
   }
 
   slab(rings: readonly Ring[], depth: number, bevel: number, finish?: Finish) {
@@ -84,6 +111,7 @@ export class Workshop {
 
   private body(grains: () => Cloud, surface: () => Solid) {
     const body = new Body(grains, surface);
+    this.bodies.push(body);
     this.parts.push(() => body.cloud, () => body.solid);
     return body;
   }

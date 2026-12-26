@@ -60,6 +60,12 @@ export class Pulses {
     return this.previous !== null || this.upcomingDelay !== null;
   }
 
+  /* Si hay una pulsación recién hecha o su impulso sigue en la corteza. */
+  get tapped() {
+    return this.pointer.taps !== this.seenTaps || this.tapDelay !== null
+      || this.ages.subarray(FIRST_TAP).some((age) => age < PULSE_LIFE);
+  }
+
   /* Devuelve `true` si `arrival` cambió y hay que subirlo a la GPU. */
   update(time: number) {
     this.time = time;

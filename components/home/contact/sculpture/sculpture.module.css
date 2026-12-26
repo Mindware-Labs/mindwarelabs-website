@@ -10,7 +10,8 @@
   content: "";
   position: absolute;
   inset: 81% 24% 10%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--secondary-hover) 16%, transparent), transparent);
+  background: radial-gradient(closest-side, rgb(82 37 102 / 0.16), rgb(82 37 102 / 0.12) 25%,
+    rgb(82 37 102 / 0.08) 50%, rgb(82 37 102 / 0.04) 75%, transparent);
   transition: opacity 360ms ease;
 }
 [data-contact]:has([data-stage="done"]) .slot::after { opacity: 0; }

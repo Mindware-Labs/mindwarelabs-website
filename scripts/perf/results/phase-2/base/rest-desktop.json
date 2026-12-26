@@ -1,0 +1,251 @@
+{
+ "date": "2026-12-25T18:42:38.697Z",
+ "origin": "http://localhost:3100",
+ "path": "/?lang=es",
+ "device": "desktop",
+ "cpu": 1,
+ "still": false,
+ "fresh": false,
+ "primed": true,
+ "chrome": "Chrome/159.0.8154.113",
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.8108)",
+ "processor": "13th Gen Intel(R) Core(TM) i5-13500H",
+ "system": "win32",
+ "rest": {
+  "runs": 3,
+  "top": {
+   "runs": 3,
+   "seconds": 4,
+   "cpu": {
+    "runs": 3,
+    "renderer": 5.8,
+    "gpu": 3.8,
+    "browser": 0.2,
+    "spread": {
+     "renderer": [5.7, 6],
+     "gpu": [3.6, 4.3],
+     "browser": [0.1, 0.2]
+    }
+   },
+   "main": 3.5,
+   "script": 0.5,
+   "styles": 60.1,
+   "layouts": 0,
+   "frames": 60,
+   "draws": 180.1,
+   "gpu": {
+    "runs": 3,
+    "busy": 14.1,
+    "megabytes": 149.9,
+    "spread": {
+     "busy": [13.3, 14.3],
+     "megabytes": [149.8, 154.7]
+    }
+   },
+   "spread": {
+    "seconds": [4, 4],
+    "main": [3.3, 3.6],
+    "script": [0.5, 0.5],
+    "styles": [60, 60.3],
+    "layouts": [0, 0],
+    "frames": [60, 60.1],
+    "draws": [180.1, 180.2]
+   }
+  },
+  "projects": {
+   "runs": 3,
+   "seconds": 4,
+   "cpu": {
+    "runs": 3,
+    "renderer": 0.9,
+    "gpu": 0.8,
+    "browser": 0.3,
+    "spread": {
+     "renderer": [0.9, 1],
+     "gpu": [0.8, 0.8],
+     "browser": [0.1, 0.9]
+    }
+   },
+   "main": 0.1,
+   "script": 0,
+   "styles": 1,
+   "layouts": 0,
+   "frames": 0,
+   "draws": 0,
+   "gpu": {
+    "runs": 3,
+    "busy": 0,
+    "megabytes": 272.4,
+    "spread": {
+     "busy": [0, 0],
+     "megabytes": [271.8, 280.5]
+    }
+   },
+   "spread": {
+    "seconds": [4, 4],
+    "main": [0, 0.1],
+    "script": [0, 0],
+    "styles": [0, 1.2],
+    "layouts": [0, 0],
+    "frames": [0, 0],
+    "draws": [0, 0]
+   }
+  },
+  "faq": {
+   "runs": 3,
+   "seconds": 4,
+   "cpu": {
+    "runs": 3,
+    "renderer": 1.1,
+    "gpu": 0.7,
+    "browser": 0.1,
+    "spread": {
+     "renderer": [0.9, 1.9],
+     "gpu": [0.7, 0.8],
+     "browser": [0.1, 0.3]
+    }
+   },
+   "main": 0.3,
+   "script": 0.2,
+   "styles": 1.7,
+   "layouts": 0,
+   "frames": 0,
+   "draws": 0,
+   "gpu": {
+    "runs": 3,
+    "busy": 0,
+    "megabytes": 386.1,
+    "spread": {
+     "busy": [0, 0],
+     "megabytes": [386, 390.3]
+    }
+   },
+   "spread": {
+    "seconds": [4, 4],
+    "main": [0.1, 0.7],
+    "script": [0, 0.6],
+    "styles": [1.7, 2.5],
+    "layouts": [0, 0],
+    "frames": [0, 0],
+    "draws": [0, 0]
+   }
+  },
+  "contact": {
+   "runs": 3,
+   "seconds": 4,
+   "cpu": {
+    "runs": 3,
+    "renderer": 0,
+    "gpu": 0,
+    "browser": 0.1,
+    "spread": {
+     "renderer": [0, 0.7],
+     "gpu": [0, 0],
+     "browser": [0.1, 0.1]
+    }
+   },
+   "main": 0,
+   "script": 0,
+   "styles": 0,
+   "layouts": 0,
+   "frames": 0,
+   "draws": 0,
+   "gpu": {
+    "runs": 3,
+    "busy": 0,
+    "megabytes": 346.5,
+    "spread": {
+     "busy": [0, 0],
+     "megabytes": [327.7, 351.2]
+    }
+   },
+   "spread": {
+    "seconds": [4, 4],
+    "main": [0, 0.4],
+    "script": [0, 0],
+    "styles": [0, 1],
+    "layouts": [0, 0],
+    "frames": [0, 0],
+    "draws": [0, 0]
+   }
+  },
+  "footer": {
+   "runs": 3,
+   "seconds": 4,
+   "cpu": {
+    "runs": 3,
+    "renderer": 0.1,
+    "gpu": 0,
+    "browser": 0.1,
+    "spread": {
+     "renderer": [0.1, 0.1],
+     "gpu": [0, 0],
+     "browser": [0.1, 0.1]
+    }
+   },
+   "main": 0.1,
+   "script": 0,
+   "styles": 1,
+   "layouts": 0,
+   "frames": 0,
+   "draws": 0,
+   "gpu": {
+    "runs": 3,
+    "busy": 0,
+    "megabytes": 338,
+    "spread": {
+     "busy": [0, 0],
+     "megabytes": [318.2, 342.7]
+    }
+   },
+   "spread": {
+    "seconds": [4, 4],
+    "main": [0.1, 0.1],
+    "script": [0, 0],
+    "styles": [1, 1.2],
+    "layouts": [0, 0],
+    "frames": [0, 0],
+    "draws": [0, 0]
+   }
+  },
+  "back": {
+   "runs": 3,
+   "seconds": 4,
+   "cpu": {
+    "runs": 3,
+    "renderer": 6,
+    "gpu": 4.4,
+    "browser": 0.1,
+    "spread": {
+     "renderer": [5.9, 6.1],
+     "gpu": [4.4, 4.5],
+     "browser": [0.1, 0.1]
+    }
+   },
+   "main": 3.5,
+   "script": 0.5,
+   "styles": 60.2,
+   "layouts": 0,
+   "frames": 60.2,
+   "draws": 180.6,
+   "gpu": {
+    "runs": 3,
+    "busy": 13.5,
+    "megabytes": 295.3,
+    "spread": {
+     "busy": [13.1, 13.6],
+     "megabytes": [294.7, 310.8]
+    }
+   },
+   "spread": {
+    "seconds": [4, 4],
+    "main": [3.4, 3.5],
+    "script": [0.5, 0.5],
+    "styles": [60, 60.2],
+    "layouts": [0, 0],
+    "frames": [60, 60.2],
+    "draws": [180, 180.7]
+   }
+  }
+ }
+}

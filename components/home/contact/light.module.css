@@ -1,5 +1,7 @@
 /* La misma luz diagonal del hero, ahora a la izquierda de la página.
-   La reserva de blanco se sitúa detrás del sobre en reposo. */
+   La reserva de blanco se sitúa detrás del sobre en reposo. Los pasos que
+   sobran a la vista le ahorran trabajo a la gráfica: ver «Rendimiento» en
+   DESIGN.md. */
 .studio {
   isolation: isolate;
 }
@@ -17,8 +19,10 @@
 .studio::before {
   background:
     linear-gradient(48deg, transparent 27%, rgb(255 255 255 / 78%) 42%, transparent 49%),
-    radial-gradient(ellipse 45% 11% at 50% 45%, white 18%, transparent),
-    radial-gradient(ellipse 88% 39% at 12% 42%, var(--light-cool), transparent);
+    radial-gradient(ellipse 45% 11% at 50% 45%, white 18%, rgb(255 255 255 / 0.75) 38.5%,
+      rgb(255 255 255 / 0.5) 59%, rgb(255 255 255 / 0.25) 79.5%, transparent),
+    radial-gradient(ellipse 88% 39% at 12% 42%, rgb(var(--tint-cool)), rgb(var(--tint-cool) / 0.75) 25%,
+      rgb(var(--tint-cool) / 0.5) 50%, rgb(var(--tint-cool) / 0.25) 75%, transparent);
   opacity: 0.46;
 }
 
@@ -32,15 +36,18 @@
   }
 
   .studio::before, .studio::after {
-    mask-image: linear-gradient(transparent, black 50%);
+    mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.25) 12.5%, rgb(0 0 0 / 0.5) 25%, rgb(0 0 0 / 0.75) 37.5%, black 50%);
   }
 
   .studio::before {
     background:
-      radial-gradient(ellipse calc(var(--frame) * 0.24) calc(var(--frame) * 0.13) at var(--x) var(--y), white 4%, transparent),
+      radial-gradient(ellipse calc(var(--frame) * 0.24) calc(var(--frame) * 0.13) at var(--x) var(--y), white 4%,
+        rgb(255 255 255 / 0.75) 28%, rgb(255 255 255 / 0.5) 52%, rgb(255 255 255 / 0.25) 76%, transparent),
       linear-gradient(51deg, transparent 6%, rgb(255 255 255 / 78%) 21%, transparent 25%, rgb(255 255 255 / 54%) 33%, transparent 48%),
-      radial-gradient(ellipse var(--light-width) 66% at 0 100%, var(--light-warm), transparent 82%),
-      radial-gradient(ellipse calc(var(--light-width) * 0.67) 64% at var(--x) var(--y), var(--light-cool), transparent);
+      radial-gradient(ellipse var(--light-width) 66% at 0 100%, rgb(var(--tint-200)), rgb(var(--tint-200) / 0.75) 20.5%,
+        rgb(var(--tint-200) / 0.5) 41%, rgb(var(--tint-200) / 0.25) 61.5%, transparent 82%),
+      radial-gradient(ellipse calc(var(--light-width) * 0.67) 64% at var(--x) var(--y), rgb(var(--tint-cool)), rgb(var(--tint-cool) / 0.75) 25%,
+        rgb(var(--tint-cool) / 0.5) 50%, rgb(var(--tint-cool) / 0.25) 75%, transparent);
     opacity: 0.52;
   }
 }

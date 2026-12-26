@@ -43,8 +43,9 @@ export class Errand<Order, Reply> {
       this.current = this.next = null;
       /* Otra medida ya lo ha dejado viejo. */
       if (next) return this.ask(next);
-      this.stop();
       this.onReady(data, current!);
+      /* Si al entregarlo llega otro encargo, sigue el mismo. */
+      if (!this.current) this.stop();
     };
     return worker;
   }

@@ -8,11 +8,7 @@ const LIMIT = 900;
 const shown = () => !PerformanceObserver.supportedEntryTypes?.includes("paint")
   || performance.getEntriesByType("paint").length > 0;
 
-/* Se cumple cuando la gráfica va al día. La primera vez que el navegador pinta
-   una sección compila sus degradados y sus máscaras, y mientras tanto no entrega
-   fotogramas. Crear en ese momento un contexto de WebGL detiene la página hasta
-   que termine. */
-export function calm() {
+function quiet() {
   return new Promise<void>((done) => {
     const start = performance.now();
     let steady = 0;
@@ -25,4 +21,16 @@ export function calm() {
     };
     requestAnimationFrame(beat);
   });
+}
+
+let turn = Promise.resolve();
+
+/* Se cumple cuando la gráfica va al día. La primera vez que el navegador pinta
+   una sección compila sus degradados y sus máscaras, y mientras tanto no entrega
+   fotogramas. Crear en ese momento un contexto de WebGL detiene la página hasta
+   que termine. Si se acercan dos escenas a la vez, la segunda espera a que la
+   primera ya vaya a su ritmo. */
+export function calm() {
+  turn = turn.then(quiet);
+  return turn;
 }

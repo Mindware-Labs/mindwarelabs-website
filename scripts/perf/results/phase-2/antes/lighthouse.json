@@ -1,0 +1,126 @@
+{
+ "escritorio": {
+  "lighthouse": "12.8.2",
+  "formFactor": "desktop",
+  "throttling": "simulate",
+  "runs": [
+   {
+    "date": "2026-12-25T21:23:52.526Z",
+    "score": 99,
+    "fcp": 286.862,
+    "lcp": 837.156,
+    "tbt": 0,
+    "cls": 0,
+    "speedIndex": 945.7,
+    "interactive": 839.156,
+    "bytes": 530047
+   },
+   {
+    "date": "2026-12-25T21:24:41.916Z",
+    "score": 99,
+    "fcp": 285.844,
+    "lcp": 834.61,
+    "tbt": 0,
+    "cls": 0,
+    "speedIndex": 971.916,
+    "interactive": 836.61,
+    "bytes": 530047
+   },
+   {
+    "date": "2026-12-25T21:25:31.626Z",
+    "score": 99,
+    "fcp": 285.941,
+    "lcp": 834.851,
+    "tbt": 0,
+    "cls": 0,
+    "speedIndex": 983.537,
+    "interactive": 836.851,
+    "bytes": 530047
+   },
+   {
+    "date": "2026-12-25T21:26:21.546Z",
+    "score": 99,
+    "fcp": 286.726,
+    "lcp": 836.814,
+    "tbt": 0,
+    "cls": 0,
+    "speedIndex": 961.653,
+    "interactive": 838.814,
+    "bytes": 530047
+   },
+   {
+    "date": "2026-12-25T21:27:11.045Z",
+    "score": 99,
+    "fcp": 284.852,
+    "lcp": 832.129,
+    "tbt": 0,
+    "cls": 0,
+    "speedIndex": 1016.518,
+    "interactive": 834.129,
+    "bytes": 530047
+   }
+  ]
+ },
+ "movil": {
+  "lighthouse": "12.8.2",
+  "formFactor": "mobile",
+  "throttling": "simulate",
+  "runs": [
+   {
+    "date": "2026-12-25T21:23:28.297Z",
+    "score": 60,
+    "fcp": 1207.268,
+    "lcp": 4657.268,
+    "tbt": 1082.366,
+    "cls": 0,
+    "speedIndex": 2675.127,
+    "interactive": 4672.268,
+    "bytes": 629571
+   },
+   {
+    "date": "2026-12-25T21:24:17.857Z",
+    "score": 62,
+    "fcp": 1205.451,
+    "lcp": 4655.451,
+    "tbt": 960.274,
+    "cls": 0,
+    "speedIndex": 2634.739,
+    "interactive": 4670.451,
+    "bytes": 629569
+   },
+   {
+    "date": "2026-12-25T21:25:07.441Z",
+    "score": 61,
+    "fcp": 1205.763,
+    "lcp": 4655.763,
+    "tbt": 994.119,
+    "cls": 0,
+    "speedIndex": 2633.725,
+    "interactive": 4670.763,
+    "bytes": 629569
+   },
+   {
+    "date": "2026-12-25T21:25:57.269Z",
+    "score": 58,
+    "fcp": 1205.94,
+    "lcp": 4655.94,
+    "tbt": 1280.03,
+    "cls": 0,
+    "speedIndex": 2737.296,
+    "interactive": 4670.94,
+    "bytes": 629569
+   },
+   {
+    "date": "2026-12-25T21:26:46.883Z",
+    "score": 62,
+    "fcp": 1206.749,
+    "lcp": 4656.749,
+    "tbt": 925.625,
+    "cls": 0,
+    "speedIndex": 2600.591,
+    "interactive": 4671.749,
+    "bytes": 629569
+   }
+  ]
+ }
+}
