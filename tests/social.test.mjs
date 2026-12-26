@@ -29,9 +29,10 @@ const draw = (profiles, { lang = "es", mode = "production" } = {}) => {
 };
 const count = (html, pattern) => html.match(pattern)?.length ?? 0;
 
-test("cada red configurada tiene su perfil o espera sin dirección", () => {
+test("cada red configurada lleva a su perfil", () => {
   assert.deepEqual(SOCIAL_PROFILES.map(({ network }) => network), ["instagram", "linkedin"]);
-  for (const { name, url } of SOCIAL_PROFILES) assert.ok(url === "" || isProfile(url), `${name}: ${url}`);
+  for (const { name, url } of SOCIAL_PROFILES) assert.ok(isProfile(url), `${name}: ${url}`);
+  assert.deepEqual(SOCIAL_PROFILES.map(({ url }) => new URL(url).hostname), ["www.instagram.com", "www.linkedin.com"]);
 });
 
 test("solo vale una dirección segura que lleve a un perfil", () => {

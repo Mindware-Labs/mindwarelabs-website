@@ -147,7 +147,7 @@ test("la figura devuelve su memoria fuera de pantalla y la pide al volver", () =
   Object.assign(canvas, { width: 1768, height: 1044 });
   const surface = new Surface(view, new Studio());
   painter.load(surface.grid.places);
-  surface.settle(figureOf("privacy"), 400);
+  surface.settle(figureOf("errors"), 400);
   surface.step(0);
   const held = () => calls.filter(([name]) => name === "renderbufferStorageMultisample").slice(-2).map((args) => args[4] * args[5]);
   painter.draw(surface, true);

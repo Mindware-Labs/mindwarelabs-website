@@ -25,11 +25,6 @@ export const en: FaqMessages = {
       lead: "It depends on the complexity and scope of the solution.",
       rest: "Once we define the requirements, we set a schedule that outlines the project stages and planned deliverables.",
     },
-    privacy: {
-      question: "How do you protect my company’s information?",
-      lead: "We keep our clients’ information confidential.",
-      rest: "We can sign a non-disclosure agreement (NDA) before you share any sensitive information. The projects we showcase publicly use fictional or properly anonymized data.",
-    },
     errors: {
       question: "What happens if a bug appears after delivery?",
       lead: "The warranty covers defects caused by our implementation.",

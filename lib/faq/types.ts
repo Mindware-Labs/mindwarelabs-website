@@ -1,6 +1,6 @@
 /* El orden de la lista y las claves de los relieves y las anclas. */
 export const faqKeys = [
-  "projects", "existing", "cost", "time", "privacy", "errors", "support",
+  "projects", "existing", "cost", "time", "errors", "support",
 ] as const;
 
 export type FaqKey = typeof faqKeys[number];

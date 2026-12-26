@@ -25,11 +25,6 @@ export const es: FaqMessages = {
       lead: "El tiempo depende de la complejidad y el alcance de cada solución.",
       rest: "Una vez definidos los requerimientos, establecemos un cronograma de trabajo con las etapas y entregas previstas.",
     },
-    privacy: {
-      question: "¿Cómo protegen la información de mi empresa?",
-      lead: "Tratamos la información de nuestros clientes con confidencialidad.",
-      rest: "Podemos formalizar acuerdos de confidencialidad (NDA) antes de iniciar el intercambio de información sensible. Los proyectos que presentamos públicamente utilizan información ficticia o debidamente anonimizada.",
-    },
     errors: {
       question: "¿Qué sucede si aparece un error después de la entrega?",
       lead: "La garantía cubre los defectos atribuibles a nuestra implementación.",

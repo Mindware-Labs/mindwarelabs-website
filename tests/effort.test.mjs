@@ -126,10 +126,10 @@ test("los cuerpos de cada respuesta los hace un worker y primero va la que se pi
   assert.ok(studio.work(0), "mientras llega, la escena no está completa");
   assert.equal(studio.sceneOf("projects").make.done.clouds.filter(Boolean).length, 0, "la página no construye nada");
   /* Se pulsan tres seguidas mientras el worker trabaja. */
-  for (const key of ["existing", "cost", "privacy"]) studio.prepare(key);
+  for (const key of ["existing", "cost", "errors"]) studio.prepare(key);
   assert.deepEqual(worker.sent.map(({ key }) => key), ["projects"]);
   worker.onmessage({ data: castOf(worker.sent[0]) });
-  assert.deepEqual(worker.sent.map(({ key }) => key), ["projects", "privacy"], "las intermedias no se construyen");
+  assert.deepEqual(worker.sent.map(({ key }) => key), ["projects", "errors"], "las intermedias no se construyen");
   worker.onmessage({ data: castOf(worker.sent[1]) });
   assert.equal(studio.work(0), false);
   assert.ok(worker.gone, "sin encargos no queda ningún hilo");
@@ -146,15 +146,15 @@ test("los cuerpos de cada respuesta los hace un worker y primero va la que se pi
     if (last.gone) break;
     last.onmessage({ data: castOf(last.sent.at(-1)) });
   }
-  const solid = studio.sceneOf("privacy").make.done.solids[0];
+  const solid = studio.sceneOf("errors").make.done.solids[0];
   const total = FakeWorker.all.flatMap(({ sent }) => sent).filter(({ gap }) => gap === studio.gap);
   assert.deepEqual(new Set(total.map(({ key }) => key)), new Set(Object.keys(scenes)));
-  assert.equal(total.length, 7, "cada una, una sola vez");
+  assert.equal(total.length, 6, "cada una, una sola vez");
   studio.fit({ ...view, height: 300 }, 200);
-  studio.prepare("privacy");
+  studio.prepare("errors");
   const again = FakeWorker.all.at(-1).sent.at(-1);
-  assert.deepEqual([again.key, again.solids], ["privacy", false]);
-  assert.equal(studio.sceneOf("privacy").make.done.solids[0], solid);
+  assert.deepEqual([again.key, again.solids], ["errors", false]);
+  assert.equal(studio.sceneOf("errors").make.done.solids[0], solid);
   studio.dispose();
   assert.ok(FakeWorker.all.every(({ gone }) => gone));
 });
@@ -174,7 +174,7 @@ test("si el worker falla, la página construye los cuerpos por partes", (context
 });
 
 test("lo que hace el worker es idéntico a lo que haría la página", () => {
-  for (const key of ["privacy", "support"]) {
+  for (const key of ["errors", "support"]) {
     const make = new Workshop(1.1);
     scenes[key].build(make);
     while (make.work(1000));

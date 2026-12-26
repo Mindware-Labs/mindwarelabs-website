@@ -1,6 +1,5 @@
 import { ball } from "./ball";
-import { type Cloud, half, STRIDE } from "./cloud";
-import { halve } from "./halve";
+import { type Cloud, STRIDE } from "./cloud";
 import type { Point, Ring } from "./outline";
 import { plank } from "./plank";
 import { lay, type Solid } from "./shell";
@@ -87,10 +86,6 @@ export class Workshop {
 
   ball(radius: number, ink = 0) {
     return this.body(() => ball(this.gap, radius, ink), () => globe(radius, ink));
-  }
-
-  half(whole: Body, side: -1 | 1) {
-    return this.body(() => half(whole.cloud, side), () => halve(whole.solid, side));
   }
 
   /* La misma pieza tumbada, con la base en el origen y la cara hacia arriba:

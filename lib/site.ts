@@ -8,8 +8,8 @@ export const CONTACT_EMAIL = "labsmindware@gmail.com";
    completa del perfil, con https, el icono pasa a ser un enlace. Mientras esté
    vacía solo se ve en desarrollo, sin enlace, y no se publica. */
 export const SOCIAL_PROFILES: readonly SocialProfile[] = [
-  { network: "instagram", name: "Instagram", url: "" },
-  { network: "linkedin", name: "LinkedIn", url: "" },
+  { network: "instagram", name: "Instagram", url: "https://www.instagram.com/labsmindware/" },
+  { network: "linkedin", name: "LinkedIn", url: "https://www.linkedin.com/company/mindwarelabs/posts/" },
 ];
 
 /* Origen de las imágenes para redes. En una vista previa, la tarjeta debe

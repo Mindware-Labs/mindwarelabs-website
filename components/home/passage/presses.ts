@@ -20,8 +20,8 @@ function deliver(event: MouseEvent) {
   repeat(event, under);
 }
 
-/* Dónde están los enlaces de un menú antes de que la página se mueva. */
-export const linksBeside = (link: Element) => Array.from(link.closest("nav")?.querySelectorAll("a") ?? [], (link) => ({ link, box: link.getBoundingClientRect() }));
+/* Dónde están los enlaces del pie antes de que la página se mueva. */
+export const linksBeside = (link: Element) => Array.from(link.closest("[data-footer]")?.querySelectorAll("a") ?? [], (link) => ({ link, box: link.getBoundingClientRect() }));
 
 /* Atiende a lo que se pulse durante el cambio. Mientras se ve la vista anterior
    solo responden los enlaces de su menú. Después, pulsar termina la fusión. */

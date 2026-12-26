@@ -17,7 +17,7 @@ export type Scene = {
 };
 
 /* Dónde acaba el texto. En dos columnas cuenta la respuesta más larga: el
-   paisaje y la figura quedan a la misma altura en las siete. */
+   paisaje y la figura quedan a la misma altura en todas. */
 function footOf({ column, wide }: Place) {
   const foot = column.getBoundingClientRect().bottom;
   if (!wide) return foot;

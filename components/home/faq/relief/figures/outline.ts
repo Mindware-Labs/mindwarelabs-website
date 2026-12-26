@@ -42,23 +42,6 @@ export function gear(teeth: number, root: number, tip: number): Ring {
   return ring;
 }
 
-/* Escudo: hombros suaves y dos curvas hasta la punta. */
-export function shield(w: number, h: number): Ring {
-  const side: Point[] = [];
-  const top = h / 2;
-  for (let i = 0; i <= 24; i++) {
-    const u = i / 24;
-    side.push([w / 2 * u, top - 0.13 * h * u ** 1.7]);
-  }
-  /* Más puntos hacia la punta, donde la curva se cierra. */
-  for (let i = 1; i <= 56; i++) {
-    const u = 1 - (1 - i / 56) ** 2;
-    side.push([w / 2 * Math.sqrt(1 - u ** 2.7), top - 0.13 * h - 0.87 * h * (0.16 * u + 0.84 * u ** 1.12)]);
-  }
-  const mirror = side.slice(1, -1).reverse().map(([x, y]) => [-x, y] as const);
-  return [...side, ...mirror].reverse();
-}
-
 /* El trazo, partido en sus esquinas. */
 export function straight(path: readonly Point[]): Point[][] {
   const runs: Point[][] = [[path[0]]];

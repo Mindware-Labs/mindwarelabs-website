@@ -9,7 +9,7 @@ const { figureOf } = await import("../components/home/faq/relief/shapes.ts");
 const { Illustration } = await import("../components/home/faq/relief/illustration.ts");
 const { Surface } = await import("../components/home/faq/relief/surface.ts");
 const { Rim } = await import("../components/home/faq/relief/figures/face.ts");
-const { cut, gear, moved, plate, scaled, shield } = await import("../components/home/faq/relief/figures/outline.ts");
+const { cut, gear, moved, plate, scaled } = await import("../components/home/faq/relief/figures/outline.ts");
 const { support } = await import("../components/home/faq/relief/figures/care.ts");
 const { STRIDE } = await import("../components/home/faq/relief/figures/cloud.ts");
 const { HALF } = await import("../components/home/faq/relief/figures/sheet.ts");
@@ -95,8 +95,8 @@ test("el paisaje se agacha hasta caber bajo el texto", () => {
   assert.ok(top(200) < 200);
 });
 
-test("las siete preguntas conservan el orden en ambos idiomas", () => {
-  const keys = ["projects", "existing", "cost", "time", "privacy", "errors", "support"];
+test("las seis preguntas conservan el orden en ambos idiomas", () => {
+  const keys = ["projects", "existing", "cost", "time", "errors", "support"];
   for (const list of [faqKeys, Object.keys(es.items), Object.keys(en.items)]) assert.deepEqual(list, keys);
 });
 
@@ -130,7 +130,7 @@ const drawn = (scene) => {
 };
 const strokes = (scene) => structuredClone(scene.pen.strokes.map(({ turn, place, look }) => ({ turn, place, look })));
 
-test("las siete escenas terminan como en movimiento reducido y caben bajo cada respuesta", () => {
+test("las seis escenas terminan como en movimiento reducido y caben bajo cada respuesta", () => {
   for (const canvas of [view, phone]) {
     const room = canvas.height * 0.78;
     for (const key of faqKeys) {
@@ -190,11 +190,11 @@ test("los cuerpos se preparan por partes y solo una vez por medida", () => {
   let parts = 0;
   while (studio.ahead(0)) assert.ok(++parts < 400);
   assert.ok(parts > 60);
-  const known = studio.sceneOf("privacy");
+  const known = studio.sceneOf("errors");
   studio.fit(view, 404);
-  assert.equal(studio.sceneOf("privacy"), known);
+  assert.equal(studio.sceneOf("errors"), known);
   studio.fit(view, 300);
-  assert.notEqual(studio.sceneOf("privacy"), known);
+  assert.notEqual(studio.sceneOf("errors"), known);
 });
 
 // Distancia de cada grano a su vecino más próximo, en separaciones.
@@ -272,10 +272,10 @@ test("la cara de un marco respeta el área de cada abertura, aunque esté descen
 
 test("la superficie ocupa el mismo sitio que los granos a los que releva", () => {
   const make = new Workshop(0.8);
-  const outline = shield(98, 116);
+  const outline = plate(98, 116, 20);
   const whole = make.slab([outline, cut(scaled(outline, 0.85))], 12, 3.4);
   const bodies = [
-    whole, make.half(whole, -1), make.half(whole, 1), make.slab([scaled(outline, 0.87)], 5, 20), make.ball(8),
+    whole, make.slab([scaled(outline, 0.87)], 5, 20), make.ball(8),
     make.tube([[-18, 0], [-5, -13], [19, 14]], 3.8), make.drum([plate(60, 40, 5)], 10, 1.2),
   ];
   for (const [index, { cloud, solid: { faces } }] of bodies.entries()) {
@@ -283,8 +283,6 @@ test("la superficie ocupa el mismo sitio que los granos a los que releva", () =>
     const [grains, surface] = [box(spots(cloud, STRIDE)), box(spots(faces, VERTEX))];
     grains.forEach((side, i) => assert.ok(Math.abs(side - surface[i]) < 1.2, `cuerpo ${index}: ${side} y ${surface[i]}`));
   }
-  /* El corte del escudo es recto: nada pasa al otro lado. */
-  for (const [index, side] of [[1, -1], [2, 1]]) assert.ok(spots(bodies[index].solid.faces, VERTEX).every(([x]) => x * side > -1e-4));
 });
 
 test("ninguna figura se sale de la hoja en la que se dibuja, ni al seguir al puntero", () => {
@@ -326,7 +324,7 @@ test("los dientes de los engranajes no se atraviesan mientras giran", () => {
   }
 });
 
-test("el horizonte queda a la misma altura en las siete respuestas", () => {
+test("el horizonte queda a la misma altura en las seis respuestas", () => {
   const bent = faqKeys.map((key) => {
     const surface = new Surface(view);
     surface.settle(figureOf(key), 380);
@@ -338,7 +336,7 @@ test("el horizonte queda a la misma altura en las siete respuestas", () => {
 test("los granos de la figura salen del paisaje y vuelven a él", () => {
   const surface = new Surface(view);
   surface.settle(figureOf("projects"), 380);
-  surface.send(figureOf("privacy"), 380, origin);
+  surface.send(figureOf("errors"), 380, origin);
   run(surface, 0.4);
   const { heights, columns, rows } = surface.illustration.floors;
   assert.equal(heights.length, columns * rows);

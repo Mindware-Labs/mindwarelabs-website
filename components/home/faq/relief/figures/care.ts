@@ -1,37 +1,8 @@
 import { ramp } from "../shapes";
-import { arc, cut, disc, gear, moved, plate, type Point, scaled, shield } from "./outline";
+import { arc, cut, disc, gear, moved, type Point } from "./outline";
 import type { Scene } from "./scene";
 
 const TURN = 2 * Math.PI;
-
-/* Dos mitades se unen en un escudo y se cierra el candado. */
-export const privacy: Scene = {
-  pose: { yaw: -0.36, pitch: 0.16 },
-  build: (make) => {
-    /* Un marco y un fondo abombado, cortados los dos por el centro. */
-    const outline = shield(98, 116);
-    const frame = make.slab([outline, cut(scaled(outline, 0.85))], 12, 3.4);
-    const field = make.slab([scaled(outline, 0.87)], 5, 20);
-    const sides = ([-1, 1] as const).map((side) => [field, frame].map((whole) => make.half(whole, side)));
-    const body = make.slab([plate(40, 32, 5)], 9, 3, { satin: true, ink: 0.18 });
-    const loop = make.tube([[-12, -4], ...arc(0, 6, 12, TURN / 2, 0, 20), [12, -4]], 3, 0.3);
-    const eye = make.ball(4.4, 0.7);
-    const slot = make.tube([[0, 0], [0, -9]], 2, 0.7);
-    return (pen, t) => {
-      const apart = 15 * (1 - ramp(0.35, 1.3, t));
-      sides.forEach(([deep, edge], index) => {
-        pen.put(deep, { x: (index * 2 - 1) * apart, y: 2, z: -2 });
-        pen.put(edge, { x: (index * 2 - 1) * apart, y: 2 });
-      });
-      const shut = ramp(1.5, 2, t);
-      const born = ramp(0.8, 1.3, t);
-      pen.put(loop, { y: 13 + 8 * (1 - shut), z: 5, alpha: born });
-      pen.put(body, { y: -9, z: 10, alpha: born });
-      pen.put(eye, { y: -6, z: 9.5, alpha: born });
-      pen.put(slot, { y: -7, z: 10, alpha: born });
-    };
-  },
-};
 
 const wave = (from: number, to: number): Point[] => Array.from({ length: 41 }, (_, i) => {
   const x = from + (to - from) * i / 40;

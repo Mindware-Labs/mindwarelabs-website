@@ -45,7 +45,7 @@ async function lap(page) {
   await wait(700);
   const names = await page.run(() => [...document.querySelectorAll("[data-item]")].map(({ dataset }) => dataset.item));
   for (const name of names) { await press(page, `[data-item=${name}] [data-question]`); await wait(700); }
-  for (let i = 0; i < 7; i++) { await press(page, `[data-item=${names[i * 3 % 7]}] [data-question]`); await wait(120); }
+  for (let i = 0; i < names.length; i++) { await press(page, `[data-item=${names[(i * 3 + 1) % names.length]}] [data-question]`); await wait(120); }
   await wait(900);
   await jump(page, "#contact");
   await wait(900);

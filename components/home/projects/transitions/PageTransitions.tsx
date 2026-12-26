@@ -43,6 +43,11 @@ const reveal = `
     if (!from || !transition.types || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const previous = new URL(from);
     if (previous.origin !== location.origin) return;
+    /* A Contacto se llega como desde el pie de la portada. Ver \`passage.css\`. */
+    if (location.hash === "#contact" && activation?.navigationType !== "traverse") {
+      transition.types.add("passage");
+      return;
+    }
     const article = document.querySelector("[data-shot]");
     if (previous.pathname === "/" && article) {
       transition.types.add("project-open");

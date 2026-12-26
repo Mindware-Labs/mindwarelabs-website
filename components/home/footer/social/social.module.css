@@ -1,8 +1,11 @@
 /* Iconos sueltos, con el peso y el color de los enlaces vecinos. La superficie de
-   pulsación mide 44 px y no se ve. */
+   pulsación mide 44 px y no se mueve. Al señalarla, un disco de niebla se abre
+   detrás del icono mientras la amatista lo vuelve a trazar. */
 .social { display: flex; }
 
 .mark {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -12,13 +15,46 @@
 }
 
 a.mark:is(:focus-visible, :active) { --lit: 1; }
-a.mark:focus-visible { outline-offset: -3px; }
+a.mark:focus-visible { outline-offset: -1px; }
 
 @media (hover: hover) and (pointer: fine) {
   a.mark:hover { --lit: 1; }
 }
 
+/* El disco, y la onda que sale al soltar. */
+a.mark::before, a.mark::after {
+  content: "";
+  position: absolute;
+  inset: 0.1875rem;
+  z-index: -1;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+a.mark::before {
+  background: linear-gradient(150deg, var(--background), var(--secondary-soft) 60%);
+  box-shadow: inset 0 0 0 1px var(--secondary-border-hover), 0 6px 12px -7px rgb(82 37 102 / 0.4);
+  opacity: var(--lit, 0);
+  transition: opacity 160ms ease;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  a.mark:is(:hover, :focus-visible) svg { transition-duration: 320ms, 200ms; }
-  a.mark:active svg { scale: 0.92; transition-duration: 200ms, 90ms; }
+  a.mark::before {
+    scale: calc(0.55 + 0.45 * var(--lit, 0));
+    transition: opacity 200ms ease, scale 320ms var(--ease-out);
+  }
+
+  /* La onda espera recogida mientras se aprieta. Al soltar crece y se apaga. */
+  a.mark::after {
+    box-shadow: inset 0 0 0 1.5px var(--secondary);
+    scale: 1.45;
+    transition: opacity 560ms ease-out, scale 560ms var(--ease-out);
+  }
+
+  a.mark:active::before { scale: 0.92; transition-duration: 200ms, 90ms; }
+  a.mark:active::after { opacity: 0.7; scale: 0.92; transition-duration: 0s; }
+
+  a.mark:is(:hover, :focus-visible) svg { scale: 1.08; transition-duration: 320ms, 320ms; }
+  a.mark:active svg { scale: 0.9; transition-duration: 200ms, 90ms; }
 }

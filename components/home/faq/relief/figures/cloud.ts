@@ -29,15 +29,3 @@ export class Dust {
     return this.list.slice(0, this.size);
   }
 }
-
-/* Los granos que quedan a un lado del eje vertical. */
-export function half(cloud: Cloud, side: -1 | 1): Cloud {
-  const kept = new Float32Array(cloud.length);
-  let size = 0;
-  for (let at = 0; at < cloud.length; at += STRIDE) {
-    if ((cloud[at] < 0 ? -1 : 1) !== side) continue;
-    kept.set(cloud.subarray(at, at + STRIDE), size);
-    size += STRIDE;
-  }
-  return kept.slice(0, size);
-}

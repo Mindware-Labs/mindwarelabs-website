@@ -31,6 +31,11 @@
   }
 }
 
+/* Desde un artículo, su luz se va con él. */
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(passage)::view-transition-old(project-light) { animation-duration: 200ms; }
+}
+
 @keyframes passage-out {
   to { opacity: 0; transform: scale(1.012); }
 }

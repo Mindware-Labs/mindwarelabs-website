@@ -64,12 +64,6 @@ const shapes: Record<FaqKey, Height> = {
     return 0.04 + 0.042 * Math.min(6, Math.floor(stages) + ramp(0.4, 1, stages % 1)) * shore(z);
   },
 
-  /* La información, dentro de un muro. */
-  privacy: (x, z, t) => {
-    const away = Math.hypot(x, (z - 0.44) * 1.2);
-    return ground(x, z, t) + 0.15 * bell((away - 0.62) / 0.13) + 0.07 * bell(away / 0.24);
-  },
-
   /* La superficie, ya corregida, con las últimas ondas. */
   errors: (x, z, t) => {
     const away = Math.hypot(x, (z - 0.42) * 1.1);

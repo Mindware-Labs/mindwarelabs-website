@@ -1,5 +1,8 @@
 import type { MouseEvent } from "react";
 
+/* Lo que necesita un enlace para llegar a una sección de la misma página: a cuál
+   va, qué dirección deja y dónde sigue el foco. El cambio de vista está en
+   `passage/`. */
 const TOP = "#top";
 
 /* Con una de estas teclas el enlace se abre aparte y aquí no pasa nada. */
@@ -21,19 +24,4 @@ export function focusOn(section: HTMLElement, hash: string) {
     title.focus({ preventScroll: true });
     if (document.activeElement === title) return;
   }
-}
-
-/* Lleva a una sección de la misma página, o a su principio. El desplazamiento es
-   suave si se permite el movimiento. Sin JavaScript queda el ancla del
-   navegador. Para cambiar de sección sin recorrido, ver `passage/`. */
-export function travel(event: MouseEvent<HTMLAnchorElement>) {
-  if (opensAside(event)) return;
-  const { hash } = event.currentTarget;
-  const section = sectionOf(hash);
-  if (!section) return;
-  event.preventDefault();
-  record(hash);
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  section.scrollIntoView({ behavior: still ? "instant" : "smooth" });
-  focusOn(section, hash);
 }
