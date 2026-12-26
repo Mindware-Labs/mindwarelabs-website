@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import "./resolve.mjs";
+import { readFileSync } from "node:fs";
 import { nearestPosition, projectIndex } from "../components/home/projects/rotation.ts";
 
 test("el muro cruza los extremos en un solo paso, incluso tras varias vueltas", () => {
@@ -16,4 +18,35 @@ test("los puntos eligen el camino corto desde cualquier vuelta", () => {
   assert.equal(nearestPosition(3, 0, 5), -2);
   assert.equal(nearestPosition(1, -7, 5), -9);
   assert.equal(nearestPosition(0, 13, 5), 15);
+});
+
+test("el último proyecto termina su giro y descansa antes de que el muro se suelte", async (context) => {
+  const { readTravel } = await import("../components/home/projects/wall/use-scroll-turn.ts");
+  const css = readFileSync(new URL("../components/home/projects/wall/wall.module.css", import.meta.url), "utf8");
+  const [, travel, rest] = css.match(/--travel: (\d+)svh; --pause: ([\d.]+)/).map(Number);
+  const before = globalThis.getComputedStyle;
+  context.after(() => { globalThis.getComputedStyle = before; });
+  globalThis.getComputedStyle = () => ({ top: "0px", getPropertyValue: () => String(rest) });
+  const step = travel * 10;
+  const whole = (4 + rest) * step;
+  const at = (offset) => readTravel({
+    firstElementChild: { offsetHeight: 1000 }, offsetHeight: 1000 + whole,
+    getBoundingClientRect: () => ({ top: -offset }), querySelectorAll: () => Array(5),
+  });
+  for (let i = 0; i < 5; i++) {
+    assert.ok(Math.abs(at(0).stopAt(i) - i * step) < 1e-6);
+    assert.equal(at(i * step).index, i);
+  }
+  assert.equal(at(3.4 * step).index, 3);
+  assert.equal(at(3.6 * step).index, 4);
+  assert.ok(at(whole).pinned && at(whole).index === 4, "en el descanso sigue fijo");
+  assert.equal(at(whole + 5).pinned, false);
+  assert.ok(whole - 3.5 * step >= 700, "queda más de media pantalla para el último giro");
+});
+
+test("al soltarse, el muro parte de la quietud: el retraso crece al ritmo de la página", () => {
+  const css = readFileSync(new URL("../components/home/projects/wall/leave.module.css", import.meta.url), "utf8");
+  const [, range] = css.match(/exit 0% exit (\d+)%, exit 0%/).map(Number);
+  const [, x, y] = css.match(/release 1s cubic-bezier\(([\d.]+), ([\d.]+)/).map(Number);
+  for (const [, lag] of css.matchAll(/translate: 0 (\d+)svh/g)) assert.ok(Math.abs(lag * (y / x) / range - 1) < 0.01);
 });

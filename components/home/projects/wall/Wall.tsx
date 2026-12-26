@@ -6,6 +6,7 @@ import { useDrag } from "./use-drag";
 import { useKeys } from "./use-keys";
 import { useScrollTurn } from "./use-scroll-turn";
 import { useSupply } from "./use-supply";
+import leave from "./leave.module.css";
 import styles from "./wall.module.css";
 
 /* También Atrás sin caché debe recuperar este panel desde el HTML. */
@@ -66,7 +67,7 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
   return (
     <div
       ref={track}
-      className={styles.track}
+      className={`${styles.track} ${leave.track}`}
       style={{ "--at": initial } as CSSProperties}
       data-track=""
       data-seen={returning ? "" : undefined}

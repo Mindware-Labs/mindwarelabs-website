@@ -1,0 +1,55 @@
+/* La salida del muro. Al terminar el recorrido, el escenario deja de estar fijo
+   de golpe: pasaría de quieto a la velocidad de la página en un fotograma. Aquí
+   arranca desde cero y la alcanza poco a poco, mientras el muro se aleja y se
+   disuelve en la luz y las preguntas suben.
+
+   Todo sigue al desplazamiento, en los dos sentidos, y solo se mueven
+   propiedades que la gráfica compone sola. */
+
+@media (scripting: enabled) and (height >= 34rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .track { view-timeline: --wall-leave block; }
+
+    /* La página avanza 64 y el retraso crece hasta 32 con una curva cuadrática:
+       su pendiente inicial es 1, así que al soltarse nada da un tirón. Si cambia
+       uno de los dos números, el otro es su doble o su mitad. */
+    /* La duración no se nota, porque manda el desplazamiento, pero hay que
+       escribirla: sin ella, el compilador pone 0 s y todo salta al final. */
+    .piece {
+      animation: release 1s cubic-bezier(0.3333, 0.6667, 0.6667, 1) both, fade 1s linear both, gone 1s linear forwards;
+      animation-timeline: --wall-leave;
+      animation-range: exit 0% exit 64%, exit 0% exit 20%, exit 20% exit 100%;
+    }
+
+    /* El título sale por arriba sin apagarse. */
+    .title { animation-name: release, none, none; }
+
+    .wall {
+      animation-name: recede, fade, gone;
+      animation-range: exit 0% exit 64%, exit 12% exit 68%, exit 68% exit 100%;
+    }
+
+    /* Quien llega con el teclado ve siempre el control que tiene el foco. */
+    .piece:has(:focus-visible) { animation: none; }
+
+    /* La copia del ensayo no está en la página: no tiene salida. */
+    [inert] .piece { animation: none; }
+  }
+}
+
+@keyframes release {
+  to { translate: 0 32svh; }
+}
+
+@keyframes recede {
+  to { translate: 0 32svh; scale: 0.94; }
+}
+
+@keyframes fade {
+  to { opacity: 0; }
+}
+
+/* Lo que ya no se ve tampoco recibe el puntero. */
+@keyframes gone {
+  from, to { clip-path: inset(50%); }
+}

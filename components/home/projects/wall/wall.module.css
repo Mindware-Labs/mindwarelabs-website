@@ -90,16 +90,19 @@
   }
 
   /* El escenario queda fijo y el recorrido añade un tramo por cada cambio de
-     proyecto. Si no cabe en la ventana, se alinea abajo para no cortar los
+     proyecto. Al final queda un descanso, `--pause`, en tramos: el último proyecto
+     termina de girar y se ve quieto antes de soltarse. Si no cabe en la ventana, se alinea abajo para no cortar los
      botones. En ventanas más bajas la página pasa de largo. */
   @media (height >= 34rem) {
-    .track { --travel: 60svh; }
-    .track::after { content: ""; display: block; height: calc((var(--count) - 1) * var(--travel)); }
+    .track { --travel: 60svh; --pause: 0.7; }
+    .track::after { content: ""; display: block; height: calc((var(--count) - 1 + var(--pause)) * var(--travel)); }
 
     .stage {
       position: sticky;
       top: min(0px, 100svh - var(--stage-height, 0px));
       min-height: 100svh;
+      /* A lo alto no se recorta: la salida retrasa las piezas. */
+      overflow: clip visible;
     }
   }
 

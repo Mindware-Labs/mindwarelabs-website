@@ -5,6 +5,10 @@ import type { Relief } from "./relief/relief";
 import type { Scene } from "./relief/stage";
 import { describe, isOpen, itemsOf, still, twoColumns } from "./state";
 
+/* Pantalla y media antes: el muro de proyectos aún está fijo y tiene pausas entre
+   giros. Más cerca coincidiría con el último y con la salida del muro. */
+const AHEAD = "150% 0px";
+
 /* Carga el relieve al acercarse a la sección, o a su enlace, y le pide la figura de cada
    respuesta. Sin WebGL 2, o con colores forzados, solo queda el texto. */
 export class Landscape {
@@ -22,7 +26,7 @@ export class Landscape {
     this.root = root;
     this.near = new IntersectionObserver((entries) => {
       if (entries.some(({ isIntersecting }) => isIntersecting)) this.load();
-    }, { rootMargin: "50% 0px" });
+    }, { rootMargin: AHEAD });
     this.leave = register("#faq", { approach: () => this.load() });
     this.asked = window.matchMedia("(forced-colors: active)").matches;
     if (this.asked) this.flatten();

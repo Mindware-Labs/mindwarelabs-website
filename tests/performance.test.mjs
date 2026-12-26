@@ -216,6 +216,13 @@ test("las escenas esperan a la primera pintura y a que los fotogramas lleguen a 
   assert.equal(done, false, "un parón vuelve a empezar la cuenta");
   await pass(3, 16);
   assert.equal(done, true);
+  context.after(() => { delete globalThis.scrollY; });
+  globalThis.scrollY = 0;
+  wait();
+  for (let i = 0; i < 70; i++) { globalThis.scrollY += 20; await pass(1, 16); }
+  assert.equal(done, false, "no se crea nada a mitad de un desplazamiento");
+  await pass(8, 16);
+  assert.equal(done, true, "al detenerse, sigue");
 });
 
 test("la luz de la portada se recompone a la vez, ocho veces por segundo", () => {

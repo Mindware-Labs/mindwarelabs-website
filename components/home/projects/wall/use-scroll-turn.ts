@@ -7,18 +7,21 @@ import { turnTo } from "./turn";
    el muro pasa por cada proyecto y no queda vacío a mitad de camino. */
 const STEP_PAUSE = 160;
 
-/* Recorrido fijo del escenario, en píxeles, y cuánto se ha avanzado. Sin
+/* Recorrido fijo del escenario, en píxeles, y cuánto se ha avanzado. Las paradas
+   ocupan todo menos el descanso final, `--pause`, que se mide en tramos. Sin
    recorrido (ventanas muy bajas) devuelve `null` y el muro no sigue la página. */
 export function readTravel(root: HTMLElement) {
   const stage = root.firstElementChild as HTMLElement;
-  const length = root.offsetHeight - stage.offsetHeight;
-  if (length < 1) return null;
+  const whole = root.offsetHeight - stage.offsetHeight;
+  if (whole < 1) return null;
   const pin = parseFloat(getComputedStyle(stage).top) || 0;
   const offset = pin - root.getBoundingClientRect().top;
   const last = root.querySelectorAll("[data-panel]").length - 1;
+  const rest = parseFloat(getComputedStyle(root).getPropertyValue("--pause")) || 0;
+  const length = whole * last / (last + rest);
   return {
     offset,
-    pinned: offset >= -1 && offset <= length + 1,
+    pinned: offset >= -1 && offset <= whole + 1,
     index: Math.round(Math.max(0, Math.min(1, offset / length)) * last),
     stopAt: (index: number) => (index / last) * length,
   };

@@ -9,6 +9,7 @@ import { Note } from "./Note";
 import { Panel } from "./Panel";
 import { Rail } from "./Rail";
 import { Wall } from "./Wall";
+import leave from "./leave.module.css";
 import notes from "./note.module.css";
 import arrows from "./turn-arrows.module.css";
 import styles from "./wall.module.css";
@@ -36,15 +37,15 @@ export function ProjectsSection({ lang, selected }: { lang: Lang; selected?: str
     >
       <Wall initial={initial} returning={match >= 0}>
         <div className={styles.stage}>
-          <h2 id="projects-title" tabIndex={-1} className={`${heading.title} ${styles.heading}`}>{title} <em>{titleRest}</em></h2>
-          <div className={styles.wall} data-wall="">
+          <h2 id="projects-title" tabIndex={-1} className={`${heading.title} ${styles.heading} ${leave.piece} ${leave.title}`}>{title} <em>{titleRest}</em></h2>
+          <div className={`${styles.wall} ${leave.piece} ${leave.wall}`} data-wall="">
             <div className={styles.ring}>
               {wall.map(({ project, web }, index) => (
                 <Panel key={project.title} index={index} initial={initial} eager={match === index} count={wall.length} alt={project.alt} web={web} />
               ))}
             </div>
           </div>
-          <ul role="list" className={notes.notes}>
+          <ul role="list" className={`${notes.notes} ${leave.piece}`}>
             {wall.map(({ project, slug, url, href }, index) => (
               <Note key={project.title} index={index} active={index === initial} slug={slug} href={href} project={project} url={url} labels={labels} />
             ))}
