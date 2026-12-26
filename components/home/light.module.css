@@ -195,6 +195,10 @@
   .luzAccent {
     animation: luzBreathe 26s steps(52) infinite alternate;
   }
+
+  [data-offscreen] .luzBeam::before,
+  [data-offscreen] .luzBeam::after,
+  [data-offscreen] .luzAccent { animation-play-state: paused; }
 }
 
 @keyframes luzWait {

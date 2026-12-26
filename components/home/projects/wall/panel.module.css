@@ -99,31 +99,44 @@
     .panel::before { transition: opacity var(--turn) var(--turn-ease); }
     .panel::after { transition: transform var(--turn) var(--turn-ease); }
 
-    /* El frente entra por el canto que llega al centro. Los puntos dejan
-       ver primero el color de la captura y se funden en la imagen. */
-    .screen {
-      --project-front: 0%;
-      --project-angle: 105deg;
+    /* Una máscara fija se desliza y la imagen recorre exactamente la misma
+       distancia al revés. Así no se vuelven a pintar tres degradados de toda
+       la pantalla en cada fotograma. El barrido de 162 % a 105° sobre 8:5
+       equivale a 1,89 anchos. Las paradas se expresan sobre la banda ampliada. */
+    .screen { transition: visibility 0s 360ms; }
+    .panel[data-active] > .screen { transition: none; }
+
+    .screen picture {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 190%;
       mask-image:
-        linear-gradient(var(--project-angle), #000 calc(var(--project-front) - 60%), transparent calc(var(--project-front) - 32%)),
+        linear-gradient(105deg, #000 66.1%, transparent 81.93%),
         radial-gradient(circle, #000 34%, transparent 42%),
-        linear-gradient(var(--project-angle), #000 calc(var(--project-front) - 42%), transparent var(--project-front));
+        linear-gradient(105deg, #000 76.28%, transparent);
       mask-size: 100% 100%, 0.5rem 0.5rem, 100% 100%;
       mask-position: center;
       mask-composite: add, intersect;
-      transition: --project-front 360ms ease-out, visibility 0s 360ms;
+      translate: -100%;
     }
 
-    .panel[data-reverse] > .screen { --project-angle: 255deg; }
-    .panel[data-active] > .screen {
-      --project-front: 162%;
-      transition: --project-front 1200ms cubic-bezier(0.24, 0.12, 0.2, 1);
+    .screen img {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc(100% / 1.9);
+      translate: 190%;
     }
 
-    [data-touched] .panel[data-active] > .screen { transition-duration: 800ms; }
+    /* Al volver, solo se refleja el barrido. La foto conserva su orientación. */
+    .panel[data-reverse] :is(.screen, img) { scale: -1 1; }
+    .screen :is(picture, img) { transition: translate 360ms ease-out; }
 
-    /* Antes de llegar, el muro espera con la pantalla en reposo. */
-    [data-track]:not([data-seen]) .panel > .screen { --project-front: 0%; }
+    [data-seen] .panel[data-active] .screen :is(picture, img) {
+      translate: 0;
+      transition: translate 1200ms cubic-bezier(0.24, 0.12, 0.2, 1);
+    }
+
+    [data-touched] .panel[data-active] .screen :is(picture, img) { transition-duration: 800ms; }
   }
 }
 

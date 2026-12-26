@@ -25,7 +25,7 @@ export function Sculpture() {
       scene?.dispose();
       scene = null;
     };
-    const load = () => Promise.all([import("./scene"), calm()]).then(([{ Scene }]) => {
+    const load = () => Promise.all([import("./scene"), calm(signal)]).then(([{ Scene }]) => {
       if (signal.aborted) return;
       scene = new Scene(root, channel, flatten);
       scene.fit();

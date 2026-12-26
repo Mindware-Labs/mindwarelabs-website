@@ -34,7 +34,7 @@ export function Name() {
     const near = new IntersectionObserver((entries) => {
       if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
       near.disconnect();
-      Promise.all([import("./scene"), calm()]).then(([{ Scene }]) => {
+      Promise.all([import("./scene"), calm(signal)]).then(([{ Scene }]) => {
         if (!signal.aborted) scene = new Scene(name, flatten);
       }).catch(flatten);
     }, { rootMargin: "60% 0px" });

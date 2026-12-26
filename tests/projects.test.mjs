@@ -44,6 +44,30 @@ test("el último proyecto termina su giro y descansa antes de que el muro se sue
   assert.ok(whole - 3.5 * step >= 700, "queda más de media pantalla para el último giro");
 });
 
+test("el muro no vuelve a medir el DOM al desplazarse, incluso con la página ya bajada", async (context) => {
+  const { measureTravel } = await import("../components/home/projects/wall/use-scroll-turn.ts");
+  const { getComputedStyle, scrollY } = globalThis;
+  context.after(() => Object.assign(globalThis, { getComputedStyle, scrollY }));
+  let reads = 0;
+  globalThis.scrollY = 1300;
+  globalThis.getComputedStyle = () => {
+    reads++;
+    return { top: "-20px", getPropertyValue: () => "0.7" };
+  };
+  const locate = measureTravel({
+    firstElementChild: { offsetHeight: 1000 }, offsetHeight: 3820,
+    getBoundingClientRect: () => { reads++; return { top: -320 }; },
+    querySelectorAll: () => { reads++; return Array(5); },
+  });
+  const initial = reads;
+  assert.equal(locate(1000).offset, 0);
+  assert.equal(locate(1300).index, 1);
+  assert.equal(locate(3820).pinned, true);
+  assert.equal(locate(4900).outside, true);
+  for (let y = 4800; y >= 0; y -= 10) locate(y);
+  assert.equal(reads, initial);
+});
+
 test("al soltarse, el muro parte de la quietud: el retraso crece al ritmo de la página", () => {
   const css = readFileSync(new URL("../components/home/projects/wall/leave.module.css", import.meta.url), "utf8");
   const [, range] = css.match(/exit 0% exit (\d+)%, exit 0%/).map(Number);

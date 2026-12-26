@@ -35,6 +35,20 @@ export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefOb
   );
   const running = visible && foreground;
 
+  // La iluminación CSS también existe en los teléfonos sin lienzo WebGL.
+  useEffect(() => {
+    const hero = visual.current?.closest(".home-hero");
+    if (!hero) return;
+    const light = new IntersectionObserver((entries) => {
+      hero.toggleAttribute("data-offscreen", !entries[entries.length - 1].isIntersecting);
+    });
+    light.observe(hero);
+    return () => {
+      light.disconnect();
+      hero.removeAttribute("data-offscreen");
+    };
+  }, [visual]);
+
   useEffect(() => {
     const element = visual.current;
     if (!live || !element) return;
@@ -55,20 +69,21 @@ export function useLiveScene(visual: RefObject<HTMLElement | null>, stage: RefOb
     if (!live || !(running || called) || Canvas || failed) return;
     /* La escena forma la pieza con su propio grano: se pide cuanto antes, y el
        modelo a la vez que el código que lo dibuja. */
-    let active = true;
-    const calmed = calm().then(() => {
-      if (!active) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const calmed = calm(signal).then(() => {
+      if (signal.aborted) return;
       if (!supportsWebgl()) throw new Error("Sin WebGL 2");
       preload(SURFACE_URL, { as: "fetch", crossOrigin: "anonymous" });
     });
     Promise.all([import("./BrainCanvas"), calmed]).then(([{ default: Scene }]) => {
-      if (active) setCanvas(() => Scene);
+      if (!signal.aborted) setCanvas(() => Scene);
     }).catch(() => {
-      if (!active) return;
+      if (signal.aborted) return;
       showPoster(stage.current);
       setFailed(true);
     });
-    return () => { active = false; };
+    return () => controller.abort();
   }, [Canvas, called, failed, live, running, stage]);
 
   return { live, Canvas: live ? Canvas : null, running };

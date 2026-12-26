@@ -10,27 +10,36 @@ const STEP_PAUSE = 160;
 /* Recorrido fijo del escenario, en píxeles, y cuánto se ha avanzado. Las paradas
    ocupan todo menos el descanso final, `--pause`, que se mide en tramos. Sin
    recorrido (ventanas muy bajas) devuelve `null` y el muro no sigue la página. */
-export function readTravel(root: HTMLElement) {
+export function measureTravel(root: HTMLElement) {
   const stage = root.firstElementChild as HTMLElement;
-  const whole = root.offsetHeight - stage.offsetHeight;
+  const height = stage.offsetHeight;
+  const whole = root.offsetHeight - height;
   if (whole < 1) return null;
   const pin = parseFloat(getComputedStyle(stage).top) || 0;
-  const offset = pin - root.getBoundingClientRect().top;
+  const start = root.getBoundingClientRect().top + (globalThis.scrollY ?? 0) - pin;
   const last = root.querySelectorAll("[data-panel]").length - 1;
+  if (last < 1) return null;
   const rest = parseFloat(getComputedStyle(root).getPropertyValue("--pause")) || 0;
-  const length = whole * last / (last + rest);
-  return {
-    offset,
-    pinned: offset >= -1 && offset <= whole + 1,
-    index: Math.round(Math.max(0, Math.min(1, offset / length)) * last),
-    stopAt: (index: number) => (index / last) * length,
+  const step = whole / (last + rest);
+  const stopAt = (index: number) => index * step;
+  return (y: number) => {
+    const offset = y - start;
+    return {
+      offset, stopAt,
+      pinned: offset >= -1 && offset <= whole + 1,
+      outside: offset < -height || offset > whole + height,
+      index: Math.max(0, Math.min(last, Math.round(offset / step))),
+    };
   };
+}
+
+export function readTravel(root: HTMLElement) {
+  return measureTravel(root)?.(globalThis.scrollY ?? 0) ?? null;
 }
 
 /* Lleva la página a la parada del proyecto. Si el escenario aún no está fijo,
    el salto se vería: devuelve `false` y se hace al llegar. */
-function place(root: HTMLElement, position: number) {
-  const travel = readTravel(root);
+function place(root: HTMLElement, position: number, travel: ReturnType<typeof readTravel>) {
   if (!travel) return true;
   if (!travel.pinned) return false;
   const index = projectIndex(position, root.querySelectorAll("[data-panel]").length);
@@ -52,8 +61,9 @@ export function useScrollTurn(track: RefObject<HTMLDivElement | null>, initial: 
   const goTo = (target: number) => {
     const root = track.current;
     if (!root) return;
+    const travel = readTravel(root);
     position.current = turnTo(root, position.current, target);
-    pending.current = !place(root, position.current);
+    pending.current = !place(root, position.current, travel);
   };
 
   useEffect(() => {
@@ -63,13 +73,23 @@ export function useScrollTurn(track: RefObject<HTMLDivElement | null>, initial: 
     let timer = 0;
     let pinned = false;
     let measured = false;
+    // Durante el desplazamiento solo hace falta la posición de la ventana.
+    let locate = measureTravel(root);
 
     const follow = () => {
-      const travel = readTravel(root);
+      const travel = locate?.(window.scrollY);
       pinned = travel?.pinned ?? false;
       if (!travel) return;
       if (pending.current) {
-        if (pinned) pending.current = !place(root, position.current);
+        if (pinned) pending.current = !place(root, position.current, travel);
+        return;
+      }
+      if (travel.outside) {
+        clearTimeout(timer);
+        timer = 0;
+        if (travel.index !== projectIndex(position.current, count)) {
+          atOnce(root, () => { position.current = turnTo(root, position.current, travel.index); });
+        }
         return;
       }
       if (timer) return;
@@ -86,7 +106,7 @@ export function useScrollTurn(track: RefObject<HTMLDivElement | null>, initial: 
       timer = 0;
       root.dataset.seen = "";
       const travel = readTravel(root);
-      if (pending.current) pending.current = !place(root, position.current);
+      if (pending.current) pending.current = !place(root, position.current, travel);
       else if (travel) position.current = turnTo(root, position.current, travel.index);
     });
     const leave = register("#projects", { arrive });
@@ -96,12 +116,15 @@ export function useScrollTurn(track: RefObject<HTMLDivElement | null>, initial: 
        parada de su proyecto. Si la ventana cambia, se conserva el proyecto. */
     const resize = new ResizeObserver(() => {
       root.style.setProperty("--stage-height", `${(root.firstElementChild as HTMLElement).offsetHeight}px`);
-      pending.current ||= measured ? pinned : returning && readTravel(root)?.index === 0;
+      locate = measureTravel(root);
+      pending.current ||= measured ? pinned : returning && locate?.(window.scrollY).index === 0;
       measured = true;
       follow();
     });
     resize.observe(root);
     resize.observe(root.firstElementChild!);
+    const hero = root.closest("section")?.previousElementSibling;
+    if (hero) resize.observe(hero);
     window.addEventListener("scroll", follow, { passive: true });
     return () => {
       leave();

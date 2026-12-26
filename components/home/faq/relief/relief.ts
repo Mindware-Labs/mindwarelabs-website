@@ -124,8 +124,9 @@ export class Relief {
   private wake() {
     this.idle.pause();
     if (this.sight.visible) return this.clock.wake();
+    this.clock.stop();
+    this.studio.pauseAhead();
     this.painter.rest();
-    this.idle.start();
   }
 
   /* La figura terminada, sin esperar: al cambiar de medida, el lienzo se borra. Si

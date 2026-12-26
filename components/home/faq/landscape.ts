@@ -18,7 +18,7 @@ export class Landscape {
   private relief: Relief | null = null;
   private item: HTMLElement | null = null;
   private asked = false;
-  private gone = false;
+  private readonly life = new AbortController();
   private signal = 0;
   private turn = 0;
 
@@ -72,7 +72,7 @@ export class Landscape {
   }
 
   dispose() {
-    this.gone = true;
+    this.life.abort();
     clearTimeout(this.signal);
     cancelAnimationFrame(this.turn);
     this.leave();
@@ -84,15 +84,15 @@ export class Landscape {
     if (this.asked) return;
     this.asked = true;
     this.near.disconnect();
-    Promise.all([import("./relief/relief"), calm()]).then(([{ Relief }]) => {
-      if (this.gone) return;
+    Promise.all([import("./relief/relief"), calm(this.life.signal)]).then(([{ Relief }]) => {
+      if (this.life.signal.aborted) return;
       this.relief = new Relief(() => this.flatten());
       if (this.item) this.show(this.item);
     }).catch(() => this.flatten());
   }
 
   private flatten() {
-    if (this.gone) return;
+    if (this.life.signal.aborted) return;
     this.root.dataset.flat = "";
     describe(this.root);
     this.relief?.dispose();

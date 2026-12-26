@@ -136,6 +136,11 @@ test("los cuerpos de cada respuesta los hace un worker y primero va la que se pi
 
   /* En los ratos libres, las demás. Otra medida pide otras nubes, no otras superficies. */
   studio.ahead(0);
+  const inFlight = FakeWorker.all.at(-1);
+  studio.pauseAhead();
+  inFlight.onmessage({ data: castOf(inFlight.sent.at(-1)) });
+  assert.ok(inFlight.gone, "fuera de pantalla no se encarga la figura siguiente");
+  studio.ahead(0);
   for (;;) {
     const last = FakeWorker.all.at(-1);
     if (last.gone) break;
@@ -270,14 +275,17 @@ test("el ensayo pinta una pieza cada vez, no deja nada y termina con el primer g
   });
   let most = 0;
   let seen = 0;
+  // Una pieza puede sustituir a la anterior dentro del mismo fotograma.
+  context.mock.method(body, "append", (node) => {
+    FakeNode.prototype.append.call(body, node);
+    most = Math.max(most, body.children.length);
+    seen++;
+  });
   const pass = async (count) => {
     for (let i = 0; i < count; i++) {
-      const held = body.children.length;
       now += 16;
       frames.next(16);
       await new Promise(setImmediate);
-      most = Math.max(most, body.children.length);
-      if (body.children.length > held) seen++;
     }
   };
   void rehearse(new AbortController());
@@ -295,17 +303,39 @@ test("el ensayo pinta una pieza cada vez, no deja nada y termina con el primer g
   await pass(300);
   assert.deepEqual([most, seen, body.children.length], [1, 6, 0]);
 
-  void rehearse(new AbortController());
+  const interrupted = rehearse(new AbortController());
   await pass(10);
   assert.equal(body.children.length, 1);
+  const pending = body.children[0].children[0];
   page.dispatchEvent(new Event("scroll"));
   assert.equal(body.children.length, 0, "se retira en el acto");
+  await new Promise(setImmediate);
+  assert.equal(frames.waiting, 0, "no retiene la cola ni mueve la copia tras el gesto");
+  assert.equal(await interrupted, false);
+  assert.equal(pending.dataset.seen, undefined);
+  let ready = false;
+  void calm().then(() => { ready = true; });
+  await new Promise(setImmediate);
+  await pass(7);
+  assert.equal(ready, true, "la siguiente escena no espera al ensayo cancelado");
   await pass(100);
   assert.deepEqual([body.children.length, seen], [0, 7]);
+  const moving = rehearse(new AbortController());
+  await pass(17);
+  assert.equal(body.children.length, 1);
+  page.dispatchEvent(new Event("wheel"));
+  await new Promise(setImmediate);
+  assert.equal(frames.waiting, 0, "se cancela también el desplazamiento de la copia");
+  assert.equal(await moving, false);
+  assert.equal(body.children.length, 0);
+  const touch = rehearse(new AbortController(), 0, true);
+  await pass(100);
+  assert.equal(await touch, true);
+  assert.equal(seen, 10, "en táctil solo se preparan los dos paneles");
   globalThis.scrollY = 300;
   void rehearse(new AbortController());
   await pass(40);
-  assert.equal(seen, 7, "con la página bajada ya no hace falta");
+  assert.equal(seen, 10, "con la página bajada ya no hace falta");
 });
 
 // Los pasos de un degradado, con los que el navegador añade en los extremos.

@@ -34,12 +34,13 @@ function placePanels(root: HTMLElement, position: number, next: number, index: n
   for (const panel of panels) {
     const own = Number(panel.dataset.panel);
     const slot = nearestPosition(own, position + direction, panels.length);
-    panel.style.setProperty("--slot", String(slot));
+    if (panel.style.getPropertyValue("--slot") !== String(slot)) panel.style.setProperty("--slot", String(slot));
     if (own === index) {
       delete panel.dataset.side;
       panel.toggleAttribute("data-reverse", direction < 0);
     } else {
-      panel.dataset.side = slot < next ? "left" : "right";
+      const side = slot < next ? "left" : "right";
+      if (panel.dataset.side !== side) panel.dataset.side = side;
     }
   }
 }
@@ -47,7 +48,7 @@ function placePanels(root: HTMLElement, position: number, next: number, index: n
 /* Pide la captura de un proyecto y las de sus dos vecinos. Ver `use-supply.ts`. */
 export function supplyAround(root: HTMLElement, index: number) {
   const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
-  for (const step of [0, 1, -1]) panels[(index + step + panels.length) % panels.length].dataset.near = "";
+  for (const step of [0, 1, -1]) panels[(index + step + panels.length) % panels.length].dataset.near ??= "";
 }
 
 function markActive(root: HTMLElement, index: number) {
@@ -55,7 +56,7 @@ function markActive(root: HTMLElement, index: number) {
     const { panel, note, stop } = item.dataset;
     const active = Number(panel ?? note ?? stop) === index;
     item.toggleAttribute("data-active", active);
-    if (stop) item.setAttribute("aria-pressed", String(active));
+    if (stop && item.getAttribute("aria-pressed") !== String(active)) item.setAttribute("aria-pressed", String(active));
   }
   const status = root.querySelector("[data-status]");
   if (status) status.textContent = root.querySelector("[data-stop][data-active]")?.getAttribute("aria-label") ?? "";
@@ -70,9 +71,9 @@ export function turnTo(root: HTMLElement, position: number, target: number) {
   root.style.setProperty("--at", String(next));
   aim(root, position, null);
   if (next === position) return position;
-  root.dataset.seen = "";
-  root.dataset.touched = "";
-  supplyAround(root, index);
+  root.dataset.seen ??= "";
+  root.dataset.touched ??= "";
+  if (root.dataset.near === undefined) supplyAround(root, index);
   placePanels(root, position, next, index);
   markActive(root, index);
   return next;

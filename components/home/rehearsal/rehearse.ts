@@ -2,8 +2,9 @@ import { calm } from "../calm";
 import styles from "./rehearsal.module.css";
 
 /* Lo que se ensaya, en el orden en que aparece al bajar. */
+const PANELS = ["[data-panel][data-active]", "[data-panel][data-side=right]"];
 const PIECES = [
-  "[data-panel][data-active]", "[data-panel][data-side=right]", "[data-note][data-active]", "[data-project-rail]",
+  ...PANELS, "[data-note][data-active]", "[data-project-rail]",
   "#contact form", "footer",
 ];
 
@@ -65,9 +66,11 @@ function copyOf(piece: HTMLElement) {
   };
   /* Con `translate`, moverla no cuenta como un salto de la página (CLS). */
   const stride = own.dataset.projectRail === undefined ? 1 : 0.5;
+  let animation = 0;
   const nudge = (step: number) => {
     own.style.translate = `${step * stride}px`;
-    if (step < NUDGES) requestAnimationFrame(() => nudge(step + 1));
+    if (step < NUDGES) animation = requestAnimationFrame(() => nudge(step + 1));
+    else animation = 0;
   };
   const move = () => {
     nudge(1);
@@ -75,36 +78,51 @@ function copyOf(piece: HTMLElement) {
     track.dataset.seen = "";
     track.style.setProperty("--at", `${Number(track.style.getPropertyValue("--at")) + TURN}`);
   };
-  return { stage, frame, move };
+  const remove = () => {
+    if (animation) cancelAnimationFrame(animation);
+    stage.remove();
+  };
+  return { stage, frame, move, remove };
 }
 
 /* La primera vez que el navegador pinta una pieza, la gráfica prepara un programa
    por cada tipo de degradado, sombra y máscara, y mientras tanto no entrega
    fotogramas. Aquí se pintan sin que se vean, de una en una y con la página en
    calma, para que al bajar ya estén listos. Al primer gesto se deja. */
-export async function rehearse(done: AbortController) {
+export async function rehearse(done: AbortController, delay = 0, panelsOnly = false) {
   const { signal } = done;
-  if (signal.aborted || scrollY > 0 || document.hidden) return;
+  if (signal.aborted || scrollY > 0 || document.hidden) return false;
   let moved = 0;
-  let stage: HTMLElement | undefined;
-  signal.addEventListener("abort", () => stage?.remove());
   for (const name of GESTURES) addEventListener(name, () => done.abort(), { capture: true, passive: true, signal });
   addEventListener("pointermove", ({ timeStamp }) => { moved = timeStamp; }, { passive: true, signal });
 
-  for (const name of PIECES) {
+  if (delay) {
+    await new Promise<void>((resolve) => {
+      const timer = window.setTimeout(resolve, delay);
+      signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
+    });
+  }
+  if (signal.aborted) return false;
+  await calm(signal);
+  for (const name of panelsOnly ? PANELS : PIECES) {
+    // Los fotogramas estables al final de una pieza sirven también de
+    // entrada a la siguiente. Solo volvemos a esperar si se mueve el ratón.
+    while (!signal.aborted && moved && performance.now() - moved < STILL) await calm(signal);
+    if (signal.aborted) return false;
     const piece = document.querySelector<HTMLElement>(name);
     if (!piece) continue;
-    do await calm(); while (!signal.aborted && moved && performance.now() - moved < STILL);
-    if (signal.aborted) return;
     const copy = copyOf(piece);
-    stage = copy.stage;
-    document.body.append(stage);
+    signal.addEventListener("abort", copy.remove, { once: true });
+    document.body.append(copy.stage);
     copy.frame();
-    await calm();
+    await calm(signal);
+    if (signal.aborted) return false;
     copy.move();
-    await calm();
-    await calm();
-    stage.remove();
+    await calm(signal);
+    if (signal.aborted) return false;
+    signal.removeEventListener("abort", copy.remove);
+    copy.remove();
   }
   done.abort();
+  return true;
 }

@@ -66,9 +66,9 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .rail button:hover { background-size: 1.5px 1.125rem; }
-    .rail button:hover::before { background: var(--secondary); scale: 1.5; }
-    .rail button:hover::after { opacity: 1; }
+    .rail:not(:has(:focus-visible)) button:hover { background-size: 1.5px 1.125rem; }
+    .rail:not(:has(:focus-visible)) button:hover::before { background: var(--secondary); scale: 1.5; }
+    .rail:not(:has(:focus-visible)) button:hover::after { opacity: 1; }
   }
 
   /* Sin el impulso, el nodo del proyecto actual crece. */
@@ -90,7 +90,7 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .rail button:hover::after {
+      .rail:not(:has(:focus-visible)) button:hover::after {
         clip-path: circle(110% at 50% 100%);
         transition: clip-path 360ms cubic-bezier(0.3, 0.3, 0.2, 1) 60ms;
       }

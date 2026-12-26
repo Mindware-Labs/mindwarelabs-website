@@ -99,6 +99,12 @@ export class Studio {
     return Boolean(key);
   }
 
+  /* Una petición explícita conserva su prioridad. Al terminar el encargo
+     en curso, el worker se cierra hasta que vuelva a verse el paisaje. */
+  pauseAhead() {
+    this.eager = false;
+  }
+
   dispose() {
     this.foundry.close();
   }
