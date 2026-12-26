@@ -1,0 +1,42 @@
+/* El hero en un teléfono: una sola pantalla con el titular arriba, el cerebro en
+   medio y la acción abajo, al alcance del pulgar. La pieza llena el alto que deja
+   el texto y se sale un poco por la derecha, el lado que ocupa en escritorio.
+   Cada regla lleva dos clases: gana a `hero.module.css` en cualquier orden. */
+@media (orientation: portrait) and (width < 35rem) {
+  /* También la usa la luz, para saber dónde acaba el titular. */
+  .stage { --title: min(0.155 * (100vw - 2 * var(--spacing-gutter)), max(2.25rem, 7.8svh), 5rem); }
+
+  .stage .hero {
+    grid-template-rows: auto minmax(11rem, 1fr) auto auto;
+    row-gap: 0;
+    align-content: stretch;
+    align-items: stretch;
+    padding-block: clamp(0.25rem, 1.4svh, 1.25rem) 1.25rem;
+  }
+
+  /* El titular, el párrafo y el botón pasan a ser filas de la pantalla. */
+  .hero .content { display: contents; }
+  .hero .title { grid-row: 1; font-size: var(--title); }
+  .title .rest { margin-top: 0.34em; }
+  .hero .lead { grid-row: 3; max-width: none; margin-top: 0; line-height: 1.5; }
+  .hero .actions { grid-row: 4; margin-top: clamp(1rem, 2.8svh, 1.5rem); }
+
+  /* Detrás del texto: el halo de la pieza llega más allá de su fila. */
+  .hero .visual {
+    grid-row: 2;
+    position: relative;
+    z-index: -1;
+    container-type: size;
+  }
+
+  /* En su imagen, la pieza y su sombra ocupan del 14,5 al 92 % del alto y
+     terminan al 91 % del ancho. Con eso se centra en la fila y se asoma al borde. */
+  .hero .visual > div {
+    --side: min(114vw, (100cqh - 0.375rem) / 0.775, 35rem);
+    position: absolute;
+    top: calc(50cqh - 0.5325 * var(--side));
+    left: calc(100cqw + var(--spacing-gutter) + 3vw - 0.91 * var(--side));
+    width: var(--side);
+    margin: 0;
+  }
+}

@@ -125,7 +125,8 @@ El titular es un solo `h1` con dos renglones explícitos y una continuación al 
 
 - A 1440 × 900, la retícula ocupa unos 1216 px entre márgenes de 112 px. Se reparten 600 px para el mensaje, 96 px para la separación y 520 px para la ilustración. El ancho sigue al navegador y los espacios verticales respetan la dimensión más limitada.
 - La cabecera comparte el fondo y reserva un mínimo de 72 px en escritorio. El logo mantiene su proporción y compensa el espacio transparente original. Usar el archivo morado sobre blanco sin modificar el dibujo.
-- El escenario ocupa al menos `100svh` y crece con el contenido. La imagen queda debajo del texto en vertical, por debajo de 35 rem de ancho y en ventanas con puntero fino de hasta 34 rem de alto. En móvil apaisado se conserva la distribución lateral compacta cuando hay al menos 35 rem de ancho.
+- El escenario ocupa al menos `100svh` y crece con el contenido. En un teléfono vertical tiene su propia composición. La imagen queda debajo del texto en tabletas verticales, por debajo de 35 rem de ancho en horizontal y en ventanas con puntero fino de hasta 34 rem de alto. En móvil apaisado se conserva la distribución lateral compacta cuando hay al menos 35 rem de ancho.
+- **El teléfono, por debajo de 35 rem en vertical.** Es una pantalla, no la columna de escritorio con el cerebro añadido: titular arriba, cerebro en medio y, abajo, el párrafo y el botón a 20 px del borde, al alcance del pulgar. El orden de lectura no cambia. La pieza ocupa la fila que sobra y mide lo que cabe en ella, hasta el 114 % del ancho. Se asoma por la derecha un 3 %, el lado que ocupa en escritorio, y empieza justo bajo la cursiva: no subirla, porque la pisa. El titular mide el 15,5 % de la columna o el 7,8 % del alto, el menor de los dos, y nunca menos de 36 px si caben. En pantallas muy bajas la pieza conserva 176 px y la página crece. La luz se calcula con las mismas medidas, en `light.module.css`: si cambian en `phone.module.css`, repetirlas allí.
 - El botón aprovecha todo el ancho hasta 30 rem. En el diseño apilado, el espacio entre contenido e ilustración es de 36 px. Los márgenes laterales varían entre 20 y 48 px con la configuración base del navegador.
 
 ## Movimiento e interacción
@@ -417,7 +418,7 @@ La portada se abre con el logo en pequeño y se cierra con su nombre a todo el a
 | `components/home/sections.ts` | Las cuatro secciones, para el menú y el pie |
 | `components/home/impulse.module.css` | El impulso que recorre una línea, común al menú y a los campos del contacto |
 | `components/home/Hero.tsx`, `HeroContent.tsx` | Estructura del hero, frase editorial y contenido del servidor |
-| `components/home/hero.module.css`, `light.module.css` | Retícula y texto del hero, y luz de estudio |
+| `components/home/hero.module.css`, `phone.module.css`, `light.module.css` | Retícula y texto del hero, su composición en un teléfono vertical y luz de estudio |
 | `components/home/Opening.tsx` | Sincronización de la entrada con la primera pintura |
 | `components/ui/button.tsx`, `components/home/sinapsis/` | Botón nativo compartido, globo, reflejos, onda y estados. `Surface.tsx` y `use-sinapsis.ts` sirven al enlace del hero y al envío del formulario |
 | `components/home/brain/BrainVisual.tsx` | Póster y planos de formación, en servidor |

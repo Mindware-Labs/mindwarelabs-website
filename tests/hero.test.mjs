@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 // Ejecutar contra la instancia local en marcha, sin depender de un navegador.
@@ -74,6 +75,18 @@ test("el menú lleva a las cuatro secciones, como el pie, y marca Inicio", async
     assert.deepEqual(options.map((option) => option.includes('aria-current="location"')), [true, false, false, false]);
     for (const option of options) assert.match(option, /<span aria-hidden="true" class="[^"]*_line [^"]*_line"/);
   }
+});
+
+test("en un teléfono el botón va al final de la pantalla sin cambiar el orden de lectura", async () => {
+  const css = readFileSync(new URL("../components/home/phone.module.css", import.meta.url), "utf8");
+  const row = (name) => Number(css.match(new RegExp(`\\.hero \\.${name} \\{[^}]*grid-row: (\\d)`))[1]);
+  assert.deepEqual(["title", "visual", "lead", "actions"].map(row), [1, 2, 3, 4]);
+  // La luz y la composición se aplican en las mismas pantallas.
+  const media = css.match(/@media [^{]+/)[0];
+  assert.ok(readFileSync(new URL("../components/home/light.module.css", import.meta.url), "utf8").includes(media));
+  const html = await (await fetch(new URL("/?lang=es", base))).text();
+  const order = ["<h1", "Diseñamos y construimos", "Hablemos de tu proyecto", "brain-poster"].map((part) => html.indexOf(part, html.indexOf("<main")));
+  assert.deepEqual(order, order.toSorted((a, b) => a - b));
 });
 
 test("WhatsApp y X reciben la misma tarjeta en el HTML inicial de cada idioma", async () => {
