@@ -1,0 +1,31 @@
+/* El nombre y, si quien escribe es una empresa, el de ella. En un teléfono va
+   debajo. Desde 36 rem comparten fila: el formulario mide siempre lo mismo y ni
+   el botón ni la escultura se mueven. */
+.company { display: none; }
+.pair[data-company] .company { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pair[data-company] .company {
+    transition: opacity 320ms ease;
+    @starting-style { opacity: 0; }
+  }
+}
+
+@media (width >= 36rem) {
+  .pair { --gap: clamp(1.25rem, 2.2cqi, 2rem); display: grid; grid-template-columns: 100% 0%; }
+  /* El hueco va dentro de la segunda: los dos campos miden igual. */
+  .pair[data-company] { grid-template-columns: calc(50% - var(--gap) / 2) calc(50% + var(--gap) / 2); }
+  .pair > * { min-width: 0; }
+
+  .pair .company { display: block; overflow-x: clip; visibility: hidden; opacity: 0; }
+  .pair[data-company] .company { visibility: visible; opacity: 1; }
+  .company > * { margin-left: var(--gap); }
+}
+
+/* La línea del nombre cede la mitad y la de la empresa ocupa su sitio. */
+@media (width >= 36rem) and (prefers-reduced-motion: no-preference) {
+  /* Con la etiqueta gana a la hoja del formulario, pero no a su despedida. */
+  div.pair { transition: grid-template-columns 420ms var(--ease-out), opacity 280ms ease 120ms; }
+  .pair .company { transition: opacity 160ms ease, visibility 0s 160ms; }
+  .pair[data-company] .company { transition: opacity 280ms ease 120ms, visibility 0s; }
+}

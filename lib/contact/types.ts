@@ -1,7 +1,10 @@
 /* El orden del formulario y las claves de sus textos. */
-export const contactFields = ["name", "email", "company", "message"] as const;
+export const contactFields = ["kind", "name", "company", "email", "message"] as const;
+/* Quién escribe. Solo a una empresa se le pide su nombre. */
+export const contactKinds = ["company", "venture", "independent"] as const;
 
 export type ContactField = typeof contactFields[number];
+export type ContactKind = typeof contactKinds[number];
 export type ContactData = Record<ContactField, string>;
 
 type Label = { label: string; placeholder: string };
@@ -13,9 +16,10 @@ export type ContactMessages = {
   direct: string;
   copy: string;
   copied: string;
-  fields: Record<ContactField, Label>;
-  optional: string;
-  errors: Record<Exclude<ContactField, "company">, string>;
+  kind: string;
+  kinds: Record<ContactKind, string>;
+  fields: Record<Exclude<ContactField, "kind">, Label>;
+  errors: Record<ContactField, string>;
   send: string;
   sending: string;
   retry: string;

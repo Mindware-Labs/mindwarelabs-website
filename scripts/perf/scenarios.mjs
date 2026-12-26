@@ -93,7 +93,8 @@ export async function contact(setup) {
   const { browser } = setup.chrome;
   const arriving = await rhythm(page, browser, async () => { await jump(page, "#contact"); await wait(3000); });
   const typing = await rhythm(page, browser, async () => {
-    for (const [field, text] of [["name", "Prueba"], ["email", "prueba@example.com"], ["company", "Ejemplo"], ["message", "Un mensaje de prueba con varias palabras para medir."]]) {
+    await page.run(() => document.querySelector("#contact [name=kind]").click());
+    for (const [field, text] of [["name", "Prueba"], ["company", "Ejemplo"], ["email", "prueba@example.com"], ["message", "Un mensaje de prueba con varias palabras para medir."]]) {
       await page.run((id) => document.getElementById(`contact-${id}`).focus({ preventScroll: true }), field);
       await type(page, text);
     }

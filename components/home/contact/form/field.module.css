@@ -10,13 +10,13 @@
   min-height: var(--step);
 }
 
-/* En píxeles enteros, los cuatro campos caen igual en la rejilla y sus letras
+/* En píxeles enteros, los campos caen igual en la rejilla y sus letras
    quedan a la misma altura, también en el mensaje. */
 @supports (width: round(1px, 1px)) {
   .field { --rule: max(25px, round(1.5 * var(--input), 1px)); --step: round(var(--pitch), 1px); }
 }
 
-.field label {
+.label {
   display: block;
   width: fit-content;
   margin-top: -0.145em;
@@ -27,8 +27,7 @@
   transition: color 180ms ease;
 }
 
-.field:focus-within label { color: var(--secondary); }
-.note { font-size: 0.88em; font-weight: 415; color: var(--muted-foreground); }
+.field:focus-within .label { color: var(--secondary); }
 
 .box { display: block; position: relative; }
 

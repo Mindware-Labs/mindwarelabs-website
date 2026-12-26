@@ -14,8 +14,8 @@ type Values = {
 
 const CONNECTED: Values = { near: 1, links: 1, body: 1, tense: 1, lit: 1 };
 
-/* Cada dato cuenta por separado, en cualquier orden. La empresa no cambia el
-   resultado: solo provoca un impulso. */
+/* Cada dato cuenta por separado, en cualquier orden. Quién escribe
+   y su empresa no cambian el resultado: la empresa solo provoca un impulso. */
 function goalOf({ stage, ready, complete }: Signal): Values {
   if (stage === "sending" || stage === "done") return CONNECTED;
   const [name, email, message] = (["name", "email", "message"] as const).map((field) => Number(ready.includes(field)));

@@ -6,26 +6,27 @@ import impulse from "./impulse.module.css";
 import status from "./status.module.css";
 import { useGrow } from "./use-grow";
 
+/* Los que se escriben. La elección tiene su propio componente. */
+type Written = Exclude<ContactField, "kind">;
+
 type Shell = {
-  field: ContactField;
+  field: Written;
   label: string;
-  /* Se lee junto a la etiqueta. */
-  note?: string;
   error?: string;
   ready: boolean;
   children: ReactNode;
 };
 
 const icons = { name: UserRound, email: Mail, company: Building2, message: MessageSquareText };
-const idOf = (field: ContactField) => `contact-${field}`;
+const idOf = (field: Written) => `contact-${field}`;
 
 /* Etiqueta, control, línea y aviso. El aviso tiene su sitio reservado: al
    aparecer no mueve nada. */
-function Shell({ field, label, note, error, ready, children }: Shell) {
+function Shell({ field, label, error, ready, children }: Shell) {
   const Icon = icons[field];
   return (
     <div className={styles.field} data-ready={ready ? "" : undefined} data-invalid={error ? "" : undefined}>
-      <label htmlFor={idOf(field)}>{label}{note && <span className={styles.note}> · {note}</span>}</label>
+      <label htmlFor={idOf(field)} className={styles.label}>{label}</label>
       <span className={`${styles.box} ${impulse.box}`}>
         {children}
         <span aria-hidden="true" className={status.icon}><Icon /><Check /></span>
@@ -36,7 +37,7 @@ function Shell({ field, label, note, error, ready, children }: Shell) {
   );
 }
 
-const control = (field: ContactField, error?: string) => ({
+const control = (field: Written, error?: string) => ({
   id: idOf(field),
   name: field,
   className: styles.control,
@@ -46,19 +47,19 @@ const control = (field: ContactField, error?: string) => ({
 
 type Common = Omit<Shell, "children">;
 
-export function TextField({ field, label, note, error, ready, ...input }: Common & ComponentProps<"input">) {
+export function TextField({ field, label, error, ready, ...input }: Common & ComponentProps<"input">) {
   return (
-    <Shell {...{ field, label, note, error, ready }}>
+    <Shell {...{ field, label, error, ready }}>
       <input {...input} {...control(field, error)} />
     </Shell>
   );
 }
 
 /* Empieza como los demás, con un renglón, y crece con lo escrito. */
-export function MessageField({ field, label, note, error, ready, ...area }: Common & ComponentProps<"textarea">) {
+export function MessageField({ field, label, error, ready, ...area }: Common & ComponentProps<"textarea">) {
   const grow = useGrow();
   return (
-    <Shell {...{ field, label, note, error, ready }}>
+    <Shell {...{ field, label, error, ready }}>
       <textarea ref={grow} rows={1} {...area} {...control(field, error)} />
     </Shell>
   );

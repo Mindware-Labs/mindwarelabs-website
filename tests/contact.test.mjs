@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import "./resolve.mjs";
+import "./render.mjs";
 import { en } from "../lib/contact/en.ts";
 import { es } from "../lib/contact/es.ts";
 import { projectHref, projectRoutes } from "../lib/projects/routes.ts";
 import { CONTACT_EMAIL } from "../lib/site.ts";
 
-const { contactFields, contactHref } = await import("../lib/contact/index.ts");
+const { contactFields, contactHref, contactKinds } = await import("../lib/contact/index.ts");
 const { contactMode, submitContactForm } = await import("../lib/contact/submit.ts");
+const { nextOf } = await import("../components/home/contact/form/controls.ts");
 const { invalidFields, isValid } = await import("../lib/contact/validate.ts");
 const { Impulses } = await import("../components/home/contact/sculpture/impulses.ts");
 const { sample } = await import("../components/home/faq/relief/canvas.ts");
@@ -36,16 +38,26 @@ for (const [lang, messages] of Object.entries({ es, en })) {
     assert.ok(plain(direct).includes(CONTACT_EMAIL));
     assert.ok(section.includes(`aria-label="${messages.copy}"`));
 
-    // Cada control, en orden, con su etiqueta. Solo la empresa es opcional.
-    const controls = [...section.matchAll(/<(?:input|textarea)\b[^>]*>/g)].map(([control]) => control);
-    assert.deepEqual(controls.map((control) => control.match(/ name="([^"]+)"/)[1]), [...contactFields]);
-    for (const [index, field] of contactFields.entries()) {
+    // Primero, quién escribe: tres opciones sin ninguna marcada.
+    const all = [...section.matchAll(/<(?:input|textarea)\b[^>]*>/g)].map(([control]) => control);
+    const [choices, controls] = [all.slice(0, 3), all.slice(3)];
+    assert.deepEqual(choices.map((choice) => choice.match(/ value="([^"]+)"/)[1]), [...contactKinds]);
+    for (const choice of choices) assert.ok(/type="radio" name="kind"/.test(choice) && !/ checked/.test(choice), choice);
+    const group = section.match(/<div role="radiogroup".*?<\/div>/s)?.[0] ?? "";
+    assert.ok(group.includes('aria-labelledby="contact-kind"'));
+    assert.ok(plain(group).startsWith(messages.kind + contactKinds.map((kind) => messages.kinds[kind]).join("")));
+    // El nombre de la empresa espera, sin foco ni lectura, a que se elija.
+    assert.match(section, /<div inert="" [^>]*>(?:(?!<\/?div).)*<div [^>]*><label for="contact-company"/s);
+
+    // Los que se escriben, en orden y con su etiqueta.
+    const written = contactFields.filter((field) => field !== "kind");
+    assert.deepEqual(controls.map((control) => control.match(/ name="([^"]+)"/)[1]), written);
+    for (const [index, field] of written.entries()) {
       const label = plain(section.match(new RegExp(`<label for="contact-${field}".*?</label>`, "s"))?.[0] ?? "");
-      const optional = field === "company";
-      assert.equal(label, messages.fields[field].label + (optional ? ` · ${messages.optional}` : ""));
-      assert.equal(/ required=""/.test(controls[index]), !optional, field);
+      assert.equal(label, messages.fields[field].label);
+      assert.match(controls[index], / required=""/, field);
     }
-    for (const [index, value] of ["name", "email", "organization"].entries()) {
+    for (const [index, value] of ["name", "organization", "email"].entries()) {
       assert.match(controls[index], new RegExp(`autocomplete="${value}"`, "i"));
     }
     // Sin el guion cargado, lo escrito no puede acabar en la dirección.
@@ -68,13 +80,24 @@ for (const [lang, messages] of Object.entries({ es, en })) {
   });
 }
 
-const filled = { name: "Ana", email: "ana@correo.com", company: "", message: "Una idea" };
+const filled = { kind: "independent", name: "Ana", email: "ana@correo.com", company: "", message: "Una idea" };
 
 test("la validación pide lo necesario y nada más", () => {
   assert.deepEqual(invalidFields(filled), []);
-  assert.deepEqual(invalidFields({ name: " ", email: "", company: "", message: "\n" }), ["name", "email", "message"]);
-  for (const email of ["a@b.co", "ana.perez+web@sub.empresa.com.do", " ana@correo.com "]) assert.ok(isValid("email", email), email);
-  for (const email of ["ana", "ana@", "@correo.com", "ana@correo", "ana@correo..com", "a b@correo.com"]) assert.ok(!isValid("email", email), email);
+  assert.deepEqual(invalidFields({ kind: "", name: " ", email: "", company: "", message: "\n" }), ["kind", "name", "email", "message"]);
+  assert.deepEqual(invalidFields({ ...filled, kind: "otra" }), ["kind"]);
+  for (const email of ["a@b.co", "ana.perez+web@sub.empresa.com.do", " ana@correo.com "]) assert.ok(isValid("email", { ...filled, email }), email);
+  for (const email of ["ana", "ana@", "@correo.com", "ana@correo", "ana@correo..com", "a b@correo.com"]) assert.ok(!isValid("email", { ...filled, email }), email);
+});
+
+test("el nombre de la empresa solo se pide a una empresa", () => {
+  assert.deepEqual(invalidFields({ ...filled, kind: "company" }), ["company"]);
+  assert.deepEqual(invalidFields({ ...filled, kind: "company", company: "Ejemplo" }), []);
+  for (const kind of ["venture", "independent"]) {
+    assert.deepEqual(invalidFields({ ...filled, kind }), []);
+    assert.equal(nextOf("name", { ...filled, kind }), "email", "Enter pasa de largo");
+  }
+  assert.equal(nextOf("name", { ...filled, kind: "company" }), "company");
 });
 
 test("el envío simulado confirma o falla sin sacar los datos de la página", async (context) => {
@@ -125,7 +148,7 @@ test("la escultura llega al mismo sitio en cualquier orden y la empresa no lo ca
     return mood.now;
   };
   const ready = reach("name", "email", "message");
-  assert.deepEqual(reach("message", "company", "email", "name"), ready);
+  assert.deepEqual(reach("message", "company", "email", "kind", "name"), ready);
   assert.ok(ready.near < 1 && ready.links < 1, "solo se conecta al enviar");
   assert.deepEqual(reach("company"), settled(new Mood(signal())));
 });

@@ -1,0 +1,62 @@
+/* Las opciones, a la altura de lo que se escribe en los demás campos. En un
+   teléfono, la tercera pasa a otro renglón. */
+/* Con la etiqueta gana a `.box` sea cual sea el orden de las hojas. */
+span.options { display: flex; flex-wrap: wrap; column-gap: clamp(1rem, 1.9cqi, 1.75rem); }
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: max(2.75rem, var(--rule) + 1.1875rem);
+  color: var(--muted-foreground);
+  font-size: var(--input);
+  letter-spacing: -0.014em;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+/* Un anillo del grueso de los iconos. Al elegir, el nodo de los campos completos
+   crece dentro. */
+.option input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  margin: 0;
+  border: 1.5px solid color-mix(in oklab, var(--secondary) 74%, white);
+  border-radius: 50%;
+  font-size: inherit;
+  cursor: inherit;
+  scroll-margin-block: 5rem 3rem;
+}
+
+.option input::before {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: var(--secondary);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.option input:checked { border-color: var(--secondary); }
+.option input:checked::before { opacity: 1; }
+.option:has(:checked) { color: var(--secondary-hover); }
+.option:has(:disabled) { cursor: progress; }
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover { color: var(--secondary-hover); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .option input::before { scale: 0.4; transition: opacity 180ms ease, scale 320ms var(--ease-out); }
+  .option input:checked::before { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .option input { border-color: ButtonText; }
+  .option input::before { background: Highlight; forced-color-adjust: none; }
+}

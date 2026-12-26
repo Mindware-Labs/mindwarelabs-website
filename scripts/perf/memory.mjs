@@ -49,6 +49,7 @@ async function lap(page) {
   await wait(900);
   await jump(page, "#contact");
   await wait(900);
+  await page.run(() => document.querySelector("#contact [name=kind][value=independent]").click());
   for (const [field, text] of [["name", "Prueba"], ["email", "prueba@example.com"], ["message", "Hola"]]) {
     await page.run((id) => document.getElementById(`contact-${id}`).focus({ preventScroll: true }), field);
     await type(page, text, 10);

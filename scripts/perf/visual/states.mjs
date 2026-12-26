@@ -145,6 +145,7 @@ export const states = {
     await steps(page, keep, "letter-arriving", LETTER, [12, 40, 70, 200]);
     await wait(600);
     await keep.window("contact-empty");
+    await page.run(() => document.querySelector("#contact [name=kind][value=independent]").click());
     for (const [field, text] of [["name", "Ana"], ["email", "ana@example.com"], ["message", "Hola"]]) {
       await page.run((id) => document.getElementById(`contact-${id}`).focus({ preventScroll: true }), field);
       await type(page, text, 5);
