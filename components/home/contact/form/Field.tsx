@@ -2,7 +2,7 @@ import { Building2, Check, Mail, MessageSquareText, UserRound } from "lucide-rea
 import type { ComponentProps, ReactNode } from "react";
 import type { ContactField } from "@/lib/contact";
 import styles from "./field.module.css";
-import impulse from "./impulse.module.css";
+import impulse from "../../impulse.module.css";
 import status from "./status.module.css";
 import { useGrow } from "./use-grow";
 

@@ -13,13 +13,13 @@ import { messages } from "@/lib/translations";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const lang = await requestLang();
-  const { nav, hero } = messages[lang];
+  const { nav, hero, footer } = messages[lang];
   const { project } = await searchParams;
 
   return (
     <>
       <EarlyFont href={newsreaderText} />
-      <SiteHeader nav={nav} />
+      <SiteHeader nav={nav} footer={footer} />
       <main>
         <HomeHero hero={hero} />
         <ProjectsSection lang={lang} selected={typeof project === "string" ? project : undefined} />

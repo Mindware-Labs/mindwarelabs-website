@@ -1,0 +1,50 @@
+/* El menú del teléfono: dos fibras y el nodo donde termina la corta. Al abrirlo
+   el nodo se recoge y las fibras se cruzan. */
+.toggle { display: none; }
+
+@media (width < 48rem) {
+  .toggle {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    /* El trazo, y no su zona pulsable, llega al borde de la retícula. */
+    margin-inline-end: -0.8125rem;
+    border-radius: 0.375rem;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  .toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+  .toggle svg { width: 1.5rem; height: 1.5rem; }
+  .toggle path { transform-origin: center; }
+  .toggle path:first-child { transform: translateY(4px); }
+  .toggle path:nth-child(2) { display: none; }
+  .toggle path:last-child { transform: translate(-3.2px, -4px) scaleX(0.6); }
+
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: calc(50% + 0.1875rem - 2.5px);
+    left: calc(50% + 0.40625rem - 2.5px);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-plum-450);
+  }
+
+  .toggle[aria-expanded="true"] { color: var(--secondary); }
+  .toggle[aria-expanded="true"] path:first-child { transform: rotate(45deg) translateY(7px); }
+  .toggle[aria-expanded="true"] path:last-child { transform: rotate(-45deg) translateY(-7px); }
+  .toggle[aria-expanded="true"]::after { opacity: 0; scale: 0; }
+}
+
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .toggle { transition: color 200ms ease; }
+  .toggle path { transition: transform 320ms var(--ease-out); }
+  .toggle::after { transition: opacity 160ms ease, scale 320ms var(--ease-out); }
+}
+
+@media (forced-colors: active) {
+  .toggle::after { background: ButtonText; }
+}

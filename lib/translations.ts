@@ -5,7 +5,7 @@ import { type ProjectsMessages, projectsMessages } from "./projects";
 export type SocialMessages = { label: string; on: string; newTab: string };
 
 export type Messages = {
-  nav: { home: string; label: string; menu: string; options: readonly string[] };
+  nav: { home: string; label: string; menu: string };
   meta: { title: string; description: string; socialAlt: string };
   hero: { headline: [string, string]; headlineRest: string; lead: string; cta: string };
   projects: ProjectsMessages;
@@ -19,7 +19,6 @@ export const messages: Record<Lang, Messages> = {
       home: "Mindware Labs, home",
       label: "Main",
       menu: "Menu",
-      options: ["Option 1", "Option 2", "Option 3", "Option 4"],
     },
     meta: {
       title: "Mindware Labs — Software Engineering Studio",
@@ -49,7 +48,6 @@ export const messages: Record<Lang, Messages> = {
       home: "Mindware Labs, inicio",
       label: "Principal",
       menu: "Menú",
-      options: ["Opción 1", "Opción 2", "Opción 3", "Opción 4"],
     },
     meta: {
       title: "Mindware Labs — Estudio de ingeniería de software",

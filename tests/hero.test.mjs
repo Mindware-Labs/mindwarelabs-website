@@ -60,6 +60,22 @@ test("la sección de proyectos llega completa desde el servidor en cada idioma",
   }
 });
 
+test("el menú lleva a las cuatro secciones, como el pie, y marca Inicio", async () => {
+  for (const lang of ["es", "en"]) {
+    const html = await (await fetch(new URL(`/?lang=${lang}`, base))).text();
+    const nav = html.match(/<header[\s\S]*?<\/header>/)[0].match(/<nav[\s\S]*?<\/nav>/)[0];
+    const [toggle] = nav.match(/<button[\s\S]*?<\/button>/);
+    const options = nav.match(/<a [\s\S]*?<\/a>/g);
+    assert.match(toggle, /aria-expanded="false"/);
+    assert.ok(nav.includes(`id="${toggle.match(/aria-controls="([^"]+)"/)[1]}"`));
+    const hrefs = (part) => [...part.matchAll(/href="(#[^"]+)"/g)].map(([, href]) => href);
+    assert.deepEqual(hrefs(nav), ["#top", "#projects", "#faq", "#contact"]);
+    assert.deepEqual(hrefs(html.match(/<footer[\s\S]*?<\/footer>/)[0].match(/<nav[\s\S]*?<\/nav>/)[0]), hrefs(nav));
+    assert.deepEqual(options.map((option) => option.includes('aria-current="location"')), [true, false, false, false]);
+    for (const option of options) assert.match(option, /<span aria-hidden="true" class="[^"]*_line [^"]*_line"/);
+  }
+});
+
 test("WhatsApp y X reciben la misma tarjeta en el HTML inicial de cada idioma", async () => {
   for (const [lang, subject] of [["es", "cerebro"], ["en", "brain"]]) {
     const response = await fetch(new URL(`/?lang=${lang}`, base), {

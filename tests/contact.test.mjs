@@ -47,7 +47,7 @@ for (const [lang, messages] of Object.entries({ es, en })) {
     assert.ok(group.includes('aria-labelledby="contact-kind"'));
     assert.ok(plain(group).startsWith(messages.kind + contactKinds.map((kind) => messages.kinds[kind]).join("")));
     // El nombre de la empresa espera, sin foco ni lectura, a que se elija.
-    assert.match(section, /<div inert="" [^>]*>(?:(?!<\/?div).)*<div [^>]*><label for="contact-company"/s);
+    assert.match(section, /<div inert="" [^>]*><div [^>]*><div [^>]*><label for="contact-company"/s);
 
     // Los que se escriben, en orden y con su etiqueta.
     const written = contactFields.filter((field) => field !== "kind");

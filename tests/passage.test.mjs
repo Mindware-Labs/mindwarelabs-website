@@ -275,11 +275,10 @@ test("los tiempos están entre los acordados y solo se animan opacidad y escala"
   assert.doesNotMatch(css, /blur|infinite/);
 });
 
-test("lo usan el pie, su flecha y «Hablemos de tu proyecto», y el menú todavía no", () => {
-  for (const path of ["footer/FooterLink.tsx", "footer/TopLink.tsx"]) assert.match(read(`components/home/${path}`), /\{\.\.\.passage\}/);
-  for (const path of ["footer/TopLink.tsx", "sinapsis/Sinapsis.tsx"]) assert.match(read(`components/home/${path}`), /passage\.onClick/);
+test("lo usan el menú, el pie, su flecha y «Hablemos de tu proyecto»", () => {
+  for (const path of ["footer/FooterLink.tsx", "footer/TopLink.tsx", "navigation/Navigation.tsx"]) assert.match(read(`components/home/${path}`), /\{\.\.\.passage\}/);
+  for (const path of ["footer/TopLink.tsx", "sinapsis/Sinapsis.tsx", "navigation/Navigation.tsx"]) assert.match(read(`components/home/${path}`), /passage\.onClick/);
   assert.match(read("components/home/projects/transitions/PageTransitions.tsx"), /"#contact"[^}]*types\.add\("passage"\)/);
-  for (const path of ["components/home/Navigation.tsx", "components/home/SiteHeader.tsx"]) assert.doesNotMatch(read(path), /passage/, path);
 });
 
 test("sin JavaScript los enlaces del pie siguen siendo anclas", async () => {

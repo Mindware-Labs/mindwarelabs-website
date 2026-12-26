@@ -68,6 +68,9 @@ export function measure(root: HTMLElement, done: boolean): Place | null {
 export const fits = (a: Place, b: Place) =>
   a.density === b.density && Math.abs(a.gap / b.gap - 1) < 0.04 && Math.abs(a.reach - b.reach) < 0.4;
 
+/* Si nada ha cambiado de sitio ni de medida. */
+export const same = (a: Place, b: Place) => Object.values(a).join() === Object.values(b).join();
+
 /* Lleva el lienzo a su sitio. Si cambia de hueco, viaja hasta él desde donde se
    veía. Si estaba lejos, desde poco más allá del borde de la ventana. */
 export function settle(canvas: HTMLCanvasElement, place: Place, before: Place | null) {

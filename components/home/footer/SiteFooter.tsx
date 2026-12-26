@@ -1,6 +1,7 @@
 import type { Lang } from "@/lib/detect-lang";
 import { SITE_NAME, SOCIAL_PROFILES } from "@/lib/site";
 import { messages } from "@/lib/translations";
+import { sectionLinks } from "../sections";
 import { FooterLink } from "./FooterLink";
 import styles from "./footer.module.css";
 import light from "./light.module.css";
@@ -11,14 +12,9 @@ import { TopLink } from "./TopLink";
 /* El cierre de la página. En la portada los enlaces son anclas y conservan la
    dirección. Desde otra página llevan a la portada en el mismo idioma. */
 export function SiteFooter({ lang, here = false }: { lang: Lang; here?: boolean }) {
-  const { label, top, social, ...sections } = messages[lang].footer;
-  const home = here ? "" : `/?lang=${lang}`;
-  const links = [
-    { href: here ? "#top" : home, name: sections.home },
-    { href: `${home}#projects`, name: sections.projects },
-    { href: `${home}#faq`, name: sections.faq },
-    { href: `${home}#contact`, name: sections.contact },
-  ];
+  const { footer } = messages[lang];
+  const { label, top, social } = footer;
+  const links = sectionLinks(footer, here ? "" : `/?lang=${lang}`);
 
   return (
     <footer data-footer="" className={`${styles.footer} ${light.studio}`}>

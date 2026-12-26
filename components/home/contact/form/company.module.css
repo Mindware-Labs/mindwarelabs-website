@@ -1,31 +1,30 @@
-/* El nombre y, si quien escribe es una empresa, el de ella. En un teléfono va
-   debajo. Desde 36 rem comparten fila: el formulario mide siempre lo mismo y ni
-   el botón ni la escultura se mueven. */
-.company { display: none; }
-.pair[data-company] .company { display: block; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .pair[data-company] .company {
-    transition: opacity 320ms ease;
-    @starting-style { opacity: 0; }
-  }
-}
+/* El nombre y, si quien escribe es una empresa, el de ella. En un teléfono se
+   abre debajo y empuja con calma lo que sigue. Desde 36 rem comparten fila: el
+   formulario mide siempre lo mismo y ni el botón ni la escultura se mueven. */
+.company { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; }
+.pair[data-company] .company { grid-template-rows: 1fr; visibility: inherit; opacity: 1; }
+.slot { min-width: 0; min-height: 0; overflow-y: clip; }
 
 @media (width >= 36rem) {
   .pair { --gap: clamp(1.25rem, 2.2cqi, 2rem); display: grid; grid-template-columns: 100% 0%; }
   /* El hueco va dentro de la segunda: los dos campos miden igual. */
   .pair[data-company] { grid-template-columns: calc(50% - var(--gap) / 2) calc(50% + var(--gap) / 2); }
   .pair > * { min-width: 0; }
-
-  .pair .company { display: block; overflow-x: clip; visibility: hidden; opacity: 0; }
-  .pair[data-company] .company { visibility: visible; opacity: 1; }
-  .company > * { margin-left: var(--gap); }
+  .pair .company { grid-template-rows: 1fr; overflow-x: clip; }
+  .slot { margin-left: var(--gap); overflow: visible; }
 }
 
-/* La línea del nombre cede la mitad y la de la empresa ocupa su sitio. */
-@media (width >= 36rem) and (prefers-reduced-motion: no-preference) {
+/* Se abre el sitio y el campo llega desde el nombre. Al irse, primero se apaga. */
+@media (prefers-reduced-motion: no-preference) {
   /* Con la etiqueta gana a la hoja del formulario, pero no a su despedida. */
-  div.pair { transition: grid-template-columns 420ms var(--ease-out), opacity 280ms ease 120ms; }
-  .pair .company { transition: opacity 160ms ease, visibility 0s 160ms; }
-  .pair[data-company] .company { transition: opacity 280ms ease 120ms, visibility 0s; }
+  div.pair { transition: grid-template-columns 460ms var(--ease-out), opacity 280ms ease 120ms; }
+  .slot { translate: var(--from, 0 -0.75rem); transition: translate 460ms var(--ease-out); }
+  .pair[data-company] .slot { translate: 0 0; }
+
+  .company { transition: grid-template-rows 360ms var(--ease-out), opacity 140ms ease, visibility 0s 360ms; }
+  .pair[data-company] .company { transition: grid-template-rows 460ms var(--ease-out), opacity 300ms ease 100ms, visibility 0s; }
+}
+
+@media (width >= 36rem) {
+  .slot { --from: -1rem 0; }
 }

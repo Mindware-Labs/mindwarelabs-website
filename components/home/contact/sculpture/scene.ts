@@ -6,7 +6,7 @@ import { Thrift } from "../../faq/relief/thrift";
 import type { Channel, Signal } from "../channel";
 import { Impulses } from "./impulses";
 import { Mood } from "./mood";
-import { measure, type Place, settle, turnOf } from "./place";
+import { measure, type Place, same, settle, turnOf } from "./place";
 import { Sculptor } from "./sculptor";
 import { Weaver } from "./weaver";
 
@@ -79,6 +79,8 @@ export class Scene {
     const done = this.channel.signal.stage === "done";
     const place = measure(this.root, done);
     if (!place) return;
+    /* En una columna, el formulario crece sin mover el sobre: no hay que dibujarlo. */
+    if (this.place && this.done === done && same(this.place, place)) return;
     const moves = this.done !== done && this.mood.entry > 0 && !still();
     settle(this.canvas, place, moves ? this.place : null);
     this.done = done;

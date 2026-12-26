@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Navigation } from "./Navigation";
+import { Navigation } from "./navigation/Navigation";
+import { sectionLinks } from "./sections";
 import type { Messages } from "@/lib/translations";
 import styles from "./hero.module.css";
 
 /* La cabecera comparte el fondo del hero y reserva la acción de contacto
    para el contenido principal. El idioma lo decide el navegador, así que no
    hay selector: a la derecha va la navegación. */
-export function SiteHeader({ nav }: { nav: Messages["nav"] }) {
+export function SiteHeader({ nav, footer }: Pick<Messages, "nav" | "footer">) {
   return (
     <header className={`home-hero ${styles.header} ${styles.opening}`}>
       <div className={styles.headerInner}>
@@ -23,7 +24,7 @@ export function SiteHeader({ nav }: { nav: Messages["nav"] }) {
           />
         </Link>
 
-        <Navigation nav={nav} />
+        <Navigation label={nav.label} menu={nav.menu} links={sectionLinks(footer)} />
       </div>
     </header>
   );

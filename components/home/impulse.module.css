@@ -1,5 +1,6 @@
-/* El impulso que recorre la línea de un campo: una cabeza y una estela corta
-   de granos, con el violeta de los impulsos del cerebro. */
+/* El impulso que recorre la línea de un campo, la de una opción elegida o la
+   del menú: una cabeza y una estela corta de granos, con el violeta de los
+   impulsos del cerebro. */
 @media (prefers-reduced-motion: no-preference) {
   /* Entra y sale por los extremos de la línea, sin pasar de ellos. */
   .line { overflow-x: clip; }
@@ -33,15 +34,15 @@
     transition: opacity 220ms ease, scale 0s 220ms;
   }
 
-  .box:focus-within .line::before {
+  :is(.box:focus-within, .choice:is(:has(:checked), [aria-current])) .line::before {
     scale: 1 1;
     transition: opacity 80ms ease, scale 320ms cubic-bezier(0.35, 0.05, 0.2, 1);
   }
 
-  .box:focus-within .line::after { animation: run 380ms cubic-bezier(0.35, 0.05, 0.2, 1); }
+  :is(.box:focus-within, .choice:is(:has(:checked), [aria-current])) .line::after { animation: run 380ms cubic-bezier(0.35, 0.05, 0.2, 1); }
 
   /* Al enviar, todos salen a la vez hacia la escultura. */
-  [data-stage="sending"] .box .line::after { scale: -1 1; animation: leave 560ms cubic-bezier(0.4, 0, 0.3, 1); }
+  [data-stage="sending"] :is(.box, .choice:is(:has(:checked), [aria-current])) .line::after { scale: -1 1; animation: leave 560ms cubic-bezier(0.4, 0, 0.3, 1); }
 
   /* El nodo aparece cuando la señal llega al final. */
   .box::after { scale: 0.85; transition: opacity 180ms ease, scale 420ms var(--ease-out); }

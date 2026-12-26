@@ -14,7 +14,7 @@ La propuesta contiene la portada, en `app/page.tsx`, y un artículo por proyecto
 
 ## Criterios de implementación
 
-1. Mantener un único `h1`, el fondo de estudio claro, el logo original y una acción sólida en amatista. El menú usa opciones provisionales. El botón del hero lleva a la sección de contacto, cuyo formulario es una demostración: solo `lib/contact/submit.ts` sabe cómo se envía.
+1. Mantener un único `h1`, el fondo de estudio claro, el logo original y una acción sólida en amatista. El menú y el pie enlazan las cuatro secciones de `components/home/sections.ts`. El botón del hero lleva a la sección de contacto, cuyo formulario es una demostración: solo `lib/contact/submit.ts` sabe cómo se envía.
 2. Resolver el idioma en el servidor. Mantener los textos en `lib/translations.ts`, `lib/projects/`, `lib/faq/` y `lib/contact/` y revisar `/?lang=es` y `/?lang=en` con igual prioridad. Usar solo datos verificados.
 3. Usar Geist en la interfaz y Newsreader Italic en la segunda frase de los títulos y en la que abre un artículo o una respuesta. Reservar Space Mono para datos y código. Centralizar los colores y medidas comunes en `app/globals.css`. Documentar los cambios de diseño en `DESIGN.md`.
 4. Componer la página con componentes de servidor. Limitar el código de cliente a navegación, botón, cerebro, muro de proyectos, preguntas frecuentes, contacto y pie de página. Mantener la carga diferida de las escenas WebGL y la alternativa estática. Reutilizar `components/ui/button.tsx` para los controles principales y Lucide para el menú.

@@ -34,7 +34,9 @@ export function ContactForm({ labels }: Props) {
         <div className={company.pair} data-company={asksCompany ? "" : undefined}>
           <TextField {...field("name")} required autoComplete="name" autoCapitalize="words" enterKeyHint="next" maxLength={80} />
           <div inert={!asksCompany} className={company.company}>
-            <TextField {...field("company")} required autoComplete="organization" enterKeyHint="next" maxLength={120} />
+            <div className={company.slot}>
+              <TextField {...field("company")} required autoComplete="organization" enterKeyHint="next" maxLength={120} />
+            </div>
           </div>
         </div>
         <TextField {...field("email")} type="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} enterKeyHint="next" maxLength={254} />
