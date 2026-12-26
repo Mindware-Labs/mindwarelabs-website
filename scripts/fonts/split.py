@@ -8,7 +8,7 @@ si alguna aparece, por ejemplo en un nombre escrito en el formulario.
     python scripts/fonts/split.py
 
 Los originales de Fontsource se conservan en `app/fonts`. Si cambia TEXT, copiar el
-rango que imprime en `app/layout.tsx` y en `components/home/newsreader.ts`.
+rango que imprime en `geist.module.css` y `newsreader.module.css`, en `app/fonts`.
 """
 
 from pathlib import Path

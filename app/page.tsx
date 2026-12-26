@@ -1,3 +1,5 @@
+import newsreaderText from "@/app/fonts/newsreader-latin-italic-text.woff2?url";
+import { EarlyFont } from "@/components/EarlyFont";
 import { ContactSection } from "@/components/home/contact/ContactSection";
 import { FaqSection } from "@/components/home/faq/FaqSection";
 import { SiteFooter } from "@/components/home/footer/SiteFooter";
@@ -16,6 +18,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <>
+      <EarlyFont href={newsreaderText} />
       <SiteHeader nav={nav} />
       <main>
         <HomeHero hero={hero} />

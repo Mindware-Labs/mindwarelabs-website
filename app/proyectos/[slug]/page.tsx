@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import newsreaderText from "@/app/fonts/newsreader-latin-italic-text.woff2?url";
+import { EarlyFont } from "@/components/EarlyFont";
 import { Article } from "@/components/home/projects/article/Article";
 import { projectShots } from "@/components/home/projects/shots";
 import { socialLocale } from "@/lib/metadata";
@@ -34,5 +36,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function ProjectPage(props: Props) {
-  return <Article {...await getProject(props)} />;
+  const project = await getProject(props);
+  return (
+    <>
+      <EarlyFont href={newsreaderText} />
+      <Article {...project} />
+    </>
+  );
 }

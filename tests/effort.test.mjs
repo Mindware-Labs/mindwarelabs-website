@@ -356,7 +356,29 @@ test("las fuentes de entrada llevan todas las letras que se escriben y las origi
     const code = read(name).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
     for (const letter of code.replace(/\s/g, " ")) assert.ok(written.has(letter), `${name}: «${letter}» no está en la fuente de entrada`);
   }
-  const early = (await fetch(new URL("/?lang=es", base))).headers.get("link").split(/,\s*(?=<)/).filter((link) => link.includes('as="font"'));
-  assert.equal(early.length, 2, "solo se adelantan los dos archivos de texto");
-  assert.ok(early.every((link) => /text/.test(link)));
+});
+
+/* Dentro del sitio, una fuente adelantada hace que Chrome descarte la rueda a los
+   1,5 s de abrir la página. Ver `components/EarlyFont.tsx`. */
+test("las fuentes se adelantan a quien llega de fuera y nunca al pasar de una página a otra", async () => {
+  const early = async (path, sent = {}) => {
+    const page = await fetch(new URL(path, base), { headers: sent });
+    const [head] = (await page.text()).split("</head>");
+    const linked = (page.headers.get("link") ?? "").split(/,\s*(?=<)/).filter((link) => link.includes('as="font"'));
+    return { head, linked, fonts: [...head.matchAll(/<link rel="preload" as="font"[^>]*href="([^"]+)"/g)].map(([, href]) => href) };
+  };
+  for (const path of ["/?lang=es", "/proyectos/fdi?lang=en"]) {
+    const { head, linked, fonts } = await early(path, { "Sec-Fetch-Site": "none" });
+    assert.equal(fonts.length, 2, "solo se adelantan los dos archivos de texto");
+    assert.equal(linked.length, 2);
+    const sheets = await Promise.all([...head.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(async ([, href]) => (await fetch(new URL(href, base))).text()));
+    for (const href of fonts) {
+      assert.match(href, /-text\./);
+      assert.ok(sheets.some((css) => css.includes(href.split("/").at(-1))), `${href} no es la que piden los estilos`);
+    }
+    for (const sent of [{ "Sec-Fetch-Site": "same-origin" }, { "Sec-Fetch-Site": "none", "Sec-Purpose": "prefetch" }]) {
+      const inside = await early(path, sent);
+      assert.deepEqual([...inside.fonts, ...inside.linked], [], `${path} ${JSON.stringify(sent)}`);
+    }
+  }
 });
