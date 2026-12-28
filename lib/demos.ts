@@ -15,7 +15,7 @@ export const demos: Record<Lang, DemoMessages> = {
     sheet: {
       label: "Comparar la hoja de cálculo con el sistema", file: "pedidos_FINAL_v3 (2).xlsx", app: "Pedidos de hoy",
       columns: ["Pedido", "Cliente", "Cantidad", "Entrega", "Estado"],
-      messy: [["1042", "cafe luna", "40?", "vier", "listo creo"], ["1043 bis", "Café Luna (2)", "12 cj", "17/12", "PREGUNTAR"], ["", "Taller Sur", "#REF!", "ayer", "??"], ["1044", "taller sur sa", "60", "", "pagado?"], ["1045", "Marta - nuevo", "ocho", "urgente", "ver correo"]],
+      messy: [["1042", "cafe luna", "40?", "vier", "listo creo"], ["1043 bis", "Café Luna (2)", "12 cj", "17/12", "PREGUNTAR"], ["1044", "taller sur sa", "#REF!", "ayer", "pagado?"], ["1045", "Marta - nuevo", "ocho", "urgente", "ver correo"], ["", "nueva era", "24?", "", "??"]],
       clean: [["1042", "Café Luna", "40", "Vie 18", "Listo"], ["1043", "Café Luna", "12", "Jue 17", "En preparación"], ["1044", "Taller Sur", "60", "Lun 21", "Pagado"], ["1045", "Marta Gil", "8", "Mié 16", "Urgente"], ["1046", "Nueva Era", "24", "Mar 22", "Recibido"]],
       note: "Arrastra para comparar",
     },
@@ -43,7 +43,7 @@ export const demos: Record<Lang, DemoMessages> = {
     sheet: {
       label: "Compare the spreadsheet with the system", file: "orders_FINAL_v3 (2).xlsx", app: "Today's orders",
       columns: ["Order", "Customer", "Quantity", "Delivery", "Status"],
-      messy: [["1042", "cafe luna", "40?", "fri", "ready i think"], ["1043 bis", "Café Luna (2)", "12 bx", "12/17", "ASK SOMEONE"], ["", "South Works", "#REF!", "yesterday", "??"], ["1044", "south works inc", "60", "", "paid?"], ["1045", "Marta - new", "eight", "urgent", "see email"]],
+      messy: [["1042", "cafe luna", "40?", "fri", "ready i think"], ["1043 bis", "Café Luna (2)", "12 bx", "12/17", "ASK SOMEONE"], ["1044", "south works inc", "#REF!", "yesterday", "paid?"], ["1045", "Marta - new", "eight", "urgent", "see email"], ["", "new era", "24?", "", "??"]],
       clean: [["1042", "Café Luna", "40", "Fri 18", "Ready"], ["1043", "Café Luna", "12", "Thu 17", "In progress"], ["1044", "South Works", "60", "Mon 21", "Paid"], ["1045", "Marta Gil", "8", "Wed 16", "Urgent"], ["1046", "New Era", "24", "Tue 22", "Received"]],
       note: "Drag to compare",
     },

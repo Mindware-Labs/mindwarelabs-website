@@ -12,7 +12,8 @@
 /* ── Hoja de cálculo contra sistema ────────────────────────────────────── */
 
 .compare {
-  --cut: 42;
+  /* Termina una columna: el corte no parte ninguna palabra. */
+  --cut: 58;
   --x: calc(1.5rem + (100% - 3rem) * var(--cut) / 100);
   position: relative;
   display: grid;
@@ -148,7 +149,30 @@
   outline-offset: 3px;
 }
 
+/* Se va en cuanto alguien arrastra. */
+.hint {
+  margin-top: 0.875rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+  transition: opacity 240ms ease;
+}
+
+.hint[data-done] {
+  opacity: 0;
+}
+
+@media (width >= 56rem) and (height < 42rem) {
+  .hint {
+    display: none;
+  }
+}
+
 @media (width < 48rem) {
+  .compare {
+    --cut: 42;
+  }
+
   .row {
     grid-template-columns: calc(1.5rem + (100% - 3rem) * 0.42) minmax(0, 1fr);
   }

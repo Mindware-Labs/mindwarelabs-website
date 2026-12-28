@@ -12,6 +12,12 @@ import { useArrival } from "./use-arrival";
 
 export function SheetDemo({ text }: { text: DemoMessages["sheet"] }) {
   const ref = useRef<HTMLDivElement>(null);
+  const cutter = useRef<HTMLInputElement>(null);
+  const [moved, setMoved] = useState(false);
+  /* En un teléfono quedan dos columnas y el corte cae entre ellas. */
+  useEffect(() => {
+    if (cutter.current && window.matchMedia("(width < 48rem)").matches) cutter.current.value = "42";
+  }, []);
   const table = (rows: readonly (readonly string[])[]) => (
     <div className={styles.rows}>
       <div className={styles.row}>{text.columns.map((name) => <span key={name}>{name}</span>)}</div>
@@ -19,6 +25,7 @@ export function SheetDemo({ text }: { text: DemoMessages["sheet"] }) {
     </div>
   );
   return (
+    <>
     <div ref={ref} className={styles.compare}>
       <div aria-hidden="true" className={styles.sheet}>
         <p>{text.file}</p>
@@ -29,14 +36,20 @@ export function SheetDemo({ text }: { text: DemoMessages["sheet"] }) {
         {table(text.clean)}
       </div>
       <input
+        ref={cutter}
         type="range"
         aria-label={text.label}
-        defaultValue={42}
+        defaultValue={58}
         className={styles.cutter}
-        onInput={(event) => ref.current?.style.setProperty("--cut", event.currentTarget.value)}
+        onInput={(event) => {
+          ref.current?.style.setProperty("--cut", event.currentTarget.value);
+          setMoved(true);
+        }}
       />
       <span aria-hidden="true" className={styles.cut}><i /></span>
     </div>
+    <p aria-hidden="true" data-done={moved || undefined} className={styles.hint}>{text.note}</p>
+    </>
   );
 }
 
