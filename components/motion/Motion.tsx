@@ -7,10 +7,15 @@ import Lenis from "lenis";
 import { useEffect } from "react";
 import { diveSpan, HANDOFF, LAST_TURN, pageTop, portalAt, TURN } from "./scenes";
 
+/* Distancia, en alturas de ventana, entre un bloque de Servicios y el panel que
+   sube: a la que empieza a apagarse y a la que ya no se ve. */
+const FADE = { from: 0.23, to: 0.07 };
+
 /* Coreografía de la portada. Las secciones solo declaran atributos:
    `data-rise` (titular por palabras), `data-ink` (texto que se entinta al
    leer), `data-dive` (entrada en el cerebro), `data-stack` (paneles que se
-   apilan), `data-piece` (pieza que se incorpora), `data-steps` (avance del
+   apilan), `data-piece` (pieza que se incorpora), `data-fade` (bloque de un panel que se
+   apaga entero antes de quedar cubierto), `data-steps` (avance del
    proceso) y `data-exit` (texto que se va antes de tocar el borde). Todo parte de un contenido ya visible y se revierte al salir. */
 export function Motion() {
   useEffect(() => {
@@ -164,13 +169,20 @@ export function Motion() {
       const stick = () => panels.forEach((panel) => {
         panel.style.setProperty("--stick", `${Math.min(0, window.innerHeight - panel.offsetHeight)}px`);
       });
-      /* Un control tapado por otro panel ya está «en pantalla»: al enfocarlo con
-         el teclado hay que volver a su sitio. */
+      /* Borde inferior de un bloque en la ventana, con su panel ya fijo. */
+      const bottomIn = (block: HTMLElement, panel: HTMLElement) => {
+        let bottom = block.offsetHeight + Math.min(0, window.innerHeight - panel.offsetHeight);
+        for (let node: HTMLElement | null = block; node && node !== panel; node = node.offsetParent as HTMLElement | null) bottom += node.offsetTop;
+        return bottom;
+      };
+      /* Un control apagado o tapado por otro panel ya está «en pantalla»: al
+         enfocarlo con el teclado hay que volver a su sitio. */
       const uncover = (event: FocusEvent) => {
         const panel = panels.find((item) => item.contains(event.target as Node));
         const next = panel?.nextElementSibling;
         if (!panel || !next || !(event.target as HTMLElement).matches(":focus-visible")) return;
-        if (next.getBoundingClientRect().top < (event.target as HTMLElement).getBoundingClientRect().bottom) lenis.scrollTo(pageTop(panel), { immediate: true });
+        const block = (event.target as HTMLElement).closest<HTMLElement>("[data-fade]") ?? panel;
+        if (next.getBoundingClientRect().top < bottomIn(block, panel) + FADE.from * window.innerHeight) lenis.scrollTo(pageTop(panel), { immediate: true });
       };
       if (stack) {
         stack.dataset.stacked = "";
@@ -190,12 +202,14 @@ export function Motion() {
           .fromTo(opened, { clipPath: () => `inset(0px ${inset()}px 0px ${inset()}px round ${corner()} ${corner()} 0px 0px)` }, { clipPath: () => `inset(0px 0px 0px 0px round ${corner()} ${corner()} 0px 0px)` }, 0)
           .fromTo(inside, { scale: 0.86, transformOrigin: "50% 30%" }, { scale: 1 }, 0);
         panels.slice(0, -1).forEach((panel, i) => {
-          /* Su contenido se retira mientras sube el siguiente, que trae un borde suave. */
-          gsap.fromTo(panel.querySelector("[data-panel-content]"), { opacity: 1, scale: 1, yPercent: 0 }, {
-            opacity: 0, scale: 0.93, yPercent: -7, transformOrigin: "50% 30%", ease: "none", immediateRender: false,
-            scrollTrigger: {
-              trigger: panels[i + 1], start: "top 72%", end: "top 24%", scrub: true,
-            },
+          /* Cada bloque se apaga entero antes de que lo alcance el panel que sube:
+             primero lo de abajo, al final el título. */
+          panel.querySelectorAll<HTMLElement>("[data-fade]").forEach((block) => {
+            const edge = (gap: number) => () => `top ${bottomIn(block, panel) + gap * window.innerHeight}px`;
+            gsap.fromTo(block, { opacity: 1 }, {
+              opacity: 0, ease: "none", immediateRender: false,
+              scrollTrigger: { trigger: panels[i + 1], start: edge(FADE.from), end: edge(FADE.to), scrub: true, invalidateOnRefresh: true },
+            });
           });
           ScrollTrigger.create({
             trigger: panels[i + 1], start: "top bottom", end: "top top",

@@ -57,8 +57,13 @@
   align-items: center;
 }
 
-/* El borde que sube es suave: el contenido de debajo se pierde en su propio
-   color antes de llegar a él, así que ninguna palabra queda partida. */
+/* Reposo: el panel se queda quieto este tramo antes de que asome el siguiente. */
+.section > ul[data-stacked] .service + .service {
+  margin-top: 35svh;
+}
+
+/* El borde que sube es suave. El contenido de debajo ya se ha apagado entero
+   (Motion.tsx), así que ninguna palabra queda partida. */
 .section > ul[data-stacked] .service + .service::after {
   content: "";
   position: absolute;

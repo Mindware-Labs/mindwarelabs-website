@@ -1,5 +1,5 @@
 .opening {
-  padding-top: clamp(6rem, 11vw, 10rem);
+  padding-top: clamp(5rem, 7vw, 7rem);
 }
 
 /* La imagen fija sobresale de su recuadro; en móviles estrechos, también de la
@@ -226,7 +226,7 @@
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr);
     align-items: center;
     column-gap: clamp(1.5rem, 5vw, 6rem);
-    min-height: 126svh;
+    min-height: 108svh;
     /* Centra la figura en lo que deja libre la barra. */
     padding-block: 3rem 0;
   }

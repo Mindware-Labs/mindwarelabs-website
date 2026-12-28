@@ -19,6 +19,9 @@ export function turnAt(edge: number) {
   return Math.min(1, Math.max(0, (TURN.from - edge) / (TURN.from - TURN.to)));
 }
 
+/* El reposo entre paneles de Servicios es un margen. */
+const marginOf = (element: Element) => parseFloat(getComputedStyle(element).marginTop) || 0;
+
 /* Posición en el documento. Un panel `sticky` ya pegado mide donde se ve,
    no donde está: se reconstruye a partir de los hermanos anteriores. */
 export function pageTop(element: Element): number {
@@ -27,9 +30,9 @@ export function pageTop(element: Element): number {
   let top = pageTop(parent);
   for (const sibling of parent.children) {
     if (sibling === element) break;
-    top += (sibling as HTMLElement).offsetHeight;
+    top += (sibling as HTMLElement).offsetHeight + marginOf(sibling);
   }
-  return top;
+  return top + marginOf(element);
 }
 
 /* La inmersión: dónde empieza el hero a quedarse fijo y cuánto dura. */
