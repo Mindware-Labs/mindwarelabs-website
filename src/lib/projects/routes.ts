@@ -1,4 +1,4 @@
-import type { Lang } from "../detect-lang";
+import type { Lang } from "../detect-lang.ts";
 
 /* Orden del muro. Sin dirección, el proyecto es un sistema interno. */
 export const projectRoutes = [
