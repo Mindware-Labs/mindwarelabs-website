@@ -15,6 +15,7 @@ export function Process({ process }: { process: LandingMessages["process"] }) {
   return (
     <section id="process" aria-labelledby="process-title" className={`page-root ${newsreader.variable}`}>
       <div data-night data-ground="night" className={`night ${styles.opening}`}>
+        <div aria-hidden="true" data-seam data-ground="night" className={`seam ${styles.seam}`} />
         <div className={`page-frame ${styles.intro}`}>
           <div>
             <h2 id="process-title" tabIndex={-1} className="display" data-rise>{process.heading} <em>{process.headingRest}</em></h2>
@@ -22,6 +23,14 @@ export function Process({ process }: { process: LandingMessages["process"] }) {
           </div>
           {/* El enredo inicial se ve aquí y pasa a la primera etapa. */}
           <div aria-hidden="true" data-matter="discovery" className={styles.tangle}><Still shape="discovery" /></div>
+        </div>
+      </div>
+      <div data-room className={styles.stages}>
+      {/* La luz de la sala: una sola capa fija que pasa de un fondo a otro. */}
+      <div aria-hidden="true" className={styles.room}>
+        <div>
+          {process.items.map(({ shape }) => <i key={shape} data-light className={GROUNDS[shape].style} />)}
+          <i data-light />
         </div>
       </div>
       <ol data-steps data-rail-space>
@@ -49,10 +58,12 @@ export function Process({ process }: { process: LandingMessages["process"] }) {
                   <p className={styles.result}><span>{process.result}</span>{result}</p>
                 </div>
               </div>
+              <div aria-hidden="true" className={`veil ${styles.veil}`}><div /></div>
             </li>
           );
         })}
       </ol>
+      </div>
     </section>
   );
 }

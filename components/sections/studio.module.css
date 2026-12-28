@@ -2,6 +2,16 @@
   padding-block: clamp(5rem, 10vw, 10rem);
 }
 
+.enter {
+  --from: var(--ground);
+}
+
+.exit {
+  --from: var(--ground-soft);
+  --background: var(--ground);
+  inset: auto 0 0;
+}
+
 .statement {
   max-width: 24ch;
   font-size: clamp(2.125rem, 1rem + 4.4vw, 6rem);

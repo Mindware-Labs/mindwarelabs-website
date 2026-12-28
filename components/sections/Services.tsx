@@ -41,6 +41,7 @@ export function Services({ services, demos, lang }: { services: LandingMessages[
               </div>
               <div data-piece className={styles.piece}>{pieces[id]}</div>
             </div>
+            <div aria-hidden="true" className="veil"><div /></div>
           </li>
         ))}
       </ul>

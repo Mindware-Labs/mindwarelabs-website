@@ -5,7 +5,7 @@ import {
 import { writePulse } from "@/components/home/brain/brain-geometry";
 import { particlesFragment, particlesVertex, shadowFragment, shadowVertex } from "@/components/home/brain/brain-shaders";
 import { layerHeight, SHAPES, type ShapeName, TEXTURE_WIDTH } from "./shapes";
-import { diveSpan, HANDOFF, pageTop, portalAt } from "@/components/motion/scenes";
+import { diveSpan, HANDOFF, pageTop, portalAt, turnAt } from "@/components/motion/scenes";
 import { isDark, onThemeChange } from "@/lib/theme";
 import type { WorkerReply, WorkerRequest } from "./worker";
 
@@ -126,7 +126,7 @@ export async function createStage({ canvas, points, calm, light, onReady, onLost
     uPlace: { value: place }, uGrains: { value: grains }, uForms: { value: new Vector2(0, 0) },
     uMix: { value: 0 }, uFade: { value: 1 }, uGrain: { value: light ? 1.55 : 1 },
     uBurst: { value: new Vector3(0, 0, 9) }, uFormView: { value: new Matrix4() }, uNight: night,
-    uDark: dark, uDive: { value: 0 }, uPortal: { value: new Vector3(0, 0, 0) },
+    uRoom: { value: 0 }, uDark: dark, uDive: { value: 0 }, uPortal: { value: new Vector3(0, 0, 0) },
   };
   const material = new ShaderMaterial({ uniforms, vertexShader: particlesVertex, fragmentShader: particlesFragment, transparent: true, depthWrite: false, depthTest: false });
   const cloud = new Points(geometry, material);
@@ -143,6 +143,8 @@ export async function createStage({ canvas, points, calm, light, onReady, onLost
   let width = 1, height = 1, ratio = 1, quality = 1, stacked = false;
   let anchors: Anchor[] = [];
   let bands: [number, number][] = [];
+  /* Sala de Proceso: fondos seguidos que cambian con toda la ventana. */
+  let room: { element: HTMLElement; top: number; stages: { top: number; dark: number }[] } | null = null;
   let dive: { start: number; hold: number } | null = null;
   const measure = () => {
     width = window.innerWidth;
@@ -180,7 +182,16 @@ export async function createStage({ canvas, points, calm, light, onReady, onLost
       else joined.push(band);
       return joined;
     }, []);
+    const hall = document.querySelector<HTMLElement>("[data-room]");
+    const stages = Array.from(hall?.querySelectorAll<HTMLElement>("li") ?? [], (element) => ({ top: pageTop(element), dark: Number(element.dataset.night !== undefined) }));
+    room = hall && { element: hall, top: pageTop(hall), stages: [...stages, { top: pageTop(hall) + hall.offsetHeight, dark: 0 }] };
     wake();
+  };
+
+  /* Oscuridad de la sala, de 0 a 1; nada si no está activa o a la vista. */
+  const roomLight = (scroll: number) => {
+    if (room?.element.dataset.roomed === undefined || room.top - scroll > height) return null;
+    return room.stages.slice(1).reduce((dark, stage) => lerp(dark, stage.dark, turnAt((stage.top - scroll) / height)), room.stages[0].dark);
   };
 
   /* Forma, recuadro y presencia para el desplazamiento actual. */
@@ -411,7 +422,10 @@ export async function createStage({ canvas, points, calm, light, onReady, onLost
     /* Mismo círculo que el segundo aro del portal: dentro, el grano es luz. */
     uniforms.uPortal.value.set(width / 2 * ratio, (height - window.innerHeight / 2) * ratio, portalAt(view.dive, 0.035) * Math.hypot(width, height) * 0.52 * ratio);
     const scroll = window.scrollY;
-    const [first, second] = bands.filter(([top, bottom]) => top - scroll < height && bottom - scroll > 0)
+    const light = roomLight(scroll);
+    /* La tinta aguanta mejor un fondo medio que la luz: cambia algo más tarde. */
+    uniforms.uRoom.value = light === null ? 0 : ramp(0.45, 0.8, light);
+    const [first, second] = (light === null ? bands : []).filter(([top, bottom]) => top - scroll < height && bottom - scroll > 0)
       .map(([top, bottom]) => [(height - (bottom - scroll)) * ratio, (height - (top - scroll)) * ratio]);
     night.value.set(first?.[0] ?? -1, first?.[1] ?? -1, second?.[0] ?? -1, second?.[1] ?? -1);
 

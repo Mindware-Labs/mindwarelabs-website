@@ -6,6 +6,7 @@ import styles from "./studio.module.css";
 export function Studio({ studio, lang }: { studio: LandingMessages["studio"]; lang: Lang }) {
   return (
     <section id="studio" data-ground="soft" aria-label={studio.heading} className={`page-root mist ${newsreader.variable} ${styles.section}`}>
+      <div aria-hidden="true" data-seam data-ground="soft" className={`seam ${styles.enter}`} />
       <div className="page-frame">
         <h2 tabIndex={-1} className={styles.statement} data-ink>{studio.statement} <em>{studio.statementRest}</em></h2>
       </div>
@@ -31,6 +32,7 @@ export function Studio({ studio, lang }: { studio: LandingMessages["studio"]; la
           </div>
         </div>
       </div>
+      <div aria-hidden="true" data-seam data-ground="" className={`seam ${styles.exit}`} />
     </section>
   );
 }

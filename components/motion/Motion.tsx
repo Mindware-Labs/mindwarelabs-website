@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { useEffect } from "react";
-import { diveSpan, HANDOFF, pageTop, portalAt } from "./scenes";
+import { diveSpan, HANDOFF, LAST_TURN, pageTop, portalAt, TURN } from "./scenes";
 
 /* Coreografía de la portada. Las secciones solo declaran atributos:
    `data-rise` (titular por palabras), `data-ink` (texto que se entinta al
@@ -107,17 +107,46 @@ export function Motion() {
        figura ya está formada y se va antes de tocar la barra o el borde. */
     media.add("(width >= 56rem) and (orientation: landscape) and (prefers-reduced-motion: no-preference)", () => {
       /* La barra entra y sale entera: el borde de la sección no la parte. */
+      const room = document.querySelector<HTMLElement>("[data-room]");
+      const stages = gsap.utils.toArray<HTMLElement>("li", room);
+      room?.toggleAttribute("data-roomed", true);
+      const at = (edge: number) => `top ${edge * 100}%`;
       const rails = gsap.utils.toArray<HTMLElement>("[data-rail]");
-      const [first, last] = [rails[0], rails.at(-1)];
-      if (first && last) {
-        gsap.fromTo(first, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: { trigger: first.closest("li"), start: "top top", end: "top -8%", scrub: true } });
-        gsap.fromTo(last, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", immediateRender: false, scrollTrigger: { trigger: last.closest("li"), start: "bottom 34%", end: "bottom 14%", scrub: true } });
-      }
+      /* Una sola cuenta por barra: con una animación de entrada y otra de salida,
+         un salto largo dejaba la barra encima de otra sección. */
+      let edges: number[] = [];
+      const share = (from: number, to: number, value: number) => gsap.utils.clamp(0, 1, (from - value) / (from - to));
+      const ink = () => rails.forEach((rail, i) => {
+        const [top, bottom] = [edges[i], edges[i + 1]].map((edge) => (edge - scrollY) / innerHeight);
+        const enter = i === 0 ? share(0, -0.08, top) : share(0.51, 0.43, top);
+        const exit = i === rails.length - 1 ? share(1.04, 0.92, bottom) : share(0.57, 0.49, bottom);
+        rail.style.opacity = String(enter * (1 - exit));
+        rail.style.visibility = enter * (1 - exit) > 0 ? "" : "hidden";
+      });
+      ScrollTrigger.create({
+        trigger: room, start: "top bottom", end: "bottom top", onUpdate: ink,
+        onRefresh: () => {
+          edges = [...stages.map(pageTop), room ? pageTop(room) + room.offsetHeight : 0];
+          ink();
+        },
+      });
+      /* La ventana entera cambia de luz mientras la figura se transforma. */
+      gsap.utils.toArray<HTMLElement>("[data-light]", room).forEach((light, i) => {
+        if (i === 0) return;
+        const next = stages[i];
+        const trigger = next ?? room;
+        const [start, end] = next ? [at(TURN.from), at(TURN.to)] : [`bottom ${LAST_TURN.from * 100}%`, `bottom ${LAST_TURN.to * 100}%`];
+        gsap.fromTo(light, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: { trigger, start, end, scrub: true } });
+      });
       gsap.utils.toArray<HTMLElement>("[data-step-text]").forEach((text) => {
         const stage = text.closest("li");
-        gsap.fromTo(text, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top 58%", end: "top 26%", scrub: true } });
+        gsap.fromTo(text, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top 44%", end: "top 20%", scrub: true } });
         gsap.fromTo(text, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", immediateRender: false, scrollTrigger: { trigger: stage, start: "bottom 88%", end: "bottom 64%", scrub: true } });
       });
+      return () => {
+        room?.removeAttribute("data-roomed");
+        rails.forEach((rail) => { rail.style.opacity = rail.style.visibility = ""; });
+      };
     });
 
     media.add("(width >= 56rem) and (orientation: landscape) and (height >= 34rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
@@ -147,10 +176,22 @@ export function Motion() {
         stick();
         ScrollTrigger.addEventListener("refreshInit", stick);
         stack.addEventListener("focusin", uncover);
+        /* El primero llega como una tarjeta y se abre hasta los bordes. */
+        const opened = panels[0];
+        const inside = opened.querySelector<HTMLElement>("[data-panel-content]")!;
+        const corner = () => getComputedStyle(opened).borderTopLeftRadius;
+        /* El margen de la tarjeta sigue al de su contenido: nunca lo recorta. */
+        const inset = () => inside.offsetLeft + inside.offsetWidth * 0.07 - 48;
+        gsap.timeline({
+          defaults: { ease: "power1.inOut", duration: 1 },
+          scrollTrigger: { trigger: opened, start: "top bottom", end: "top 10%", scrub: true, invalidateOnRefresh: true },
+        })
+          .fromTo(opened, { clipPath: () => `inset(0px ${inset()}px 0px ${inset()}px round ${corner()} ${corner()} 0px 0px)` }, { clipPath: () => `inset(0px 0px 0px 0px round ${corner()} ${corner()} 0px 0px)` }, 0)
+          .fromTo(inside, { scale: 0.86, transformOrigin: "50% 30%" }, { scale: 1 }, 0);
         panels.slice(0, -1).forEach((panel, i) => {
           /* Su contenido se retira mientras sube el siguiente, que trae un borde suave. */
-          gsap.fromTo(panel.querySelector("[data-panel-content]"), { opacity: 1 }, {
-            opacity: 0, ease: "none",
+          gsap.fromTo(panel.querySelector("[data-panel-content]"), { opacity: 1, scale: 1, yPercent: 0 }, {
+            opacity: 0, scale: 0.93, yPercent: -7, transformOrigin: "50% 30%", ease: "none", immediateRender: false,
             scrollTrigger: {
               trigger: panels[i + 1], start: "top 72%", end: "top 24%", scrub: true,
             },

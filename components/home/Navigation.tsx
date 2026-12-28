@@ -4,7 +4,7 @@ import { Menu } from "lucide-react";
 import { type CSSProperties, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Messages } from "@/lib/translations";
-import { diveSpan, pageTop, PORTAL } from "@/components/motion/scenes";
+import { diveSpan, LAST_TURN, pageTop, PORTAL } from "@/components/motion/scenes";
 import { passage } from "./passage/passage";
 import styles from "./navigation.module.css";
 
@@ -67,7 +67,12 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
         const { ground = "" } = element.dataset;
         /* Un panel apilado que cabe en pantalla, salvo el último, que se va. */
         const pinned = element.parentElement?.dataset.stacked !== undefined && element.nextElementSibling !== null && element.offsetHeight <= innerHeight + 1;
-        grounds.push({ id: "", top, bottom, ground, clear: pinned });
+        /* La sala de Proceso cambia de luz con el borde a media ventana. */
+        const roomed = element.closest("[data-roomed]") !== null;
+        const early = roomed ? innerHeight / 2 : 0;
+        const leaves = roomed && !element.nextElementSibling ? innerHeight * LAST_TURN.to : early;
+        /* En el paso entre dos fondos no hay texto: la cabecera lo deja ver. */
+        grounds.push({ id: "", top: element.previousElementSibling ? top - early : top, bottom: bottom - leaves, ground, clear: pinned || element.dataset.seam !== undefined });
         if (element.dataset.quiet !== undefined) grounds.push({ id: "", top, bottom: bottom - innerHeight, ground, quiet: true });
       });
       /* El portal del hero oscurece la pantalla antes de llegar a Servicios. */

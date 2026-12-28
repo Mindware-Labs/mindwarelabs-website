@@ -261,6 +261,34 @@
   --selection-foreground: var(--color-plum-700);
 }
 
+/* Paso entre dos fondos: un degradado en el margen, donde no hay texto. */
+.seam {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(5rem, 11vw, 11rem);
+  pointer-events: none;
+  background: linear-gradient(in oklab, var(--from), var(--background));
+}
+
+/* Velo del color del fondo, pegado al borde de la ventana: lo que sale por
+   arriba se disuelve en vez de cortarse. En reposo coincide con el fondo. */
+.veil {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.veil > div {
+  position: sticky;
+  top: 0;
+  height: clamp(3rem, 6vw, 5.5rem);
+  background: linear-gradient(in oklab, var(--background), transparent);
+}
+
 @layer components {
   .page-frame {
     position: relative;
