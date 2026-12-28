@@ -8,7 +8,13 @@
 .section {
   --frame: min(100% - 2 * var(--spacing-gutter), 1216 * var(--hu-w));
   --title: var(--section-title);
+  /* Alto del panel en anchos. En un teléfono es vertical y la pantalla se lee. */
+  --tall: 0.625;
   color: var(--editorial);
+}
+
+@media (width < 40rem) and (orientation: portrait) {
+  .section { --tall: 1.25; }
 }
 
 .stage {
@@ -38,6 +44,10 @@
     --depth: calc((var(--w) + var(--gap)) / 2 / tan(var(--step) / 2));
   }
 
+  @media (width < 40rem) and (orientation: portrait) {
+    .section { --cap: 82vw; --w: min(var(--cap), max(13rem, (100svh - 21rem) / var(--tall))); }
+  }
+
   /* `--at` es el proyecto que está delante. `--lean` inclina el muro sin
      cambiar de proyecto. */
   .track { --at: 0; --lean: 0; }
@@ -46,7 +56,7 @@
     position: relative;
     width: 100%;
     grid-template-columns: var(--frame);
-    grid-template-rows: auto minmax(calc(var(--w) * 0.625 + 2.5rem), 1fr) auto auto;
+    grid-template-rows: auto minmax(calc(var(--w) * var(--tall) + 2.5rem), 1fr) auto auto;
     justify-content: center;
     padding-block: 3rem 3.5rem;
     overflow: clip;
@@ -82,7 +92,7 @@
   @media (width >= 60rem) and (height >= 40rem) {
     .stage {
       min-height: 100svh;
-      grid-template-rows: auto minmax(calc(var(--w) * 0.625 + 1.5rem), 1fr) auto auto;
+      grid-template-rows: auto minmax(calc(var(--w) * var(--tall) + 1.5rem), 1fr) auto auto;
       padding-block: clamp(1.25rem, 3.6svh, 3rem) clamp(0.5rem, 1.6svh, 1.25rem);
     }
 

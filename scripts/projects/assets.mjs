@@ -4,7 +4,8 @@
 
    La carpeta contiene `<proyecto>-web.png` (escritorio, 3840 × 2400) y, si el
    artículo lleva teléfono, `<proyecto>-phone.png` (390 × 844 a densidad 2).
-   Basta con las que cambian. De cada una salen un AVIF por ancho y un WebP de
+   Basta con las que cambian. Un proyecto sin teléfono necesita además un recorte
+   vertical, para verse en el muro desde un móvil: su zona está en `closeUps`. De cada una salen un AVIF por ancho y un WebP de
    reserva. Partir siempre del PNG: un AVIF que sale de otro pierde detalle. */
 
 import { readdirSync } from "node:fs";
@@ -34,6 +35,12 @@ const phone = {
   quality: { avif: 62, webp: 84 },
 };
 
+/* Zonas de 4:5 sobre la captura de 3840 × 2400. */
+const closeUps = {
+  "center-quest-web": { left: 160, top: 20, width: 1500, height: 1875 },
+  "operaciones-web": { left: 742, top: 160, width: 1500, height: 1875 },
+};
+
 for (const file of readdirSync(source).filter((name) => /-(web|phone)\.png$/.test(name))) {
   const { name } = parse(file);
   const { sizes, fallback, render, quality } = name.endsWith("-phone") ? phone : web;
@@ -43,5 +50,8 @@ for (const file of readdirSync(source).filter((name) => /-(web|phone)\.png$/.tes
     ...sizes.map(([width, suffix]) =>
       at(width).avif({ quality: quality.avif, effort: 6, chromaSubsampling: "4:4:4" }).toFile(join(output, `${name}${suffix}.avif`))),
   ]);
+  if (closeUps[name]) await Promise.all([640, 1040].map((width) =>
+    sharp(join(source, file)).extract(closeUps[name]).resize({ width }).sharpen(focus)
+      .avif({ quality: 80, effort: 6, chromaSubsampling: "4:4:4" }).toFile(join(output, `${name.replace(/-web$/, "-close")}-${width}.avif`))));
   console.log(`${name}  AVIF ${avif.map(({ width, size }) => `${width}: ${size}`).join(", ")}  WebP ${webp.size}`);
 }

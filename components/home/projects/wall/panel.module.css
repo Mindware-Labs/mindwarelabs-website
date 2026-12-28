@@ -6,7 +6,7 @@
   order: calc(var(--i) * 2 + 1);
   justify-self: center;
   width: min(100%, 125svh, 60rem);
-  aspect-ratio: 8 / 5;
+  aspect-ratio: 1 / var(--tall);
   container-type: inline-size;
   user-select: none;
   cursor: pointer;

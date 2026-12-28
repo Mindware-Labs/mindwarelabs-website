@@ -37,6 +37,13 @@ export function readTravel(root: HTMLElement) {
   return measureTravel(root)?.(globalThis.scrollY ?? 0) ?? null;
 }
 
+/* Con desplazamiento suave, Motion.tsx hace el salto: si no, Lenis terminaría su
+   recorrido anterior y desharía el giro. */
+function jump(top: number) {
+  const event = new CustomEvent("pagejump", { detail: top, cancelable: true });
+  if (window.dispatchEvent(event)) window.scrollTo({ top, behavior: "instant" });
+}
+
 /* Lleva la página a la parada del proyecto. Si el escenario aún no está fijo,
    el salto se vería: devuelve `false` y se hace al llegar. */
 function place(root: HTMLElement, position: number, travel: ReturnType<typeof readTravel>) {
@@ -44,11 +51,7 @@ function place(root: HTMLElement, position: number, travel: ReturnType<typeof re
   if (!travel.pinned) return false;
   const index = projectIndex(position, root.querySelectorAll("[data-panel]").length);
   if (travel.index !== index) {
-    const top = window.scrollY + travel.stopAt(index) - travel.offset;
-    /* Con desplazamiento suave, Motion.tsx hace el salto: si no, Lenis
-       terminaría su recorrido anterior y desharía el giro. */
-    const jump = new CustomEvent("pagejump", { detail: top, cancelable: true });
-    if (window.dispatchEvent(jump)) window.scrollTo({ top, behavior: "instant" });
+    jump(window.scrollY + travel.stopAt(index) - travel.offset);
   }
   return true;
 }
@@ -142,5 +145,18 @@ export function useScrollTurn(track: RefObject<HTMLDivElement | null>, initial: 
     };
   }, [track, returning]);
 
-  return { position, goTo };
+  /* El navegador desplaza la página para mostrar lo que recibe el foco y, con el
+     escenario fijo, acaba en otra parada: el proyecto cambiaría y el enlace
+     enfocado desaparecería. La página va a la parada de su proyecto. */
+  const hold = () => {
+    pending.current = true;
+    requestAnimationFrame(() => {
+      const root = track.current;
+      const travel = root && readTravel(root);
+      pending.current = false;
+      if (root && travel) jump(window.scrollY + travel.stopAt(projectIndex(position.current, root.querySelectorAll("[data-panel]").length)) - travel.offset);
+    });
+  };
+
+  return { position, goTo, hold };
 }

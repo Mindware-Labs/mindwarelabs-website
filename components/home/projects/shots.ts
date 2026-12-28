@@ -5,6 +5,8 @@ import centerQuestWeb1680 from "@/public/media/projects/center-quest-web-1680.av
 import centerQuestWeb2200 from "@/public/media/projects/center-quest-web-2200.avif?url";
 import centerQuestWeb2880 from "@/public/media/projects/center-quest-web-2880.avif?url";
 import centerQuestWeb3840 from "@/public/media/projects/center-quest-web-3840.avif?url";
+import centerQuestClose640 from "@/public/media/projects/center-quest-close-640.avif?url";
+import centerQuestClose1040 from "@/public/media/projects/center-quest-close-1040.avif?url";
 import centerQuestWebWebp from "@/public/media/projects/center-quest-web.webp";
 import manosWeb960 from "@/public/media/projects/manos-que-ayudan-web-960.avif?url";
 import manosWeb1280 from "@/public/media/projects/manos-que-ayudan-web-1280.avif?url";
@@ -32,6 +34,8 @@ import operationsWeb1680 from "@/public/media/projects/operaciones-web-1680.avif
 import operationsWeb2200 from "@/public/media/projects/operaciones-web-2200.avif?url";
 import operationsWeb2880 from "@/public/media/projects/operaciones-web-2880.avif?url";
 import operationsWeb3840 from "@/public/media/projects/operaciones-web-3840.avif?url";
+import operationsClose640 from "@/public/media/projects/operaciones-close-640.avif?url";
+import operationsClose1040 from "@/public/media/projects/operaciones-close-1040.avif?url";
 import operationsWebWebp from "@/public/media/projects/operaciones-web.webp";
 import requestsWeb960 from "@/public/media/projects/solicitudes-web-960.avif?url";
 import requestsWeb1280 from "@/public/media/projects/solicitudes-web-1280.avif?url";
@@ -76,10 +80,14 @@ const shots = {
   requestsPhone: { avif: { 260: requestsPhone, 520: requestsPhone2x }, webp: requestsPhoneWebp },
 } satisfies Record<string, Shot>;
 
-export const projectShots: Record<ProjectKey, { web: Shot; phone?: Shot }> = {
-  centerQuest: { web: shots.centerQuestWeb },
+/* En un teléfono el muro enseña la versión móvil del proyecto. Si no la hay,
+   `close`: una zona de la captura de escritorio, ampliada. */
+type Shots = { web: Shot } & { phone?: Shot; close?: Shot["avif"] };
+
+export const projectShots: Record<ProjectKey, Shots> = {
+  centerQuest: { web: shots.centerQuestWeb, close: { 640: centerQuestClose640, 1040: centerQuestClose1040 } },
   manosQueAyudan: { web: shots.manosWeb, phone: shots.manosPhone },
   fdi: { web: shots.fdiWeb, phone: shots.fdiPhone },
-  operations: { web: shots.operationsWeb },
+  operations: { web: shots.operationsWeb, close: { 640: operationsClose640, 1040: operationsClose1040 } },
   requests: { web: shots.requestsWeb, phone: shots.requestsPhone },
 };

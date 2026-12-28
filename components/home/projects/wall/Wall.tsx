@@ -25,7 +25,7 @@ const restFocus = (root: HTMLElement) => root.querySelector<HTMLElement>("h2")?.
    vuelve a renderizar. */
 export function Wall({ children, initial, returning }: { children: ReactNode; initial: number; returning: boolean }) {
   const track = useRef<HTMLDivElement>(null);
-  const { position, goTo } = useScrollTurn(track, initial, returning);
+  const { position, goTo, hold } = useScrollTurn(track, initial, returning);
 
   /* Atrás puede recuperar la página tal como quedó, con el enlace enfocado. */
   useEffect(() => {
@@ -73,6 +73,9 @@ export function Wall({ children, initial, returning }: { children: ReactNode; in
       data-seen={returning ? "" : undefined}
       data-near={returning ? "" : undefined}
       {...handlers}
+      onFocus={({ currentTarget, target, relatedTarget }) => {
+        if (target.matches("a:focus-visible, button:focus-visible") && !currentTarget.contains(relatedTarget)) hold();
+      }}
       onPointerOver={({ currentTarget, target }) => aim(currentTarget, position.current, closest(target, "stop"))}
       onPointerLeave={({ currentTarget }) => aim(currentTarget, position.current, null)}
       onClick={({ currentTarget, target, nativeEvent, detail, ctrlKey, metaKey, altKey, shiftKey }) => {
