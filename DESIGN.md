@@ -160,7 +160,7 @@ Las secciones usan `.page-root` y `.page-frame`: un marco de unos 1216 px a 1440
 
 ### Recorrido de la portada
 - **Inmersión:** el hero queda fijo, el cerebro se abre y un portal morado lleva a Servicios. Es la escena principal; ninguna otra compite con ella.
-- **Paneles:** cada servicio sube sobre el anterior con un color propio, y su ejemplo se incorpora al llegar.
+- **Paneles:** cada servicio sube sobre el anterior con un color propio, y su ejemplo se incorpora al llegar. Luego reposa, y se apaga entero antes de que lo cubra el siguiente: ninguna palabra queda partida.
 - **Muro:** los proyectos giran en una pared curva que queda fija; cada tramo de desplazamiento trae uno.
 - **Cinta:** hilos de partículas de lado a lado bajo la presentación del estudio.
 - **Cierre:** Contacto y el pie comparten luz de estudio, y el nombre firma la página tallado a todo el ancho.
@@ -186,7 +186,7 @@ Radios de 0,75 a 1,25 rem en superficies y píldora en botones. Los marcos de di
 Una línea inferior con etiqueta siempre visible y un icono que pasa a marca al completar el dato. Al enfocar, un impulso recorre la línea y deja un nodo. El error la vuelve discontinua y añade texto en un sitio ya reservado. Empresa solo se pide a una empresa.
 
 ### Navigation
-Cabecera fija que se retira al bajar y vuelve al subir con el mismo fondo que la sección que tiene debajo. Un punto señala la sección actual. A la derecha, un botón abre las tres opciones de tema: claro, oscuro y sistema.
+Cabecera fija que se retira al bajar y vuelve al subir con el mismo fondo que la sección que tiene debajo. Un punto señala la sección actual. Contacto es un botón lleno, porque es la acción que se busca. A la derecha, un enlace lleva a la misma página en el otro idioma y un botón abre las tres opciones de tema: claro, oscuro y sistema.
 
 ### Materia de partículas
 El cerebro del hero tiene su propia escena, con relieve, impulsos y respuesta al puntero. Al empezar la inmersión lo releva una nube que toma siete formas: cerebro, conversación suelta, conversación reunida, plano, bloques, sistema y cinta. La conversación son dos globos: uno pregunta y el otro responde con una lista de puntos acordados. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en la inmersión, el proceso y el estudio. En el resto descansa para dejar hablar a los demás medios.
