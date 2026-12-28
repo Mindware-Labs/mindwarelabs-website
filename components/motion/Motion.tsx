@@ -48,7 +48,8 @@ export function Motion() {
       gsap.utils.toArray<HTMLElement>("[data-piece]").forEach((piece) => {
         gsap.from(piece, {
           y: 130, rotateX: -16, scale: 0.9, transformPerspective: 1500, transformOrigin: "50% 0%", ease: "power2.out",
-          scrollTrigger: { trigger: piece, start: "top bottom", end: "top 42%", scrub: true },
+          /* Termina antes de que el panel se asiente, aunque la pieza quede baja. */
+          scrollTrigger: { trigger: piece, start: "top bottom", end: "top 58%", scrub: true },
         });
       });
 

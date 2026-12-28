@@ -26,7 +26,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <SiteHeader nav={nav} theme={theme} query={query} />
       <main>
         <HomeHero hero={hero} />
-        <Services services={services} demos={demos[lang]} lang={lang} />
+        <Services services={services} demos={demos[lang]} />
         <Process process={process} />
         <ProjectsSection lang={lang} selected={typeof project === "string" ? project : undefined} />
         <Studio studio={studio} lang={lang} />

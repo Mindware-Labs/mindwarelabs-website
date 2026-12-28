@@ -63,8 +63,10 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -12rem 0 auto;
-  height: 12rem;
+  /* Proporcional al alto: en reposo no llega a los controles del panel. */
+  bottom: 100%;
+  inset-inline: 0;
+  height: min(12rem, 13svh);
   pointer-events: none;
   background: linear-gradient(transparent, var(--under) 72%);
 }
@@ -93,6 +95,7 @@
 }
 
 .piece {
+  container: demo / inline-size;
   min-width: 0;
 }
 

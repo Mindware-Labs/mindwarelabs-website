@@ -1,9 +1,11 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import { Check, Minus, Plus } from "lucide-react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { DemoMessages } from "@/lib/demos";
 import styles from "./demos.module.css";
+import { SyncScene } from "./SyncScene";
+import { useArrival } from "./use-arrival";
 
 /* Demostraciones de los servicios. Funcionan con datos de muestra en el
    navegador: no llaman a ningún servicio. */
@@ -75,35 +77,57 @@ export function BookingDemo({ text }: { text: DemoMessages["booking"] }) {
   );
 }
 
-const FULL = 24;
+const STOCK = 24;
 const PRICE = 18;
+const PER_BOX = 4;
+const OLD_AMOUNT = 2;
 
 export function SyncDemo({ text }: { text: DemoMessages["sync"] }) {
-  const [stock, setStock] = useState(FULL);
-  const sold = FULL - stock;
+  const ref = useRef<HTMLDivElement>(null);
+  const [amount, setAmount] = useState(6);
+  /* Lo último que recibió cada sistema. */
+  const [known, setKnown] = useState(6);
+  const [linked, setLinked] = useState(true);
+  const change = (value: number) => {
+    setAmount(value);
+    if (linked) setKnown(value);
+  };
+  const link = (value: boolean) => {
+    setLinked(value);
+    if (value) setKnown(amount);
+  };
+  useArrival(ref, () => { setLinked(false); setKnown(OLD_AMOUNT); }, () => { setLinked(true); setKnown(amount); });
+  const boxes = Math.ceil(known / PER_BOX);
+  const systems = [
+    { name: text.systems.store, value: `${known} ×`, unit: text.product },
+    { name: text.systems.stock, value: STOCK - known, unit: text.units },
+    { name: text.systems.books, value: `$${known * PRICE}`, unit: text.customer },
+    { name: text.systems.shipping, value: boxes, unit: boxes === 1 ? text.box : text.boxes },
+  ];
+  const stale = known !== amount;
   return (
-    <div className={styles.sync} style={{ "--level": stock / FULL } as CSSProperties}>
-      <div className={styles.store}>
-        <p>{text.store}</p>
-        <strong>{text.product}</strong>
-        <span>{text.left} {stock}</span>
-        <button type="button" onClick={() => setStock(stock ? stock - 1 : FULL)}>{stock ? text.sell : text.restock}</button>
+    <div ref={ref} className={styles.sync} data-stale={stale || undefined}>
+      <div className={styles.stage}>
+        <SyncScene linked={linked} units={known} stock={STOCK} boxes={boxes} pulse={amount} />
+        <ul className={styles.systems}>
+          {systems.map(({ name, value, unit }) => (
+            <li key={name}>
+              <p>{name}</p>
+              <p><strong key={String(value)}>{value}</strong> {unit}</p>
+              <em>{stale ? text.stale : text.fresh}</em>
+            </li>
+          ))}
+        </ul>
       </div>
-      <svg aria-hidden="true" viewBox="0 0 120 200" preserveAspectRatio="none" className={styles.wires}>
-        <path d="M0 100C60 100 60 48 120 48M0 100C60 100 60 152 120 152" />
-        {sold > 0 && <path key={sold} className={styles.signal} pathLength={1} d="M0 100C60 100 60 48 120 48M0 100C60 100 60 152 120 152" />}
-      </svg>
-      <div className={styles.systems} aria-live="polite" aria-atomic="false">
-        <div>
-          <p>{text.stock}</p>
-          <strong>{stock} <small>{text.units}</small></strong>
-          <span className={styles.level}><i /></span>
+      <div className={styles.controls}>
+        <p>{text.order}<b>{text.product}</b></p>
+        <div role="group" aria-label={text.amount} className={styles.stepper}>
+          <button type="button" aria-label={text.less} disabled={amount === 1} onClick={() => change(amount - 1)}><Minus aria-hidden="true" strokeWidth={2} /></button>
+          <output>{amount}</output>
+          <button type="button" aria-label={text.more} disabled={amount === STOCK} onClick={() => change(amount + 1)}><Plus aria-hidden="true" strokeWidth={2} /></button>
         </div>
-        <div>
-          <p>{text.books}</p>
-          <strong>${sold * PRICE} <small>{sold} {text.sold}</small></strong>
-          <span>{text.sales}</span>
-        </div>
+        <button type="button" role="switch" aria-checked={linked} onClick={() => link(!linked)}><i aria-hidden="true" />{text.link}</button>
+        <p aria-live="polite">{linked ? text.linked : text.unlinked}</p>
       </div>
     </div>
   );
@@ -145,48 +169,29 @@ export function FlowDemo({ text }: { text: DemoMessages["flow"] }) {
   );
 }
 
-const SERVERS = 8;
-const CAPACITY = 1500;
+const VISITS = Array.from({ length: 100 }, (_, i) => i);
 
-export function CloudDemo({ text, locale }: { text: DemoMessages["cloud"]; locale: string }) {
-  const id = useId();
-  const [visits, setVisits] = useState(4200);
-  const active = Math.min(SERVERS, Math.ceil(visits / CAPACITY));
-  const load = visits / active / CAPACITY;
+export function CloudDemo({ text }: { text: DemoMessages["cloud"] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(2);
+  useArrival(ref, () => setStep(0), () => setStep(2));
+  const { at, text: status } = text.steps[step];
   return (
-    <div className={styles.cloud}>
-      <div aria-hidden="true" className={styles.servers}>
-        {Array.from({ length: SERVERS }, (_, i) => (
-          <span key={i} data-on={i < active || undefined} style={{ "--load": i < active ? load : 0 } as CSSProperties} />
+    <div ref={ref} className={styles.cloud}>
+      <p className={styles.places}>
+        <span>{text.from}<b>{100 - at} %</b></span>
+        <span>{text.to}<b>{at} %</b></span>
+      </p>
+      {/* Cien visitas en columnas de cinco, desde el lado de la nube. */}
+      <div aria-hidden="true" className={styles.visits}>
+        {VISITS.map((i) => <i key={i} data-on={99 - i < at || undefined} style={{ "--late": (99 - i) % 50 } as CSSProperties} />)}
+      </div>
+      <div role="group" aria-label={text.share} className={styles.steps}>
+        {text.steps.map((item, i) => (
+          <button key={item.at} type="button" aria-pressed={i === step} onClick={() => setStep(i)}>{item.at} %</button>
         ))}
       </div>
-      <label htmlFor={id}>{text.label}</label>
-      <input id={id} type="range" min={300} max={SERVERS * CAPACITY} step={100} value={visits} onChange={(event) => setVisits(Number(event.target.value))} style={{ "--at": (visits - 300) / (SERVERS * CAPACITY - 300) } as CSSProperties} />
-      <output htmlFor={id}>
-        <span>{visits.toLocaleString(locale)} {text.unit}</span>
-        <strong>{active} {active === 1 ? text.server : text.active}</strong>
-      </output>
-    </div>
-  );
-}
-
-export function ExtractDemo({ text }: { text: DemoMessages["extract"] }) {
-  const [active, setActive] = useState(1);
-  return (
-    <div className={styles.extract}>
-      <blockquote>
-        {text.message.map(({ text: part, field }, i) => field === undefined
-          ? part
-          : <mark key={i} data-on={field === active || undefined} onPointerEnter={() => setActive(field)}>{part}</mark>)}
-      </blockquote>
-      <div role="group" aria-label={text.result}>
-        <p>{text.result}</p>
-        {text.fields.map(({ name, value }, i) => (
-          <button key={name} type="button" aria-pressed={i === active} onClick={() => setActive(i)} onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)}>
-            <span>{name}</span><b>{value}</b>
-          </button>
-        ))}
-      </div>
+      <p className={styles.status}><b aria-live="polite">{status}</b> {text.back}</p>
     </div>
   );
 }

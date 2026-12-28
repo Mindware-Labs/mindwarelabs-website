@@ -1,0 +1,151 @@
+/* Maqueta de noche: sin conexión solo luce la lámpara. La luz es color plano,
+   sin desenfoques. La escena es oscura en los dos temas. */
+
+.scene {
+  --t: #55306b;
+  --l: #432257;
+  --r: #371a49;
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke-linejoin: round;
+}
+
+/* ── Materiales, apagados ── */
+
+.tile { --t: #3f2052; --l: #361a47; --r: #2f153f; }
+.accent { --t: #4d2a62; --l: #3d1f50; --r: #331844; }
+.box { --t: #64407a; --l: #502d66; --r: #422356; }
+
+.top { fill: var(--t); stroke: var(--t); }
+.left { fill: var(--l); stroke: var(--l); }
+.right { fill: var(--r); stroke: var(--r); }
+
+.glass { fill: #2c133a; }
+.dark { fill: #241030; }
+.ink { fill: #432257; }
+.frame { stroke: #432257; stroke-width: 3; }
+.stripe { fill: #64407a; }
+.band { fill: #4d2a62; }
+.sheet { fill: #64407a; }
+.print { fill: none; stroke: #432257; stroke-width: 2.5; }
+.hubcap { fill: #64407a; }
+
+/* ── Encendidos ── */
+
+.scene[data-linked] .body { --t: #fff; --l: #eadff0; --r: #c9a3d9; }
+.scene[data-linked] .tile { --t: #7a3a8e; --l: #63307a; --r: #522566; }
+.scene[data-linked] .accent { --t: #c190d5; --l: #ad74c3; --r: #9451aa; }
+.scene[data-linked] .box { --t: #fff; --l: #e2c6ee; --r: #b783cc; }
+.scene[data-linked] .glass { fill: #fff; }
+.scene[data-linked] .dark { fill: #3b204a; }
+.scene[data-linked] .ink { fill: #7a3a8e; }
+.scene[data-linked] .frame { stroke: #ad74c3; }
+.scene[data-linked] .stripe { fill: #fff; }
+.scene[data-linked] .band { fill: #9451aa; }
+.scene[data-linked] .sheet { fill: #fff; }
+.scene[data-linked] .print { stroke: #ad74c3; }
+.scene[data-linked] .hubcap { fill: #d9b8e6; }
+
+/* El cristal necesita destacar sobre la pared clara. */
+.scene[data-linked] .body ~ g .glass { stroke: #9451aa; stroke-width: 2; }
+
+/* ── Suelo y cables ── */
+
+.pool { fill: #351746; }
+.poolInner { fill: #43205a; }
+
+.cable,
+.live,
+.pulse {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.cable { stroke: #55306b; stroke-width: 9; }
+
+.live {
+  stroke: #d9b8e6;
+  stroke-width: 4;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.1;
+}
+
+.scene[data-linked] .live { stroke-dashoffset: 0; }
+
+.pulse { stroke: #fff; stroke-width: 9; opacity: 0; }
+
+/* ── Lámpara, siempre encendida ── */
+
+.plinthSide { fill: #7a3a8e; }
+.plinth { fill: #ad74c3; }
+.foot { fill: #522566; }
+.stem { stroke: #522566; stroke-width: 6; }
+.beam { fill: #fff; opacity: 0.2; }
+.cloth { fill: #fff; }
+.clothSide { fill: #e2c6ee; }
+.clothTop { fill: #c190d5; }
+
+/* ── Datos ── */
+
+.item[data-out] { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene {
+    --arrive: calc(380ms + var(--order, 0) * 110ms);
+  }
+
+  .station {
+    --arrive: calc(380ms + var(--order, 0) * 110ms);
+  }
+
+  .station :is(polygon, rect, circle, path) {
+    transition: fill 320ms ease, stroke 320ms ease;
+  }
+
+  /* Encender espera a que llegue la luz; apagar es inmediato. */
+  .scene[data-linked] .station :is(polygon, rect, circle, path) {
+    transition-delay: var(--arrive);
+  }
+
+  .live {
+    transition: stroke-dashoffset 260ms ease-in;
+  }
+
+  .scene[data-linked] .live {
+    transition: stroke-dashoffset 420ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--order) * 110ms);
+  }
+
+  .item {
+    transition: opacity 200ms ease, transform 420ms var(--ease-out);
+    transition-delay: calc(var(--arrive) + var(--late) * 25ms);
+  }
+
+  .item[data-out] {
+    transform: translateY(-22px);
+  }
+
+  .paper {
+    transition: transform 620ms var(--ease-out) var(--arrive);
+  }
+
+  .pulse {
+    stroke-dasharray: 0.12 2;
+    animation: pulse 460ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--order) * 110ms) backwards;
+  }
+
+  .shade {
+    transform-origin: 0 -10px;
+    animation: shade 420ms var(--ease-out);
+  }
+}
+
+@keyframes pulse {
+  from { stroke-dashoffset: 0.12; opacity: 1; }
+  90% { opacity: 1; }
+  to { stroke-dashoffset: -1; opacity: 0; }
+}
+
+@keyframes shade {
+  35% { transform: scale(1.06, 0.95); }
+}

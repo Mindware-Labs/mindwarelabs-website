@@ -1,9 +1,9 @@
 import { newsreader } from "@/components/home/newsreader";
 import type { ReactNode } from "react";
 import type { DemoMessages } from "@/lib/demos";
-import type { Lang } from "@/lib/detect-lang";
 import type { LandingMessages, ServiceId } from "@/lib/landing";
-import { BookingDemo, CloudDemo, ExtractDemo, FlowDemo, SheetDemo, SyncDemo } from "./demos/Demos";
+import { BookingDemo, CloudDemo, FlowDemo, SheetDemo, SyncDemo } from "./demos/Demos";
+import { ExtractDemo } from "./demos/ExtractDemo";
 import styles from "./services.module.css";
 
 /* Cada servicio se explica con una pieza que se puede usar, y cada una tiene
@@ -11,13 +11,13 @@ import styles from "./services.module.css";
 /* Fondo de cada panel, para la cabecera. El color está en services.module.css. */
 const GROUNDS: Record<string, string> = { software: "soft", devices: "orchid", integrations: "", automation: "tint", cloud: "", data: "amethyst" };
 
-export function Services({ services, demos, lang }: { services: LandingMessages["services"]; demos: DemoMessages; lang: Lang }) {
+export function Services({ services, demos }: { services: LandingMessages["services"]; demos: DemoMessages }) {
   const pieces: Record<ServiceId, ReactNode> = {
     software: <SheetDemo text={demos.sheet} />,
     devices: <BookingDemo text={demos.booking} />,
     integrations: <SyncDemo text={demos.sync} />,
     automation: <FlowDemo text={demos.flow} />,
-    cloud: <CloudDemo text={demos.cloud} locale={lang} />,
+    cloud: <CloudDemo text={demos.cloud} />,
     data: <ExtractDemo text={demos.extract} />,
   };
   return (
