@@ -118,7 +118,7 @@ export const landing: Record<Lang, LandingMessages> = {
       social: { label: "Social media", on: "Mindware Labs on", newTab: projectsMessages.en.newTab },
     },
     privacy: {
-      title: "Privacy", description: "What information Mindware Labs receives through this website and how it is used.", back: "Back to home", updated: "Last updated: December 21, 2026",
+      title: "Privacy", description: "What information Mindware Labs receives through this website and how it is used.", back: "Back to home", updated: "Last updated: December 28, 2026",
       blocks: [
         { title: "What we receive", text: "What you enter in the contact form: whether you write as a company, a startup or an independent, your name, your email, your company if you include it, and your message." },
         { title: "How we use it", text: "To reply to you and discuss your project. We do not sell it." },

@@ -17,13 +17,13 @@ export const en: FaqMessages = {
     },
     cost: {
       question: "How much does it cost to develop a project?",
-      lead: "The cost depends on the scope of your project.",
-      rest: "Your needs, the features you require, and the complexity of the solution also play a part. Once we understand your requirements, we prepare a tailored proposal.",
+      lead: "You know before we start, in a written proposal.",
+      rest: "First we talk about your business and what isn’t working today. From there we prepare the scope, phases, and investment. There is no flat rate: features, integrations, and the systems you already have all play a part.",
     },
     time: {
       question: "How long does it take to develop a project?",
-      lead: "It depends on the complexity and scope of the solution.",
-      rest: "Once we define the requirements, we set a schedule that outlines the project stages and planned deliverables.",
+      lead: "A schedule sets it, with stages and planned deliverables.",
+      rest: "We prepare it once the requirements are defined, based on the scope. We build in parts, and you can try each one when it is ready, so you see progress before the end.",
     },
     errors: {
       question: "What happens if a bug appears after delivery?",

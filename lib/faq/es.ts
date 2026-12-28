@@ -17,13 +17,13 @@ export const es: FaqMessages = {
     },
     cost: {
       question: "¿Cuánto cuesta desarrollar un proyecto?",
-      lead: "El costo depende del alcance de tu proyecto.",
-      rest: "También influyen tus necesidades, las funcionalidades y la complejidad de la solución. Después de conocer tus requerimientos, preparamos una propuesta personalizada.",
+      lead: "Lo sabes antes de empezar, en una propuesta escrita.",
+      rest: "Primero hablamos de tu negocio y de lo que hoy no funciona. Con eso preparamos el alcance, las fases y la inversión. No hay una tarifa única: influyen las funciones, las integraciones y los sistemas que ya tienes.",
     },
     time: {
       question: "¿Cuánto tiempo toma desarrollar un proyecto?",
-      lead: "El tiempo depende de la complejidad y el alcance de cada solución.",
-      rest: "Una vez definidos los requerimientos, establecemos un cronograma de trabajo con las etapas y entregas previstas.",
+      lead: "Lo fija un cronograma, con etapas y entregas previstas.",
+      rest: "Lo preparamos al definir los requerimientos, según el alcance. Construimos por partes y cada una se puede probar cuando está lista, así que ves avances antes del final.",
     },
     errors: {
       question: "¿Qué sucede si aparece un error después de la entrega?",
