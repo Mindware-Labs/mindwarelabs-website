@@ -13,12 +13,17 @@ import styles from "./brain.module.css";
 const LIVE = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled)";
 const SMALL = "(width < 35rem), (height <= 34rem) and (pointer: coarse)";
 const DARK = "(prefers-color-scheme: dark)";
-/* Sin JavaScript manda el dispositivo. Con él, el tema elegido. */
-const chooseTheme = `
-  document.querySelectorAll("source[data-dark]").forEach((source) => {
-    source.media = document.documentElement.dataset.theme === "dark" ? source.dataset.dark : "not all";
-  });
-`;
+/* Sin JavaScript manda el dispositivo. Con él, el tema elegido. Se ajusta según
+   llega cada `source`, antes de que la imagen elija. El script va fuera de
+   `<picture>`: dentro, el navegador perdía de vista los `source` y descargaba
+   también la reserva, de 586 KB. */
+const chooseTheme = `{
+  const arrive = new MutationObserver((changes) => changes.forEach(({ addedNodes }) => addedNodes.forEach((source) => {
+    if (source.dataset?.dark) source.media = document.documentElement.dataset.theme === "dark" ? source.dataset.dark : "not all";
+  })));
+  arrive.observe(document.currentScript.parentElement, { childList: true, subtree: true });
+  addEventListener("DOMContentLoaded", () => arrive.disconnect(), { once: true });
+}`;
 const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const requestLatePoster = `
   setTimeout(() => {
@@ -47,11 +52,11 @@ function Formation() {
 function Poster() {
   return (
     <div className={`${styles.layer} ${styles.posterLayer}`}>
+      <script dangerouslySetInnerHTML={{ __html: chooseTheme }} />
       <picture>
         <source {...{ [STANDBY]: "" }} media={LIVE} srcSet={EMPTY} suppressHydrationWarning />
         <source type="image/avif" data-dark={SMALL} media={`${DARK} and (width < 35rem), ${DARK} and (height <= 34rem) and (pointer: coarse)`} srcSet={posterDarkMobile} suppressHydrationWarning />
         <source type="image/avif" data-dark="all" media={DARK} srcSet={posterDarkDesktop} suppressHydrationWarning />
-        <script dangerouslySetInnerHTML={{ __html: chooseTheme }} />
         <source type="image/avif" media={SMALL} srcSet={posterMobile} />
         <source type="image/avif" srcSet={posterDesktop} />
         <Image
