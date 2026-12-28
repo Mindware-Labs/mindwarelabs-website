@@ -71,6 +71,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /* Recuadro en coordenadas de documento. */
 type Anchor = { element: HTMLElement; shape: number; left: number; top: number; size: number; middle: number };
 
+const DESIGN = SHAPES.indexOf("design");
+
 export type StageOptions = { canvas: HTMLCanvasElement; points: string; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
 
 export async function createStage({ canvas, points, calm, light, onReady, onLost }: StageOptions) {
@@ -383,7 +385,11 @@ export async function createStage({ canvas, points, calm, light, onReady, onLost
     shadowUniforms.uStrength.value = SHADOW.strength * (1 - lift * 9) * view.fade * (1 - ramp(0, 0.12, view.dive)) * ramp(0.55, 1, view.from === 0 || view.to === 0 ? brainShare : 0);
     shadow.visible = brainShare > 0.5;
 
-    tilt.set(y * 0.2 + Math.sin(drift * 0.5) * 0.018, x * 0.34 + Math.sin(drift * 0.33) * 0.05, 0);
+    /* Los granos tapados se descartan desde la vista de frente. Diseño tiene
+       piezas a varias alturas: si gira mucho, asoman los huecos de detrás. */
+    const layered = (view.from === DESIGN ? 1 - view.mix : 0) + (view.to === DESIGN ? view.mix : 0);
+    const sway = 1 - 0.72 * Math.min(1, layered);
+    tilt.set((y * 0.2 + Math.sin(drift * 0.5) * 0.018) * sway, (x * 0.34 + Math.sin(drift * 0.33) * 0.05) * sway, 0);
     uniforms.uFormView.value.makeRotationFromEuler(tilt).setPosition(0, lift, -CAMERA.z);
     group.updateMatrixWorld();
     camera.updateMatrixWorld();

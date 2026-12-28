@@ -92,6 +92,7 @@ export const particlesVertex = `
   }
 
   /* Punto de una forma: posición, tono y grano. */
+  uniform float uDark;
   void formAt(float index, out vec3 spot, out float tone, out float grain) {
     ivec3 cell = ivec3(gl_VertexID % 512, gl_VertexID / 512, int(index));
     vec4 place = texelFetch(uPlace, cell, 0);
@@ -145,6 +146,11 @@ export const particlesVertex = `
     float toneA = 0.5, toneB = 0.5, grainA = 0.5, grainB = 0.5;
     if (toBrain.x < 0.5) formAt(uForms.x, spotA, toneA, grainA);
     if (toBrain.y < 0.5) formAt(uForms.y, spotB, toneB, grainB);
+    /* Diseño y Entrega (2 y 4) se dibujan en tinta: en el tema oscuro la
+       arista pasa a ser lo más claro, como en su imagen fija. */
+    vec2 inked = (step(abs(uForms - 2.0), vec2(0.5)) + step(abs(uForms - 4.0), vec2(0.5))) * uDark;
+    toneA = mix(toneA, 1.0 - toneA, inked.x);
+    toneB = mix(toneB, 1.0 - toneB, inked.y);
     vec4 viewA = toBrain.x > 0.5 ? view : uFormView * vec4(spotA, 1.0);
     vec4 viewB = toBrain.y > 0.5 ? view : uFormView * vec4(spotB, 1.0);
     float air = sin(3.14159 * go) * (1.0 - 0.9 * whole);

@@ -18,7 +18,7 @@ type Vec = readonly [number, number, number];
 type Box = { at: Vec; size: Vec; tone?: number; kind?: "wire" | "plate" };
 type Line = { from: Vec; to: Vec; tone?: number; gap?: number };
 /* Silueta plana con grosor: contorno en sentido antihorario. */
-type Slab = { outline: readonly (readonly [number, number])[]; z: number; depth: number; tone?: number };
+type Slab = { outline: readonly (readonly [number, number])[]; z: number; depth: number; tone?: number; kind?: "plate" };
 type Shape = {
   boxes: Box[]; lines?: Line[]; slabs?: Slab[];
   /* Inclinación, giro y ladeo; y centro, en el espacio de la cámara. */
@@ -60,39 +60,100 @@ const CARDS: Rect[] = [[-0.175, 0.17, 0.25, 0.18], [0.115, 0.17, 0.25, 0.18], [0
 const CHART: Rect = [0.115, -0.165, 0.83, 0.41];
 const BARS: Rect[] = [0.1, 0.16, 0.13, 0.22, 0.19, 0.28, 0.33].map((h, i) => [-0.215 + i * 0.11, -0.335 + h / 2, 0.066, h]);
 
-/* Tres láminas: la pantalla, los módulos que la sostienen y sus datos. */
-function design(): Shape {
-  const boxes: Box[] = [], lines: Line[] = [];
-  const outline = ([x, y, w, h]: Rect, level: number, tone = 0.3) => {
-    const at = (sx: number, sy: number): Vec => [x + (sx * w) / 2, level, -(y + (sy * h) / 2)];
-    const corners = [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)];
-    corners.forEach((from, i) => lines.push({ from, to: corners[(i + 1) % 4], tone }));
-  };
-  const path = (level: number, ...points: [number, number][]) => {
-    for (let i = 1; i < points.length; i++) lines.push({
-      from: [points[i - 1][0], level, -points[i - 1][1]], to: [points[i][0], level, -points[i][1]], tone: 0.55, gap: 1.9,
-    });
-  };
-  const levels = [0.38, 0, -0.38];
-  for (const level of levels) {
-    boxes.push(box(0, level - 0.006, 0, SCREEN.w, 0.01, SCREEN.h, { kind: "plate" }));
-    outline([0, 0, SCREEN.w, SCREEN.h], level, 0.05);
+/* Lo que se entrega en Diseño: la pantalla y, debajo, la arquitectura que la
+   sostiene. Las dos láminas se dibujan de frente (`z` sale del papel) y se
+   tumban al final. Un cursor, de cara a quien mira, tiene una tarjeta elegida. */
+function design(): Shape[] {
+  const boxes: Box[] = [], lines: Line[] = [], slabs: Slab[] = [];
+  const UP = 0.4, DOWN = -0.4, SHEET = 0.03;
+  const top = UP + SHEET / 2, floor = DOWN + SHEET / 2;
+  /* Caras de arriba en papel y relieve en tinta: al revés, el grano claro se
+     pierde entre las aristas. */
+  const INK = -0.6, PAPER = 0.2;
+  const raise = (x: number, y: number, w: number, h: number, base: number, depth: number, tone: number) => boxes.push(box(x, y, base + depth / 2, w, h, depth, { tone }));
+  const cut = (outline: Slab["outline"], base: number, depth: number, tone: number) => slabs.push({ outline, z: base + depth / 2, depth, tone });
+  const disc = (x: number, y: number, r: number, base: number, depth: number, tone: number) => cut(arc(x, y, r, 0, 345, 23), base, depth, tone);
+
+  /* ── Pantalla ── */
+  boxes.push(box(0, 0, UP, SCREEN.w, SCREEN.h, SHEET, { tone: 0.35 }));
+  const [hx, hy, hw, hh] = HEADER;
+  raise(hx, hy, hw, hh, top, 0.022, PAPER);
+  disc(hx - hw / 2 + 0.045, hy, 0.02, top + 0.022, 0.012, INK);
+  for (const x of [0.2, 0.32, 0.44]) raise(x, hy, 0.085, 0.024, top + 0.022, 0.012, INK);
+  const [sx, sy, sw, sh] = SIDEBAR;
+  raise(sx, sy, sw, sh, top, 0.014, PAPER);
+  for (let k = 0; k < 5; k++) {
+    const y = sy + sh / 2 - 0.075 - k * 0.1, tone = k === 1 ? INK : -0.1;
+    raise(sx - 0.058, y, 0.036, 0.036, top + 0.014, 0.018, tone);
+    raise(sx + 0.028, y, 0.09, 0.028, top + 0.014, 0.012, tone);
   }
-  [HEADER, SIDEBAR, ...CARDS, CHART].forEach((rect) => outline(rect, levels[0]));
-  BARS.forEach((rect) => outline(rect, levels[0], 0.6));
-  const modules: Rect[] = [[-0.4, -0.27, 0.24, 0.17], [0, -0.27, 0.24, 0.17], [0.4, -0.27, 0.24, 0.17], [0.4, 0.02, 0.24, 0.17], [-0.2, 0.02, 0.24, 0.17]];
-  modules.forEach((rect) => outline(rect, levels[1]));
-  path(levels[1], [-0.28, -0.27], [-0.12, -0.27]);
-  path(levels[1], [0.12, -0.27], [0.28, -0.27]);
-  path(levels[1], [0.4, -0.185], [0.4, -0.065]);
-  path(levels[1], [-0.08, 0.02], [0, 0.02], [0, -0.185]);
-  outline([0, 0, 1.08, 0.72], levels[2]);
-  for (let i = 1; i < 6; i++) path(levels[2], [-0.54, -0.36 + i * 0.12], [0.54, -0.36 + i * 0.12]);
-  for (const x of [-0.3, 0.02, 0.3]) path(levels[2], [x, -0.36], [x, 0.36]);
-  for (const x of [-1, 1]) for (const z of [-1, 1]) lines.push({
-    from: [x * SCREEN.w / 2, levels[0], z * SCREEN.h / 2], to: [x * SCREEN.w / 2, levels[2], z * SCREEN.h / 2], tone: 0.7, gap: 2.6,
+  CARDS.forEach(([x, y, w, h], k) => {
+    const chosen = k === 0;
+    const face = top + (chosen ? 0.08 : 0.028);
+    raise(x, y, w, h, top, face - top, PAPER);
+    raise(x - 0.04, y + 0.03, 0.12, 0.05, face, 0.014, INK);
+    raise(x - 0.015, y - 0.045, 0.17, 0.022, face, 0.01, -0.1);
   });
-  return { boxes, lines, rotate: [0.44, -0.66], ink: true, scale: 0.94 };
+  const [cx, cy, cw, ch] = CHART;
+  raise(cx, cy, cw, ch, top, 0.012, 0.3);
+  BARS.forEach(([x, y, w, h], k) => raise(x, y, w, h, top + 0.012, 0.03 + h * 0.22, k === BARS.length - 1 ? -0.5 : -0.12));
+  /* Marco de selección con tiradores. */
+  const [px, py, pw, ph] = CARDS[0];
+  const mark = ([-1, 1] as const).flatMap((a) => ([-1, 1] as const).map((b): Flat => [px + a * (pw / 2 + 0.018), py + b * (ph / 2 + 0.018)]));
+  [[0, 1], [1, 3], [3, 2], [2, 0]].forEach(([a, b]) => lines.push({ from: [...mark[a], top + 0.08], to: [...mark[b], top + 0.08], tone: 0.02 }));
+  mark.forEach(([x, y]) => raise(x, y, 0.036, 0.036, top + 0.062, 0.036, -0.8));
+
+  /* ── Arquitectura ── */
+  boxes.push(box(0, 0, DOWN, SCREEN.w, SCREEN.h, SHEET, { tone: 0.35 }));
+  const unit = (x: number, y: number, w: number, h: number, depth: number, tone: number) => {
+    raise(x, y, w, h, floor, depth, tone);
+    return floor + depth;
+  };
+  const icon = (base: number, tone: number, ...outlines: Slab["outline"][]) => outlines.forEach((outline) => cut(outline, base, 0.02, tone));
+  const at = (x: number, y: number, path: Flat[]): Flat[] => path.map(([a, b]) => [x + a, y + b]);
+  /* Personas, servicio, avisos y permisos. */
+  const people = unit(-0.43, -0.2, 0.25, 0.26, 0.08, 0.1);
+  icon(people, INK, arc(-0.43, -0.15, 0.038, 0, 345, 16), arc(-0.43, -0.28, 0.08, 0, 180, 10));
+  const service = unit(0, -0.2, 0.29, 0.29, 0.13, PAPER);
+  icon(service, INK,
+    stroke(at(-0.085, -0.2, [[0.022, 0.058], [-0.028, 0], [0.022, -0.058]]), 0.02),
+    stroke(at(0.085, -0.2, [[-0.022, 0.058], [0.028, 0], [-0.022, -0.058]]), 0.02),
+    stroke(at(0, -0.2, [[0.016, 0.066], [-0.016, -0.066]]), 0.018));
+  const notice = unit(0.43, -0.2, 0.25, 0.26, 0.08, 0.1);
+  icon(notice, INK, stroke(at(0.43, -0.2, [[-0.08, 0.055], [-0.08, -0.055], [0.08, -0.055], [0.08, 0.055], [-0.08, 0.055], [0, -0.01], [0.08, 0.055]]), 0.02));
+  const access = unit(-0.3, 0.23, 0.25, 0.24, 0.08, 0.1);
+  icon(access, INK, at(-0.3, 0.195, [[-0.055, -0.04], [0.055, -0.04], [0.055, 0.035], [-0.055, 0.035]]), stroke(arc(-0.3, 0.232, 0.034, 0, 180, 10), 0.018));
+  for (let k = 0; k < 3; k++) disc(0.36, 0.2, 0.135, floor + k * 0.052, 0.036, k === 2 ? PAPER : 0);
+
+  /* Cables con cuerpo y punta de flecha. */
+  const wire = (...points: Flat[]) => points.slice(1).forEach(([bx, by], k) => {
+    const [ax, ay] = points[k];
+    raise((ax + bx) / 2, (ay + by) / 2, Math.abs(bx - ax) + 0.024, Math.abs(by - ay) + 0.024, floor, 0.014, INK);
+    if (k < points.length - 2) return;
+    const length = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / length, uy = (by - ay) / length;
+    cut([[bx + ux * 0.03, by + uy * 0.03], [bx - ux * 0.03 - uy * 0.045, by - uy * 0.03 + ux * 0.045], [bx - ux * 0.03 + uy * 0.045, by - uy * 0.03 - ux * 0.045]], floor + 0.004, 0.022, -0.8);
+  });
+  wire([-0.3, -0.2], [-0.185, -0.2]);
+  wire([0.15, -0.2], [0.26, -0.2]);
+  wire([-0.06, -0.05], [-0.06, 0.02], [-0.3, 0.02], [-0.3, 0.07]);
+  wire([0.06, -0.05], [0.06, 0], [0.36, 0], [0.36, 0.03]);
+
+  /* Guías entre las láminas. */
+  for (const x of [-1, 1]) for (const y of [-1, 1]) lines.push({ from: [x * SCREEN.w / 2, y * SCREEN.h / 2, UP], to: [x * SCREEN.w / 2, y * SCREEN.h / 2, DOWN], tone: 0.4, gap: 2 });
+
+  const sheets: Shape = { boxes, lines, slabs, rotate: [0.62 - Math.PI / 2, 0, 0.62], at: [0, 0.03, 0], ink: true, scale: 0.94 };
+  /* El cursor flota recostado sobre la lámina, apenas más cerca de la cámara:
+     lejos de ella se separaría de su margen al girar la figura. */
+  const near = 0.94;
+  const [tx, ty, tz] = place([px + 0.075, py - 0.07, top + 0.11], poseOf(sheets), sheets.scale);
+  const pointer: Flat[] = [[0, 0], [0, -0.225], [0.052, -0.177], [0.088, -0.258], [0.128, -0.24], [0.093, -0.162], [0.165, -0.162]];
+  /* Un margen vacío a su alrededor lo recorta de lo que tiene detrás. */
+  const margin: Flat[] = [[-0.026, 0.06], [-0.026, -0.285], [0.044, -0.222], [0.076, -0.292], [0.162, -0.256], [0.134, -0.188], [0.23, -0.188]];
+  const shrink = (outline: Flat[]) => outline.map(([x, y]): Flat => [x * 0.86, y * 1]);
+  return [sheets, {
+    boxes: [], slabs: [{ outline: shrink(pointer), z: 0, depth: 0.04, tone: INK }, { outline: shrink(margin), z: -0.026, depth: 0.01, kind: "plate" }],
+    rotate: [-0.55, -0.12, 0.06], at: [tx * near, ty * near, CAMERA + (tz - CAMERA) * near], ink: true, scale: near,
+  }];
 }
 
 /* Piezas ya montadas y, encima, las que faltan: todavía en alambre. */
@@ -211,7 +272,7 @@ const DESK: () => readonly (readonly [Piece, Pose, Pose])[] = () => [
   [bill, [-0.54, -0.52, -0.16, 0.2, 0.6, -0.4], [-0.45, -0.32, -0.12, 0.16, 0.36, 0.06]],
 ];
 
-const CATALOG: Partial<Record<ShapeName, () => Shape>> = { design, development, delivery };
+const CATALOG: Partial<Record<ShapeName, () => Shape | Shape[]>> = { design, development, delivery };
 
 /* ── Trama ─────────────────────────────────────────────────────────────── */
 
@@ -282,14 +343,15 @@ function solid(shape: Shape, pitch: number, others: Shape[] = [], ghosts = false
   const own = opaque(shape);
   const around = others.map((other) => {
     const at = poseOf(other);
-    return { at, eye: unplace([0, 0, CAMERA], at), solids: opaque(other), slabs: other.slabs ?? [] };
+    const size = other.scale ?? 1;
+    return { at, size, eye: unplace([0, 0, CAMERA], at, size), solids: opaque(other), slabs: other.slabs ?? [] };
   });
   const covered = (p: Vec) => {
     if (covers(own, eye, p) || veiled(shape.slabs ?? [], eye, p)) return true;
     if (!around.length) return false;
     const view = turn(p);
     return around.some((other) => {
-      const q = unplace(view, other.at);
+      const q = unplace(view, other.at, other.size);
       return covers(other.solids, other.eye, q) || veiled(other.slabs, other.eye, q);
     });
   };
@@ -306,17 +368,21 @@ function solid(shape: Shape, pitch: number, others: Shape[] = [], ghosts = false
   };
   shape.lines?.forEach((line) => row(line, line.gap ? 0.66 : 0.86));
 
+  /* La luz agranda el grano claro; la sombra, el de tinta. */
+  const bead = (lit: number) => pitch * (shape.ink ? 0.9 - 0.46 * lit : 0.3 + 0.62 * lit);
+  const edge = shape.ink ? 0.08 : 0.95;
   const dot = (kind: keyof Cloud, p: Vec, tone: number, size: number) => {
     const hidden = covered(p);
     if (!hidden || ghosts) cloud[kind].push({ at: turn(p), tone, size: hidden ? 0 : size });
   };
-  shape.slabs?.forEach(({ outline, z, depth, tone = 0 }) => {
+  shape.slabs?.forEach(({ outline, z, depth, tone = 0, kind }) => {
+    if (kind) return;
     const shade = (n: Vec) => Math.min(1, Math.max(0, lightOn(spin(n)) + tone));
     const front = z + depth / 2, back = z - depth / 2;
     const lit = shade([0, 0, 1]);
     const xs = outline.map(([x]) => x), ys = outline.map(([, y]) => y);
     for (let x = Math.min(...xs) + pitch / 2; x < Math.max(...xs); x += pitch) for (let y = Math.min(...ys) + pitch / 2; y < Math.max(...ys); y += pitch) {
-      if (inside(outline, x, y)) dot("faces", [x, y, front], lit, pitch * (0.3 + 0.62 * lit));
+      if (inside(outline, x, y)) dot("faces", [x, y, front], lit, bead(lit));
     }
     /* Contorno a paso constante, y el canto entre los dos. */
     const layers = Math.max(1, Math.round(depth / pitch));
@@ -327,9 +393,9 @@ function solid(shape: Shape, pitch: number, others: Shape[] = [], ghosts = false
       const rim = shade([(by - ay) / (length || 1), (ax - bx) / (length || 1), 0]);
       for (; left < length; left += pitch * 0.92) {
         const x = ax + ((bx - ax) * left) / length, y = ay + ((by - ay) * left) / length;
-        dot("lines", [x, y, front], 0.95, pitch * 0.92);
-        dot("lines", [x, y, back], 0.95, pitch * 0.92);
-        for (let k = 1; k < layers; k++) dot("faces", [x, y, back + (depth * k) / layers], rim, pitch * (0.3 + 0.62 * rim));
+        dot("lines", [x, y, front], edge, pitch * 0.92);
+        dot("lines", [x, y, back], edge, pitch * 0.92);
+        for (let k = 1; k < layers; k++) dot("faces", [x, y, back + (depth * k) / layers], rim, bead(rim));
       }
       left -= length;
     });
@@ -346,7 +412,6 @@ function solid(shape: Shape, pitch: number, others: Shape[] = [], ghosts = false
         const normal = [0, 0, 0];
         normal[a] = side;
         const lit = Math.min(1, Math.max(0, lightOn(spin(normal as unknown as Vec)) + tone));
-        const bead = pitch * (shape.ink ? 0.9 - 0.46 * lit : 0.3 + 0.62 * lit);
         const columns = Math.max(1, Math.round(size[b] / pitch) - 1), rows = Math.max(1, Math.round(size[c] / pitch) - 1);
         for (let i = 0; i < columns; i++) for (let j = 0; j < rows; j++) {
           const p = [0, 0, 0];
@@ -354,7 +419,7 @@ function solid(shape: Shape, pitch: number, others: Shape[] = [], ghosts = false
           p[b] = at[b] + ((i + 1) / (columns + 1) - 0.5) * size[b];
           p[c] = at[c] + ((j + 1) / (rows + 1) - 0.5) * size[c];
           const hidden = covered(p as unknown as Vec);
-          if (!hidden || ghosts) cloud.faces.push({ at: turn(p as unknown as Vec), tone: lit, size: hidden ? 0 : bead });
+          if (!hidden || ghosts) cloud.faces.push({ at: turn(p as unknown as Vec), tone: lit, size: hidden ? 0 : bead(lit) });
         }
       }
       /* Aristas paralelas a `a`. En alambre se dibujan todas; en una pieza
@@ -366,11 +431,17 @@ function solid(shape: Shape, pitch: number, others: Shape[] = [], ghosts = false
         to[a] = at[a] + size[a] / 2;
         from[b] = to[b] = at[b] + (sb * size[b]) / 2;
         from[c] = to[c] = at[c] + (sc * size[c]) / 2;
-        row({ from: from as unknown as Vec, to: to as unknown as Vec, tone: shape.ink ? 0.08 : 0.95, gap: kind ? 1.5 : 1 }, kind ? 0.8 : 0.92);
+        row({ from: from as unknown as Vec, to: to as unknown as Vec, tone: edge, gap: kind ? 1.5 : 1 }, kind ? 0.8 : 0.92);
       }
     }
   });
   return cloud;
+}
+
+/* Varias piezas que se tapan entre sí. */
+function join(shapes: Shape[], pitch: number): Cloud {
+  const clouds = shapes.map((shape) => solid(shape, pitch, shapes.filter((other) => other !== shape)));
+  return { lines: clouds.flatMap(({ lines }) => lines), faces: clouds.flatMap(({ faces }) => faces) };
 }
 
 /* Las piezas del escritorio, en una de sus dos posturas. El mismo grano ocupa
@@ -425,8 +496,9 @@ export function buildShape(index: number, total: number, nodes: number, keep: Ke
     return items;
   };
   const drawn = Array.from({ length: total }, (_, i) => i).filter(keep);
-  const weave = (pitch: number) => name === "discovery" || name === "loose" ? desk(pitch, name === "discovery") : name === "wave" ? wave(light) : solid(CATALOG[name]!(), pitch);
-  let pitch = light ? 0.0195 : 0.0128;
+  const weave = (pitch: number) => name === "discovery" || name === "loose" ? desk(pitch, name === "discovery") : name === "wave" ? wave(light) : join([CATALOG[name]!()].flat(), pitch);
+  /* Diseño tiene iconos pequeños: en táctil necesita una trama más fina. */
+  let pitch = light ? (name === "design" ? 0.0162 : 0.0195) : 0.0128;
   let cloud = weave(pitch);
   while (cloud.lines.length + cloud.faces.length > drawn.length) cloud = weave((pitch *= 1.08));
 
