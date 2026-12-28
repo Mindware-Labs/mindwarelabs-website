@@ -6,7 +6,7 @@ import { shortName } from "../server/names.ts";
 import { afterPaint, landsBelow } from "../src/scripts/after-paint.ts";
 
 // Qué se monta antes de la primera pintura y qué puede esperar.
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 
 /* Lo que el navegador ofrece y Node.js no. Al terminar cada prueba se retira. */
 const FAKES = ["location", "scrollY", "document", "requestAnimationFrame"];

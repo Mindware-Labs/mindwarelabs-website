@@ -14,5 +14,6 @@ export const SOCIAL_PROFILES: readonly SocialProfile[] = [
 
 /* Origen de las imágenes para redes. En una vista previa pública, la tarjeta debe
    existir antes de publicar en el dominio de la marca: se indica al compilar con
-   `SOCIAL_URL=https://…`. */
-export const SOCIAL_URL = process.env.SOCIAL_URL ?? SITE_URL;
+   `SOCIAL_URL=https://…`. En las vistas previas de Vercel se toma la suya. */
+const preview = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL;
+export const SOCIAL_URL = process.env.SOCIAL_URL ?? (preview ? `https://${preview}` : SITE_URL);

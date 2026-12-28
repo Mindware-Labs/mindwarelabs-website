@@ -4,7 +4,7 @@ import { beforeEach, test } from "node:test";
 import "./resolve.mjs";
 
 // El paso entre secciones desde el pie, con una página de mentira. Ver DESIGN.md.
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const tick = () => new Promise(setImmediate);
 

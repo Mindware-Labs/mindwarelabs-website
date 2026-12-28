@@ -16,7 +16,7 @@ export async function listen(port: number, host?: string) {
 
 /* Servidor de producción, sin dependencias. `PORT` y `HOST` son opcionales. */
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT ?? 4321);
+  const port = Number(process.env.PORT ?? 3000);
   if (!existsSync(root)) {
     console.error("Falta la compilación. Ejecuta antes: npm run build");
     process.exit(1);

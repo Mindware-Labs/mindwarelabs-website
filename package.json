@@ -17,6 +17,7 @@
     "test:browser": "node tests/browser/behaviour.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "3.13.0",
     "astro": "7.5.3",
     "earcut": "3.0.2"
   },

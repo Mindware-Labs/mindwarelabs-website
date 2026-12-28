@@ -9,7 +9,7 @@ const surfaceOf = async (html) => {
   const codes = await Promise.all(scripts.map(async (src) => (await fetch(new URL(src, base))).text()));
   return codes.join().match(/\/_astro\/brain-surface\.[\w-]+\.bin/)[0];
 };
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 
 for (const [path, language, expected, heading] of [
   ["/", "es-DO,en;q=0.9", "es", "Ingeniería"],

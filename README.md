@@ -15,15 +15,15 @@ Node.js 22.23.4 o posterior y npm. No hacen falta claves ni un archivo de entorn
 | Comando | Qué hace |
 |---|---|
 | `npm install` | Instala las dependencias. `npm ci`, exactamente las del archivo de bloqueo |
-| `npm run dev` | Desarrollo en [localhost:4321](http://localhost:4321) |
+| `npm run dev` | Desarrollo en [localhost:3000](http://localhost:3000) |
 | `npm run build` | Compila en `dist/` y deja los textos ya comprimidos en Brotli y gzip |
-| `npm run preview` | Sirve `dist/` en el puerto 4321, igual que en producción. `PORT` y `HOST` son opcionales |
+| `npm run preview` | Sirve `dist/` en el puerto 3000, igual que en producción. `PORT` y `HOST` son opcionales |
 | `npm run check` | Tipos de TypeScript y de los componentes de Astro |
 | `npm run lint` | ESLint |
 | `npm test` | Pruebas sin navegador sobre `dist/`. Levanta su propio servidor en un puerto libre. Con `HERO_URL` prueba uno que ya esté en marcha |
-| `npm run test:browser` | Usa la página como una persona, en el Chrome instalado. Necesita un servidor en el 4321. Con `-- --browser firefox,webkit` usa los de Playwright |
+| `npm run test:browser` | Usa la página como una persona, en el Chrome instalado. Necesita un servidor en el 3000. Con `-- --browser firefox,webkit` usa los de Playwright |
 
-El puerto 3000 es de la versión de Next.js. Las dos pueden estar abiertas a la vez.
+La versión de Next.js usa el mismo puerto. Para abrir las dos a la vez, servir esta en otro: `npm run dev -- --port 4321`, o la variable `PORT` con `npm run preview`.
 
 ## Cómo funciona
 
@@ -39,7 +39,9 @@ Astro compila una página por idioma y variante: `dist/es/`, `dist/en/`, `dist/e
 
 `npm run build` y `npm run preview` bastan en cualquier equipo con Node.js: el servidor no tiene dependencias. Colocar HTTPS delante con un proxy.
 
-Un alojamiento solo de archivos no elige el idioma. Para usar uno, o un CDN, hay que repetir allí las reglas de `server/negotiate.ts` y estas cabeceras:
+**Vercel.** Está listo para importar el repositorio con la rama `astro`: `vercel.json` indica cómo compilar y `middleware.ts` elige la página de cada visita con las reglas de `server/negotiate.ts`. No hacen falta variables de entorno. En su compilación, `server/outside.ts` prepara la copia que adelanta las fuentes.
+
+Otro alojamiento solo de archivos no elige el idioma. Para usar uno, o un CDN, hay que repetir allí las reglas de `server/negotiate.ts` y estas cabeceras:
 
 - Páginas: `Cache-Control: private, no-cache` y `Vary: Accept-Language, Accept-Encoding, Sec-Fetch-Site, Sec-Purpose`. No usar `no-store`, que impide que Atrás recupere la página tal como quedó.
 - `/_astro/*`: `Cache-Control: public, max-age=31536000, immutable`.

@@ -4,7 +4,7 @@ import { en } from "../src/lib/projects/en.ts";
 import { es } from "../src/lib/projects/es.ts";
 import { projectHref, projectRoutes } from "../src/lib/projects/routes.ts";
 
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const projectsMessages = { en, es };
 
 for (const lang of ["es", "en"]) {

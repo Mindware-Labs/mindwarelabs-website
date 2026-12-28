@@ -1,5 +1,5 @@
 /* node scripts/perf/duel.mjs <pruebas> <salida.json> [--a http://localhost:3100]
-     [--b http://localhost:4321] [--runs 5] y las opciones de `measure.mjs`:
+     [--b http://localhost:3000] [--runs 5] y las opciones de `measure.mjs`:
      --device, --cpu, --network, --settle, --path, --laps.
 
    Mide dos versiones por turnos: A, B, B, A… Cada repetición estrena un Chrome, así
@@ -24,7 +24,7 @@ const option = (fallback) => ({ type: "string", default: fallback });
 const { values, positionals: [list, file] } = parseArgs({
   allowPositionals: true,
   options: {
-    a: option("http://localhost:3100"), b: option("http://localhost:4321"), runs: option("5"), device: option("desktop"),
+    a: option("http://localhost:3100"), b: option("http://localhost:3000"), runs: option("5"), device: option("desktop"),
     cpu: option("1"), path: option("/?lang=es"), laps: option("4"), network: { type: "string" }, settle: { type: "string" },
   },
 });

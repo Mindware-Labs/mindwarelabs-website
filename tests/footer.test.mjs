@@ -10,7 +10,7 @@ const { FAR, grooveOf } = await import("../src/components/footer/name/groove.ts"
 const { Lamp } = await import("../src/components/footer/name/lamp.ts");
 const { labs, mindware, pathOf, PEN } = await import("../src/components/footer/name/letters.ts");
 
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const plain = (html) => html.replace(/<!-- -->|<[^>]+>/g, "");
 const get = async (path) => (await fetch(new URL(path, base))).text();
 

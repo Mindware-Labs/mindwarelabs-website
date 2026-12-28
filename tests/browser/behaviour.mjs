@@ -1,4 +1,4 @@
-/* npm run test:browser [-- --browser chromium,firefox,webkit] [--url http://localhost:4321]
+/* npm run test:browser [-- --browser chromium,firefox,webkit] [--url http://localhost:3000]
    Usa la página como una persona, en navegadores de verdad. Chromium es el Chrome
    instalado. Para Firefox y WebKit hacen falta los de Playwright:
 
@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import * as playwright from "playwright-core";
 
-const { values } = parseArgs({ options: { browser: { type: "string", default: "chromium" }, url: { type: "string", default: "http://localhost:4321" }, only: { type: "string", default: "" } } });
+const { values } = parseArgs({ options: { browser: { type: "string", default: "chromium" }, url: { type: "string", default: "http://localhost:3000" }, only: { type: "string", default: "" } } });
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true };
 const desktop = { viewport: { width: 1440, height: 900 } };
 

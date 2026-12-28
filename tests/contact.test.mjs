@@ -20,7 +20,7 @@ const { foldsOf } = await import("../src/components/contact/sculpture/fabric/let
 const { posesOf } = await import("../src/components/contact/sculpture/paper.ts");
 const { weave } = await import("../src/components/contact/sculpture/fabric/weave.ts");
 
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const plain = (html) => html.replace(/<!-- -->|<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
 const get = async (path) => (await fetch(new URL(path, base))).text();
 

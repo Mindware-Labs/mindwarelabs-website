@@ -25,7 +25,7 @@ const { hornOf, ringAt } = await import("../src/components/faq/bridge/horn.ts");
 const { Pull } = await import("../src/components/faq/bridge/pull.ts");
 const { drawDot, drawThread } = await import("../src/components/faq/bridge/thread.ts");
 
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
 
 for (const [lang, messages] of Object.entries({ es, en })) {

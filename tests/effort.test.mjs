@@ -18,7 +18,7 @@ const { supplyAround } = await import("../src/components/projects/wall/turn.ts")
 const { rehearse } = await import("../src/scripts/rehearsal/rehearse.ts");
 
 // Cuánto trabaja la página y cuándo, sin navegador.
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const file = (path) => new URL(`../${path}`, import.meta.url);
 const read = (path) => readFileSync(file(path), "utf8");
 

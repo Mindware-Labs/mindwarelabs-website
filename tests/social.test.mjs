@@ -8,7 +8,7 @@ const { isProfile, shownProfiles } = await import("../src/lib/social.ts");
 const { messages } = await import("../src/lib/translations.ts");
 after(close);
 
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 
 // Direcciones de ejemplo, solo para la prueba.
 const instagram = { network: "instagram", name: "Instagram", url: "https://example.com/instagram" };

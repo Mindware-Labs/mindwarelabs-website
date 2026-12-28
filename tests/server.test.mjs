@@ -7,7 +7,7 @@ import "./resolve.mjs";
 // compilada, las cabeceras y las respuestas que no son una página.
 const { negotiate } = await import("../server/negotiate.ts");
 const { projectRoutes } = await import("../src/lib/projects/routes.ts");
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const get = (path, headers = {}, options = {}) => fetch(new URL(path, base), { headers, redirect: "manual", ...options });
 const pageOf = (path, accept) => negotiate(new URL(`http://site${path}`), accept);
 

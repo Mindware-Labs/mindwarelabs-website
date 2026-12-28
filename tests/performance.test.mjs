@@ -19,7 +19,7 @@ const { Studio } = await import("../src/components/faq/relief/studio.ts");
 const { Surface } = await import("../src/components/faq/relief/surface.ts");
 
 // Lo que mantiene ligera la página, sin navegador. Ver PERFORMANCE.md.
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const close = (a, b) => a.length === b.length && a.every((value, i) => Math.abs(value - b[i]) < 1e-6);
 

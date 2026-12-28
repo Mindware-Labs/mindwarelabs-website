@@ -7,6 +7,6 @@
     "paths": { "@/*": ["./src/*"] },
     "types": ["node", "astro/client"]
   },
-  "include": [".astro/types.d.ts", "src", "server", "astro.config.mjs"],
+  "include": [".astro/types.d.ts", "src", "server", "middleware.ts", "astro.config.mjs"],
   "exclude": ["dist", "node_modules"]
 }

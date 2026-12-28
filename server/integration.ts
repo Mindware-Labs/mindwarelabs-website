@@ -3,6 +3,7 @@ import type { AstroIntegration } from "astro";
 import { compress } from "./compress.ts";
 import { shrinkInline } from "./inline.ts";
 import { negotiate } from "./negotiate.ts";
+import { writeOutside } from "./outside.ts";
 
 /* Las mismas direcciones públicas en desarrollo, y los archivos ya comprimidos al
    compilar. */
@@ -28,6 +29,11 @@ export function negotiation(): AstroIntegration {
       "astro:build:done": async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
         await shrinkInline(root);
+        /* Vercel comprime por su cuenta y elige la página en `middleware.ts`. */
+        if (process.env.VERCEL) {
+          logger.info(`${await writeOutside(root)} páginas preparadas para Vercel`);
+          return;
+        }
         const { files, before, after } = await compress(root);
         logger.info(`${files} archivos comprimidos: ${before} → ${after} KB con Brotli`);
       },
