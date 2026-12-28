@@ -1,0 +1,43 @@
+/* Donde termina la línea. En una columna es el cruce de dos fibras que anuncia
+   que hay más y sigue a `--out`. En dos, solo marca el sitio de la fibra. */
+
+.port { display: none; }
+
+@media (scripting: enabled) {
+  /* Su centro queda a la altura del punto de la pregunta. */
+  .port {
+    position: absolute;
+    right: 0;
+    bottom: 0.38em;
+    display: block;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin: 0 -0.4375rem -0.4375rem 0;
+  }
+}
+
+/* Al abrir, el cruce baja a la altura del hilo y se queda en una raya. */
+@media (scripting: enabled) and (width < 64rem) {
+  .port {
+    --bar: color-mix(in oklab, var(--fiber), var(--secondary) calc(var(--out) * 100%));
+    right: 0.5rem;
+    background:
+      linear-gradient(var(--bar), var(--bar)) center / 0.875rem 1.5px no-repeat,
+      linear-gradient(var(--bar), var(--bar)) center / 1.5px calc((1 - var(--out)) * 0.875rem) no-repeat;
+    height: 100%;
+    bottom: 0;
+    margin-bottom: 0;
+    pointer-events: none;
+    translate: 0 calc(var(--out) * (50% - 0.38em));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .port { transition: translate 320ms var(--ease-out), background-size 260ms var(--ease-out); }
+  [data-open] .port { transition: translate 320ms var(--ease-out) 60ms, background-size 200ms var(--ease-out) 240ms; }
+}
+
+/* El navegador quita los degradados: aquí el cruce es la única señal. */
+@media (forced-colors: active) {
+  .port { --bar: ButtonText; forced-color-adjust: none; }
+}

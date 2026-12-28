@@ -1,0 +1,105 @@
+/* En una columna cada pregunta despliega su respuesta y su relieve.
+   Sin JavaScript, todo el contenido queda visible. */
+.section {
+  container-type: inline-size;
+  overflow: clip;
+  color: var(--editorial);
+}
+
+.faq {
+  --side: max(var(--spacing-gutter), 50cqi - 23rem);
+  --title: min(var(--section-title), 9.25cqi);
+  --lead: clamp(1.5rem, 1.15rem + 1.6vw, 2rem);
+  --stage: clamp(15rem, 64cqi, 23rem);
+  --wait: 0ms;
+  /* Un píxel físico: medio en las pantallas densas. */
+  --hair: 1px;
+  position: relative;
+  padding: clamp(3rem, 7vw, 5rem) var(--side) clamp(2rem, 5vw, 3.5rem);
+}
+
+@media (resolution >= 2dppx) {
+  .faq { --hair: 0.5px; }
+}
+
+/* La segunda frase baja la voz y gana cuerpo: más ligera, casi a la altura de
+   Geist y con un amatista que tira a tinta. */
+.title {
+  margin-bottom: clamp(1.75rem, 4.5vw, 3rem);
+  text-align: center;
+}
+
+.title:focus { outline: none; }
+
+.title em {
+  display: block;
+  color: var(--title-rest);
+  font-size: 0.97em;
+  font-weight: 340;
+  letter-spacing: -0.036em;
+}
+
+.item { padding-bottom: 1.25rem; }
+.item + .item { border-top: var(--hair) solid var(--secondary-border); }
+.stage { display: none; }
+
+@media (scripting: enabled) and (width < 64rem) {
+  .item { padding-bottom: 0; }
+}
+
+@media (width >= 38rem) and (width < 64rem) {
+  .faq { --title: min(5.7cqi, 3rem); }
+  .title em { display: inline; }
+}
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .faq {
+    --frame: min(100cqi - 2 * var(--spacing-gutter), max(56rem, 1216 * var(--hu-w)));
+    --side: calc(50cqi - var(--frame) / 2);
+    --title: var(--section-title-wide);
+    --lead: clamp(1.75rem, min(36 * var(--hu-w), 4.6svh), 2.875rem);
+    --copy: clamp(1rem, min(17.5 * var(--hu-w), 2.3svh), 1.3125rem);
+    --gap: clamp(2.5rem, 4.4cqi, 5.5rem);
+    --above: clamp(2.25rem, 7.5svh, 8rem);
+    --below: clamp(1.75rem, 6svh, 5.5rem);
+    --list: calc(100svh - 2 * var(--above) - var(--below) - 1.06 * var(--title));
+    --row: clamp(3.375rem, var(--list) / var(--count), max(6.25rem, 112 * var(--hu-w)));
+    --stage: min(74%, 56rem);
+    display: grid;
+    grid-template-columns: 50% var(--gap) minmax(0, 1fr);
+    grid-template-rows: auto repeat(var(--count), minmax(var(--row), auto));
+    padding-block: var(--above);
+  }
+
+  .faq[data-seen]:not([data-touched]) { --wait: 180ms; }
+
+  .title { grid-area: 1 / 1 / auto / -1; margin-bottom: var(--below); }
+  .title em { display: inline; }
+  .item { display: contents; }
+
+  /* El paisaje se funde con la fibra central y llega al borde derecho. */
+  .stage {
+    position: absolute;
+    inset: auto 0 0 calc(50% - 2rem);
+    display: block;
+    height: var(--stage);
+    pointer-events: none;
+  }
+
+  .faq[data-flat] .stage { display: none; }
+}
+
+/* El título llega con el desplazamiento: 12 px y un fundido. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .title {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 10% entry 190%;
+    }
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 0.75rem; }
+}

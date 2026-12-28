@@ -1,0 +1,19 @@
+/* La fibra separa las preguntas de la respuesta. Aquí solo ocupa su sitio: sus
+   granos y lo que se une a ella se dibujan en `bridge/`. Sobresale de la lista
+   para que la primera y la última unión no caigan en los extremos. */
+
+.fiber { display: none; }
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .fiber {
+    display: block;
+    grid-area: 2 / 1 / -1;
+    justify-self: end;
+    width: 1px;
+    margin: calc(-0.55 * var(--below)) -0.5px calc(-0.66 * var(--above)) 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .fiber { background: CanvasText; }
+}
