@@ -85,7 +85,7 @@ components:
 
 **Creative North Star: "La idea que toma forma"**
 
-La web demuestra en lugar de afirmar. Una misma materia de partículas empieza como un cerebro, se enreda, toma forma de plano, se convierte en sistema y acaba en una cinta de hilos. Es la historia del servicio contada con un solo objeto.
+La web demuestra en lugar de afirmar. Una misma materia de partículas empieza como un cerebro, se vuelve una conversación, toma forma de plano, se convierte en sistema y acaba en una cinta de hilos. Es la historia del servicio contada con un solo objeto.
 
 Alrededor de ese hilo, cada sección habla con su propio medio: ejemplos que se manejan, pantallas de sistemas reales, tipografía sola o una lista tranquila. La variedad sale del contenido. Lo que une la página es la tinta, el ciruela y Geist.
 
@@ -93,7 +93,7 @@ Alrededor de ese hilo, cada sección habla con su propio medio: ejemplos que se 
 
 **Key Characteristics:**
 - Un objeto que se transforma, no decoración repetida.
-- Seis ejemplos interactivos hechos con HTML.
+- Seis ejemplos interactivos. En Integración, una maqueta isométrica en SVG se enciende al conectar los sistemas; en IA, el mensaje pasa en partículas por el cerebro del hero hasta la ficha.
 - Pantallas reales, cada una con su fondo y encuadre.
 - Bandas de color plano que cambian el ritmo entre secciones.
 - Un solo morado de marca, en varios tonos.
@@ -189,7 +189,7 @@ Una línea inferior con etiqueta siempre visible y un icono que pasa a marca al 
 Cabecera fija que se retira al bajar y vuelve al subir con el mismo fondo que la sección que tiene debajo. Un punto señala la sección actual. A la derecha, un botón abre las tres opciones de tema: claro, oscuro y sistema.
 
 ### Materia de partículas
-El cerebro del hero tiene su propia escena, con relieve, impulsos y respuesta al puntero. Al empezar la inmersión lo releva una nube que toma seis formas: cerebro, enredo, plano, bloques, sistema y cinta. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en la inmersión, el proceso y el estudio. En el resto descansa para dejar hablar a los demás medios.
+El cerebro del hero tiene su propia escena, con relieve, impulsos y respuesta al puntero. Al empezar la inmersión lo releva una nube que toma siete formas: cerebro, conversación suelta, conversación reunida, plano, bloques, sistema y cinta. La conversación son dos globos: uno pregunta y el otro responde con una lista de puntos acordados. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en la inmersión, el proceso y el estudio. En el resto descansa para dejar hablar a los demás medios.
 
 ### Preguntas
 A dos columnas, una pregunta abierta siempre. Una fibra une la pregunta con su respuesta y, debajo, un relieve de puntos sostiene una figura distinta para cada una. En una columna es un acordeón y pueden quedar varias abiertas.
