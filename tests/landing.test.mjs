@@ -38,7 +38,7 @@ test("el formulario etiqueta cada campo y ofrece el correo", async () => {
 });
 
 test("las formas de respaldo existen", async () => {
-  for (const shape of ["discovery", "design", "development", "delivery"]) {
+  for (const shape of ["loose", "discovery", "design", "development", "delivery"]) {
     const image = await fetch(new URL(`/media/matter/${shape}.webp`, base), { method: "HEAD" });
     assert.equal(image.status, 200, shape);
   }

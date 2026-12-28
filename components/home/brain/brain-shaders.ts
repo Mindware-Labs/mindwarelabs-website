@@ -134,6 +134,9 @@ export const particlesVertex = `
     /* Tránsito. Cada partícula sale con su propio retraso y se abre en
        remolino a mitad de camino antes de ocupar su nuevo sitio. */
     float order = 0.62 * fract(seed * 7.31) + 0.38 * clamp(position.x + 0.5, 0.0, 1.0);
+    /* De suelto a junto (6 y 1) las piezas viajan enteras, sin deshacerse. */
+    float whole = step(5.5, max(uForms.x, uForms.y)) * step(0.5, min(uForms.x, uForms.y));
+    order = mix(order, 0.5 + 0.06 * (seed - 0.5), whole);
     float step1 = clamp(uMix * 1.7 - order * 0.7, 0.0, 1.0);
     float go = step1 * step1 * (3.0 - 2.0 * step1);
     vec2 toBrain = vec2(1.0) - step(0.5, uForms);
@@ -144,7 +147,7 @@ export const particlesVertex = `
     if (toBrain.y < 0.5) formAt(uForms.y, spotB, toneB, grainB);
     vec4 viewA = toBrain.x > 0.5 ? view : uFormView * vec4(spotA, 1.0);
     vec4 viewB = toBrain.y > 0.5 ? view : uFormView * vec4(spotB, 1.0);
-    float air = sin(3.14159 * go);
+    float air = sin(3.14159 * go) * (1.0 - 0.9 * whole);
     vec4 still = view;
     view = mix(viewA, viewB, go);
     float swirl = seed * 6.2832 + view.y * 4.0;

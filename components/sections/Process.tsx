@@ -3,7 +3,7 @@ import { Still } from "@/components/matter/Still";
 import type { LandingMessages } from "@/lib/landing";
 import styles from "./process.module.css";
 
-/* Fondo de cada etapa: de la oscuridad del enredo a la luz de lo entregado. */
+/* Fondo de cada etapa: de la oscuridad de lo suelto a la luz de lo entregado. */
 const GROUNDS: Record<string, { name: string; style: string }> = {
   discovery: { name: "night", style: "night" },
   design: { name: "", style: "" },
@@ -21,8 +21,8 @@ export function Process({ process }: { process: LandingMessages["process"] }) {
             <h2 id="process-title" tabIndex={-1} className="display" data-rise>{process.heading} <em>{process.headingRest}</em></h2>
             <p className="lead" data-exit>{process.intro}</p>
           </div>
-          {/* El enredo inicial se ve aquí y pasa a la primera etapa. */}
-          <div aria-hidden="true" data-matter="discovery" className={styles.tangle}><Still shape="discovery" /></div>
+          {/* Las piezas sueltas se ven aquí y se juntan en la primera etapa. */}
+          <div aria-hidden="true" data-matter="loose" className={styles.loose}><Still shape="loose" /></div>
         </div>
       </div>
       <div data-room className={styles.stages}>

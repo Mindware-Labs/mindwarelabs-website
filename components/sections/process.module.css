@@ -89,7 +89,7 @@
   margin-bottom: 1.5rem;
 }
 
-.tangle {
+.loose {
   display: none;
 }
 
@@ -163,7 +163,7 @@
     min-height: 82svh;
   }
 
-  .tangle {
+  .loose {
     display: block;
     width: min(100%, 78svh);
     aspect-ratio: 1;
