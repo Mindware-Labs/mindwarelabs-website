@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { compress } from "./compress.ts";
+import { CONTACT_PATH } from "./contact/answer.ts";
+import { contact, loadKeys } from "./contact/node.ts";
 import { shrinkInline } from "./inline.ts";
 import { negotiate } from "./negotiate.ts";
 import { writeOutside } from "./outside.ts";
@@ -12,8 +14,10 @@ export function negotiation(): AstroIntegration {
     name: "mindware:negotiation",
     hooks: {
       "astro:server:setup": ({ server }) => {
+        loadKeys();
         server.middlewares.use((request, response, next) => {
           const url = new URL(request.url ?? "/", "http://localhost");
+          if (url.pathname === CONTACT_PATH) return void contact(request, response);
           /* Los módulos y recursos de Vite llevan extensión o `@`. */
           if (/[.@]/.test(url.pathname) || url.pathname.startsWith("/_")) return next();
           const answer = negotiate(url, request.headers["accept-language"]);

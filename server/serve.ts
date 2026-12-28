@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { fileURLToPath } from "node:url";
+import { loadKeys } from "./contact/node.ts";
 import { site } from "./site.ts";
 
 const root = fileURLToPath(new URL("../dist", import.meta.url));
@@ -16,6 +17,7 @@ export async function listen(port: number, host?: string) {
 
 /* Servidor de producción, sin dependencias. `PORT` y `HOST` son opcionales. */
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  loadKeys();
   const port = Number(process.env.PORT ?? 3000);
   if (!existsSync(root)) {
     console.error("Falta la compilación. Ejecuta antes: npm run build");

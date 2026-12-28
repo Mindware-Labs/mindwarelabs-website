@@ -40,7 +40,7 @@ test("la barra final redirige y lo desconocido devuelve 404 en su idioma", async
 test("los archivos no pasan por el middleware", () => {
   const match = new RegExp(`^${config.matcher[0]}$`);
   for (const path of ["/", "/proyectos/fdi", "/es"]) assert.match(path, match);
-  for (const path of ["/_astro/a.js", "/favicon.ico", "/es/index.html", "/fuera/es/index.html", "/_vercel/insights"]) assert.doesNotMatch(path, match);
+  for (const path of ["/_astro/a.js", "/favicon.ico", "/es/index.html", "/fuera/es/index.html", "/_vercel/insights", "/api/contact"]) assert.doesNotMatch(path, match);
 });
 
 test("la copia para quien llega de fuera solo añade las dos fuentes", async () => {

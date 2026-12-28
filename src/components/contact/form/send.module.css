@@ -18,6 +18,9 @@ button.send {
 
 .send[data-busy] { cursor: progress; }
 
+/* Con todo listo gana cuerpo: es el momento de pulsarlo. */
+.send[data-complete]:not([data-busy]) { --lift: 78%; }
+
 .labels { display: grid; }
 .labels > span { grid-area: 1 / 1; transition: opacity 160ms ease; }
 .labels > [aria-hidden] { opacity: 0; }

@@ -22,19 +22,12 @@ export const es: ContactMessages = {
     email: "Revisa tu correo electrónico.",
     message: "Cuéntanos qué servicio te interesa.",
   },
-  send: "Enviar mi mensaje",
+  send: "Empezar mi proyecto",
   sending: "Enviando…",
   retry: "Reintentar envío",
   failed: "No pudimos enviar\u00a0tu\u00a0mensaje. Inténtalo de nuevo.",
   thanks: "Gracias, {name}.",
-  demo: {
-    notice: "Demostración. No\u00a0se\u00a0envían ni se guardan datos.",
-    done: "Conexión completada.",
-    detail: "El formulario funciona correctamente. Esta demostración no envía ni almacena datos.",
-  },
-  live: {
-    done: "Ya estamos conectados.",
-    detail: "Recibimos tu mensaje. Nos pondremos en contacto contigo a través de tu correo electrónico.",
-  },
+  done: "Recibimos tu solicitud.",
+  detail: "Ya está en manos de nuestro equipo. Te responderemos a tu correo electrónico.",
   again: "Enviar otro mensaje",
 };

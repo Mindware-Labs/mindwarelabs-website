@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join, sep } from "node:path";
+import { CONTACT_PATH } from "./contact/answer.ts";
+import { contact } from "./contact/node.ts";
 import { comesFromOutside, negotiate, VARY } from "./negotiate.ts";
 
 const TYPES: Record<string, string> = {
@@ -56,6 +58,7 @@ export async function site(root: string) {
   };
 
   return (request: IncomingMessage, response: ServerResponse) => {
+    if (request.url?.split("?")[0] === CONTACT_PATH) return void contact(request, response);
     if (request.method !== "GET" && request.method !== "HEAD") return response.writeHead(405, { Allow: "GET, HEAD" }).end();
     const target = request.url ?? "/";
     /* `//otro` se leería como otro servidor. */

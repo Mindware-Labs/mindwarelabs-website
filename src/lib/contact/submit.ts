@@ -1,21 +1,19 @@
 import type { ContactData } from "./types";
 import { invalidFields } from "./validate";
 
-/* Qué textos acompañan al formulario. Al conectar el servicio real, `live`
-   cambia el aviso y la confirmación. */
-export const contactMode: "demo" | "live" = "demo";
+/* El servidor espera a Resend hasta 16 s entre los dos correos. */
+const PATIENCE = 20_000;
 
-/* Lo que tardaría un servidor cercano, en milisegundos. */
-const LATENCY = 900;
-/* Una dirección de este dominio, reservado para pruebas, siempre falla. */
-const FAILING = "@error.test";
-
-/* El único punto de contacto con el servidor. Hoy es una simulación: no envía,
-   guarda ni registra nada. Para conectarlo basta con sustituir el cuerpo por
-   una petición que se resuelva si la solicitud quedó registrada y se rechace
-   si no. El formulario no conoce ningún otro detalle. */
-export async function submitContactForm(data: ContactData): Promise<void> {
+/* El único punto de contacto con el servidor. Se resuelve si la solicitud llegó al
+   equipo y se rechaza en cualquier otro caso. El idioma es el de la confirmación que
+   recibe la persona. El otro lado está en `server/contact/`. */
+export async function submitContactForm(data: ContactData, lang: string): Promise<void> {
   if (invalidFields(data).length) throw new Error("invalid");
-  await new Promise((resolve) => setTimeout(resolve, LATENCY));
-  if (data.email.trim().toLowerCase().endsWith(FAILING)) throw new Error("rejected");
+  const response = await fetch("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...data, lang }),
+    signal: AbortSignal.timeout(PATIENCE),
+  });
+  if (!response.ok) throw new Error(String(response.status));
 }

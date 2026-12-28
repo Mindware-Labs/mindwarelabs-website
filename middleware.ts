@@ -4,7 +4,7 @@ import { comesFromOutside, negotiate, VARY } from "./server/negotiate.ts";
 /* Lo que en un equipo propio hace `server/site.ts`, aquí para Vercel: elige la página
    compilada de cada dirección con las mismas reglas. Los archivos, que llevan punto,
    no pasan por aquí, y las páginas se piden por su archivo para no volver a entrar. */
-export const config = { matcher: ["/((?!_astro/|_vercel/|.*\\.).*)"], runtime: "nodejs" };
+export const config = { matcher: ["/((?!api/|_astro/|_vercel/|.*\\.).*)"], runtime: "nodejs" };
 
 /* Ver `server/site.ts`. */
 const ASK = "private, no-cache";

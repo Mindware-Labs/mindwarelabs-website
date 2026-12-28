@@ -15,7 +15,7 @@
   .notice { text-align: center; margin-top: 0.5rem; }
 }
 
-/* El fallo ocupa el sitio del aviso de la demostración. */
+/* Solo se ve si falla el envío. Su sitio está reservado. */
 .notice[data-failed] { color: var(--secondary-hover); font-weight: 540; }
 
 /* Sin JavaScript nada puede enviarse: queda el correo. */

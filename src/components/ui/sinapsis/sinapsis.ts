@@ -10,29 +10,30 @@ function fire(element: HTMLElement) {
   element.dataset.fire = "";
 }
 
+/* El reflejo que recorre el botón. Si el puntero llega durante la apertura, se completa
+   el mismo. */
+export function illuminate(control: HTMLElement) {
+  const sheen = control.querySelector<HTMLElement>("[data-sheen]")!;
+  if (prefersReduced() || sheen.getAnimations().length) return;
+  sheen.animate(
+    [
+      { transform: "translateX(-100%)", opacity: 0 },
+      { opacity: 1, offset: 0.32 },
+      { opacity: 1, offset: 0.68 },
+      { transform: "translateX(200%)", opacity: 0 },
+    ],
+    { duration: 900, easing: "cubic-bezier(0.32, 0, 0.2, 1)" },
+  );
+}
+
 /* La respuesta del botón principal al puntero y al teclado: reflejo, onda y
    pulsación. Sirve para un enlace y para un botón. */
 export function mountSinapsis(control: HTMLElement) {
   const layer = (name: string) => control.querySelector<HTMLElement>(`[data-${name}]`)!;
-  const sheen = layer("sheen");
   const waves = layer("waves");
   const chip = layer("chip");
   /* Un enlace se activa con Enter. Un botón, también con Espacio. */
   const presses = (key: string) => key === "Enter" || (key === " " && control instanceof HTMLButtonElement);
-
-  /* Si el puntero llega durante la apertura, se completa el mismo reflejo. */
-  const illuminate = () => {
-    if (prefersReduced() || sheen.getAnimations().length) return;
-    sheen.animate(
-      [
-        { transform: "translateX(-100%)", opacity: 0 },
-        { opacity: 1, offset: 0.32 },
-        { opacity: 1, offset: 0.68 },
-        { transform: "translateX(200%)", opacity: 0 },
-      ],
-      { duration: 900, easing: "cubic-bezier(0.32, 0, 0.2, 1)" },
-    );
-  };
 
   /* Onda desde un punto en coordenadas de pantalla, o desde el centro. Su
      radio llega a la esquina más lejana. */
@@ -60,11 +61,11 @@ export function mountSinapsis(control: HTMLElement) {
   control.addEventListener("pointerenter", ({ pointerType }) => {
     if (pointerType !== "mouse") return;
     control.dataset.hover = "";
-    illuminate();
+    illuminate(control);
   });
   control.addEventListener("pointerleave", () => { delete control.dataset.hover; });
   control.addEventListener("pointerdown", ({ button, clientX, clientY }) => { if (button === 0) pulse(clientX, clientY); });
-  control.addEventListener("focus", () => { if (control.matches(":focus-visible")) illuminate(); });
+  control.addEventListener("focus", () => { if (control.matches(":focus-visible")) illuminate(control); });
   control.addEventListener("blur", () => { delete control.dataset.pressed; });
   control.addEventListener("keydown", ({ key, repeat }) => {
     if (!presses(key) || repeat) return;
@@ -74,7 +75,7 @@ export function mountSinapsis(control: HTMLElement) {
   control.addEventListener("keyup", ({ key }) => { if (presses(key)) delete control.dataset.pressed; });
   chip.addEventListener("animationend", ({ target, animationName }) => {
     if (target !== chip) return;
-    if (animationName.includes("connect")) illuminate();
+    if (animationName.includes("connect")) illuminate(control);
     if (animationName.includes("chipFire")) delete chip.dataset.fire;
   });
 }

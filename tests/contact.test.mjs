@@ -7,7 +7,7 @@ import { projectHref, projectRoutes } from "../src/lib/projects/routes.ts";
 import { CONTACT_EMAIL } from "../src/lib/site.ts";
 
 const { contactFields, contactHref, contactKinds } = await import("../src/lib/contact/index.ts");
-const { contactMode, submitContactForm } = await import("../src/lib/contact/submit.ts");
+const { submitContactForm } = await import("../src/lib/contact/submit.ts");
 const { nextOf } = await import("../src/components/contact/form/controls.ts");
 const { invalidFields, isValid } = await import("../src/lib/contact/validate.ts");
 const { Impulses } = await import("../src/components/contact/sculpture/impulses.ts");
@@ -67,7 +67,6 @@ for (const [lang, messages] of Object.entries({ es, en })) {
     const button = section.match(/<button [^>]*data-send\b.*?<\/button>/s)?.[0] ?? "";
     for (const label of [messages.sending, messages.retry]) assert.ok(new RegExp(`<span [^>]*aria-hidden="true">${label}</span>`).test(button), label);
     assert.ok(button.includes(`<span data-label="open">${messages.send}</span>`));
-    if (contactMode === "demo") assert.ok(plain(section).includes(messages.demo.notice));
   });
 
   test(`se llega al formulario desde el hero y desde cada artículo (${lang})`, async () => {
@@ -99,16 +98,16 @@ test("el nombre de la empresa solo se pide a una empresa", () => {
   assert.equal(nextOf("name", { ...filled, kind: "company" }), "company");
 });
 
-test("el envío simulado confirma o falla sin sacar los datos de la página", async (context) => {
-  const calls = ["log", "info", "warn", "error"].map((name) => context.mock.method(console, name, () => {}));
-  calls.push(context.mock.method(globalThis, "fetch", () => { throw new Error("no debe pedir nada"); }));
-  const [sent, failed, empty] = await Promise.allSettled([
-    submitContactForm(filled),
-    submitContactForm({ ...filled, email: "ana@error.test" }),
-    submitContactForm({ ...filled, name: "" }),
-  ]);
-  assert.deepEqual([sent.status, failed.status, empty.status], ["fulfilled", "rejected", "rejected"]);
-  for (const call of calls) assert.equal(call.mock.callCount(), 0);
+test("el formulario confirma solo si el servidor recibió la solicitud", async (context) => {
+  let status = 200;
+  const { mock } = context.mock.method(globalThis, "fetch", async () => new Response("", { status }));
+  await submitContactForm(filled, "es");
+  const [path, { method, body }] = mock.calls[0].arguments;
+  assert.deepEqual([path, method, JSON.parse(body)], ["/api/contact", "POST", { ...filled, lang: "es" }]);
+  for (status of [400, 429, 502, 503]) await assert.rejects(submitContactForm(filled, "es"));
+  const before = mock.callCount();
+  await assert.rejects(submitContactForm({ ...filled, name: "" }, "es"));
+  assert.equal(mock.callCount(), before, "incompleto no sale de la página");
 });
 
 test("el lienzo sigue el alto del mensaje aunque el ancho no cambie", () => {

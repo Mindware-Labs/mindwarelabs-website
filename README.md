@@ -8,7 +8,7 @@ Sitio de Mindware Labs, migrado de Next.js a Astro. Es una portada (`/`) y cinco
 
 ## Requisitos
 
-Node.js 22.23.4 o posterior y npm. No hacen falta claves ni un archivo de entorno.
+Node.js 22.23.4 o posterior y npm. Para que el formulario envíe correos, copiar `.env.example` como `.env` y completarlo. Lo demás funciona sin claves.
 
 ## Comandos
 
@@ -39,7 +39,7 @@ Astro compila una página por idioma y variante: `dist/es/`, `dist/en/`, `dist/e
 
 `npm run build` y `npm run preview` bastan en cualquier equipo con Node.js: el servidor no tiene dependencias. Colocar HTTPS delante con un proxy.
 
-**Vercel.** Está listo para importar el repositorio con la rama `astro`: `vercel.json` indica cómo compilar y `middleware.ts` elige la página de cada visita con las reglas de `server/negotiate.ts`. No hacen falta variables de entorno. En su compilación, `server/outside.ts` prepara la copia que adelanta las fuentes.
+**Vercel.** Está listo para importar el repositorio con la rama `astro`: `vercel.json` indica cómo compilar y `middleware.ts` elige la página de cada visita con las reglas de `server/negotiate.ts`. Las variables de `.env.example` se escriben en Settings > Environment Variables y necesitan un nuevo despliegue. `api/contact.ts` recibe el formulario. En su compilación, `server/outside.ts` prepara la copia que adelanta las fuentes.
 
 Otro alojamiento solo de archivos no elige el idioma. Para usar uno, o un CDN, hay que repetir allí las reglas de `server/negotiate.ts` y estas cabeceras:
 
@@ -47,7 +47,7 @@ Otro alojamiento solo de archivos no elige el idioma. Para usar uno, o un CDN, h
 - `/_astro/*`: `Cache-Control: public, max-age=31536000, immutable`.
 - `Link` con las dos fuentes de entrada, solo para quien llega de fuera. Ver «Reglas de rendimiento» en DESIGN.md.
 
-Antes de abrir el sitio al público falta **conectar el formulario**, que es una demostración y no envía nada. Los pasos están en «Conectar el servicio real», en DESIGN.md. En una vista previa, `SOCIAL_URL` cambia la dirección de las imágenes para redes al compilar.
+El formulario necesita las claves de Resend y un dominio verificado allí. Ver «Envío de la solicitud», en DESIGN.md. En una vista previa, `SOCIAL_URL` cambia la dirección de las imágenes para redes al compilar.
 
 ## Medir y comparar
 

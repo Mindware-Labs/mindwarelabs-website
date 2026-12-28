@@ -2,6 +2,8 @@
 export const contactFields = ["kind", "name", "company", "email", "message"] as const;
 /* Quién escribe. Solo a una empresa se le pide su nombre. */
 export const contactKinds = ["company", "venture", "independent"] as const;
+/* Lo más largo que se admite, en la página y en el servidor. */
+export const contactLimits = { kind: 20, name: 80, company: 120, email: 254, message: 4000 } as const;
 
 export type ContactField = typeof contactFields[number];
 export type ContactKind = typeof contactKinds[number];
@@ -26,11 +28,7 @@ export type ContactMessages = {
   failed: string;
   /* `{name}` va dentro de la frase: cada idioma decide dónde. */
   thanks: `${string}{name}${string}`;
-  /* Lo que cambia entre la demostración y el servicio real. Ver `submit.ts`. */
-  demo: Outcome;
-  live: Outcome;
+  done: string;
+  detail: string;
   again: string;
 };
-
-/* `notice` acompaña al botón antes de enviar, si hace falta. */
-type Outcome = { notice?: string; done: string; detail: string };

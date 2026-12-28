@@ -22,19 +22,12 @@ export const en: ContactMessages = {
     email: "Please check your email address.",
     message: "Tell us what service you’re interested in.",
   },
-  send: "Send my message",
+  send: "Start my project",
   sending: "Sending…",
   retry: "Try again",
   failed: "We couldn’t send\u00a0your\u00a0message. Please try again.",
   thanks: "Thanks, {name}.",
-  demo: {
-    notice: "Demo. No data is sent or stored.",
-    done: "Connection complete.",
-    detail: "The form works as expected. This demo doesn’t send or store any data.",
-  },
-  live: {
-    done: "We’re connected.",
-    detail: "We received your message. We’ll get back to you by email.",
-  },
+  done: "We received your request.",
+  detail: "Our team has it now. We’ll get back to you by email.",
   again: "Send another message",
 };

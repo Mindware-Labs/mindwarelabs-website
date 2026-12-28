@@ -1,6 +1,6 @@
 ---
 import type { ContactField, ContactMessages } from "@/lib/contact";
-import { contactMode } from "@/lib/contact/submit";
+import { contactLimits } from "@/lib/contact/types";
 import Done from "./Done.astro";
 import Field from "./Field.astro";
 import KindField from "./KindField.astro";
@@ -13,9 +13,8 @@ import styles from "./form.module.css";
 type Props = { labels: Omit<ContactMessages, "title" | "titleRest" | "lead" | "direct" | "copy" | "copied"> };
 
 const { labels } = Astro.props;
-const { fields, kind, kinds, send, sending, retry, failed, thanks, again } = labels;
-const { notice, done, detail } = labels[contactMode];
-const field = (key: Exclude<ContactField, "kind">) => ({ field: key, error: labels.errors[key], ...fields[key] });
+const { fields, kind, kinds, send, sending, retry, failed, thanks, done, detail, again } = labels;
+const field = (key: Exclude<ContactField, "kind">) => ({ field: key, error: labels.errors[key], maxlength: contactLimits[key], ...fields[key] });
 ---
 
 {/* Antes de que cargue el guion, `dialog` impide que el navegador envíe
@@ -23,17 +22,17 @@ const field = (key: Exclude<ContactField, "kind">) => ({ field: key, error: labe
 <form method="dialog" novalidate data-stage="open" aria-busy="false" class={styles.form}>
   <KindField label={kind} options={kinds} error={labels.errors.kind} />
   <div class={company.pair} data-pair>
-    <Field {...field("name")} autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength={80} />
+    <Field {...field("name")} autocomplete="name" autocapitalize="words" enterkeyhint="next" />
     <div inert class={company.company} data-company-slot>
       <div class={company.slot}>
-        <Field {...field("company")} autocomplete="organization" enterkeyhint="next" maxlength={120} />
+        <Field {...field("company")} autocomplete="organization" enterkeyhint="next" />
       </div>
     </div>
   </div>
-  <Field {...field("email")} type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" maxlength={254} />
-  <Field {...field("message")} maxlength={4000} />
+  <Field {...field("email")} type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" />
+  <Field {...field("message")} />
   <Send labels={{ open: send, sending, failed: retry }} />
-  <p class={styles.notice} data-notice data-failure={failed}>{notice}</p>
+  <p class={styles.notice} data-notice data-failure={failed}></p>
   <p role="status" class="sr-only" data-sending={sending}></p>
 </form>
 <template data-done-template><Done {thanks} {done} {detail} {again} /></template>

@@ -1,4 +1,4 @@
-import type { SocialProfile } from "./social";
+import type { SocialProfile } from "./social.ts";
 
 export const SITE_URL = "https://mindwarelabs.net";
 export const SITE_NAME = "Mindware Labs";

@@ -1,4 +1,4 @@
-import { type ContactData, type ContactField, contactFields, contactKinds } from "./types";
+import { type ContactData, type ContactField, contactFields, contactKinds } from "./types.ts";
 
 /* Un nombre, una arroba y un dominio con punto. Lo demás lo sabrá el servidor
    de correo: una regla más estricta rechaza direcciones reales. */

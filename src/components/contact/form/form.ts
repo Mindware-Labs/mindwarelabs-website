@@ -5,6 +5,7 @@ import type { Channel, Stage } from "../channel";
 import { controlOf, type Fields, fieldOf, nextOf, read, swap } from "./controls";
 import { Done } from "./done";
 import { mountGrow } from "./grow";
+import { Invite } from "./invite";
 import { View } from "./view";
 
 /* El formulario. Lo escrito vive solo en los campos: aquí se guarda qué falta
@@ -12,6 +13,7 @@ import { View } from "./view";
 export function mountForm(root: HTMLElement, channel: Channel) {
   const form = root.querySelector("form")!;
   const view = new View(form);
+  const invite = new Invite(form.querySelector<HTMLElement>("[data-send]")!);
   const edited = new Set<ContactField>();
   let errors: Fields = [];
 
@@ -26,7 +28,9 @@ export function mountForm(root: HTMLElement, channel: Channel) {
   const sync = () => {
     const data = read(form);
     const ready = swap(channel.signal.ready, contactFields.filter((field) => data[field].trim() && isValid(field, data)));
-    channel.tell({ ready, complete: !invalidFields(data).length });
+    const complete = !invalidFields(data).length;
+    channel.tell({ ready, complete });
+    invite.ready(complete);
     view.ready(ready);
     view.company(isAsked("company", data));
   };
@@ -53,9 +57,10 @@ export function mountForm(root: HTMLElement, channel: Channel) {
     const missing = invalidFields(data);
     warn(missing);
     if (missing.length) return controlOf(form, missing[0]).focus();
+    invite.stop();
     move("sending");
     try {
-      await submitContactForm(data);
+      await submitContactForm(data, document.documentElement.lang);
     } catch {
       return move("failed");
     }

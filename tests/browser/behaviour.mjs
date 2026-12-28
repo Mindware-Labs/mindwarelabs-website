@@ -148,6 +148,11 @@ const checks = {
     await home("es");
     await page.evaluate(() => document.getElementById("contact").scrollIntoView({ behavior: "instant" }));
     await page.waitForTimeout(1200);
+    /* Nunca llega a Resend. */
+    await page.route("**/api/contact", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await route.fulfill({ status: route.request().postDataJSON().email.endsWith("@error.test") ? 502 : 200, json: {} });
+    });
     const send = page.locator("#contact [data-send]");
     const invalid = () => page.evaluate(() => [...document.querySelectorAll("#contact [aria-invalid=true]")].map(({ id, name }) => name || id || "kind"));
     await send.click();
