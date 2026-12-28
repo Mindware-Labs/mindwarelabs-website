@@ -1,6 +1,6 @@
 /* El hero en un teléfono: una sola pantalla con el titular arriba, el cerebro en
    medio y la acción abajo, al alcance del pulgar. La pieza llena el alto que deja
-   el texto y se sale un poco por la derecha, el lado que ocupa en escritorio.
+   el texto sin pasar de su columna: entera, centrada y con los mismos márgenes.
    Cada regla lleva dos clases: gana a `hero.module.css` en cualquier orden. */
 @media (orientation: portrait) and (width < 35rem) {
   /* También la usa la luz, para saber dónde acaba el titular. */
@@ -29,13 +29,14 @@
     container-type: size;
   }
 
-  /* En su imagen, la pieza y su sombra ocupan del 14,5 al 92 % del alto y
-     terminan al 91 % del ancho. Con eso se centra en la fila y se asoma al borde. */
+  /* En su imagen, la pieza ocupa del 6,6 al 91,6 % del ancho y, con su sombra, del
+     12,9 al 92,3 % del alto. Con eso sus bordes caen en los del texto. Del alto que
+     sobra, el 58 % queda encima: la sombra es tenue y abajo ya parece haber más aire. */
   .hero .visual > div {
-    --side: min(114vw, (100cqh - 0.375rem) / 0.775, 35rem);
+    --side: min(100cqw / 0.85, (100cqh - 0.75rem) / 0.794, 35rem);
     position: absolute;
-    top: calc(50cqh - 0.5325 * var(--side));
-    left: calc(100cqw + var(--spacing-gutter) + 3vw - 0.91 * var(--side));
+    top: calc(0.58 * (100cqh - 0.794 * var(--side)) - 0.129 * var(--side));
+    left: calc(50cqw - 0.491 * var(--side));
     width: var(--side);
     margin: 0;
   }

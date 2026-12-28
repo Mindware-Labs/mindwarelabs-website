@@ -105,7 +105,7 @@
 
   /* En la composición apilada, la escena ya ocupa casi todo el ancho
      al empezar el sangrado del 7 %. Reservar aire a ambos lados. */
-  @media (35rem <= width < 44rem) and (orientation: portrait) {
+  @media (width < 44rem) and (orientation: portrait) {
     .formation > span:nth-child(2) {
       --orbit: translate(-4%, 8%) rotate(-9deg) scale(1.1);
     }
