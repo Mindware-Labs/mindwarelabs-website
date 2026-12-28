@@ -3,8 +3,13 @@
    el texto sin pasar de su columna: entera, centrada y con los mismos márgenes.
    Cada regla lleva dos clases: gana a `hero.module.css` en cualquier orden. */
 @media (orientation: portrait) and (width < 35rem) {
-  /* También la usa la luz, para saber dónde acaba el titular. */
-  .stage { --title: min(0.155 * (100vw - 2 * var(--spacing-gutter)), max(2.25rem, 7.8svh), 5rem); }
+  /* El texto empieza y termina donde el botón. El renglón más largo del titular, «de
+     software.» o «engineering.», mide 5,27 veces su cuerpo: con el 18,9 % de la columna
+     la llena. La luz también usa `--title`, para saber dónde acaba el titular. */
+  .stage {
+    --column: calc(100vw - 2 * var(--spacing-gutter));
+    --title: min(0.189 * var(--column), max(2.25rem, 10svh), 5.25rem);
+  }
 
   .stage .hero {
     grid-template-rows: auto minmax(11rem, 1fr) auto auto;
@@ -18,7 +23,19 @@
   .hero .content { display: contents; }
   .hero .title { grid-row: 1; font-size: var(--title); }
   .title .rest { margin-top: 0.34em; }
-  .hero .lead { grid-row: 3; max-width: none; margin-top: 0; line-height: 1.5; }
+  /* A este cuerpo, el párrafo ocupa tres renglones y los dos primeros llegan casi al
+     borde del botón en ambos idiomas. Al cambiar el texto, volver a ajustarlo. El
+     margen compensa el aire que la primera letra trae a su izquierda. */
+  .hero .lead {
+    grid-row: 3;
+    max-width: none;
+    margin-top: 0;
+    margin-inline-start: -0.07em;
+    font-size: clamp(0.9rem, 0.04575 * var(--column), 1.25rem);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-wrap: wrap;
+  }
   .hero .actions { grid-row: 4; margin-top: clamp(1rem, 2.8svh, 1.5rem); }
 
   /* Detrás del texto: el halo de la pieza llega más allá de su fila. */

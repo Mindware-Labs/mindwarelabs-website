@@ -281,12 +281,12 @@
 }
 
 /* En un teléfono la pieza va entre el titular y el párrafo. Las medidas son las de
-   `phone.module.css`, con el párrafo en cuatro renglones: uno más o menos mueve
+   `phone.module.css`, con el párrafo en tres renglones: uno más o menos mueve
    la luz 12 px, que no se nota. */
 @media (orientation: portrait) and (width < 35rem) {
   .luzScene {
     --over: calc(var(--header-h) + 1.4svh + 2.8 * var(--title));
-    --room: max(11rem, 100cqh - var(--over) - 12.25rem);
+    --room: max(11rem, 100cqh - var(--over) - 11rem);
     --side: min((100cqw - 2 * var(--spacing-gutter)) / 0.85, (var(--room) - 0.75rem) / 0.794, 35rem);
     --u: calc(var(--side) / 520);
     --light-x: calc(50cqw + 0.009 * var(--side));
