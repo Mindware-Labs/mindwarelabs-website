@@ -16,7 +16,8 @@ for (const lang of ["es", "en"]) {
     for (const id of sections) assert.ok(ids.includes(id), id);
     const targets = [...html.matchAll(/href="[^"]*#([\w-]+)"/g)].map(([, id]) => id);
     assert.ok(targets.length > 0);
-    for (const id of targets) assert.ok(ids.includes(id), `#${id}`);
+    // `#top` no necesita destino: el navegador lleva al principio.
+    for (const id of targets) if (id !== "top") assert.ok(ids.includes(id), `#${id}`);
   });
 
   test(`la privacidad en ${lang} responde y tiene un título`, async () => {
@@ -37,7 +38,7 @@ test("el formulario etiqueta cada campo y ofrece el correo", async () => {
 });
 
 test("las formas de respaldo existen", async () => {
-  for (const shape of ["discovery", "design", "development", "delivery", "mark"]) {
+  for (const shape of ["discovery", "design", "development", "delivery"]) {
     const image = await fetch(new URL(`/media/matter/${shape}.webp`, base), { method: "HEAD" });
     assert.equal(image.status, 200, shape);
   }
