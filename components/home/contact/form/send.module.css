@@ -1,0 +1,62 @@
+/* El botón principal al servicio del formulario: la misma pieza que en el hero,
+   a la medida de su etiqueta. En un teléfono ocupa todo el ancho. La superficie,
+   la luz y la pulsación son las de `sinapsis.module.css`. */
+button.send {
+  place-self: center start;
+  --gap: 2rem;
+  --lift: 26%;
+  /* El hilo de la escultura llega a su extremo: no se levanta y oscurece menos,
+     para no separarse de él. */
+  --rise: 0;
+  --warm: color-mix(in oklab, var(--secondary-hover) 36%, var(--secondary));
+  --squeeze: 0.985;
+}
+
+@media (64rem <= width < 76rem) {
+  button.send { --gap: 1rem; font-size: 1rem; }
+}
+
+.send[data-busy] { cursor: progress; }
+
+.labels { display: grid; }
+.labels > span { grid-area: 1 / 1; transition: opacity 160ms ease; }
+.labels > [aria-hidden] { opacity: 0; }
+
+/* El trazo sale del círculo sin salirse del disco. */
+.flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 21%;
+  overflow: visible;
+  clip-path: circle(48%);
+}
+
+.arrow, .stream { transition: opacity 160ms ease; }
+.stream { stroke-dasharray: 0 6; opacity: 0; }
+
+.send[data-busy] {
+  .arrow { opacity: 0; }
+  .stream { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .labels > span { transition: opacity 160ms ease, translate 320ms var(--ease-out); }
+  .labels > [aria-hidden] { translate: 0 -0.5em; }
+  .labels > [aria-hidden]:nth-child(2) { translate: 0 0.5em; }
+
+  /* Señalada, la flecha se adelanta. Al enviar, cruza el disco y detrás de ella
+     sigue la corriente. */
+  .arrow { transition: opacity 160ms ease 80ms, translate 420ms var(--ease-out); }
+  .send:is([data-hover], :focus-visible) .arrow { translate: 1.2px -1.2px; }
+  .send:is(:active, [data-pressed]) .arrow { translate: -1px 1px; transition-duration: 160ms, 120ms; }
+  .send[data-busy] .arrow { translate: 26px -26px; transition: opacity 120ms ease 160ms, translate 320ms cubic-bezier(0.5, 0, 0.7, 0.6); }
+
+  .send[data-busy] .stream { animation: stream 260ms linear infinite; transition-delay: 100ms; }
+}
+
+/* Un paso exacto entre dos granos: el recorrido no tiene costura. */
+@keyframes stream {
+  to { stroke-dashoffset: -6; }
+}

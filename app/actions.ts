@@ -1,36 +1,28 @@
 "use server";
 
+import { invalidFields } from "@/lib/contact/validate";
+import { type ContactData, contactFields } from "@/lib/contact/types";
 import { CONTACT_EMAIL, CONTACT_LIMITS } from "@/lib/site";
 
-export type ContactField = "name" | "email" | "message";
-export type ContactState = {
-  status: "idle" | "invalid" | "failed" | "sent";
-  errors: Partial<Record<ContactField, true>>;
-  values: { name: string; email: string; company: string; message: string };
-};
+const KINDS: Record<string, string> = { company: "Empresa", venture: "Emprendimiento", independent: "Independiente" };
 
-const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
-
-/* Envía el formulario al correo del estudio con la API de Resend.
-   RESEND_API_KEY es obligatoria. CONTACT_FROM debe usar un dominio verificado. */
-export async function sendContact(_previous: ContactState, form: FormData): Promise<ContactState> {
-  const read = (key: keyof typeof CONTACT_LIMITS) => String(form.get(key) ?? "").trim().slice(0, CONTACT_LIMITS[key]);
-  const values = { name: read("name").replace(/[\r\n]+/g, " "), email: read("email"), company: read("company"), message: read("message") };
-  const errors: ContactState["errors"] = {};
-  if (!values.name) errors.name = true;
-  if (!EMAIL.test(values.email)) errors.email = true;
-  if (values.message.length < 10) errors.message = true;
-  if (Object.keys(errors).length) return { status: "invalid", errors, values };
-
-  const done: ContactState = { status: "sent", errors: {}, values: { name: "", email: "", company: "", message: "" } };
-  /* Campo trampa: una persona no lo ve ni lo rellena. */
-  if (form.get("website")) return done;
+/* Envía el formulario al correo del estudio con la API de Resend y responde si
+   salió. RESEND_API_KEY es obligatoria. CONTACT_FROM debe usar un dominio
+   verificado. `trap` es el campo trampa: una persona no lo ve ni lo rellena. */
+export async function sendContact(sent: ContactData, trap: string): Promise<boolean> {
+  /* Llega del navegador: puede traer cualquier cosa. */
+  const data = Object.fromEntries(contactFields.map((field) => [
+    field, String(sent?.[field] ?? "").trim().slice(0, CONTACT_LIMITS[field]),
+  ])) as ContactData;
+  if (invalidFields(data).length) return false;
+  if (trap) return true;
 
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.error("Contacto: falta RESEND_API_KEY; el mensaje no se envió.");
-    return { status: "failed", errors: {}, values };
+    return false;
   }
+  const name = data.name.replace(/\s+/g, " ");
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -38,19 +30,16 @@ export async function sendContact(_previous: ContactState, form: FormData): Prom
       body: JSON.stringify({
         from: process.env.CONTACT_FROM ?? "Mindware Labs <onboarding@resend.dev>",
         to: [CONTACT_EMAIL],
-        reply_to: values.email,
-        subject: `Contacto web: ${values.name}`,
-        text: `Nombre: ${values.name}\nCorreo: ${values.email}\nEmpresa: ${values.company || "—"}\n\n${values.message}`,
+        reply_to: data.email,
+        subject: `Contacto web: ${name}`,
+        text: `Quién escribe: ${KINDS[data.kind]}\nNombre: ${name}\nCorreo: ${data.email}\nEmpresa: ${data.company || "—"}\n\n${data.message}`,
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!response.ok) {
-      console.error(`Contacto: Resend respondió ${response.status}.`);
-      return { status: "failed", errors: {}, values };
-    }
-    return done;
+    if (!response.ok) console.error(`Contacto: Resend respondió ${response.status}.`);
+    return response.ok;
   } catch (error) {
     console.error("Contacto: no se pudo conectar con Resend.", error instanceof Error ? error.name : "");
-    return { status: "failed", errors: {}, values };
+    return false;
   }
 }

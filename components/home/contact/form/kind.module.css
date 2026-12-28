@@ -1,0 +1,99 @@
+/* Cada opción es un campo pequeño: la palabra, su icono al final y su parte de
+   la línea. Entre las tres llenan el ancho, y la elegida se enciende igual que un
+   campo: el impulso recorre su tramo y deja el nodo. */
+.kind { --air: 0.5rem; container-type: inline-size; }
+.options { display: flex; margin-top: var(--air); column-gap: clamp(0.75rem, 3.4cqi, 1.5rem); }
+
+/* El aire de más se lo cede el aviso: los otros campos no se mueven. */
+p.hint { min-height: calc(var(--step) - 0.855 * var(--small) - var(--rule) - 1.1875rem - var(--air) - 0.1px); }
+
+/* Mide lo mismo que el control de los demás campos. */
+.option {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  height: calc(var(--rule) + 1.1875rem);
+  padding-bottom: 0.1875rem;
+  color: var(--muted-foreground);
+  font-size: clamp(0.875rem, 4.6cqi, var(--input));
+  letter-spacing: -0.014em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+/* El control nativo cubre la opción, sin verse. */
+.option input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  outline: 0;
+  opacity: 0;
+  cursor: inherit;
+  scroll-margin-block: 5rem 3rem;
+}
+
+.option:has(:checked) { color: var(--foreground); }
+.option:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 2px; }
+.option:has(:disabled) { cursor: progress; }
+
+.icon {
+  position: relative;
+  flex: none;
+  width: 1.17em;
+  height: 1.17em;
+  color: color-mix(in oklab, var(--secondary) 74%, var(--background));
+  transition: color 180ms ease;
+}
+
+.icon svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke-width: 1.55; transition: opacity 150ms ease; }
+.icon svg + svg, :checked ~ .icon svg:first-child { opacity: 0; }
+:checked ~ .icon svg + svg { opacity: 1; stroke-width: 2; }
+:checked ~ .icon { color: var(--secondary); }
+
+/* Dos clases: ganan a la línea común sea cual sea el orden de las hojas. */
+.option :checked ~ .line::before { opacity: 1; }
+
+.option::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--hair) / 2 - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fiber-strong);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.option:has(:checked)::after { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover { color: var(--foreground); }
+  .option:hover .line { background-color: var(--fiber); }
+}
+
+/* En un teléfono estrecho solo caben las palabras. */
+@container (width < 24rem) {
+  .icon { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .option::after { scale: 0.4; transition: opacity 180ms ease, scale 420ms var(--ease-out); }
+  /* El nodo espera a la señal. */
+  .option:has(:checked)::after { scale: 1; transition-delay: 240ms; }
+  .icon svg { transition: opacity 150ms ease, transform 260ms var(--ease-out); }
+  .icon svg + svg { transform: scale(0.85) rotate(-12deg); }
+  :checked ~ .icon svg:first-child { transform: scale(0.9); }
+  :checked ~ .icon svg + svg { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .option:has(:checked) { color: Highlight; }
+  .option::after { background: Highlight; }
+}

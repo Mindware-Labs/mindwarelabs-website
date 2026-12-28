@@ -1,0 +1,104 @@
+/* El bloque comparte el eje del envío. El icono se centra solo en la
+   segunda fila, junto a la dirección, con 44 px de área táctil. */
+.email {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) 2.75rem;
+  grid-template-rows: auto auto;
+  align-content: center;
+  row-gap: 0.125rem;
+  margin-top: 0.875rem;
+  transition: opacity 280ms ease 120ms;
+}
+
+.address {
+  display: grid;
+  grid-area: 1 / 1 / 3;
+  grid-template-rows: subgrid;
+  min-height: 2.75rem;
+  color: var(--secondary);
+  transition: color 180ms ease;
+}
+
+.prompt, .status {
+  color: var(--muted-foreground);
+  font-size: var(--note);
+  line-height: 1.35;
+}
+
+.link {
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--copy);
+  line-height: 1.3;
+  font-weight: 555;
+  letter-spacing: -0.022em;
+  text-underline-offset: 0.2em;
+}
+
+.copy {
+  grid-area: 2 / 2;
+  align-self: center;
+  height: 2.75rem;
+  margin-block: -1.375rem;
+  border-radius: 50%;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.copy:focus-visible { outline-offset: -4px; }
+.copy svg { width: clamp(1.375rem, 1.2 * var(--copy), 1.75rem); stroke-width: 1.6; }
+.check { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+
+/* El aviso ocupa el renglón de la invitación sin desplazar el enlace. */
+.status { grid-area: 1 / 1; pointer-events: none; color: var(--secondary); }
+.email:has([data-copied]) .prompt { opacity: 0; }
+.copy[data-copied] .sheets { opacity: 0; }
+.copy[data-copied] .check { stroke-dashoffset: 0; opacity: 1; }
+.status > span { animation: remark 2.4s ease both; }
+
+@keyframes remark {
+  0%, 100% { opacity: 0; }
+  8%, 94% { opacity: 1; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .address:hover { color: var(--secondary-hover); }
+  .address:hover .link { text-decoration: underline 1px; }
+  .copy:hover { color: var(--secondary-hover); background-color: var(--secondary-soft); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .front { transition: transform 220ms var(--ease-out); }
+  .sheets, .prompt { transition: opacity 140ms ease; }
+  .check { transition: stroke-dashoffset 260ms var(--ease-out) 90ms, opacity 80ms ease 90ms; }
+  .copy:active svg { transform: scale(0.94); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .copy:hover .front { transform: translate(1px, -1px); }
+  }
+}
+
+@media (scripting: none) {
+  .copy { display: none; }
+  .email { grid-template-columns: minmax(0, max-content); }
+}
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .email { grid-area: 5 / 1; margin: 0; }
+  .link { font-size: calc(1.12 * var(--copy)); }
+  .prompt, .status { font-size: calc(var(--small) * 0.92); }
+}
+
+[data-contact]:has([data-stage="done"]) .email {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 250ms ease, visibility 0s 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .email, [data-contact]:has([data-stage="done"]) .email { transition: opacity 160ms ease; }
+}

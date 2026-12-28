@@ -1,0 +1,62 @@
+/* Los campos, el botón y el aviso empiezan en el mismo eje. En dos columnas,
+   cada uno ocupa su fila de la sección. */
+.form { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
+
+.notice {
+  min-height: 1.5em;
+  margin-top: 0.75rem;
+  font-size: var(--note);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
+@media (width <= 30rem) {
+  .notice { text-align: center; margin-top: 0.5rem; }
+}
+
+.notice a { color: var(--secondary); text-decoration: underline; text-underline-offset: 0.2em; }
+.notice a:hover { color: var(--secondary-hover); }
+
+/* El campo trampa no se ve, no se enfoca y no se lee. */
+.form > .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* El fallo ocupa el sitio del aviso de privacidad. */
+.notice[data-failed] { color: var(--secondary-hover); font-weight: 540; }
+
+/* Sin JavaScript nada puede enviarse: queda el correo. */
+@media (scripting: none) {
+  .form { display: none; }
+}
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .form { grid-area: 1 / 2 / -1; grid-template-rows: subgrid; }
+}
+
+/* El aviso comparte centro con el botón desde los 36 rem. */
+@media (width >= 36rem) {
+  .form { grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(1.5rem, 28 * var(--hu-w), 2.25rem); }
+  .form > * { grid-column: 1 / -1; }
+  .form > button { grid-column: 1; }
+  .form > .notice { grid-column: 2; align-self: center; min-height: 0; max-width: 17em; overflow-wrap: anywhere; margin-top: 0; }
+}
+
+/* Los campos salen juntos para dejar paso a la confirmación. El botón
+   conserva el hilo un instante más. */
+.form > * { transition: opacity 280ms ease 120ms; }
+.form > button, .form > .notice { --wait: 90ms; }
+
+.form[data-stage="done"] {
+  visibility: hidden;
+  transition: visibility 0s 350ms;
+}
+
+.form[data-stage="done"] > * {
+  opacity: 0;
+  transition: opacity 250ms ease var(--wait, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form[data-stage="done"] { transition-delay: 160ms; }
+  .form > *, .form[data-stage="done"] > * { transition: opacity 160ms ease; }
+}

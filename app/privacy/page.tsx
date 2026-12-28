@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/home/SiteHeader";
-import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteFooter } from "@/components/home/footer/SiteFooter";
 import { langQuery, requestLang } from "@/lib/request-lang";
 import { messages } from "@/lib/translations";
 import styles from "./privacy.module.css";
@@ -11,7 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PrivacyPage() {
-  const { nav, theme, privacy, footer } = messages[await requestLang()];
+  const lang = await requestLang();
+  const { nav, theme, privacy } = messages[lang];
   const query = await langQuery();
   return (
     <>
@@ -28,7 +29,7 @@ export default async function PrivacyPage() {
           ))}
         </div>
       </main>
-      <SiteFooter footer={footer} nav={nav} query={query} />
+      <SiteFooter lang={lang} />
     </>
   );
 }

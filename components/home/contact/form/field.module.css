@@ -1,0 +1,138 @@
+/* Campos abiertos sobre una línea. La línea cuenta lo que pasa: se enciende al
+   entrar, guarda un nodo cuando el dato sirve y se interrumpe si no.
+
+   Cada campo mide `--step`, contado desde lo alto de las mayúsculas de su
+   etiqueta. Bajo la línea queda libre el resto, y ahí cabe el aviso. */
+.field {
+  --line: color-mix(in oklab, var(--secondary-hover) 58%, var(--background));
+  --rule: max(25px, 1.5 * var(--input));
+  --step: var(--pitch);
+  min-height: var(--step);
+}
+
+/* En píxeles enteros, los campos caen igual en la rejilla y sus letras
+   quedan a la misma altura, también en el mensaje. */
+@supports (width: round(1px, 1px)) {
+  .field { --rule: max(25px, round(1.5 * var(--input), 1px)); --step: round(var(--pitch), 1px); }
+}
+
+.label {
+  display: block;
+  width: fit-content;
+  margin-top: -0.145em;
+  font-size: var(--small);
+  font-weight: 565;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  transition: color 180ms ease;
+}
+
+.field:focus-within .label { color: var(--secondary); }
+
+.box { display: block; position: relative; }
+
+/* El aire de arriba y de abajo es borde: un mensaje largo se desplaza sin tocar
+   la etiqueta ni la línea. */
+.control {
+  display: block;
+  width: 100%;
+  height: calc(var(--rule) + 1.1875rem);
+  padding: 0 2em 0 0;
+  border: solid transparent;
+  border-width: 0.5rem 0 0.6875rem;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--foreground);
+  font: 400 var(--input)/var(--rule) var(--font-sans);
+  letter-spacing: -0.014em;
+  /* Al llegar con el foco se ven también la etiqueta y el aviso. */
+  scroll-margin-block: 5rem 3rem;
+}
+
+.control::placeholder { color: color-mix(in oklab, var(--muted-foreground) 89%, var(--background)); opacity: 1; }
+/* El relleno del navegador no trae su fondo de color. */
+.control:autofill { -webkit-text-fill-color: var(--foreground); transition: background-color 0s 999999s; }
+
+/* El mensaje empieza con un renglón, como los demás, y crece hasta siete. */
+textarea.control {
+  max-height: calc(7 * var(--rule) + 1.1875rem);
+  resize: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@supports (field-sizing: content) {
+  textarea.control { field-sizing: content; height: auto; min-height: calc(var(--rule) + 1.1875rem); }
+}
+
+.line {
+  container-type: inline-size;
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--hair);
+  background: var(--line);
+  pointer-events: none;
+  transition: background-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .box:hover .line { background-color: var(--fiber); }
+}
+
+/* Con el foco, dos píxeles de amatista. */
+.line::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--secondary);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.box:focus-within .line::before { opacity: 1; }
+
+/* El dato sirve: la señal llegó al final y ahí se queda. El nodo se centra en la
+   línea y termina donde ella. */
+.box::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--hair) / 2 - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fiber-strong);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.field[data-ready] .box::after { opacity: 1; }
+
+/* La línea interrumpida acompaña al aviso, que es quien lo explica. */
+.field[data-invalid] .line {
+  background: repeating-linear-gradient(90deg, var(--secondary) 0 7px, transparent 7px 12px);
+}
+
+.field[data-invalid] .box:focus-within .line { background: none; }
+
+/* Lo que falta hasta `--step`: etiqueta, renglón y los márgenes del control. La
+   décima que sobra la pone el campo, que así mide píxeles enteros. */
+.error {
+  min-height: calc(var(--step) - 0.855 * var(--small) - var(--rule) - 1.1875rem - 0.1px);
+  padding-top: 0.125rem;
+  font-size: var(--note);
+  font-weight: 520;
+  line-height: 1.25;
+  color: var(--secondary-hover);
+}
+
+@media (forced-colors: active) {
+  .control { border-color: Canvas; }
+  .control:focus-visible { outline: 2px solid Highlight; }
+  .line { background: CanvasText; }
+  .line::before { background: Highlight; }
+  .box::after { background: CanvasText; }
+}

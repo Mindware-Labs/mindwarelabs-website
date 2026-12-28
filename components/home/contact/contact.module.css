@@ -1,0 +1,68 @@
+/* La primera fila alinea el título con Nombre. La última reúne las dos
+   formas de contacto. El sobre ocupa el espacio libre entre ellas. */
+.section {
+  container-type: inline-size;
+  overflow: clip;
+  color: var(--editorial);
+}
+
+.contact {
+  --hu: var(--hu-w);
+  --side: max(var(--spacing-gutter), 50cqi - 17rem);
+  --title: clamp(2.75rem, 12.6cqi, 4.25rem);
+  --copy: 1.0625rem;
+  --small: 0.9375rem;
+  --input: 1.0625rem;
+  --note: clamp(0.875rem, 14 * var(--hu-w), 1rem);
+  /* De una etiqueta a la siguiente. */
+  --pitch: clamp(5.375rem, 10svh, 5.625rem);
+  --sculpture: clamp(8rem, 35cqi, 13rem);
+  /* Un píxel físico: medio en las pantallas densas. */
+  --hair: 1px;
+  position: relative;
+  padding: clamp(2rem, 6vw, 4rem) var(--side) clamp(1rem, 4vw, 4rem);
+}
+
+@media (resolution >= 2dppx) {
+  .contact { --hair: 0.5px; }
+}
+
+.story { display: contents; }
+
+@media (scripting: enabled) and (width < 64rem) {
+  .contact { display: flex; flex-direction: column; }
+  .contact [data-intro] { order: -2; }
+  .contact [data-direct] { order: -1; }
+}
+
+/* La escultura, debajo del texto y del formulario. */
+.contact > canvas { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .contact {
+    --frame: min(100cqi - 2 * var(--spacing-gutter), max(56rem, 1216 * var(--hu-w)));
+    --between: calc(var(--frame) * 0.104);
+    --side: calc(50cqi - var(--frame) / 2);
+    --title: clamp(3.625rem, min(5.25cqi, 8.7svh), 7rem);
+    --copy: clamp(1.0625rem, min(19.5 * var(--hu-w), 2.45svh), 1.5rem);
+    --small: clamp(1rem, 17 * var(--hu-w), 1.3125rem);
+    --input: clamp(1rem, 17.5 * var(--hu-w), 1.375rem);
+    --pitch: var(--contact-pitch);
+    --sculpture: calc(3.4 * var(--pitch));
+    --start: var(--contact-start);
+    display: grid;
+    grid-template: repeat(5, auto) / repeat(2, minmax(0, 1fr));
+    column-gap: var(--between);
+    align-content: start;
+    min-height: 100svh;
+    /* Lo que sube el pie se reserva: un mensaje largo no lo alcanza. */
+    padding-block: var(--start) calc(var(--contact-air) + var(--footer-lap));
+  }
+
+  .story {
+    display: grid;
+    grid-area: 1 / 1 / 5;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+  }
+}
