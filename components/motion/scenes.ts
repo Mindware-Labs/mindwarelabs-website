@@ -7,6 +7,9 @@ export function portalAt(progress: number, lead = 0) {
   return t ** 1.9;
 }
 
+/* Avance de la inmersión en el que la nube releva al cerebro del hero. */
+export const HANDOFF = 0.1;
+
 /* Posición en el documento. Un panel `sticky` ya pegado mide donde se ve,
    no donde está: se reconstruye a partir de los hermanos anteriores. */
 export function pageTop(element: Element): number {

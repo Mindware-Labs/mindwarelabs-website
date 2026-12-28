@@ -4,7 +4,7 @@ import { buildShape, SHAPES } from "./shapes";
 /* Geometría fuera del hilo principal: el modelo del cerebro, las formas y la
    propagación de cada impulso. La página no se detiene mientras se calcula. */
 
-export type StartMessage = { view: number[]; focal: number; light: boolean; points: string; mark: string; opening: { x: number; y: number; reach: number } };
+export type StartMessage = { view: number[]; focal: number; light: boolean; points: string; opening: { x: number; y: number; reach: number } };
 export type WorkerRequest =
   | { type: "start"; options: StartMessage }
   | { type: "pulse"; id: number; reach: number; node?: number; x?: number; y?: number };
@@ -17,23 +17,8 @@ export type WorkerReply =
 const scope = self as unknown as { postMessage: (reply: WorkerReply, transfer?: Transferable[]) => void; onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null };
 let brain: ReturnType<typeof buildBrainGeometry> | null = null;
 
-/* El símbolo del logo: la parte izquierda del archivo, sin el nombre. */
-async function readMark(url: string) {
-  try {
-    const image = await createImageBitmap(await (await fetch(url)).blob());
-    const canvas = new OffscreenCanvas(420, 420);
-    const context = canvas.getContext("2d");
-    const side = image.height * 0.76;
-    context?.drawImage(image, image.width * 0.05, image.height * 0.12, side, side, 0, 0, 420, 420);
-    image.close();
-    return context?.getImageData(0, 0, 420, 420) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-async function start({ view, focal, light, points, mark, opening }: StartMessage) {
-  const [raw, symbol] = await Promise.all([fetch(points).then((response) => response.arrayBuffer()), readMark(mark)]);
+async function start({ view, focal, light, points, opening }: StartMessage) {
+  const raw = await fetch(points).then((response) => response.arrayBuffer());
   brain = buildBrainGeometry(raw, view, focal);
   const { position, normal, data, index } = brain.particles;
   const nodes = brain.nodes.length / 3;
@@ -46,7 +31,7 @@ async function start({ view, focal, light, points, mark, opening }: StartMessage
     opening: brain.propagate(brain.surfaceNode(opening.x, opening.y), opening.reach),
   }, [position.buffer, normal.buffer, data.buffer, drawn.buffer]);
   for (let shape = 1; shape < SHAPES.length; shape++) {
-    const { place, grains } = buildShape(shape, total, nodes, keep, symbol, light);
+    const { place, grains } = buildShape(shape, total, nodes, keep, light);
     scope.postMessage({ type: "shape", index: shape, place, grains }, [place.buffer, grains.buffer]);
   }
 }

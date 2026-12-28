@@ -43,21 +43,36 @@
   --background: var(--ground);
   position: relative;
   isolation: isolate;
-  overflow: clip;
   padding-block: clamp(4rem, 8vw, 7rem);
   border-radius: clamp(1.75rem, 3.4vw, 3rem) clamp(1.75rem, 3.4vw, 3rem) 0 0;
   background: var(--background);
 }
 
-/* Cada panel sube sobre el anterior, que se queda y retrocede. */
+/* Cada panel sube sobre el anterior, que se queda y se disuelve. */
 .section > ul[data-stacked] .service {
   position: sticky;
   top: var(--stick, 0px);
   min-height: 100svh;
   display: grid;
   align-items: center;
-  will-change: transform;
 }
+
+/* El borde que sube es suave: el contenido de debajo se pierde en su propio
+   color antes de llegar a él, así que ninguna palabra queda partida. */
+.section > ul[data-stacked] .service + .service::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12rem 0 auto;
+  height: 12rem;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--under) 72%);
+}
+
+.devices { --under: var(--ground-soft); }
+.integrations { --under: var(--ground-orchid); }
+.automation, .data { --under: var(--ground); }
+.cloud { --under: var(--ground-tint); }
 
 /* Sin apilar, el siguiente se monta sobre el borde del anterior. */
 .section > ul:not([data-stacked]) .service + .service {
@@ -123,6 +138,10 @@
   color: var(--muted-on-tint);
 }
 
+.data::before {
+  border-radius: inherit;
+}
+
 /* Amatista: separa este bloque del morado de Proceso, que viene después. */
 .data {
   --background: var(--ground-amethyst);
@@ -168,5 +187,16 @@
   .cloud .layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     align-items: end;
+  }
+}
+
+/* En pantallas bajas cada panel cabe entero: nada queda fuera por arriba. */
+@media (width >= 56rem) and (height < 56rem) {
+  .section > ul[data-stacked] .service {
+    padding-block: clamp(2rem, 7svh, 5rem);
+  }
+
+  .layout {
+    row-gap: clamp(1.5rem, 5svh, 3.5rem);
   }
 }

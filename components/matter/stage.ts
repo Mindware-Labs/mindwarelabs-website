@@ -5,7 +5,7 @@ import {
 import { writePulse } from "@/components/home/brain/brain-geometry";
 import { particlesFragment, particlesVertex, shadowFragment, shadowVertex } from "@/components/home/brain/brain-shaders";
 import { layerHeight, SHAPES, type ShapeName, TEXTURE_WIDTH } from "./shapes";
-import { diveSpan, pageTop, portalAt } from "@/components/motion/scenes";
+import { diveSpan, HANDOFF, pageTop, portalAt } from "@/components/motion/scenes";
 import { isDark, onThemeChange } from "@/lib/theme";
 import type { WorkerReply, WorkerRequest } from "./worker";
 
@@ -14,7 +14,10 @@ import type { WorkerReply, WorkerRequest } from "./worker";
    El lienzo cubre la ventana y no se mueve. Cada sección declara un recuadro
    con `data-matter="<forma>"`; al desplazar la página, la nube interpola entre
    los recuadros vecinos y cambia de forma. `data-matter=""` marca un descanso
-   donde la nube desaparece. `data-night` marca un fondo oscuro. */
+   donde la nube desaparece. `data-night` marca un fondo oscuro.
+
+   El cerebro en reposo lo dibuja el hero (`components/home/brain`). La nube lo
+   releva al empezar la inmersión, con el mismo modelo y la misma pose. */
 
 /* La cámara encuadra el recuadro activo como si fuera todo el lienzo. Con la
    del hero, la escena coincide con el póster estático. */
@@ -23,7 +26,11 @@ const POSE = { x: 0.05, y: 0.046, pitch: 0.245, yaw: -0.95, roll: 0.066 };
 const SHADOW = { y: -0.596, size: [1.22, 0.2] as const, strength: 0.19 };
 const REST_VIEW = new Matrix4().makeRotationFromEuler(new Euler(POSE.pitch, POSE.yaw, POSE.roll)).setPosition(POSE.x, POSE.y, -CAMERA.z);
 const FOCAL = 0.5 / Math.tan((CAMERA.fov * Math.PI) / 360);
-const MAX_PIXELS = 5_400_000;
+/* Un píxel del lienzo por píxel de pantalla: el disco ya trae su borde
+   suavizado, y cualquier otra escala obliga al navegador a remuestrear y
+   desenfoca el grano. */
+const MAX_RATIO = 2;
+const MAX_PIXELS = 6_000_000;
 const REST_TIME = 64;
 
 type Impulse = { start: number; x: number; y: number; reach: number };
@@ -64,9 +71,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /* Recuadro en coordenadas de documento. */
 type Anchor = { element: HTMLElement; shape: number; left: number; top: number; size: number; middle: number };
 
-export type StageOptions = { canvas: HTMLCanvasElement; points: string; mark: string; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
+export type StageOptions = { canvas: HTMLCanvasElement; points: string; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
 
-export async function createStage({ canvas, points, mark, calm, light, onReady, onLost }: StageOptions) {
+export async function createStage({ canvas, points, calm, light, onReady, onLost }: StageOptions) {
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
   const ask = (request: WorkerRequest) => worker.postMessage(request);
   const brain = await new Promise<Extract<WorkerReply, { type: "brain" }>>((resolve, reject) => {
@@ -75,7 +82,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
       else if (data.type === "failed") reject(new Error("Geometría no disponible"));
     };
     worker.onerror = reject;
-    ask({ type: "start", options: { view: REST_VIEW.toArray(), focal: FOCAL, light, points, mark, opening: OPENING } });
+    ask({ type: "start", options: { view: REST_VIEW.toArray(), focal: FOCAL, light, points, opening: OPENING } });
   }).catch((error) => {
     worker.terminate();
     throw error;
@@ -141,7 +148,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     width = window.innerWidth;
     height = canvas.clientHeight || window.innerHeight;
     stacked = window.matchMedia("(orientation: portrait), (width < 56rem)").matches;
-    ratio = Math.min(light ? Math.min(2, window.devicePixelRatio) : 2, Math.sqrt(MAX_PIXELS / (width * height))) * quality;
+    ratio = Math.min(MAX_RATIO, Math.max(1, window.devicePixelRatio), Math.sqrt(MAX_PIXELS / (width * height))) * quality;
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     const { scrollX, scrollY } = window;
@@ -156,7 +163,8 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
       const shift = scene?.pinned.contains(element) ? scrollY - pinned : scrollY;
       return {
         element,
-        shape: name ? SHAPES.indexOf(name) : -1,
+        /* Sin inmersión, el cerebro del hero no necesita relevo. */
+        shape: name && (name !== "brain" || dive) ? SHAPES.indexOf(name) : -1,
         size,
         left: box.left + scrollX + (box.width - size) / 2,
         top: box.top + shift + (box.height - size) / 2,
@@ -183,13 +191,13 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     if (dive && y < dive.start + dive.hold + height * 0.7) {
       const brain = anchors[0];
       const depth = Math.min(1, Math.max(0, (y - dive.start) / dive.hold));
-      const center = ramp(0, 0.34, depth);
+      const center = ramp(HANDOFF / 2, 0.36, depth);
       const top = brain.top - Math.min(y, dive.start);
       return {
-        live: depth < 0.5 ? brain.element : null, from: 0, to: 0, mix: 0, dive: depth,
+        live: null, from: 0, to: 0, mix: 0, dive: depth,
         left: lerp(brain.left, (width - brain.size) / 2, center), top: lerp(top, (window.innerHeight - brain.size) / 2, center),
         /* Queda un polvo tenue tras el título de Servicios. */
-        size: brain.size, fade: (1 - 0.62 * ramp(0.66, 0.98, depth)) * (1 - ramp(0.1, 0.65, (y - dive.start - dive.hold) / height)),
+        size: brain.size, fade: ramp(0, HANDOFF * 0.4, depth) * (1 - 0.62 * ramp(0.66, 0.98, depth)) * (1 - ramp(0.1, 0.65, (y - dive.start - dive.hold) / height)),
       };
     }
     let i = 0;
@@ -201,7 +209,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
       const solid = a.shape < 0 ? b : a;
       const near = a.shape < 0 ? 1 - u : u;
       const span = Math.abs(b.middle - a.middle) / height;
-      const fade = solid.shape < 0 ? 0 : 1 - ramp(0.45, 0.85, near * span);
+      const fade = solid.shape < 0 ? 0 : 1 - ramp(0.3, 0.6, near * span);
       return { live: fade > 0.5 ? solid.element : null, from: solid.shape, to: solid.shape, mix: 0, dive: 0, left: solid.left, top: solid.top - y, size: solid.size, fade };
     }
     if (calm) u = u < 0.5 ? 0 : 1;
@@ -210,13 +218,14 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
        nube queda la imagen fija. A lo ancho, el tramo
        lineal la mantiene quieta en pantalla. */
     const travel = stacked ? Number(u >= 0.5) : u;
-    const mix = stacked ? ramp(0.3, 0.7, u) : ramp(0.2, 0.8, u);
+    /* La figura está entera casi todo el recorrido: el cambio ocupa el centro. */
+    const mix = stacked ? ramp(0.3, 0.7, u) : ramp(0.34, 0.66, u);
     return {
       live: u < 0.36 ? a.element : u > 0.64 ? b.element : null,
       from: a.shape, to: b.shape, mix, dive: 0,
-      left: lerp(a.left, b.left, stacked ? travel : ramp(0.26, 0.74, u)),
+      left: lerp(a.left, b.left, stacked ? travel : ramp(0.32, 0.68, u)),
       top: lerp(a.top, b.top, travel) - y,
-      size: lerp(a.size, b.size, stacked ? travel : ramp(0.1, 0.9, u)),
+      size: lerp(a.size, b.size, stacked ? travel : ramp(0.32, 0.68, u)),
       fade: stacked ? 1 - ramp(0.24, 0.46, u) + ramp(0.54, 0.76, u) : 1,
     };
   };
@@ -245,7 +254,16 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
   const scratch = new Vector3();
   const tilt = new Euler();
   let live: HTMLElement | null = null;
-  let frame = 0, last = 0, painted = false, slow = 0, disposed = false;
+  let frame = 0, last = 0, painted = false, slow = 0, disposed = false, stale = true;
+
+  /* Sube a la GPU lo que haya llegado mientras la nube descansa. Sin esto, la
+     geometría y las formas esperaban al primer desplazamiento y lo frenaban. */
+  const warm = () => {
+    stale = false;
+    uniforms.uFade.value = 0;
+    shadow.visible = false;
+    renderer.render(scene, camera);
+  };
 
   /* Respuestas del hilo de geometría: formas (una capa cada una) e impulsos.
      Con `id` 0 son espontáneos; con 1, del puntero. */
@@ -258,6 +276,7 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
         map.needsUpdate = true;
       }
       built.add(data.index);
+      stale = true;
       wake();
     } else if (data.type === "pulse") {
       if (data.id % 2 === 0) state.delays = data.delays;
@@ -285,17 +304,24 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
     const dt = painted && !calm ? Math.min(raw, 0.05) : 0;
     last = now;
     if (!shown) {
-      renderer.clear();
-      last = 0;
+      if (stale) warm();
+      else renderer.clear();
+      last = slow = 0;
+      /* En reposo se recupera la resolución perdida. */
+      if (quality < 1) {
+        quality = 1;
+        measure();
+      }
       return;
     }
+    stale = false;
 
-    /* Si el equipo no llega, baja la resolución una vez o dos. */
+    /* Si el equipo no llega, baja un escalón hasta el próximo reposo. */
     if (painted && raw > 0.03 && raw < 0.2) slow++;
     else slow = Math.max(0, slow - 0.5);
-    if (slow > 40 && quality > 0.5) {
+    if (slow > 45 && quality === 1) {
       slow = 0;
-      quality *= 0.75;
+      quality = 0.8;
       measure();
     }
 
@@ -323,7 +349,8 @@ export async function createStage({ canvas, points, mark, calm, light, onReady, 
 
     const drift = state.time - REST_TIME;
     const brainShare = view.from === 0 ? 1 - view.mix : view.to === 0 ? view.mix : 0;
-    if (brainShare > 0 && state.delays && drift >= state.upcoming.start) {
+    /* Durante la inmersión no salen impulsos nuevos: subirlos cuesta. */
+    if (brainShare > 0 && view.dive === 0 && state.delays && drift >= state.upcoming.start) {
       const current = state.upcoming;
       writePulse(arrival.array as Uint8Array, state.slot, state.delays);
       state.starts[state.slot] = Math.max(current.start, drift - 0.77);

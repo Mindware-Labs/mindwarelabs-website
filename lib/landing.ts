@@ -1,23 +1,19 @@
 import type { Lang } from "./detect-lang";
 import type { ShapeName } from "@/components/matter/shapes";
+import { projectsMessages } from "./projects";
 
 export type ServiceId = "software" | "devices" | "integrations" | "automation" | "cloud" | "data";
 
 type Item = { title: string; text: string };
 
+/* `on` precede al nombre de la red. */
+export type SocialMessages = { label: string; on: string; newTab: string };
+
 export type LandingMessages = {
-  services: { heading: string; intro: string; symptom: string; items: readonly (Item & { id: ServiceId; symptom: string })[] };
-  process: { heading: string; intro: string; items: readonly (Item & { shape: ShapeName; result: string })[]; result: string };
-  studio: { heading: string; statement: string; principles: readonly Item[]; founders: string };
-  faq: { heading: string; intro: string; items: readonly { question: string; answer: string }[] };
-  contact: {
-    heading: string; intro: string; emailLabel: string;
-    name: string; email: string; company: string; optional: string; message: string; messageHint: string;
-    submit: string; sending: string; privacy: string; privacyLink: string;
-    sent: string; sentText: string;
-    errors: { name: string; email: string; message: string; failed: string };
-  };
-  footer: { line: string; sections: string; contact: string; legal: string; privacy: string; place: string };
+  services: { heading: string; headingRest: string; intro: string; symptom: string; items: readonly (Item & { id: ServiceId; symptom: string })[] };
+  process: { heading: string; headingRest: string; intro: string; items: readonly (Item & { shape: ShapeName; result: string })[]; result: string };
+  studio: { heading: string; statement: string; statementRest: string; principles: readonly Item[]; founders: string };
+  footer: { label: string; top: string; privacy: string; social: SocialMessages };
   privacy: { title: string; description: string; back: string; updated: string; blocks: readonly Item[] };
 };
 
@@ -32,7 +28,7 @@ export const FOUNDERS: readonly { name: string; role: Record<Lang, string> }[] =
 export const landing: Record<Lang, LandingMessages> = {
   es: {
     services: {
-      heading: "Qué construimos",
+      heading: "Qué", headingRest: "construimos",
       intro: "Seis formas de resolver un problema de negocio con software. Muchas veces, un proyecto combina varias. Prueba los ejemplos: usan datos de muestra.",
       symptom: "Hace falta cuando",
       items: [
@@ -45,7 +41,7 @@ export const landing: Record<Lang, LandingMessages> = {
       ],
     },
     process: {
-      heading: "De la idea suelta al sistema en marcha",
+      heading: "De la idea suelta", headingRest: "al sistema en marcha",
       intro: "Cuatro etapas. En cada una sabes qué se está haciendo y qué recibes.",
       result: "Recibes",
       items: [
@@ -57,7 +53,8 @@ export const landing: Record<Lang, LandingMessages> = {
     },
     studio: {
       heading: "El estudio",
-      statement: "Mindware Labs es un estudio de ingeniería de software con base en Latinoamérica. Lo dirigimos tres fundadores, y desde la primera llamada hablas con uno de nosotros.",
+      statement: "Mindware Labs es un estudio de ingeniería de software con base en Latinoamérica. Lo dirigimos tres fundadores, y desde la primera llamada",
+      statementRest: "hablas con uno de nosotros.",
       founders: "Fundadores",
       principles: [
         { title: "Hablas con un fundador", text: "Nos cuentas el problema directamente." },
@@ -65,39 +62,14 @@ export const landing: Record<Lang, LandingMessages> = {
         { title: "De principio a fin", text: "Diseño, desarrollo, integraciones y nube en un mismo equipo." },
       ],
     },
-    faq: {
-      heading: "Preguntas frecuentes",
-      intro: "¿Tienes otra? Escríbenos y te respondemos.",
-      items: [
-        { question: "¿Cómo funciona la primera llamada?", answer: "Hablas directamente con un fundador. Nos cuentas qué necesitas y qué has probado; nosotros preguntamos hasta entender el problema. No hace falta que llegues con un documento técnico." },
-        { question: "¿En qué idiomas trabajan?", answer: "En español y en inglés, tanto en las reuniones como en la documentación." },
-        { question: "¿Cuánto cuesta desarrollar un proyecto?", answer: "Depende del alcance. Después de entender el proyecto preparamos una propuesta escrita con entregables, fases e inversión, para que decidas con esa información antes de empezar." },
-        { question: "¿Cuánto tiempo toma?", answer: "También depende del alcance. La propuesta incluye un cronograma por fases, así sabes qué estará listo en cada momento." },
-        { question: "¿Quién es propietario del código?", answer: "Se define por contrato. La propiedad del código queda por escrito antes de comenzar el desarrollo." },
-        { question: "¿Qué soporte ofrecen?", answer: "Lo acordamos en cada proyecto. La propuesta indica qué soporte se incluye después de la entrega." },
-      ],
+    footer: {
+      label: "Pie de página", top: "Volver al principio", privacy: "Privacidad",
+      social: { label: "Redes sociales", on: "Mindware Labs en", newTab: projectsMessages.es.newTab },
     },
-    contact: {
-      heading: "Cuéntanos qué necesitas",
-      intro: "Unas líneas bastan. Te responderá uno de los fundadores.",
-      emailLabel: "O escríbenos a",
-      name: "Nombre", email: "Correo electrónico", company: "Empresa", optional: "opcional", message: "¿Qué quieres resolver?",
-      messageHint: "Qué ocurre hoy y qué te gustaría que cambiara.",
-      submit: "Enviar mensaje", sending: "Enviando…",
-      privacy: "Usamos estos datos solo para responderte.", privacyLink: "Ver privacidad",
-      sent: "Mensaje enviado", sentText: "Gracias. Lo hemos recibido y te responderemos por correo.",
-      errors: {
-        name: "Escribe tu nombre.",
-        email: "Escribe un correo válido, como nombre@empresa.com.",
-        message: "Cuéntanos un poco más: al menos 10 caracteres.",
-        failed: "No pudimos enviar el mensaje. Tu texto sigue aquí; inténtalo de nuevo o escríbenos por correo.",
-      },
-    },
-    footer: { line: "Ingeniería de software, de principio a fin.", sections: "Secciones", contact: "Contacto", legal: "Legal", privacy: "Privacidad", place: "Latinoamérica" },
     privacy: {
-      title: "Privacidad", description: "Qué datos recibe Mindware Labs a través de esta web y para qué se usan.", back: "Volver al inicio", updated: "Última actualización: 21 de diciembre de 2026",
+      title: "Privacidad", description: "Qué datos recibe Mindware Labs a través de esta web y para qué se usan.", back: "Volver al inicio", updated: "Última actualización: 28 de diciembre de 2026",
       blocks: [
-        { title: "Qué datos recibimos", text: "Los que escribes en el formulario de contacto: nombre, correo, empresa si la indicas y tu mensaje." },
+        { title: "Qué datos recibimos", text: "Los que escribes en el formulario de contacto: si escribes como empresa, emprendimiento o independiente, tu nombre, tu correo, la empresa si la indicas y tu mensaje." },
         { title: "Para qué los usamos", text: "Para responderte y conversar sobre tu proyecto. No los vendemos." },
         { title: "Quién los procesa", text: "El mensaje se envía a nuestro correo mediante Resend, un servicio de envío de correo electrónico." },
         { title: "Cookies y analítica", text: "Esta web no usa cookies de publicidad ni herramientas de analítica." },
@@ -107,7 +79,7 @@ export const landing: Record<Lang, LandingMessages> = {
   },
   en: {
     services: {
-      heading: "What we build",
+      heading: "What", headingRest: "we build",
       intro: "Six ways to solve a business problem with software. A project often combines several. Try the examples: they use sample data.",
       symptom: "You need it when",
       items: [
@@ -120,7 +92,7 @@ export const landing: Record<Lang, LandingMessages> = {
       ],
     },
     process: {
-      heading: "From loose idea to running system",
+      heading: "From loose idea", headingRest: "to running system",
       intro: "Four stages. In each one, you know what is happening and what you receive.",
       result: "You receive",
       items: [
@@ -132,7 +104,8 @@ export const landing: Record<Lang, LandingMessages> = {
     },
     studio: {
       heading: "The studio",
-      statement: "Mindware Labs is a software engineering studio based in Latin America. Three founders run it, and from the first call you talk to one of us.",
+      statement: "Mindware Labs is a software engineering studio based in Latin America. Three founders run it, and from the first call",
+      statementRest: "you talk to one of us.",
       founders: "Founders",
       principles: [
         { title: "You talk to a founder", text: "You explain the problem directly." },
@@ -140,39 +113,14 @@ export const landing: Record<Lang, LandingMessages> = {
         { title: "End to end", text: "Design, development, integrations and cloud in a single team." },
       ],
     },
-    faq: {
-      heading: "Frequently asked questions",
-      intro: "Have another one? Write to us and we'll answer.",
-      items: [
-        { question: "How does the first call work?", answer: "You talk directly to a founder. You tell us what you need and what you have tried; we ask until we understand the problem. You don't need to bring a technical document." },
-        { question: "Which languages do you work in?", answer: "Spanish and English, both in meetings and in documentation." },
-        { question: "How much does a project cost?", answer: "It depends on the scope. Once we understand the project, we prepare a written proposal with deliverables, phases and investment, so you can decide with that information before starting." },
-        { question: "How long does it take?", answer: "That also depends on the scope. The proposal includes a schedule by phase, so you know what will be ready and when." },
-        { question: "Who owns the code?", answer: "It is defined by contract. Code ownership is put in writing before development begins." },
-        { question: "What support do you offer?", answer: "We agree on it for each project. The proposal states what support is included after delivery." },
-      ],
+    footer: {
+      label: "Footer", top: "Back to top", privacy: "Privacy",
+      social: { label: "Social media", on: "Mindware Labs on", newTab: projectsMessages.en.newTab },
     },
-    contact: {
-      heading: "Tell us what you need",
-      intro: "A few lines are enough. One of the founders will reply.",
-      emailLabel: "Or write to",
-      name: "Name", email: "Email", company: "Company", optional: "optional", message: "What do you want to solve?",
-      messageHint: "What happens today and what you would like to change.",
-      submit: "Send message", sending: "Sending…",
-      privacy: "We only use this information to reply to you.", privacyLink: "See privacy",
-      sent: "Message sent", sentText: "Thank you. We have received it and will reply by email.",
-      errors: {
-        name: "Enter your name.",
-        email: "Enter a valid email, such as name@company.com.",
-        message: "Tell us a little more: at least 10 characters.",
-        failed: "We couldn't send the message. Your text is still here; try again or write to us by email.",
-      },
-    },
-    footer: { line: "Software engineering, end to end.", sections: "Sections", contact: "Contact", legal: "Legal", privacy: "Privacy", place: "Latin America" },
     privacy: {
       title: "Privacy", description: "What information Mindware Labs receives through this website and how it is used.", back: "Back to home", updated: "Last updated: December 21, 2026",
       blocks: [
-        { title: "What we receive", text: "What you enter in the contact form: name, email, company if you include it, and your message." },
+        { title: "What we receive", text: "What you enter in the contact form: whether you write as a company, a startup or an independent, your name, your email, your company if you include it, and your message." },
         { title: "How we use it", text: "To reply to you and discuss your project. We do not sell it." },
         { title: "Who processes it", text: "The message is sent to our inbox through Resend, an email delivery service." },
         { title: "Cookies and analytics", text: "This website does not use advertising cookies or analytics tools." },

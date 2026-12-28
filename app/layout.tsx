@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import type { Lang } from "@/lib/detect-lang";
 import "./globals.css";
+import { PageTransitions } from "@/components/home/projects/transitions/PageTransitions";
+import { socialLocale } from "@/lib/metadata";
 import { requestLang } from "@/lib/request-lang";
-import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL, SOCIAL_URL } from "@/lib/site";
 import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 import { messages } from "@/lib/translations";
 
@@ -13,12 +14,6 @@ const geist = localFont({
   variable: "--font-geist",
   weight: "100 900",
 });
-
-const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_419" };
-// En una vista previa, la tarjeta debe existir antes de publicar en el dominio de la marca.
-const SOCIAL_URL = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : SITE_URL;
 
 /* Título y descripción en el idioma de la página, para que la pestaña, los
    lectores de pantalla y los enlaces compartidos no mezclen idiomas. La
@@ -34,7 +29,6 @@ export async function generateMetadata(): Promise<Metadata> {
     type: "image/jpeg",
     alt: socialAlt,
   };
-  const other: Lang = lang === "es" ? "en" : "es";
   return {
     ...BASE_METADATA,
     title: { default: title, template: "%s | Mindware Labs" },
@@ -43,8 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ...BASE_METADATA.openGraph,
       title,
       description,
-      locale: OG_LOCALE[lang],
-      alternateLocale: [OG_LOCALE[other]],
+      ...socialLocale(lang),
       images: [image],
     },
     twitter: { ...BASE_METADATA.twitter, title, description, images: [image] },
@@ -162,6 +155,9 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${geist.variable} h-full antialiased`}
     >
+      <head>
+        <PageTransitions />
+      </head>
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script

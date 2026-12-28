@@ -1,12 +1,12 @@
+import { ContactSection } from "@/components/home/contact/ContactSection";
+import { FaqSection } from "@/components/home/faq/FaqSection";
+import { SiteFooter } from "@/components/home/footer/SiteFooter";
 import { HomeHero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
 import { SiteHeader } from "@/components/home/SiteHeader";
-import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Matter } from "@/components/matter/Matter";
 import { Motion } from "@/components/motion/Motion";
-import { ProjectsSection } from "@/components/projects/ProjectsSection";
-import { Contact } from "@/components/sections/Contact";
-import { Faq } from "@/components/sections/Faq";
+import { ProjectsSection } from "@/components/home/projects/wall/ProjectsSection";
 import { Process } from "@/components/sections/Process";
 import { Services } from "@/components/sections/Services";
 import { Studio } from "@/components/sections/Studio";
@@ -14,10 +14,11 @@ import { demos } from "@/lib/demos";
 import { langQuery, requestLang } from "@/lib/request-lang";
 import { messages } from "@/lib/translations";
 
-export default async function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
   const lang = await requestLang();
   const query = await langQuery();
-  const { nav, theme, hero, services, process, projects, studio, faq, contact, footer } = messages[lang];
+  const { project } = await searchParams;
+  const { nav, theme, hero, services, process, studio } = messages[lang];
 
   return (
     <>
@@ -27,12 +28,12 @@ export default async function Home() {
         <HomeHero hero={hero} />
         <Services services={services} demos={demos[lang]} lang={lang} />
         <Process process={process} />
-        <ProjectsSection projects={projects} query={query} />
+        <ProjectsSection lang={lang} selected={typeof project === "string" ? project : undefined} />
         <Studio studio={studio} lang={lang} />
-        <Faq faq={faq} />
-        <Contact contact={contact} query={query} />
+        <FaqSection lang={lang} />
+        <ContactSection lang={lang} />
       </main>
-      <SiteFooter footer={footer} nav={nav} query={query} />
+      <SiteFooter lang={lang} here />
       <Opening />
       <Motion />
     </>

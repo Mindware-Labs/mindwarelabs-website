@@ -27,7 +27,7 @@ type Bead = { at: Vec; tone: number; size: number };
 type Cloud = { lines: Bead[]; faces: Bead[] };
 
 export const SHAPES = [
-  "brain", "discovery", "design", "development", "delivery", "mark", "wave",
+  "brain", "discovery", "design", "development", "delivery", "wave",
 ] as const;
 export type ShapeName = (typeof SHAPES)[number];
 
@@ -275,35 +275,6 @@ function tangle(pitch: number): Cloud {
   return cloud;
 }
 
-/* El símbolo de la marca, en trama sobre el alfa del logo original. */
-function symbol(image: ImageData | null, pitch: number): Cloud {
-  const cloud: Cloud = { lines: [], faces: [] };
-  if (!image) return cloud;
-  const { width, height, data: pixels } = image;
-  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] > 127;
-  const unit = 1.2 / Math.max(width, height);
-  const place = (x: number, y: number): Vec => [(x - width / 2) * unit, -(y - height / 2) * unit, 0];
-  const cells = new Map<string, [number, number][]>();
-  const gap = pitch / unit;
-  const key = (x: number, y: number) => `${Math.floor(x / gap)},${Math.floor(y / gap)}`;
-  const crowded = (x: number, y: number, limit: number) => {
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++)
-      if (cells.get(key(x + i * gap, y + j * gap))?.some(([a, b]) => Math.hypot(a - x, b - y) < limit)) return true;
-    return false;
-  };
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    if (!inside(x, y) || (inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1))) continue;
-    if (crowded(x, y, gap * 0.82)) continue;
-    cells.set(key(x, y), [...(cells.get(key(x, y)) ?? []), [x, y]]);
-    cloud.lines.push({ at: place(x, y), tone: 0.95, size: pitch * 0.86 });
-  }
-  for (let row = 0; row * gap * 0.866 < height; row++) for (let x = (row % 2) * gap * 0.5; x < width; x += gap) {
-    const y = row * gap * 0.866;
-    if (inside(x, y) && !crowded(x, y, gap * 0.8)) cloud.faces.push({ at: place(x, y), tone: 0.72, size: pitch * 0.74 });
-  }
-  return cloud;
-}
-
 /* Cinta de hilos para Estudio. El shader la ondula (`ribbon`): aquí solo va la
    posición a lo largo y el hilo al que pertenece cada grano. */
 function wave(light: boolean): Cloud {
@@ -324,7 +295,7 @@ export function layerHeight(total: number) {
 }
 
 /* `light`: equipos táctiles, con menos granos y pantallas más pequeñas. */
-export function buildShape(index: number, total: number, nodes: number, keep: Keep, mark: ImageData | null, light: boolean) {
+export function buildShape(index: number, total: number, nodes: number, keep: Keep, light: boolean) {
   const layer = TEXTURE_WIDTH * layerHeight(total);
   const place = new Float32Array(layer * 4);
   const grains = new Float32Array(layer);
@@ -338,7 +309,7 @@ export function buildShape(index: number, total: number, nodes: number, keep: Ke
     return items;
   };
   const drawn = Array.from({ length: total }, (_, i) => i).filter(keep);
-  const weave = (pitch: number) => name === "discovery" ? tangle(pitch) : name === "mark" ? symbol(mark, pitch * 1.25) : name === "wave" ? wave(light) : solid(CATALOG[name]!(), pitch);
+  const weave = (pitch: number) => name === "discovery" ? tangle(pitch) : name === "wave" ? wave(light) : solid(CATALOG[name]!(), pitch);
   let pitch = light ? 0.0195 : 0.0128;
   let cloud = weave(pitch);
   while (cloud.lines.length + cloud.faces.length > drawn.length) cloud = weave((pitch *= 1.08));

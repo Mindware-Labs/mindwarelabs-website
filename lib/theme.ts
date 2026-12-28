@@ -30,7 +30,8 @@ export const THEME_SCRIPT = `(() => {
   }
 })()`;
 
-export const isDark = () => document.documentElement.dataset.theme === "dark";
+/* Las pruebas ejecutan las escenas sin documento. */
+export const isDark = () => globalThis.document?.documentElement?.dataset?.theme === "dark";
 export const themeChoice = () => (document.documentElement.dataset.themeChoice ?? "system") as ThemeChoice;
 
 export function onThemeChange(listener: () => void) {

@@ -155,20 +155,30 @@
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: center;
     column-gap: clamp(2rem, 6vw, 6rem);
-    min-height: 112svh;
-    padding-block: 0;
+    min-height: 126svh;
+    /* Centra la figura en lo que deja libre la barra. */
+    padding-block: 3rem 0;
   }
 
-  /* La figura cambia de lado en cada etapa. */
-  .stage:nth-child(even) .step {
+  /* La figura cambia de lado en cada etapa. La primera sigue donde la dejó la
+     presentación, así que no cruza el texto. */
+  .stage:nth-child(odd) .step {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   }
 
-  .stage:nth-child(even) .object {
+  .stage:nth-child(odd) .object {
     order: 1;
   }
 
+  /* Acompaña a la figura mientras dura su etapa. */
+  .text {
+    position: sticky;
+    top: 34svh;
+    align-self: start;
+    margin-block: 34svh 26svh;
+  }
+
   .object {
-    width: min(100%, 84svh);
+    width: min(100%, 80svh);
   }
 }
