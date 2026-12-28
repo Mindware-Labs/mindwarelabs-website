@@ -1,0 +1,51 @@
+/* Las dos palabras en una línea, de margen a margen. En pantallas estrechas van
+   una sobre otra, como en el logo. Las medidas son las de su archivo. */
+.name {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: var(--edge-line);
+}
+
+.name svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* La tinta de una letra sin tallar: ver `ASLEEP`, en `light.ts`. */
+  opacity: 0.24;
+}
+
+.name svg + svg {
+  width: calc(100% * 842 / 2113);
+  margin-top: calc(100% * 65 / 2113);
+}
+
+.lit { display: none; }
+
+.name > canvas { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
+
+.name[data-carved]:not([data-flat]) svg { visibility: hidden; }
+.name[data-flat] svg { opacity: 0.8; }
+.name[data-flat] .lit { display: inline; stroke: var(--secondary-border); }
+
+@media (scripting: none) {
+  .name svg { opacity: 0.8; }
+  .lit { display: inline; stroke: var(--secondary-border); }
+}
+
+@media (width >= 34rem) {
+  .name {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .name svg { width: calc(100% * 2113 / 3130); }
+  .name svg + svg { width: calc(100% * 842 / 3130); margin-top: 0; }
+}
+
+@media (forced-colors: active) {
+  .name { color: CanvasText; }
+  .name[data-flat] svg { opacity: 1; }
+  .name[data-flat] .lit { display: none; }
+}

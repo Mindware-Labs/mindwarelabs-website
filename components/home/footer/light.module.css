@@ -1,0 +1,45 @@
+/* La luz de Contacto termina aquí. La capa retoma sus dos focos y sus haces en
+   el borde donde los deja, y los disuelve en blanco. Los números son los de
+   `contact/light.module.css`, medidos desde el pie de esa sección. */
+.studio { isolation: isolate; }
+
+@media (scripting: enabled) and (width >= 64rem) {
+  .studio::before, .studio::after {
+    --deep: 26rem;
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: var(--footer-lap) 0 auto;
+    height: var(--deep);
+    pointer-events: none;
+    mask-image: linear-gradient(black, rgb(0 0 0 / 0.86) 18%, rgb(0 0 0 / 0.34) 62%, rgb(0 0 0 / 0.1) 84%, transparent);
+  }
+
+  .studio::before {
+    --span: min(100cqi - 2 * var(--spacing-gutter), max(56rem, 1216 * var(--hu-w)));
+    --wide: calc(var(--span) * 0.9);
+    --x: calc(50cqi - var(--span) * 0.276);
+    --y: calc(var(--contact-pitch) - 50svh - 2rem);
+    /* Un tanto por ciento del degradado de Contacto y su desfase. */
+    --step: calc((100cqi * sin(51deg) + 100svh * cos(51deg)) / 100);
+    --from: calc(var(--deep) * cos(51deg));
+    background:
+      linear-gradient(51deg,
+        transparent calc(var(--from) + 6 * var(--step)),
+        rgb(var(--tint-base) / 78%) calc(var(--from) + 21 * var(--step)),
+        transparent calc(var(--from) + 25 * var(--step)),
+        rgb(var(--tint-base) / 54%) calc(var(--from) + 33 * var(--step)),
+        transparent calc(var(--from) + 48 * var(--step))),
+      radial-gradient(ellipse var(--wide) 66svh at 0 0, rgb(var(--tint-200)), rgb(var(--tint-200) / 0.75) 20.5%,
+        rgb(var(--tint-200) / 0.5) 41%, rgb(var(--tint-200) / 0.25) 61.5%, transparent 82%),
+      radial-gradient(ellipse calc(var(--wide) * 0.67) 64svh at var(--x) var(--y), rgb(var(--tint-cool)), rgb(var(--tint-cool) / 0.75) 25%,
+        rgb(var(--tint-cool) / 0.5) 50%, rgb(var(--tint-cool) / 0.25) 75%, transparent);
+    opacity: 0.52;
+  }
+
+  .studio::after { background: var(--grain); opacity: 0.03; }
+}
+
+@media (forced-colors: active) {
+  .studio::before, .studio::after { display: none; }
+}

@@ -5,11 +5,13 @@ import { type CSSProperties, useEffect, useEffectEvent, useId, useRef, useState 
 import { Button } from "@/components/ui/button";
 import type { Messages } from "@/lib/translations";
 import { diveSpan, pageTop, PORTAL } from "@/components/motion/scenes";
+import { passage } from "./passage/passage";
 import styles from "./navigation.module.css";
 
 type Span = { id: string; top: number; bottom: number };
 /* `clear`: el fondo está fijo y nada pasa por debajo; la cabecera lo deja ver. */
-type Ground = Span & { ground: string; clear?: boolean };
+/* `quiet`: escena fija que ocupa la pantalla; la cabecera espera a que termine. */
+type Ground = Span & { ground: string; clear?: boolean; quiet?: boolean };
 type Layout = { height: number; grounds: Ground[]; sections: Span[]; clear: number };
 
 /* Una sola lista de enlaces para escritorio y móvil. Señala la sección que se
@@ -28,10 +30,10 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
     const { scrollY, innerHeight } = window;
     const { height, grounds, sections, clear } = layout;
     const under = ({ top, bottom }: Span, y: number) => top <= scrollY + y && bottom > scrollY + y;
-    /* Durante la inmersión del hero la cabecera deja ver la escena. */
-    const hidden = down && !open && scrollY > innerHeight * (clear ? 0.08 : 0.5);
     const solid = scrollY > Math.max(24, clear);
     const over = grounds.findLast((span) => under(span, height / 2));
+    /* Durante la inmersión del hero la cabecera deja ver la escena. */
+    const hidden = (down || Boolean(over?.quiet)) && !open && scrollY > innerHeight * (clear ? 0.08 : 0.5);
     const ground = over?.ground ?? "";
     /* Escribir solo al cambiar: una variable en `html` recalcula toda la página. */
     const look = `${solid} ${hidden} ${ground} ${over?.clear} ${height}`;
@@ -41,7 +43,8 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
       header.toggleAttribute("data-hidden", hidden);
       header.dataset.ground = ground;
       header.toggleAttribute("data-clear", Boolean(over?.clear));
-      document.documentElement.style.setProperty("--header-space", hidden ? "0px" : `${height}px`);
+      /* Solo en la barra de Proceso: en `html` recalcularía la página entera. */
+      document.querySelector<HTMLElement>("[data-rail-space]")?.style.setProperty("--header-space", hidden ? "0px" : `${height}px`);
     }
     const current = sections.find((span) => under(span, innerHeight * 0.45));
     setSelected(nav.links.findIndex(({ id }) => id === current?.id));
@@ -61,15 +64,11 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
       document.querySelectorAll<HTMLElement>("main [data-ground], footer[data-ground]").forEach((element) => {
         const top = pageTop(element);
         const bottom = top + element.offsetHeight;
-        const { ground = "", horizontal } = element.dataset;
+        const { ground = "" } = element.dataset;
         /* Un panel apilado que cabe en pantalla, salvo el último, que se va. */
         const pinned = element.parentElement?.dataset.stacked !== undefined && element.nextElementSibling !== null && element.offsetHeight <= innerHeight + 1;
-        if (ground !== "gallery") grounds.push({ id: "", top, bottom, ground, clear: pinned });
-        /* El fondo de la galería cambia al avanzar; al soltarse queda el último. */
-        else if (horizontal !== undefined) grounds.push(
-          { id: "", top, bottom: bottom - innerHeight, ground: "tint", clear: true },
-          { id: "", top: bottom - innerHeight, bottom, ground: "soft" },
-        );
+        grounds.push({ id: "", top, bottom, ground, clear: pinned });
+        if (element.dataset.quiet !== undefined) grounds.push({ id: "", top, bottom: bottom - innerHeight, ground, quiet: true });
       });
       /* El portal del hero oscurece la pantalla antes de llegar a Servicios. */
       const dive = diveSpan();
@@ -161,7 +160,11 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
                 href={`/${query}#${id}`}
                 className={styles.option}
                 aria-current={index === selected ? "location" : undefined}
-                onClick={() => setOpen(false)}
+                {...passage}
+                onClick={(event) => {
+                  setOpen(false);
+                  passage.onClick(event);
+                }}
               >
                 <span>{label}</span>
               </a>

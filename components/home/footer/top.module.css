@@ -1,0 +1,11 @@
+/* El trazo gira y el disco conserva su luz. La tinta nace del nodo, abajo. */
+.up {
+  --tilt: -90deg;
+  --root: 50% 63.8%;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+@media (width >= 64rem) {
+  .up { width: 3.25rem; height: 3.25rem; }
+}
