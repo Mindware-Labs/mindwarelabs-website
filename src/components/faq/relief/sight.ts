@@ -6,6 +6,8 @@ const SEEN = 0.5;
 export class Sight {
   visible = false;
   seen = false;
+  /* Si el navegador ya ha dicho dónde está. */
+  known = false;
   private readonly watcher: IntersectionObserver;
 
   constructor(onChange: () => void) {
@@ -13,13 +15,14 @@ export class Sight {
       const { isIntersecting, intersectionRatio } = entries[entries.length - 1];
       this.visible = isIntersecting;
       this.seen = intersectionRatio > SEEN - 0.02;
+      this.known = true;
       onChange();
     }, { threshold: [0, SEEN] });
   }
 
   watch(canvas: HTMLCanvasElement) {
     this.stop();
-    this.visible = this.seen = false;
+    this.visible = this.seen = this.known = false;
     this.watcher.observe(canvas);
   }
 

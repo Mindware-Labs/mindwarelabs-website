@@ -98,7 +98,9 @@ export class Landscape {
     Promise.all([import("./relief/relief"), calm(this.life.signal)]).then(([{ Relief }]) => {
       if (this.life.signal.aborted) return;
       this.relief = new Relief(() => this.flatten());
-      if (this.item) this.show(this.item);
+      if (this.item) return this.show(this.item);
+      const first = this.awaited ?? itemsOf(this.root).find(isOpen);
+      if (first) this.relief.prepare(this.sceneOf(first));
     }).catch(() => this.flatten());
   }
 

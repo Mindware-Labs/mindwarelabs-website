@@ -78,6 +78,11 @@ export class Studio {
     this.order();
   }
 
+  /* Si los cuerpos de esa escena ya están hechos. */
+  has(key: FaqKey) {
+    return this.built.get(key)?.make.whole ?? false;
+  }
+
   /* Devuelve `true` si queda alguno por hacer. */
   work(spare = SPARE) {
     if (!this.next) return false;

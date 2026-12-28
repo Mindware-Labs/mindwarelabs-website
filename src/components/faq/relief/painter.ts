@@ -64,6 +64,9 @@ export class Painter {
     this.batch = illustration.studio.batch;
     if (drawn) sculptor.carve(illustration, view);
 
+    /* Al pedir o devolver memoria queda puesta la hoja, y sin figura nadie la quita:
+       el lienzo seguiría mostrando lo anterior. */
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clear(gl.COLOR_BUFFER_BIT);
     start();
@@ -84,14 +87,10 @@ export class Painter {
     if (drawn) sculptor.paint(illustration, view);
   }
 
-  /* El lienzo en blanco. No necesita ningún programa. */
-  clear() {
-    this.gl.clear(this.gl.COLOR_BUFFER_BIT);
-  }
-
   /* Lo dibujado sigue en el lienzo. Se libera lo que solo sirve para dibujar. */
   rest() {
     this.sculptor.rest();
+    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
   }
 
   dispose() {

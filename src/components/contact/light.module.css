@@ -28,6 +28,12 @@
 
 .studio::after { background: var(--grain); opacity: 0.03; }
 
+/* En una columna, abrir una pregunta empuja la sección en cada fotograma. En su propia
+   capa se mueve sin volver a pintar la luz. */
+@media (scripting: enabled) and (width < 64rem) {
+  .studio { will-change: transform; }
+}
+
 @media (scripting: enabled) and (width >= 64rem) {
   .studio {
     --x: calc(var(--side) + (var(--frame) - var(--between)) / 4);

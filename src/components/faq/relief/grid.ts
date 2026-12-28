@@ -29,7 +29,7 @@ export class Grid {
   readonly gapX: Float32Array;
   readonly gapZ: number;
 
-  private readonly view: View;
+  readonly view: View;
 
   constructor(view: View) {
     this.view = view;

@@ -273,6 +273,41 @@ test("en una columna, la figura se forma una sola vez y no asoma antes", (contex
   landscape.dispose();
 });
 
+test("el lienzo no se ve en otro hueco hasta que se dibuja en él, tampoco si la anterior se cerró", async (context) => {
+  const element = () => ({
+    style: { cssText: "" }, dataset: {}, width: 0, height: 0, getContext: () => null,
+    remove() { this.home?.delete(this); this.home = null; },
+    replaceWith(other) { const { home } = this; this.remove(); home.add(other); other.home = home; },
+  });
+  const before = globalThis.document;
+  globalThis.document = { createElement: element };
+  context.after(() => { globalThis.document = before; });
+  const { Berth } = await import("../src/components/faq/relief/berth.ts");
+  const slot = (open) => {
+    const inside = new Set();
+    const host = { inside, closest: () => ({ dataset: open ? { open: "" } : {} }), querySelector: () => [...inside][0] ?? null, prepend(canvas) { canvas.remove(); inside.add(canvas); canvas.home = inside; } };
+    return { place: { host, wide: false } };
+  };
+  for (const open of [true, false]) {
+    for (const rested of [true, false]) {
+      const [first, second] = [slot(open), slot(true)];
+      const berth = new Berth();
+      let finished = 0;
+      berth.move(first.place.host, null, () => finished++);
+      berth.show();
+      assert.equal(berth.canvas.style.visibility, "");
+      if (rested) berth.keep();
+      berth.move(second.place.host, first, () => finished++);
+      assert.equal(berth.canvas.style.visibility, "hidden", "la figura anterior no asoma");
+      assert.deepEqual([...second.place.host.inside], [berth.canvas]);
+      assert.equal(finished, Number(open && !rested), "solo se dibuja la que se va si sigue abierta y sin copia");
+      assert.equal(first.place.host.inside.size, Number(open || rested));
+      berth.show();
+      assert.equal(berth.canvas.style.visibility, "");
+    }
+  }
+});
+
 test("un teléfono se mueve con menos muestras y en reposo las tiene todas", (context) => {
   const before = globalThis.window;
   context.after(() => { globalThis.window = before; });

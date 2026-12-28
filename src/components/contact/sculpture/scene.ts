@@ -1,3 +1,4 @@
+import { warmUp } from "../../../scripts/warm-up";
 import { mapOf, sample, within } from "../../faq/relief/canvas";
 import { Clock } from "../../faq/relief/clock";
 import { Lens } from "../../faq/relief/lens";
@@ -13,6 +14,8 @@ import { Weaver } from "./weaver";
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Segundos entre dos impulsos mientras el servidor responde. */
 const AGAIN = 1.3;
+/* Un punto de la entrada en el que se usan todos los programas. */
+const HALFWAY = 0.9;
 
 /* La escultura: sigue al formulario y al puntero, y solo dibuja mientras algo
    se mueve y se ve. */
@@ -49,6 +52,7 @@ export class Scene {
     this.weaver = new Weaver((fabric) => {
       this.sculptor.load(fabric);
       this.refresh();
+      this.warm();
     }, onLost);
     this.canvas.addEventListener("webglcontextlost", onLost, { once: true });
     this.canvas.setAttribute("aria-hidden", "true");
@@ -93,12 +97,28 @@ export class Scene {
   }
 
   dispose() {
+    this.place = null;
     this.clock.stop();
     this.sight.stop();
     this.size.disconnect();
     this.weaver.stop();
     this.sculptor.dispose();
     this.canvas.remove();
+  }
+
+  /* Antes de verse, dibuja una vez el sobre a medio formar y lo borra en el mismo
+     fotograma: la gráfica no se detiene después, a mitad de la entrada. */
+  private warm() {
+    warmUp(
+      () => this.place !== null && !this.mood.entry && !this.sight.visible,
+      () => this.sculptor.ready,
+      () => {
+        this.mood.entry = HALFWAY;
+        this.paint(1);
+        this.mood.entry = 0;
+        this.refresh();
+      },
+    );
   }
 
   private refresh() {

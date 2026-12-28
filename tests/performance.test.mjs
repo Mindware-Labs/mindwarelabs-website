@@ -157,6 +157,16 @@ test("la figura devuelve su memoria fuera de pantalla y la pide al volver", () =
   assert.ok(strokes.every(({ solid }) => !solid.faces.length && !solid.lines.length), "la copia de la página se libera");
   painter.rest();
   assert.deepEqual(held(), [1, 1]);
+  // Tras devolver la memoria, un hueco sin figura todavía se borra en el lienzo visible.
+  const empty = new Surface(view, new Studio(), surface.grid);
+  empty.step(0);
+  const from = calls.length;
+  painter.draw(empty, true);
+  let target = "sin decidir";
+  for (const [name, ...args] of calls.slice(from)) {
+    if (name === "bindFramebuffer") target = args[1];
+    if (/^(clear|drawArrays)$/.test(name)) assert.equal(target, null, name);
+  }
   painter.draw(surface, true);
   assert.ok(held().every((points) => points > 1e4));
   assert.equal(count("bufferData"), sent, "los cuerpos se suben una sola vez");

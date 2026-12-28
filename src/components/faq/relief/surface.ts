@@ -35,9 +35,9 @@ export class Surface {
   private fault = 0;
   private pointer: readonly [left: number, up: number] | null = null;
 
-  constructor(view: View, studio?: Studio) {
+  constructor(view: View, studio?: Studio, grid = new Grid(view)) {
     this.view = view;
-    this.grid = new Grid(view);
+    this.grid = grid;
     this.illustration = new Illustration(view, studio);
     this.membrane = new Membrane(this.grid);
     this.looks = new Uint8Array(this.grid.count * 4);

@@ -1,20 +1,24 @@
+import { warmUp } from "../../../scripts/warm-up";
 import { still } from "../state";
+import { Berth } from "./berth";
 import { sample, within } from "./canvas";
 import { Clock } from "./clock";
 import { Idle } from "./idle";
+import type { Grid } from "./grid";
 import { Painter } from "./painter";
 import type { Figure } from "./shapes";
 import { Sight } from "./sight";
-import { copyOf, isDrawn, isShown, measure, originOf, placeIn, sameView, type Scene, sizeCanvas } from "./stage";
+import { isDrawn, measure, originOf, sameView, type Scene, sizeCanvas } from "./stage";
 import { Studio } from "./studio";
 import { Surface } from "./surface";
 import { Thrift } from "./thrift";
+import { warm } from "./warm";
 
 /* El relieve de la respuesta abierta. Solo dibuja mientras algo se mueve y el
    lienzo está en pantalla. */
 export class Relief {
-  readonly holds = isDrawn;
-  private readonly canvas = document.createElement("canvas");
+  private readonly berth = new Berth();
+  private readonly canvas = this.berth.canvas;
   private readonly painter = new Painter(this.canvas);
   private readonly sight = new Sight(() => { this.enter(); this.wake(); });
   private readonly size = new ResizeObserver(() => this.fit());
@@ -23,7 +27,7 @@ export class Relief {
     if (!this.sight.visible || !this.painter.ready) return this.sight.visible;
     const moving = this.surface?.step(delta) ?? false;
     const ease = this.thrift.measure(delta, moving);
-    if (moving || !ease || !this.drawn) this.paint(ease);
+    if (moving || !ease || !this.berth.drawn) this.paint(ease);
     if (!moving && !ease) this.settled();
     return moving || ease > 0;
   });
@@ -33,39 +37,51 @@ export class Relief {
   private readonly thrift = new Thrift();
   private scene: Scene | null = null;
   private surface: Surface | null = null;
+  /* En una columna, todos los huecos miden lo mismo y comparten la rejilla. */
+  private grid: Grid | null = null;
   private figure!: Figure;
   /* Altura libre bajo el texto. */
   private room = 0;
   /* La figura espera a que su hueco se vea. */
   private pending = false;
-  /* El lienzo tiene algo dibujado en este hueco. */
-  private drawn = false;
-  /* En una columna, la copia que quedará aquí cuando el lienzo se vaya. Se hace en
-     reposo: al pulsar otra pregunta no hay que volver a dibujar esta. */
-  private copy: HTMLCanvasElement | null = null;
-  /* En este hueco ya hubo una figura: el frente le pasa por encima. */
-  private formed = false;
+  /* Todo está listo, pero aún no la han llamado. */
+  private waiting = false;
 
   /* Lanza un error si el equipo no tiene WebGL 2. */
   constructor(onLost: () => void) {
     this.canvas.addEventListener("webglcontextlost", onLost, { once: true });
   }
 
+  /* Si ese hueco ya tiene su figura. La que aún no han llamado no cuenta. */
+  holds(scene: Scene) {
+    return isDrawn(scene) && !(this.waiting && this.scene?.place.host === scene.place.host);
+  }
+
+  /* La primera figura se deja lista antes de que se vea su hueco. */
+  prepare(scene: Scene) {
+    this.show(scene, true, true);
+    if (this.surface) this.studio.prepare(scene.key);
+    this.warm();
+  }
+
   /* Con `enters`, la figura se forma al verse. Sin él, aparece terminada. */
-  show(scene: Scene, enters = true) {
+  show(scene: Scene, enters = true, waiting = false) {
     const { host, column } = scene.place;
     if (this.scene?.place.host !== host) this.move(host);
     this.scene = scene;
     this.pending = enters;
+    this.waiting = waiting;
     this.size.disconnect();
     for (const part of [host, column]) this.size.observe(part);
     this.fit();
     this.enter();
   }
 
-  /* Un texto más largo agacha el paisaje antes de aparecer. Para erguirse espera a la señal. */
+  /* Mientras llega la señal se construyen los cuerpos. En dos columnas, un texto más largo
+     agacha el paisaje antes de aparecer. Para erguirse espera a la señal. */
   bow(scene: Scene) {
-    if (!this.surface || !scene.place.wide) return;
+    if (!this.surface) return;
+    if (!scene.place.wide) return this.studio.prepare(scene.key);
     const { room, figure } = measure(scene);
     this.surface.illustration.leave();
     this.surface.illustration.prepare(figure.key, room);
@@ -82,6 +98,7 @@ export class Relief {
   }
 
   dispose() {
+    this.waiting = false;
     this.clock.stop();
     this.idle.pause();
     this.sight.stop();
@@ -92,18 +109,8 @@ export class Relief {
   }
 
   private move(host: HTMLElement) {
-    if (this.surface && this.scene && !this.scene.place.wide) {
-      if (!this.copy && isShown(this.scene)) {
-        this.finish(true);
-        this.copy = copyOf(this.canvas);
-      }
-      if (this.copy) this.canvas.replaceWith(this.copy);
-    }
-    this.formed = placeIn(host, this.canvas);
-    /* La figura anterior no puede asomar en el hueco nuevo. */
-    this.painter.clear();
-    this.copy = this.surface = null;
-    this.drawn = false;
+    this.berth.move(host, this.surface && this.scene, () => this.finish(true));
+    this.surface = null;
     this.sight.watch(this.canvas);
   }
 
@@ -116,19 +123,21 @@ export class Relief {
     [this.room, this.figure] = [room, figure];
     if (!kept) {
       sizeCanvas(this.canvas, this.scene!.place.host, view);
-      this.surface = new Surface(view, this.studio);
-      this.painter.load(this.surface.grid.places);
-      this.drawn = false;
+      const grid = this.grid && sameView(view, this.grid.view) ? this.grid : undefined;
+      this.surface = new Surface(view, this.studio, grid);
+      this.grid = this.surface.grid;
+      if (!grid) this.painter.load(this.grid.places);
+      this.berth.drawn = false;
     }
     this.studio.fit(view, room);
-    if (this.pending && !this.formed) return this.wake();
+    if (this.pending && !this.berth.formed) return this.wake();
     if (kept) this.surface!.fit(figure, room);
     else this.finish();
     this.wake();
   }
 
   private enter() {
-    if (!this.pending || !this.surface || !(this.sight.seen || still())) return;
+    if (!this.pending || this.waiting || !this.surface || !(this.sight.seen || still())) return;
     this.pending = false;
     if (still()) this.finish();
     else this.surface.send(this.figure, this.room, originOf(this.surface.view, this.scene!.place.wide));
@@ -139,8 +148,22 @@ export class Relief {
     this.idle.pause();
     if (this.sight.visible) return this.clock.wake();
     this.clock.stop();
+    /* Recién cambiado de hueco no se sabe si se ve: soltar la memoria obligaría a
+       pedirla otra vez en el fotograma siguiente. */
+    if (!this.sight.known) return;
     this.studio.pauseAhead();
     this.painter.rest();
+  }
+
+  private warm() {
+    warmUp(
+      () => this.waiting && !this.berth.drawn && this.surface !== null,
+      () => this.painter.ready && this.studio.has(this.scene!.key),
+      () => {
+        warm(this.painter, this.canvas, this.studio, this.surface!, this.figure, this.room, this.scene!.place.wide);
+        if (!this.sight.visible) this.painter.rest();
+      },
+    );
   }
 
   /* La figura terminada, sin esperar: al cambiar de medida, el lienzo se borra. Si
@@ -153,15 +176,14 @@ export class Relief {
 
   /* Todo quieto y a resolución completa. */
   private settled() {
-    if (this.surface && !this.pending && !this.scene!.place.wide) this.copy = copyOf(this.canvas);
+    if (this.surface && !this.pending && !this.scene!.place.wide) this.berth.keep();
     this.idle.start();
   }
 
   private paint(ease = 0) {
     if (!this.surface) return;
-    this.copy = null;
     sample(this.canvas, this.surface.view, ease);
     this.painter.draw(this.surface, this.scene!.place.wide);
-    this.drawn = true;
+    this.berth.show();
   }
 }
