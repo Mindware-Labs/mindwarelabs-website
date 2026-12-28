@@ -34,6 +34,7 @@ Un solo lienzo fijo dibuja una nube que cambia de forma. Cada sección reserva u
 - `data-night` admite hasta dos franjas oscuras a la vez en pantalla. El grano cambia de tinta en su borde.
 - `uDark` pone toda la nube en modo luz con el tema oscuro. Las imágenes fijas de tinta usan `--ink-filter`.
 - La cinta (`wave`) se ondula en el shader y no tiene imagen fija: es puro acompañamiento.
+- Las imágenes de `public/media/matter` llevan transparencia y un 8 % de margen (`scale` en `.still`): con un fondo pintado se ve un recuadro en el otro tema.
 - `Still` y `brain-poster` cubren la falta de WebGL o JavaScript. Son capturas de la escena: si cambia una forma, la pose o la luz, hay que repetirlas.
 - El póster original es `brain-poster.webp`, de 1280 × 1280 con transparencia. Las versiones AVIF, de 1280 y 960, salen de la misma captura. Las `brain-poster-dark` son las del tema oscuro.
 - `brain-depth.webp` guarda cuatro planos de profundidad, de atrás hacia delante, con cortes en el eje Z de vista en −3,5, −3,22 y −3. Se regenera si cambia la geometría o su proyección.
