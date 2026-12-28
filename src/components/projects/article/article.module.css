@@ -118,9 +118,18 @@
 }
 
 @media (width < 40rem) {
+  /* En un teléfono se lee desde el borde izquierdo, como en la portada, y la
+     captura y el botón comparten los dos bordes del texto. */
+  .page { text-align: start; }
   .mast h1 { font-size: clamp(2rem, 8.8vw, 3rem); }
-  .lead > p:first-of-type { text-wrap: balance; }
-  .private { flex-direction: column; }
+  .cover { width: var(--column); }
+  .lead > p:first-of-type { margin-inline: 0; }
+  .lead > a { width: min(100%, 30rem); }
+  .private { align-items: flex-start; }
+  .private svg { margin-top: 0.25em; }
+  .modules h2 { margin-bottom: 1.25rem; }
+  .modules dd { text-wrap: pretty; }
+  .mobile figcaption { margin-inline: 0; text-wrap: pretty; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

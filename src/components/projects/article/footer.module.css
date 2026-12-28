@@ -52,9 +52,13 @@
 }
 
 @media (width < 40rem) {
+  .ways { justify-content: space-between; column-gap: 1rem; }
   .footer nav { grid-template-columns: 1fr; padding: 0; }
-  .footer nav a { padding-block: 1.5rem; }
-  .footer nav a + a { border-left: 0; border-top: var(--rule); }
+  /* Cada flecha en su borde y el nombre junto al texto de la página. */
+  .footer nav a { grid-template-columns: var(--disc) minmax(0, 1fr); padding-block: 1.5rem; }
+  .footer nav a + a { grid-template-columns: minmax(0, 1fr) var(--disc); border-left: 0; border-top: var(--rule); }
+  .footer nav a + a > :last-child { grid-area: 1 / 1; }
+  .footer nav a + a > :first-child { grid-area: 1 / 2; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

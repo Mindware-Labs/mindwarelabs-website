@@ -10,7 +10,8 @@
   --side: max(var(--spacing-gutter), 50cqi - 23rem);
   --title: min(var(--section-title), 9.25cqi);
   --lead: clamp(1.5rem, 1.15rem + 1.6vw, 2rem);
-  --stage: clamp(15rem, 64cqi, 23rem);
+  /* Con el teléfono girado, la figura deja sitio a su texto. */
+  --stage: clamp(15rem, min(64cqi, 72svh), 23rem);
   --wait: 0ms;
   /* Un píxel físico: medio en las pantallas densas. */
   --hair: 1px;
@@ -45,6 +46,11 @@
 
 @media (scripting: enabled) and (width < 64rem) {
   .item { padding-bottom: 0; }
+}
+
+/* En un teléfono, el título empieza donde las preguntas. */
+@media (width < 38rem) {
+  .faq .title { text-align: start; }
 }
 
 @media (width >= 38rem) and (width < 64rem) {

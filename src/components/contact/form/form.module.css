@@ -9,10 +9,7 @@
   line-height: 1.5;
   color: var(--muted-foreground);
   text-wrap: balance;
-}
-
-@media (width <= 30rem) {
-  .notice { text-align: center; margin-top: 0.5rem; }
+  scroll-margin-block: 5rem 1.5rem;
 }
 
 /* Solo se ve si falla el envío. Su sitio está reservado. */

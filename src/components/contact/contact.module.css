@@ -16,7 +16,7 @@
   --note: clamp(0.875rem, 14 * var(--hu-w), 1rem);
   /* De una etiqueta a la siguiente. */
   --pitch: clamp(5.375rem, 10svh, 5.625rem);
-  --sculpture: clamp(8rem, 35cqi, 13rem);
+  --sculpture: clamp(8rem, min(35cqi, 40svh), 13rem);
   /* Un píxel físico: medio en las pantallas densas. */
   --hair: 1px;
   position: relative;

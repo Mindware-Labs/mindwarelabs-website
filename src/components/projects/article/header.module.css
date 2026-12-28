@@ -23,3 +23,8 @@
   .header nav { gap: clamp(0rem, 10vw - 2rem, 0.625rem); }
   .arrow { --disc: calc(100% - 0.25rem); width: 2.75rem; }
 }
+
+/* Si cabe, la cabecera comparte los bordes de la lectura. */
+@media (22.5rem <= width < 40rem) {
+  .header { width: var(--column); }
+}

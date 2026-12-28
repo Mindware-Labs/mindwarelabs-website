@@ -1,4 +1,5 @@
 import { shoot } from "../projects/wall/turn";
+import { bring } from "./bring";
 import { Bridge } from "./bridge/bridge";
 import { listen } from "./gestures";
 import { Landscape } from "./landscape";
@@ -67,7 +68,11 @@ export class Answers {
 
   /* En dos columnas se repite la escena sin cerrar la respuesta. */
   press(item: HTMLElement) {
-    if (!isOpen(item) || twoColumns()) return this.open(item);
+    if (twoColumns()) return this.open(item);
+    if (!isOpen(item)) {
+      this.open(item);
+      return bring(item);
+    }
     this.root.dataset.touched = "";
     delete item.dataset.open;
     this.update();

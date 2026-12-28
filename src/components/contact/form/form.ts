@@ -8,12 +8,15 @@ import { mountGrow } from "./grow";
 import { Invite } from "./invite";
 import { View } from "./view";
 
+const pace = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+
 /* El formulario. Lo escrito vive solo en los campos: aquí se guarda qué falta
    por corregir, y en el canal, qué está listo y en qué punto va el envío. */
 export function mountForm(root: HTMLElement, channel: Channel) {
   const form = root.querySelector("form")!;
   const view = new View(form);
-  const invite = new Invite(form.querySelector<HTMLElement>("[data-send]")!);
+  const button = form.querySelector<HTMLElement>("[data-send]")!;
+  const invite = new Invite(button);
   const edited = new Set<ContactField>();
   let errors: Fields = [];
 
@@ -37,7 +40,6 @@ export function mountForm(root: HTMLElement, channel: Channel) {
 
   /* Vacía el formulario y vuelve al primer campo. */
   const restart = () => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     form.reset();
     edited.clear();
     warn([]);
@@ -46,7 +48,7 @@ export function mountForm(root: HTMLElement, channel: Channel) {
     done.close();
     const first = controlOf(form, "kind");
     first.focus({ preventScroll: true });
-    first.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" });
+    first.scrollIntoView({ block: "nearest", behavior: pace() });
   };
   const done = new Done(root, restart);
 
@@ -58,11 +60,16 @@ export function mountForm(root: HTMLElement, channel: Channel) {
     warn(missing);
     if (missing.length) return controlOf(form, missing[0]).focus();
     invite.stop();
+    /* En un teléfono el teclado taparía lo que viene. Se cierra al pasar el foco al
+       botón, y desde ahí se puede reintentar. */
+    if (window.matchMedia("(pointer: coarse)").matches) button.focus({ preventScroll: true });
     move("sending");
     try {
       await submitContactForm(data, document.documentElement.lang);
     } catch {
-      return move("failed");
+      move("failed");
+      /* El motivo va bajo el botón, que puede estar en el borde de la pantalla. */
+      return form.querySelector("[data-notice]")!.scrollIntoView({ block: "nearest", behavior: pace() });
     }
     move("done");
     done.open(data.name.trim().replace(/\s+/g, " "));

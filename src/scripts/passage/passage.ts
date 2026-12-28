@@ -54,7 +54,8 @@ function change(hash: string, section: HTMLElement) {
 }
 
 function pass(event: MouseEvent) {
-  if (opensAside(event)) return;
+  /* Quien escuchó antes puede haberlo resuelto a su manera. */
+  if (event.defaultPrevented || opensAside(event)) return;
   const link = event.currentTarget as HTMLAnchorElement;
   const { hash } = link;
   const section = sectionOf(hash);

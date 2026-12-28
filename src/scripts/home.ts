@@ -3,6 +3,7 @@ import { mountContact } from "@/components/contact/contact";
 import { Answers } from "@/components/faq/answers";
 import { mountFooter } from "@/components/footer/footer";
 import { mountNavigation } from "@/components/header/navigation/navigation";
+import { mountReturn } from "@/components/header/return";
 import { mountWall } from "@/components/projects/wall/wall";
 import { mountSinapsis } from "@/components/ui/sinapsis/sinapsis";
 import { afterPaint, landsBelow } from "./after-paint";
@@ -16,6 +17,7 @@ const find = <T extends HTMLElement = HTMLElement>(selector: string) => document
 
 mountHomeLink(find<HTMLAnchorElement>("[data-home]"));
 mountNavigation(find("[data-navigation]"));
+mountReturn(find("[data-header]"));
 for (const control of document.querySelectorAll<HTMLElement>("[data-sinapsis]")) mountSinapsis(control);
 for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-passage]")) bindPassage(link);
 mountBrain(find("[data-brain]"));

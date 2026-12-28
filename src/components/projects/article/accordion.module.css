@@ -45,8 +45,11 @@
 }
 
 @media (width < 40rem) {
+  .accordion summary { grid-template-columns: 1fr 2rem; }
+  .accordion summary::before { content: none; }
+  .accordion summary svg { justify-self: end; }
   .accordion dl { grid-template-columns: 1fr; gap: 1.5rem; }
-  .accordion dl > div { padding-inline: 0.5rem; }
+  .accordion dl > div { padding-inline: 0; }
   .accordion dl > div + div { border-left: 0; }
 }
 
