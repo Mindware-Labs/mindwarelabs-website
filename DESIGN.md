@@ -17,8 +17,6 @@ colors:
   plum-100: "#EADFF0"
   plum-50: "#F8EDFB"
   night-muted: "#DFC8E9"
-  night-error: "#FFC4BA"
-  night-error-line: "#FFB4A8"
   sheet-yellow: "#FFF1A8"
   sheet-red: "#FFD9D2"
   sheet-red-ink: "#8F1D0C"
@@ -87,7 +85,7 @@ components:
 
 **Creative North Star: "La idea que toma forma"**
 
-La web demuestra en lugar de afirmar. Una misma materia de partículas empieza como un cerebro, se enreda, toma forma de plano, se convierte en sistema y termina en el símbolo del logo. Es la historia del servicio contada con un solo objeto.
+La web demuestra en lugar de afirmar. Una misma materia de partículas empieza como un cerebro, se enreda, toma forma de plano, se convierte en sistema y acaba en una cinta de hilos. Es la historia del servicio contada con un solo objeto.
 
 Alrededor de ese hilo, cada sección habla con su propio medio: ejemplos que se manejan, pantallas de sistemas reales, tipografía sola o una lista tranquila. La variedad sale del contenido. Lo que une la página es la tinta, el ciruela y Geist.
 
@@ -106,7 +104,7 @@ Un morado de marca con tonos de ciruela y neutros teñidos del mismo matiz.
 
 ### Primary
 - **Amatista** (#7A3A8E): acción principal, foco y la banda de inteligencia artificial.
-- **Morado** (#522566): bandas de contacto, pie e inicio del proceso; estado señalado y nombres sobre claro.
+- **Morado** (#522566): bandas de servicios e inicio del proceso; estado señalado y nombres sobre claro.
 
 ### Secondary
 - **Lavanda intensa** (#D9B8E6): bandas claras, fondos de pantallas y selección de texto.
@@ -118,7 +116,7 @@ Un morado de marca con tonos de ciruela y neutros teñidos del mismo matiz.
 - **Pizarra** (#5B5563): texto secundario sobre claro.
 - **Lila claro** (#DFC8E9): texto secundario sobre morado.
 
-Los tres colores `sheet-*` solo imitan celdas marcadas a mano en el ejemplo de la hoja de cálculo. Los `night-error` son los avisos del formulario. Las pantallas de proyectos conservan los colores de cada sistema.
+Los tres colores `sheet-*` solo imitan celdas marcadas a mano en el ejemplo de la hoja de cálculo. Las pantallas de proyectos conservan los colores de cada sistema.
 
 ### Temas
 Claro y oscuro son dos versiones de la misma marca. Cada rol de `app/globals.css` declara sus dos valores con `light-dark()`, y los componentes usan roles, no tonos sueltos.
@@ -144,14 +142,15 @@ Claro y oscuro son dos versiones de la misma marca. Cada rol de `app/globals.css
 - **Lead:** presentación de una sección, hasta 42 caracteres por línea.
 - **Body:** texto general. Los números de los ejemplos usan cifras tabulares.
 
-**Regla de la frase.** Newsreader Italic aparece una vez, en el hero. Su valor está en ser única.
+**Regla del titular.** Todo titular de sección en la portada se parte en dos: Geist y, para cerrar, Newsreader Italic (`h2 em`). Los de cada servicio y etapa van solo en Geist.
+
+**Regla de la frase.** Newsreader Italic se reserva a la segunda frase de los titulares, a la que abre cada respuesta y a las que abren un artículo.
 
 ## Layout
 
 Las secciones usan `.page-root` y `.page-frame`: un marco de unos 1216 px a 1440 de ancho, con márgenes fluidos. El hero ocupa la primera pantalla.
 
 - **Desde 56 rem y en horizontal:** proceso en dos columnas y formulario junto al titular.
-- **Con puntero fino, además:** proyectos en recorrido horizontal.
 - **En vertical o más estrecho:** una columna, pensada aparte.
 - **Por debajo de 48 rem:** menú desplegable.
 
@@ -160,9 +159,9 @@ Las secciones usan `.page-root` y `.page-frame`: un marco de unos 1216 px a 1440
 ### Recorrido de la portada
 - **Inmersión:** el hero queda fijo, el cerebro se abre y un portal morado lleva a Servicios. Es la escena principal; ninguna otra compite con ella.
 - **Paneles:** cada servicio sube sobre el anterior con un color propio, y su ejemplo se incorpora al llegar.
-- **Galería:** el fondo pasa de la lavanda de Entrega a la niebla del estudio.
+- **Muro:** los proyectos giran en una pared curva que queda fija; cada tramo de desplazamiento trae uno.
 - **Cinta:** hilos de partículas de lado a lado bajo la presentación del estudio.
-- **Cierre:** el fondo de contacto se abre hasta los bordes y el nombre firma la página a todo el ancho.
+- **Cierre:** Contacto y el pie comparten luz de estudio, y el nombre firma la página tallado a todo el ancho.
 
 ## Elevation & Depth
 
@@ -182,19 +181,31 @@ Radios de 0,75 a 1,25 rem en superficies y píldora en botones. Los marcos de di
 **Regla de la acción.** El botón con relieve y globo se reserva para iniciar una conversación.
 
 ### Inputs / Fields
-Una línea inferior sobre la banda morada, con etiqueta siempre visible. El foco aclara la línea y el error añade texto.
+Una línea inferior con etiqueta siempre visible y un icono que pasa a marca al completar el dato. Al enfocar, un impulso recorre la línea y deja un nodo. El error la vuelve discontinua y añade texto en un sitio ya reservado. Empresa solo se pide a una empresa.
 
 ### Navigation
 Cabecera fija que se retira al bajar y vuelve al subir con el mismo fondo que la sección que tiene debajo. Un punto señala la sección actual. A la derecha, un botón abre las tres opciones de tema: claro, oscuro y sistema.
 
 ### Materia de partículas
-Siete formas de una misma nube: cerebro, enredo, plano, bloques, sistema, cinta y símbolo. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en hero, proceso, estudio y contacto. En el resto descansa para dejar hablar a los demás medios.
+El cerebro del hero tiene su propia escena, con relieve, impulsos y respuesta al puntero. Al empezar la inmersión lo releva una nube que toma seis formas: cerebro, enredo, plano, bloques, sistema y cinta. El grano va en trama regular y opaca, mayor donde hay luz; sobre fondo claro es tinta y se invierte. Aparece en la inmersión, el proceso y el estudio. En el resto descansa para dejar hablar a los demás medios.
+
+### Preguntas
+A dos columnas, una pregunta abierta siempre. Una fibra une la pregunta con su respuesta y, debajo, un relieve de puntos sostiene una figura distinta para cada una. En una columna es un acordeón y pueden quedar varias abiertas.
+
+### Escultura de contacto
+Un sobre suspendido entre dos haces de hilos. Reacciona al avance del formulario, al envío y al fallo.
+
+### Nombre del pie
+Las letras del logo como un surco que una lámpara ilumina. La luz sigue al puntero y vuelve a su sitio.
+
+### Paso entre secciones
+Los enlaces a otra sección no recorren la página: la vista se disuelve y aparece el destino, en unos 600 ms. Con movimiento reducido es inmediato.
 
 ### Etapas del proceso
 Cada etapa tiene su fondo: morado, blanco, amatista y lavanda. La figura cambia de lado y de tinta al cruzar el borde. La pantalla dibujada en Diseño es la que queda funcionando en Entrega.
 
-### Pantalla de proyecto
-Interfaz real sobre color plano. Puede sangrar por un lado, ocupar todo el marco o acompañarse de su versión móvil.
+### Muro de proyectos
+Una captura al frente y pantallas en reposo a los lados. Debajo, nombre, tipo y acciones; una fibra con un nodo por proyecto marca la posición. Responde a desplazamiento, arrastre, teclado y puntos. La captura viaja hasta la portada del artículo al abrirlo.
 
 ## Do's and Don'ts
 
@@ -203,7 +214,7 @@ Interfaz real sobre color plano. Puede sangrar por un lado, ocupar todo el marco
 - **Do** marcar las bandas oscuras con `data-night`: la cabecera y las partículas cambian de tinta con ellas.
 - **Do** dar a cada control 44 px de lado y un foco visible.
 - **Do** mantener el contraste AA sobre el fondo real, también en los estados.
-- **Do** diseñar aparte la versión vertical. En móvil el formulario precede al símbolo y las pantallas se amplían.
+- **Do** diseñar aparte la versión vertical. En móvil el cerebro va entre el titular y el párrafo, y las pantallas se amplían.
 - **Do** dejar el logo como está: morado sobre claro, blanco sobre oscuro (`--logo-filter`).
 
 ### Don't:

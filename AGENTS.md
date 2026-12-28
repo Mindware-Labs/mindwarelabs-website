@@ -13,11 +13,11 @@ Next.js 16 (App Router), React 19, TypeScript estricto, Tailwind CSS 4 con CSS M
 
 | Lugar | Contenido |
 |---|---|
-| `app/` | Rutas: portada, `projects/[slug]`, `privacy`, metadatos y la acción `actions.ts` del formulario |
-| `components/home/` | Cabecera, hero, luces y póster del cerebro |
-| `components/sections/` | Servicios y sus ejemplos (`demos/`), proceso, estudio, preguntas y contacto |
-| `components/projects/` | Galería de la portada y página de cada caso |
-| `components/matter/` | Partículas WebGL que recorren la página |
+| `app/` | Rutas: portada, `proyectos/[slug]`, `privacy`, metadatos y la acción `actions.ts` del formulario |
+| `components/home/` | Cabecera, hero y cerebro (`brain/`), preguntas (`faq/`), contacto (`contact/`), pie (`footer/`) y paso entre secciones (`passage/`) |
+| `components/sections/` | Servicios y sus ejemplos (`demos/`), proceso y estudio |
+| `components/home/projects/` | Muro de proyectos de la portada (`wall/`), artículo de cada uno (`article/`) y transiciones entre páginas |
+| `components/matter/` | Nube de partículas que releva al cerebro y recorre la página |
 | `components/motion/Motion.tsx` | Todo el movimiento ligado al desplazamiento |
 | `lib/` | Textos en ambos idiomas, idioma de la petición y datos del sitio |
 

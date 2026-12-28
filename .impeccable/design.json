@@ -230,10 +230,10 @@
     {
       "name": "Campo",
       "kind": "input",
-      "refersTo": "field-night",
+      "refersTo": "field",
       "description": "Campo del formulario de contacto.",
       "html": "<label class=\"ds-field\">Nombre<input></label>",
-      "css": ".ds-field{font-family:var(--font-sans,Geist,system-ui,sans-serif);display:grid;gap:.5rem;padding:2rem;background:#522566;color:#fff;font-weight:560}.ds-field input{min-height:3.25rem;border:0;border-bottom:1px solid #AD74C3;background:transparent;color:#fff;font-size:1.25rem}.ds-field input:focus-visible{outline:none;border-color:#fff;box-shadow:0 1px 0 #fff}"
+      "css": ".ds-field{font-family:var(--font-sans,Geist,system-ui,sans-serif);display:grid;gap:.5rem;padding:2rem;background:#fff;color:#1E1B22;font-weight:560}.ds-field input{min-height:2.5rem;border:0;border-bottom:1px solid #AD74C3;background:transparent;color:inherit;font-size:1.0625rem}.ds-field input:focus-visible{outline:none;border-color:#7A3A8E;box-shadow:0 1px 0 #7A3A8E}"
     },
     {
       "name": "Navegación",
@@ -252,7 +252,7 @@
   ],
   "narrative": {
     "northStar": "La idea que toma forma",
-    "overview": "La web demuestra en lugar de afirmar. Una misma materia de partículas empieza como un cerebro, se enreda, toma forma de plano, se convierte en sistema y termina en el símbolo del logo. Es la historia del servicio contada con un solo objeto.\n\nAlrededor de ese hilo, cada sección habla con su propio medio: ejemplos que se manejan, pantallas de sistemas reales, tipografía sola o una lista tranquila. La variedad sale del contenido. Lo que une la página es la tinta, el ciruela y Geist.",
+    "overview": "La web demuestra en lugar de afirmar. Una misma materia de partículas empieza como un cerebro, se enreda, toma forma de plano, se convierte en sistema y acaba en una cinta de hilos. Es la historia del servicio contada con un solo objeto.\n\nAlrededor de ese hilo, cada sección habla con su propio medio: ejemplos que se manejan, pantallas de sistemas reales, tipografía sola o una lista tranquila. La variedad sale del contenido. Lo que une la página es la tinta, el ciruela y Geist.",
     "keyCharacteristics": [
       "Un objeto que se transforma, no decoración repetida.",
       "Seis ejemplos interactivos hechos con HTML.",
@@ -278,7 +278,7 @@
       },
       {
         "name": "Regla de la frase",
-        "body": "Newsreader Italic aparece una vez, en el hero. Su valor está en ser única.",
+        "body": "Newsreader Italic se reserva a la segunda frase de los titulares, a la que abre cada respuesta y a las que abren un artículo.",
         "section": "typography"
       }
     ],
@@ -287,7 +287,7 @@
       "Do marcar las bandas oscuras con `data-night`: la cabecera y las partículas cambian de tinta con ellas.",
       "Do dar a cada control 44 px de lado y un foco visible.",
       "Do mantener el contraste AA sobre el fondo real, también en los estados.",
-      "Do diseñar aparte la versión vertical. En móvil el formulario precede al símbolo y las pantallas se amplían.",
+      "Do diseñar aparte la versión vertical. En móvil el cerebro va entre el titular y el párrafo, y las pantallas se amplían.",
       "Do dejar el logo como está: morado sobre claro, blanco sobre oscuro."
     ],
     "donts": [

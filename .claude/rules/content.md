@@ -3,9 +3,10 @@ paths:
   - "lib/translations.ts"
   - "lib/landing.ts"
   - "lib/demos.ts"
-  - "lib/projects.ts"
-  - "lib/project-screens.ts"
-  - "components/projects/**"
+  - "lib/projects/**"
+  - "components/home/projects/**"
+  - "lib/faq/**"
+  - "lib/contact/**"
   - "public/media/projects/**"
 ---
 

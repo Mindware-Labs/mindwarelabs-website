@@ -1,6 +1,6 @@
 # Mindware Labs · producto
 
-**Qué es.** Web de un estudio de ingeniería de software con base en Latinoamérica. Presenta sus servicios, su forma de trabajar y cuatro sistemas construidos, y abre la conversación con un formulario.
+**Qué es.** Web de un estudio de ingeniería de software con base en Latinoamérica. Presenta sus servicios, su forma de trabajar y cinco proyectos construidos, y abre la conversación con un formulario.
 
 **Para quién.** Responsables de negocio y tecnología en Latinoamérica y Estados Unidos. Llegan con un problema de operación, no con un documento técnico.
 
