@@ -1,3 +1,4 @@
+import { LIST } from "@/components/projects/wall/list";
 import { rehearse } from "./rehearse";
 
 /* Después de la entrada del texto, solo en una pestaña que siga en la portada. */
@@ -19,6 +20,8 @@ export function mountRehearsal() {
   /* En táctil solo se adelanta el primer giro. Copiar también la ficha, los
      controles, el formulario y el pie competía con el primer gesto. */
   const touch = matchMedia("(pointer: coarse)").matches;
+  /* En un teléfono no hay giro que preparar. */
+  if (touch && matchMedia(LIST).matches) return;
   const start = async () => {
     if (!await rehearse(done, touch ? 1800 : OPENING, touch)) return;
     try { sessionStorage.setItem(READY, "1"); }

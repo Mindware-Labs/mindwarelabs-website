@@ -10,8 +10,8 @@ type Options = {
 };
 
 /* Arrastre del muro con ratón o dedo. Al soltar pasa al proyecto vecino si el
-   gesto fue largo o rápido. */
-export function mountDrag(root: HTMLElement, { follow, settle }: Options) {
+   gesto fue largo o rápido. En la lista del teléfono no hay nada que arrastrar. */
+export function mountDrag(root: HTMLElement, { follow, settle }: Options, list: MediaQueryList) {
   let drag: Drag | null = null;
   /* Al soltar un arrastre, el navegador envía además una pulsación. */
   let dragged = false;
@@ -39,7 +39,7 @@ export function mountDrag(root: HTMLElement, { follow, settle }: Options) {
   root.addEventListener("pointerdown", (event) => {
     dragged = false;
     const panel = closest(event.target!, "panel");
-    if (!panel || !event.isPrimary || event.button !== 0) return;
+    if (!panel || list.matches || !event.isPrimary || event.button !== 0) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, width: panel.offsetWidth, moving: false };
   });
   root.addEventListener("pointermove", (event) => {

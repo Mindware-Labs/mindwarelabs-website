@@ -16,8 +16,11 @@ const frugal = () => {
    - las demás y la onda de las pantallas en reposo, al asomar el muro o al
      señalar un enlace que lleva a él.
 
+   En la lista del teléfono, las que faltan las pide el navegador al acercarse a
+   cada una, también con ahorro de datos.
+
    Mover el puntero sobre la portada no descarga nada: no dice adónde se va. */
-export function mountSupply(root: HTMLElement) {
+export function mountSupply(root: HTMLElement, list: MediaQueryList) {
   if (root.dataset.near !== undefined) return;
   const active = () => root.querySelector<HTMLElement>("[data-panel][data-active]")!;
 
@@ -25,7 +28,7 @@ export function mountSupply(root: HTMLElement) {
   const around = () => supplyAround(root, Number(active().dataset.panel));
   const all = () => {
     around();
-    root.dataset[frugal() ? "wave" : "near"] = "";
+    root.dataset[frugal() && !list.matches ? "wave" : "near"] = "";
   };
 
   if (document.readyState === "complete") front();

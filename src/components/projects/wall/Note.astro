@@ -2,12 +2,15 @@
 import type { Project, ProjectsMessages } from "@/lib/projects";
 import OpenDetails from "../controls/OpenDetails.astro";
 import Visit from "../controls/Visit.astro";
+import list from "./list.module.css";
 import styles from "./note.module.css";
 
 /* Bajo el panel solo va lo necesario para reconocer el proyecto. */
 type Props = {
   index: number;
   active: boolean;
+  /* Su captura lleva delante la vista móvil. */
+  paired: boolean;
   slug: string;
   href: string;
   project: Project;
@@ -16,13 +19,13 @@ type Props = {
   labels: Pick<ProjectsMessages, "details" | "visit" | "newTab">;
 };
 
-const { index, active, slug, href, project: { title, kind }, url, labels } = Astro.props;
+const { index, active, paired, slug, href, project: { title, kind }, url, labels } = Astro.props;
 ---
 
-<li class={styles.note} data-note={index} data-active={active ? "" : undefined} style={`--i:${index}`}>
+<li class:list={[styles.note, list.note, paired && list.paired]} data-note={index} data-active={active ? "" : undefined} style={`--i:${index}`}>
   <h3>{title}</h3>
   <p class={styles.kind}>{kind}</p>
-  <div class={styles.actions}>
+  <div class={`${styles.actions} ${list.actions}`}>
     <OpenDetails {index} {slug} {href} {title} label={labels.details} />
     {url && <Visit {title} {url} {labels} />}
   </div>

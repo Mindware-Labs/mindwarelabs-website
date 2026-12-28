@@ -74,3 +74,13 @@ test("al soltarse, el muro parte de la quietud: el retraso crece al ritmo de la 
   const [, x, y] = css.match(/release 1s cubic-bezier\(([\d.]+), ([\d.]+)/).map(Number);
   for (const [, lag] of css.matchAll(/translate: 0 (\d+)svh/g)) assert.ok(Math.abs(lag * (y / x) / range - 1) < 0.01);
 });
+
+test("en un teléfono los proyectos son una lista y ninguna hoja del muro se aplica", async () => {
+  const { LIST } = await import("../src/components/projects/wall/list.ts");
+  const read = (name) => readFileSync(new URL(`../src/components/projects/wall/${name}.module.css`, import.meta.url), "utf8");
+  assert.ok(read("list").includes(`@media ${LIST} {`));
+  assert.doesNotMatch(read("list"), /sticky|overflow-x|scroll-snap/, "la página se desplaza sin detenerse");
+  const wall = "@media (scripting: enabled) and (width >= 48rem) and ((height >= 34rem) or (not (pointer: coarse))) {";
+  for (const name of ["wall", "panel", "note", "rail", "rest"]) assert.ok(read(name).includes(wall), name);
+  assert.match(read("leave"), /\(width >= 48rem\)/);
+});

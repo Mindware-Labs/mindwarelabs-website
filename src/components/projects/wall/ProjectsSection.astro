@@ -9,12 +9,15 @@ import Note from "./Note.astro";
 import Panel from "./Panel.astro";
 import Rail from "./Rail.astro";
 import leave from "./leave.module.css";
+import { landOnProject } from "./list";
+import list from "./list.module.css";
 import notes from "./note.module.css";
 import arrows from "./turn-arrows.module.css";
 import styles from "./wall.module.css";
 
 /* Un muro curvo de pantallas, un proyecto a la vez. Queda fijo mientras el
-   desplazamiento recorre los proyectos. Todo el contenido llega en el HTML y
+   desplazamiento recorre los proyectos. En un teléfono, los mismos paneles forman
+   una lista. Todo el contenido llega en el HTML y
    `wall.ts` lo mueve. */
 type Props = { lang: Lang; selected?: string };
 
@@ -25,7 +28,7 @@ const showArrows: boolean = false;
 const { lang, selected } = Astro.props;
 const { title, titleRest, browse, items, ...labels } = projectsMessages[lang];
 const wall = projectRoutes.map(({ key, slug, url }) => ({
-  project: items[key], web: projectShots[key].web, slug, url, href: projectHref(slug, lang),
+  project: items[key], ...projectShots[key], slug, url, href: projectHref(slug, lang),
 }));
 const match = projectRoutes.findIndex(({ slug }) => slug === selected);
 const initial = Math.max(0, match);
@@ -33,17 +36,17 @@ const initial = Math.max(0, match);
 const returning = match >= 0 ? "" : undefined;
 ---
 
-<section id="projects" aria-labelledby="projects-title" class={`${styles.section} ${newsreader}`} style={`--count:${wall.length}`}>
+<section id="projects" aria-labelledby="projects-title" class={`${styles.section} ${list.section} ${newsreader}`} style={`--count:${wall.length}`}>
   <div class={`${styles.track} ${leave.track}`} style={`--at:${initial}`} data-track data-seen={returning} data-near={returning}>
-    <div class={styles.stage}>
-      <h2 id="projects-title" tabindex="-1" class={`${heading.title} ${styles.heading} ${leave.piece} ${leave.title}`}>{title} <em>{titleRest}</em></h2>
+    <div class={`${styles.stage} ${list.stage}`}>
+      <h2 id="projects-title" tabindex="-1" class={`${heading.title} ${styles.heading} ${list.heading} ${leave.piece} ${leave.title}`}>{title} <em>{titleRest}</em></h2>
       <div class={`${styles.wall} ${leave.piece} ${leave.wall}`} data-wall>
         <div class={styles.ring}>
-          {wall.map(({ project, web }, index) => <Panel {index} {initial} eager={match === index} count={wall.length} alt={project.alt} {web} />)}
+          {wall.map(({ project, web, phone }, index) => <Panel {index} {initial} eager={match === index} count={wall.length} alt={project.alt} {web} {phone} />)}
         </div>
       </div>
       <ul role="list" class={`${notes.notes} ${leave.piece}`}>
-        {wall.map(({ project, slug, url, href }, index) => <Note {index} active={index === initial} {slug} {href} {project} {url} {labels} />)}
+        {wall.map(({ project, slug, url, href, phone }, index) => <Note {index} active={index === initial} paired={phone !== undefined} {slug} {href} {project} {url} {labels} />)}
       </ul>
       <div role="group" aria-label={browse} class={styles.controls}>
         {showArrows && <TurnArrow class={arrows.arrow} turn={-1} label={labels.previous} />}
@@ -53,4 +56,5 @@ const returning = match >= 0 ? "" : undefined;
       <p aria-live="polite" class="sr-only" data-status></p>
     </div>
   </div>
+  {match >= 0 && <script is:inline set:html={landOnProject} />}
 </section>

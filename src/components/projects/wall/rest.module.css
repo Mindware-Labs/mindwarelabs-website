@@ -4,7 +4,7 @@
 
 .rest { display: none; }
 
-@media (scripting: enabled) {
+@media (scripting: enabled) and (width >= 48rem) and ((height >= 34rem) or (not (pointer: coarse))) {
   .rest {
     /* Los dos reflejos son un solo degradado partido en el 60 %, donde uno releva
        al otro. Con más de ocho pasos, la gráfica prepararía un programa solo para

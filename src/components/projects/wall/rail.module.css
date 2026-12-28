@@ -1,7 +1,7 @@
 /* Una fibra con un nodo por proyecto. Las zonas de pulsación quedan fijas. El
    hilo que sostiene el nombre es el fondo de cada botón. */
 
-@media (scripting: enabled) {
+@media (scripting: enabled) and (width >= 48rem) and ((height >= 34rem) or (not (pointer: coarse))) {
   .rail {
     grid-area: 4 / 1;
     justify-self: center;
@@ -55,11 +55,6 @@
 
   .rail button:focus-visible::before { background: var(--secondary); scale: 1.5; }
   .rail button:focus-visible::after { opacity: 1; }
-
-  @media (width < 40rem) {
-    /* El nombre largo se centra sobre el grupo, incluso en la última parada. */
-    .rail button { position: static; background: none; }
-  }
 
   @media (width >= 60rem) and (height >= 40rem) {
     .rail { margin-top: clamp(0.25rem, 1.2svh, 1rem); }

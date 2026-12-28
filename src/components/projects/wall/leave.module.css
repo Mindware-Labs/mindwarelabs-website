@@ -6,7 +6,7 @@
    Todo sigue al desplazamiento, en los dos sentidos, y solo se mueven
    propiedades que la gráfica compone sola. */
 
-@media (scripting: enabled) and (height >= 34rem) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) and (width >= 48rem) and (height >= 34rem) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .track { view-timeline: --wall-leave block; }
 

@@ -40,7 +40,12 @@
   object-position: top;
 }
 
+/* Una imagen diferida que no ocupa sitio no se descarga. Ver `supply.ts`. */
 @media (scripting: enabled) {
+  [data-track]:not([data-near]) .panel:not([data-near]) picture { display: none; }
+}
+
+@media (scripting: enabled) and (width >= 48rem) and ((height >= 34rem) or (not (pointer: coarse))) {
   .panel {
     /* Pasos que lo separan del centro y cuánto se aparta hacia cada lado. */
     --away: calc(var(--slot) - var(--at) + var(--lean));
@@ -82,9 +87,6 @@
   /* Mientras la captura se descarga se ve la pantalla en reposo. */
   .screen { visibility: hidden; background: none; }
   .panel[data-active] > .screen { visibility: visible; }
-
-  /* Una imagen diferida que no ocupa sitio no se descarga. Ver `use-supply.ts`. */
-  [data-track]:not([data-near]) .panel:not([data-near]) picture { display: none; }
 
   @media (hover: hover) and (pointer: fine) {
     /* La flecha y su panel responden juntos. */

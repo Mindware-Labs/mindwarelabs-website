@@ -18,13 +18,14 @@ function inView(root: HTMLElement) {
 
 /* Las flechas del teclado pasan los proyectos mientras el muro está a la
    vista, sin enfocarlo antes. ← y → dan la vuelta completa. ↑ y ↓ siguen el
-   sentido de la página: en el primero y el último la dejan continuar. */
-export function mountKeys(root: HTMLElement, move: (step: number) => void) {
+   sentido de la página: en el primero y el último la dejan continuar. En la lista
+   del teléfono son todas de la página. */
+export function mountKeys(root: HTMLElement, move: (step: number) => void, list: MediaQueryList) {
   let last = 0;
 
   window.addEventListener("keydown", (event) => {
     const step = horizontal[event.key] ?? vertical[event.key];
-    if (!step || event.defaultPrevented) return;
+    if (!step || event.defaultPrevented || list.matches) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const target = event.target instanceof Element ? event.target : document.body;
     if (target.closest("input, textarea, select, [contenteditable]") || !inView(root)) return;

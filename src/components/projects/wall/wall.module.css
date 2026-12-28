@@ -1,4 +1,5 @@
-/* Un muro curvo que muestra un proyecto a la vez, en cualquier pantalla. El
+/* Un muro curvo que muestra un proyecto a la vez. En un teléfono es una lista: ver
+   `list.module.css`. El
    escenario queda fijo mientras la página recorre los proyectos. Sin
    JavaScript, los mismos paneles van uno debajo de otro.
 
@@ -27,7 +28,7 @@
 .wall, .ring { display: contents; }
 .controls { display: none; }
 
-@media (scripting: enabled) {
+@media (scripting: enabled) and (width >= 48rem) and ((height >= 34rem) or (not (pointer: coarse))) {
   .section {
     --step: 41deg;
     --cap: 88vw;

@@ -19,11 +19,12 @@
 .face, .ink {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--between);
   padding-inline: var(--start) var(--end);
 }
 
-.face { min-height: var(--height); border-radius: inherit; color: var(--secondary-hover); }
+.face { flex: 1; min-height: var(--height); border-radius: inherit; color: var(--secondary-hover); }
 .face > .external { color: var(--secondary); }
 .external { display: flex; rotate: -45deg; }
 
