@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLang, LANG_HEADER, LANG_PARAM } from "@/lib/detect-lang";
 
-/* Idioma por la URL, para pruebas. Un layout no recibe los
+/* Idioma por la URL. Un layout no recibe los
    parámetros de la URL, así que aquí se lee `?lang` y se pasa al layout como
    cabecera de la petición; app/layout.tsx la resuelve (URL y, si no hay,
    Accept-Language) y pinta ya el idioma correcto en el HTML inicial.

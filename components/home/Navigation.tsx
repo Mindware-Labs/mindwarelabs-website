@@ -63,7 +63,9 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
       const grounds: Ground[] = [];
       document.querySelectorAll<HTMLElement>("main [data-ground], footer[data-ground]").forEach((element) => {
         const top = pageTop(element);
-        const bottom = top + element.offsetHeight;
+        /* El reposo entre paneles sigue siendo del que está a la vista. */
+        const stacked = element.parentElement?.dataset.stacked !== undefined && element.nextElementSibling;
+        const bottom = stacked ? pageTop(stacked) : top + element.offsetHeight;
         const { ground = "" } = element.dataset;
         /* Un panel apilado que cabe en pantalla, salvo el último, que se va. */
         const pinned = element.parentElement?.dataset.stacked !== undefined && element.nextElementSibling !== null && element.offsetHeight <= innerHeight + 1;
@@ -157,13 +159,13 @@ export function Navigation({ nav, query }: { nav: Messages["nav"]; query: string
         className={styles.panel}
         style={{ "--count": nav.links.length, "--selected": Math.max(0, selected) } as CSSProperties}
       >
-        <span aria-hidden="true" data-idle={selected < 0 || undefined} className={styles.indicator} />
+        <span aria-hidden="true" data-idle={selected < 0 || nav.links[selected].id === "contact" || undefined} className={styles.indicator} />
         <ul className={styles.list}>
           {nav.links.map(({ id, label }, index) => (
             <li key={id} style={{ "--i": index } as CSSProperties}>
               <a
                 href={`/${query}#${id}`}
-                className={styles.option}
+                className={id === "contact" ? `${styles.option} ${styles.contact}` : styles.option}
                 aria-current={index === selected ? "location" : undefined}
                 {...passage}
                 onClick={(event) => {

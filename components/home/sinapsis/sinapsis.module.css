@@ -58,6 +58,14 @@
   outline-offset: 4px;
 }
 
+/* Sobre morado, en blanco. */
+.light {
+  --secondary: var(--color-white);
+  --secondary-hover: var(--color-plum-100);
+  --secondary-foreground: var(--color-plum-700);
+  --secondary-soft: var(--color-plum-500);
+}
+
 /* La luz de la portada atraviesa el amatista y se concentra en el icono. */
 .surface {
   --chip: calc(var(--cta-h) - 2 * var(--inset));

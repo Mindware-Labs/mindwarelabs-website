@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { SiteFooter } from "@/components/home/footer/SiteFooter";
+import { languageUrls } from "@/lib/metadata";
 import { langQuery, requestLang } from "@/lib/request-lang";
 import { messages } from "@/lib/translations";
 import styles from "./privacy.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { title, description } = messages[await requestLang()].privacy;
-  return { title, description, alternates: { canonical: "/privacy" } };
+  const lang = await requestLang();
+  const { title, description } = messages[lang].privacy;
+  return { title, description, alternates: languageUrls("/privacy", lang) };
 }
 
 export default async function PrivacyPage() {
   const lang = await requestLang();
-  const { nav, theme, privacy } = messages[lang];
+  const { privacy } = messages[lang];
   const query = await langQuery();
   return (
     <>
-      <SiteHeader nav={nav} theme={theme} query={query} />
+      <SiteHeader messages={messages[lang]} query={query} />
       <main className={`page-root ${styles.main}`}>
         <div className="page-frame">
           <h1 className="display">{privacy.title}</h1>

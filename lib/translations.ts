@@ -4,6 +4,9 @@ import { landing, type LandingMessages } from "./landing";
 
 export type Messages = {
   nav: { home: string; label: string; menu: string; links: readonly { id: string; label: string }[] };
+  /* El otro idioma, con su propio nombre. */
+  language: { to: Lang; name: string };
+  invite: Record<"services" | "projects", { text: string; action: string }>;
   theme: Record<ThemeChoice | "label", string>;
   meta: { title: string; description: string; socialAlt: string };
   hero: { headline: [string, string]; headlineRest: string; lead: string; cta: string };
@@ -23,6 +26,11 @@ export const messages: Record<Lang, Messages> = {
         { id: "studio", label: "Studio" },
         { id: "contact", label: "Contact" },
       ],
+    },
+    language: { to: "es", name: "Español" },
+    invite: {
+      services: { text: "Does one of these problems sound familiar?", action: "Tell us about yours" },
+      projects: { text: "Do you need a system for your company?", action: "Let's discuss your project" },
     },
     theme: { label: "Theme", light: "Light", dark: "Dark", system: "System" },
     meta: {
@@ -51,6 +59,11 @@ export const messages: Record<Lang, Messages> = {
         { id: "studio", label: "Estudio" },
         { id: "contact", label: "Contacto" },
       ],
+    },
+    language: { to: "en", name: "English" },
+    invite: {
+      services: { text: "¿Reconoces alguno de estos problemas?", action: "Cuéntanos el tuyo" },
+      projects: { text: "¿Necesitas un sistema para tu empresa?", action: "Hablemos de tu proyecto" },
     },
     theme: { label: "Tema", light: "Claro", dark: "Oscuro", system: "Sistema" },
     meta: {

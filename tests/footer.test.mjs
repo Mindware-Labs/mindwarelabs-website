@@ -24,13 +24,13 @@ for (const lang of ["es", "en"]) {
 
     // Las secciones de la cabecera, la privacidad y el regreso al principio. Las redes, que
     // abren aparte, se comprueban en `social.test.mjs`.
-    const { footer: { label, top, privacy }, nav } = messages[lang];
+    const { footer: { label, top, privacy }, nav, language } = messages[lang];
     const inside = [...footer.matchAll(/<a ([^>]*)>(.*?)<\/a>/gs)].filter(([, attributes]) => !attributes.includes("_blank"));
     const links = inside.map(([, attributes, content]) => [
       attributes.match(/href="([^"]*)"/)[1],
       attributes.match(/aria-label="([^"]*)"/)?.[1] ?? plain(content),
     ]);
-    assert.deepEqual(links, [...nav.links.map(({ id, label: name }) => [`#${id}`, name]), [`/privacy?lang=${lang}`, privacy], ["#top", top]]);
+    assert.deepEqual(links, [...nav.links.map(({ id, label: name }) => [`#${id}`, name]), [`/privacy?lang=${lang}`, privacy], [`/?lang=${language.to}`, language.name], ["#top", top]]);
     for (const [href] of links) if (href.startsWith("#") && href !== "#top") assert.ok(html.includes(`<section id="${href.slice(1)}"`), href);
     assert.ok(footer.includes(`<nav aria-label="${label}"`));
 

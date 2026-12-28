@@ -10,4 +10,4 @@ export type { ContactData, ContactField, ContactMessages } from "./types";
 export const contactMessages: Record<Lang, ContactMessages> = { en, es };
 
 /* La portada, en la sección de contacto. */
-export const contactHref = (lang: Lang) => `/?lang=${lang}#contact`;
+export const contactHref = (lang: Lang): `/${string}` => `/?lang=${lang}#contact`;

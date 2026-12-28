@@ -45,10 +45,10 @@
 @media (width >= 20rem) {
   .rights { grid-area: 2 / 1; }
   .social { grid-area: 2 / 2 / auto / -1; justify-self: end; margin-left: 0; }
-  .nav ul { grid: repeat(3, auto) / auto-flow auto; column-gap: clamp(2rem, 14cqi, 4rem); }
+  .nav ul { grid: repeat(4, auto) / auto-flow auto; column-gap: clamp(2rem, 14cqi, 4rem); }
 }
 
-/* Los seis enlaces en una fila. */
+/* Los siete enlaces en una fila. */
 @media (width >= 48rem) {
   .inner { --side: max(var(--spacing-gutter), 50cqi - 21rem); column-gap: 1.5rem; }
   .nav { grid-area: 4 / 1 / auto / 3; }
@@ -76,6 +76,12 @@
   .nav { grid-area: 2 / 3; }
   .nav ul { gap: clamp(1rem, 2.8cqi - 0.75rem, 1.75rem); }
   .top { grid-area: 2 / 4; align-self: center; }
+}
+
+/* Aquí los siete enlaces caben justos: menos aire, para no llegar al regreso. */
+@media (64rem <= width < 74rem) {
+  .inner { --gap: 1.25rem; }
+  .nav ul { gap: 0.75rem; }
 }
 
 @media (scripting: enabled) and (width >= 64rem) {

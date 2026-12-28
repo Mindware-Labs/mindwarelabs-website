@@ -173,6 +173,30 @@
   gap: 0.5rem;
 }
 
+.lang {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lang:hover {
+    color: var(--secondary-hover);
+  }
+}
+
+@media (width >= 48rem) {
+  .lang {
+    order: 1;
+    margin-inline-start: 0.5rem;
+  }
+}
+
 /* El logo trae aire transparente: el dibujo ocupa el 65,8 % del alto y deja
    un 5,9 % del ancho a cada lado (17 % del alto). El margen negativo lleva
    su borde visible a la línea del texto del hero. */

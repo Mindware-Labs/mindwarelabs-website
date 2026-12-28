@@ -1,0 +1,26 @@
+/* El aire de abajo lo pone el paso a la sección siguiente. */
+.invite {
+  padding-block: clamp(4.5rem, 9vw, 8rem) clamp(2rem, 4vw, 4rem);
+}
+
+.amethyst:global(.night) {
+  --background: var(--ground-amethyst);
+}
+
+.row {
+  display: grid;
+  justify-items: start;
+  gap: 2rem;
+}
+
+.row > p {
+  max-width: 20ch;
+}
+
+@media (width >= 56rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+}

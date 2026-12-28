@@ -37,6 +37,27 @@ test("el formulario etiqueta cada campo y ofrece el correo", async () => {
   assert.ok(html.includes("mailto:labsmindware@gmail.com"));
 });
 
+test("cada idioma ofrece el otro y declara las dos direcciones", async () => {
+  for (const [lang, other, canonical] of [["es", "en", "https://mindwarelabs.net/?lang=es"], ["en", "es", "https://mindwarelabs.net/"]]) {
+    const { html } = await load(`/?lang=${lang}`);
+    assert.match(html.match(/<header\b.*?<\/header>/s)[0], new RegExp(`<a href="/\\?lang=${other}" hrefLang="${other}"`, "i"));
+    assert.equal(html.match(/rel="canonical" href="([^"]+)"/)[1].replace(/net$/, "net/"), canonical);
+    for (const name of ["en", "es", "x-default"]) assert.match(html, new RegExp(`hrefLang="${name}"`, "i"));
+  }
+});
+
+test("hay invitaciones a escribir tras Servicios y tras Proyectos", async () => {
+  const { html } = await load("/?lang=es");
+  const invites = [...html.matchAll(/data-invite=""/g)].map(({ index }) => index);
+  assert.equal(invites.length, 2);
+  assert.ok(invites[0] < html.indexOf('<section id="process"') && invites[1] > html.indexOf('<section id="projects"'));
+});
+
+test("el póster no lleva un script dentro: haría descargar también la reserva", async () => {
+  const { html } = await load("/?lang=es");
+  assert.doesNotMatch(html.match(/<picture>.*?<\/picture>/s)[0], /<script/);
+});
+
 test("las formas de respaldo existen", async () => {
   for (const shape of ["loose", "discovery", "design", "development", "delivery"]) {
     const image = await fetch(new URL(`/media/matter/${shape}.webp`, base), { method: "HEAD" });

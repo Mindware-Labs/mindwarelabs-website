@@ -3,6 +3,7 @@ import { FaqSection } from "@/components/home/faq/FaqSection";
 import { SiteFooter } from "@/components/home/footer/SiteFooter";
 import { HomeHero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
+import { Invite } from "@/components/home/invite/Invite";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { Matter } from "@/components/matter/Matter";
 import { Motion } from "@/components/motion/Motion";
@@ -18,17 +19,19 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const lang = await requestLang();
   const query = await langQuery();
   const { project } = await searchParams;
-  const { nav, theme, hero, services, process, studio } = messages[lang];
+  const { hero, invite, services, process, studio } = messages[lang];
 
   return (
     <>
       <Matter />
-      <SiteHeader nav={nav} theme={theme} query={query} />
+      <SiteHeader messages={messages[lang]} query={query} />
       <main>
         <HomeHero hero={hero} />
         <Services services={services} demos={demos[lang]} />
+        <Invite {...invite.services} ground="amethyst" />
         <Process process={process} />
         <ProjectsSection lang={lang} selected={typeof project === "string" ? project : undefined} />
+        <Invite {...invite.projects} />
         <Studio studio={studio} lang={lang} />
         <FaqSection lang={lang} />
         <ContactSection lang={lang} />

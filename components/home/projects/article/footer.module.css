@@ -5,13 +5,15 @@
   letter-spacing: -0.018em;
 }
 
-/* Las dos salidas del artículo: de vuelta al muro y hacia el contacto. */
+/* Las dos salidas del artículo: hacia el contacto y de vuelta al muro. */
 .ways {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem clamp(1.5rem, 4vw, 3rem);
+  --cta-h: 3.75rem;
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
 }
+
+.ways > :last-child { justify-self: center; }
 
 .footer nav {
   display: grid;

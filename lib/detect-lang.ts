@@ -3,7 +3,7 @@ export type Lang = "en" | "es";
 const SUPPORTED: readonly Lang[] = ["en", "es"];
 const FALLBACK: Lang = "en";
 
-/* Idioma por la URL, para pruebas: `?lang=es` o `?lang=en`.
+/* Idioma por la URL, `?lang=es` o `?lang=en`: lo pone el enlace de idioma.
    El layout no recibe los parámetros de la URL, así que proxy.ts lee el
    parámetro y lo pasa en esta cabecera interna de petición. El proxy la borra
    siempre de la petición entrante antes de ponerla, para que un cliente no
@@ -15,8 +15,8 @@ export function isLang(value: string | null | undefined): value is Lang {
   return value === "en" || value === "es";
 }
 
-/* El idioma lo decide el navegador (Accept-Language), sin selector manual.
-   Solo el parámetro de prueba `?lang` lo sustituye; un valor no válido o
+/* El idioma lo decide el navegador (Accept-Language). Solo `?lang` lo
+   sustituye; un valor no válido o
    ausente se ignora. */
 export function resolveLang({
   url,

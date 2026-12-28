@@ -11,8 +11,8 @@ export function ArticleFooter({ lang, slug, neighbors }: { lang: Lang; slug: str
   return (
     <footer className={styles.footer}>
       <div className={styles.ways}>
-        <BackLink lang={lang} slug={slug} />
         <ContactLink lang={lang} />
+        <BackLink lang={lang} slug={slug} />
       </div>
       <nav aria-label={projectsMessages[lang].browse}>
         {neighbors.map(({ href, rel, title, label }) => (

@@ -46,6 +46,18 @@
   outline-offset: -2px;
 }
 
+/* Contacto es la acción: un botón lleno, con la tinta de cada fondo. */
+.contact,
+.contact[aria-current] {
+  color: var(--background);
+}
+
+.option.contact::before {
+  background: var(--secondary);
+  box-shadow: none;
+  opacity: 1;
+}
+
 /* La luz de hover queda bajo la etiqueta y no mueve la zona pulsable. */
 .option::before {
   content: "";
@@ -68,8 +80,12 @@
     opacity: 1;
   }
 
-  .option:hover {
+  .option:not(.contact):hover {
     color: var(--secondary-hover);
+  }
+
+  .option.contact:hover::before {
+    background: var(--secondary-hover);
   }
 }
 
@@ -78,7 +94,7 @@
     transition: transform 240ms var(--ease-out);
   }
 
-  .option::before {
+  .option:not(.contact)::before {
     transform: scale(0.92);
     transition: opacity 220ms ease, transform 340ms var(--ease-out);
   }

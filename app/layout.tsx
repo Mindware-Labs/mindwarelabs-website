@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { PageTransitions } from "@/components/home/projects/transitions/PageTransitions";
-import { socialLocale } from "@/lib/metadata";
+import { languageUrls, socialLocale } from "@/lib/metadata";
 import { requestLang } from "@/lib/request-lang";
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL, SOCIAL_URL } from "@/lib/site";
 import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
@@ -16,9 +16,8 @@ const geist = localFont({
 });
 
 /* Título y descripción en el idioma de la página, para que la pestaña, los
-   lectores de pantalla y los enlaces compartidos no mezclen idiomas. La
-   canónica sigue siendo `/`: publicar `?lang` como URL indexable (con
-   hreflang) es una decisión de producto pendiente. */
+   lectores de pantalla y los enlaces compartidos no mezclen idiomas. Cada
+   página declara la dirección de los dos (`languageUrls`). */
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await requestLang();
   const { title, description, socialAlt } = messages[lang].meta;
@@ -33,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ...BASE_METADATA,
     title: { default: title, template: "%s | Mindware Labs" },
     description,
+    alternates: languageUrls("/", lang),
     openGraph: {
       ...BASE_METADATA.openGraph,
       title,
@@ -70,9 +70,6 @@ const BASE_METADATA = {
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     url: SOCIAL_URL,

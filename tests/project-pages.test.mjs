@@ -22,7 +22,7 @@ for (const lang of ["es", "en"]) {
       assert.ok(html.includes(`<h1>${title}</h1>`));
       assert.equal(html.match(/<h1\b/g)?.length, 1);
       assert.ok(html.includes(`<h2>${headline}</h2>`));
-      assert.ok(html.includes(`rel="canonical" href="https://mindwarelabs.net/proyectos/${slug}"`));
+      assert.ok(html.includes(`rel="canonical" href="https://mindwarelabs.net/proyectos/${slug}${lang === "es" ? "?lang=es" : ""}"`));
       assert.doesNotMatch(html, /<dialog/i);
       assert.equal(html.match(/<details\b/g)?.length ?? 0, url ? 0 : key === "requests" ? 12 : 10);
       for (const [name] of chapters) {

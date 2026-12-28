@@ -111,6 +111,8 @@
 
   /* Unidad de composición: 1 px a 1440 px de ancho. */
   --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
+  /* La misma, limitada también por el alto. */
+  --hu: clamp(0.62px, min(0.0694vw, 0.111svh), 1.36px);
   /* Título de Proyectos: en una columna y cuando ocupa una pantalla. */
   --title-weight: 540;
   --title-tracking: -0.045em;

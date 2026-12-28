@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Article } from "@/components/home/projects/article/Article";
 import { projectShots } from "@/components/home/projects/shots";
-import { socialLocale } from "@/lib/metadata";
+import { languageUrls, socialLocale } from "@/lib/metadata";
 import { projectRoutes, projectsMessages } from "@/lib/projects";
 import { requestLang } from "@/lib/request-lang";
 import { SITE_NAME, SOCIAL_URL } from "@/lib/site";
@@ -27,7 +27,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: languageUrls(url, lang),
     openGraph: { type: "article", url, siteName: SITE_NAME, title, description, ...socialLocale(lang), images },
     twitter: { card: "summary_large_image", title, description, images },
   };

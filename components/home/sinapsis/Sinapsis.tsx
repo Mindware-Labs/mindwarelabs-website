@@ -23,14 +23,14 @@ function SynapseChat() {
 
 /* Lleva a su sección sin recorrido, como los enlaces del pie. El puntero y el foco
    encienden el botón y, a la vez, preparan lo que hay al llegar. */
-export function SinapsisCta({ label, href }: { label: string; href: `#${string}` }) {
+export function SinapsisCta({ label, href, tone }: { label: string; href: `#${string}` | `/${string}`; tone?: "light" }) {
   const { control, layers } = useSinapsis();
   const approach = {
     onPointerEnter: (event: PointerEvent<HTMLAnchorElement>) => { control.onPointerEnter(event); passage.onPointerEnter(event); },
     onFocus: (event: FocusEvent<HTMLAnchorElement>) => { control.onFocus(event); passage.onFocus(event); },
   };
   return (
-    <a href={href} className={styles.cta} onClick={passage.onClick} {...control} {...approach}>
+    <a href={href} className={tone ? `${styles.cta} ${styles.light}` : styles.cta} onClick={passage.onClick} {...control} {...approach}>
       <Surface layers={layers} icon={<SynapseChat />}><span>{label}</span></Surface>
     </a>
   );

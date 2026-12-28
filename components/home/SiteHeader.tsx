@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LangLink } from "./LangLink";
 import { Navigation } from "./Navigation";
 import { ThemeSwitch } from "./ThemeSwitch";
 import type { Messages } from "@/lib/translations";
 import styles from "./hero.module.css";
 
-/* El idioma lo decide el navegador, así que no
-   hay selector de idioma: a la derecha van la navegación y el tema. */
-export function SiteHeader({ nav, theme, query }: { nav: Messages["nav"]; theme: Messages["theme"]; query: string }) {
+/* El idioma lo decide el navegador; el enlace ofrece el otro. */
+export function SiteHeader({ messages: { nav, theme, language }, query }: { messages: Pick<Messages, "nav" | "theme" | "language">; query: string }) {
   return (
     <header className={`home-hero ${styles.header} ${styles.opening}`}>
       <div className={styles.headerInner}>
@@ -24,6 +24,7 @@ export function SiteHeader({ nav, theme, query }: { nav: Messages["nav"]; theme:
         </Link>
 
         <div className={styles.tools}>
+          <LangLink language={language} className={styles.lang}>{language.to.toUpperCase()}<span className="sr-only">, {language.name}</span></LangLink>
           <ThemeSwitch text={theme} />
           <Navigation nav={nav} query={query} />
         </div>
