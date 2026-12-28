@@ -1,5 +1,6 @@
 .visual {
   position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 35rem;
   aspect-ratio: 1;
@@ -15,9 +16,11 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse 50% 46% at 52% 47%,
-    color-mix(in oklab, var(--secondary-border-hover) 40%, transparent),
-    color-mix(in oklab, var(--secondary-border) 30%, transparent) 46%,
-    transparent 100%
+    rgb(var(--tint-200) / 0.4),
+    rgb(var(--tint-100) / 0.3) 46%,
+    rgb(var(--tint-100) / 0.15) 73%,
+    rgb(var(--tint-100) / 0.075) 86.5%,
+    transparent
   );
 }
 
@@ -34,8 +37,8 @@
   pointer-events: none;
 }
 
-/* El póster y WebGL comparten la misma entrada incluso si la GPU está
-   lista a mitad de la secuencia. El origen bajo mantiene la sombra en el suelo. */
+/* Entrada sin escena, en pantallas táctiles: cuatro planos de puntos se reúnen
+   y se funden con el póster. El origen bajo mantiene la sombra en el suelo. */
 @media (prefers-reduced-motion: no-preference) {
   .stage {
     /* La silueta de puntos se ve sola hasta que entra el párrafo. */
@@ -55,8 +58,9 @@
   .formation > span {
     position: absolute;
     inset: 0;
-    background: var(--secondary-hover);
-    mask: url("/media/hero/brain-depth.webp") var(--slice) / 200% 200% no-repeat;
+    /* El mismo morado que los surcos del póster y de la escena. */
+    background: var(--secondary);
+    mask: url("../../../public/media/hero/brain-depth.webp") var(--slice) / 200% 200% no-repeat;
     opacity: 0;
     --delay: calc(var(--plane) * var(--opening-step) / 2);
     animation:
@@ -68,7 +72,6 @@
     --slice: 0 0;
     --plane: 1;
     --orbit: translate(-10%, -6%) rotate(-14deg) scale(1.22);
-    background: var(--secondary);
   }
 
   .formation > span:nth-child(2) {
@@ -88,7 +91,16 @@
     --plane: 4;
     --orbit: translate(10%, 5%) rotate(14deg) scale(1.19);
     /* El núcleo anticipa la luz del impulso de apertura del shader. */
-    background: radial-gradient(ellipse 26% 22% at 36% 44%, #7a05ff, var(--secondary));
+    background:
+      radial-gradient(
+        ellipse 26% 22% at 36% 44%,
+        #9929db,
+        rgb(153 41 219 / 0.75) 25%,
+        rgb(153 41 219 / 0.5) 50%,
+        rgb(153 41 219 / 0.25) 75%,
+        transparent
+      ),
+      var(--secondary);
   }
 
   /* En la composición apilada, la escena ya ocupa casi todo el ancho
@@ -109,6 +121,22 @@
 
   .visual::before {
     animation: illuminate var(--opening-end) var(--opening-ease) backwards;
+  }
+}
+
+/* Con puntero fino la pieza se forma con el grano de la escena. El póster
+   queda de reserva: si a este plazo no ha llegado, aparece él. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .stage {
+    animation: none;
+  }
+
+  .formation {
+    display: none;
+  }
+
+  .posterLayer {
+    animation: develop 700ms ease-out 2400ms backwards;
   }
 }
 
@@ -152,13 +180,33 @@
   pointer-events: none;
 }
 
+/* `fill` se mide contra su padre directo, que aquí es `picture`. */
+.posterLayer picture {
+  position: absolute;
+  inset: 0;
+}
+
 .poster {
-  filter: var(--ink-filter);
   object-fit: contain;
 }
 
-/* Relevo: el escenario ya dibuja el mismo fotograma en la misma caja. */
-:global([data-matter-ready]) .posterLayer {
+.canvas {
+  inset: auto;
+  visibility: hidden;
+}
+
+/* El lienzo tiene más píxeles que su sitio: el tamaño lo pone la capa. */
+.canvas > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas[data-ready] {
+  visibility: visible;
+}
+
+.visual:has(.canvas[data-ready]) .posterLayer {
   visibility: hidden;
 }
 

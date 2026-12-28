@@ -11,6 +11,10 @@ const lighting = `
   const vec3 INK_SHADE = vec3(0.153, 0.049, 0.255);
   const vec3 INK_MID = vec3(0.43, 0.11, 0.6);
   const vec3 INK_PALE = vec3(0.73, 0.59, 0.98);
+  /* Las de shaders/inks.ts: la nube releva al cerebro del hero. */
+  const vec3 BRAIN_SHADE = vec3(0.420, 0.190, 0.500);
+  const vec3 BRAIN_MID = vec3(0.530, 0.272, 0.612);
+  const vec3 BRAIN_PALE = vec3(0.757, 0.565, 0.835);
   const vec3 INK_VIVID = vec3(0.45, 0.012, 0.98);
 
   float depthAt(float z) {
@@ -40,9 +44,9 @@ const lighting = `
 
   vec3 inkOf(float lit, float exposure, float depth) {
     float tone = mix(lit, exposure, 0.64);
-    vec3 ink = mix(INK_SHADE, INK_MID, smoothstep(0.12, 0.69, tone));
-    ink = mix(ink, INK_PALE, smoothstep(0.56, 1.0, tone) * 0.86);
-    return mix(INK_PALE, ink, mix(0.18, 1.0, depth));
+    vec3 ink = mix(BRAIN_SHADE, BRAIN_MID, smoothstep(0.12, 0.69, tone));
+    ink = mix(ink, BRAIN_PALE, smoothstep(0.56, 1.0, tone) * 0.86);
+    return mix(BRAIN_PALE, ink, mix(0.18, 1.0, depth));
   }
 `;
 
@@ -94,7 +98,7 @@ export const particlesVertex = `
     spot = place.xyz;
     tone = place.w;
     grain = texelFetch(uGrains, cell, 0).r;
-    if (cell.z == 6) spot = ribbon(spot);
+    if (cell.z == 5) spot = ribbon(spot);
   }
 
   void main() {
@@ -144,7 +148,7 @@ export const particlesVertex = `
     vec4 still = view;
     view = mix(viewA, viewB, go);
     float swirl = seed * 6.2832 + view.y * 4.0;
-    view.xyz += air * vec3(cos(swirl), sin(swirl * 1.31) * 0.8, sin(swirl)) * (0.05 + 0.2 * fract(seed * 13.7));
+    view.xyz += air * vec3(cos(swirl), sin(swirl * 1.31) * 0.8, sin(swirl)) * (0.02 + 0.09 * fract(seed * 13.7));
     float formTone = mix(toneA, toneB, go);
     float formGrain = mix(grainA, grainB, go);
 
@@ -208,7 +212,7 @@ export const particlesVertex = `
     base *= 1.0 + 0.07 * (1.0 - smoothstep(-0.47, -0.36, position.y));
     float scale = 1.0 + excited * mix(0.10, 0.20, node) + glint * 0.30 + lens * 0.21;
     /* El recuadro mide 1,543 unidades de alto a la distancia de la forma. */
-    float formSize = formGrain / 1.543 * (1.0 + lens * 0.25 + wave * 0.5);
+    float formSize = 0.94 * formGrain / 1.543 * (1.0 + lens * 0.25 + wave * 0.5);
     float size = uHeight * mix(formSize, min(0.0098, base * scale) * mix(1.0, uGrain, 0.7), brain) * near;
 
     /* Los granos menores que un píxel conservan su área al moverse.
@@ -221,9 +225,10 @@ export const particlesVertex = `
        evitar tanto la acumulación de tinta como el sobredibujado. */
     float recess = 1.0 - exposure;
     vHalo = node * presence * (0.062 + 0.44 * recess * recess + 0.045 * (1.0 - lit) + glow * 0.18);
-    vHalo *= brain * uFade * passing * (1.0 - smoothstep(0.0, 0.3, uDive));
-    vFlash *= mix(0.55, 1.0, brain);
-    vSpread = vDiameter + 1.4 + node * uHeight * (0.022 + 0.004 * glow) * smoothstep(0.0, 0.55, presence) * brain;
+    vHalo *= brain * uFade * passing * (1.0 - smoothstep(0.0, 0.05, uDive));
+    /* Cada grano de una figura es una cuenta con volumen propio. */
+    vFlash = mix(0.2 + 0.5 * formLight, vFlash, brain);
+    vSpread = vDiameter + 1.4 + node * uHeight * (0.022 + 0.004 * glow) * smoothstep(0.0, 0.55, presence) * brain * (1.0 - smoothstep(0.0, 0.05, uDive));
     gl_PointSize = vSpread;
     gl_Position = uFade * passing < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : clip;
   }

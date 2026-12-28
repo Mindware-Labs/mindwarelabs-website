@@ -1,0 +1,68 @@
+/* El impulso que recorre la línea de un campo, la de una opción elegida o la
+   del menú: una cabeza y una estela corta de granos, con el violeta de los
+   impulsos del cerebro. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Entra y sale por los extremos de la línea, sin pasar de ellos. */
+  .line { overflow-x: clip; }
+
+  .line::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 84px;
+    height: 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 8' fill='%239929db'%3E%3Ccircle cx='80' cy='4' r='2.3'/%3E%3Ccircle cx='74' cy='3.4' r='1.9' opacity='.92'/%3E%3Ccircle cx='68.2' cy='4.7' r='1.7' opacity='.8'/%3E%3Ccircle cx='62' cy='3.7' r='1.5' opacity='.68'/%3E%3Ccircle cx='55.4' cy='4.5' r='1.35' opacity='.55'/%3E%3Ccircle cx='48' cy='3.8' r='1.2' opacity='.44'/%3E%3Ccircle cx='39.6' cy='4.3' r='1.05' opacity='.34'/%3E%3Ccircle cx='29.6' cy='3.9' r='.95' opacity='.24'/%3E%3Ccircle cx='17.4' cy='4.1' r='.85' opacity='.15'/%3E%3C/svg%3E") no-repeat;
+    opacity: 0;
+  }
+
+  /* La línea acompaña la entrada de su campo. El foco la muestra completa. */
+  @supports (animation-timeline: view()) {
+    .box { view-timeline-name: --field; }
+    .box:not(:focus-within) .line {
+      transform-origin: left;
+      animation: trace linear both;
+      animation-timeline: --field;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+
+  /* La línea se enciende detrás del impulso. */
+  .line::before {
+    scale: 0 1;
+    transform-origin: 0;
+    transition: opacity 220ms ease, scale 0s 220ms;
+  }
+
+  :is(.box:focus-within, .choice:is(:has(:checked), [aria-current])) .line::before {
+    scale: 1 1;
+    transition: opacity 80ms ease, scale 320ms cubic-bezier(0.35, 0.05, 0.2, 1);
+  }
+
+  :is(.box:focus-within, .choice:is(:has(:checked), [aria-current])) .line::after { animation: run 380ms cubic-bezier(0.35, 0.05, 0.2, 1); }
+
+  /* Al enviar, todos salen a la vez hacia la escultura. */
+  [data-stage="sending"] :is(.box, .choice:is(:has(:checked), [aria-current])) .line::after { scale: -1 1; animation: leave 560ms cubic-bezier(0.4, 0, 0.3, 1); }
+
+  /* El nodo aparece cuando la señal llega al final. */
+  .box::after { scale: 0.85; transition: opacity 180ms ease, scale 420ms var(--ease-out); }
+  [data-ready] .box::after { scale: 1; }
+}
+
+@keyframes trace {
+  from { transform: scaleX(0.6); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes run {
+  from { translate: -84px; opacity: 1; }
+  70% { opacity: 1; }
+  /* La cabeza se detiene donde nace el nodo. */
+  to { translate: calc(100cqi - 82.5px); opacity: 0; }
+}
+
+@keyframes leave {
+  from { translate: calc(100cqi - 84px); opacity: 0; }
+  20%, 75% { opacity: 1; }
+  to { translate: -60px; opacity: 0; }
+}
