@@ -1,0 +1,71 @@
+/* Lo común a todos los cambios de página. `project-front` es el frente de
+   puntos que revela las imágenes del muro y de los artículos. */
+@property --project-front {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* La capa de la animación cubre la ventana. Sin esto recibiría la rueda, el
+   dedo y las pulsaciones en lugar de la página. */
+::view-transition { pointer-events: none; }
+
+/* El muro y la portada del proyecto comparten la misma captura 8:5.
+   El navegador conserva la vista anterior hasta que llega el documento. */
+@media (prefers-reduced-motion: no-preference) {
+  /* La sombra pertenece al panel y viaja con la captura. */
+  [data-panel][data-active], [data-shot] {
+    view-transition-name: project-picture;
+  }
+
+  ::view-transition-group(project-picture) {
+    z-index: 1;
+    animation-duration: 500ms;
+    animation-timing-function: cubic-bezier(0.22, 0.74, 0.19, 1);
+  }
+
+  /* Las dos sombras se relevan con la misma curva sin oscurecer el borde. */
+  ::view-transition-image-pair(project-picture) { isolation: isolate; }
+  ::view-transition-old(project-picture),
+  ::view-transition-new(project-picture) {
+    height: 100%;
+    mix-blend-mode: plus-lighter;
+    animation: project-in 155ms ease-in-out 280ms both;
+  }
+
+  ::view-transition-old(project-picture) { animation-name: project-out; }
+  ::view-transition-new(project-picture):only-child { animation: project-in 300ms ease 90ms backwards; }
+  ::view-transition-old(project-picture):only-child { animation: project-out 155ms ease forwards; }
+  ::view-transition-old(root) { animation: project-out 155ms ease forwards; }
+  ::view-transition-new(root) { animation: project-in 285ms ease 95ms backwards; }
+
+  [data-project-header] { view-transition-name: project-header; }
+  ::view-transition-group(project-header) { z-index: 2; animation: none; }
+  ::view-transition-old(project-header) { animation: project-out 155ms ease forwards; }
+  ::view-transition-new(project-header) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(project-header):only-child { animation: project-in 285ms ease 95ms backwards; }
+
+  /* La luz del fondo se enciende al abrir y no parpadea entre artículos. Su
+     capa queda sobre el texto: al multiplicarse, no lo vela. */
+  [data-project-light] { view-transition-name: project-light; }
+  ::view-transition-group(project-light) { animation: none; mix-blend-mode: multiply; }
+  ::view-transition-image-pair(project-light) { isolation: isolate; }
+  ::view-transition-old(project-light),
+  ::view-transition-new(project-light) { mix-blend-mode: plus-lighter; animation: project-in 380ms ease both; }
+  ::view-transition-old(project-light) { animation-name: project-out; }
+}
+
+/* El cambio de tema también es una transición: ahí la página es una sola imagen. */
+[data-theme-shift] :is([data-panel], [data-shot], [data-project-header], [data-project-light]) {
+  view-transition-name: none !important;
+}
+
+/* En oscuro la luz suma en lugar de multiplicar. */
+[data-theme="dark"]::view-transition-group(project-light) { mix-blend-mode: screen; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
+
+@keyframes project-in { from { opacity: 0; } }
+@keyframes project-out { to { opacity: 0; } }
