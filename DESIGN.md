@@ -154,6 +154,8 @@ Las secciones usan `.page-root` y `.page-frame`: un marco de unos 1216 px a 1440
 - **En vertical o más estrecho:** una columna, pensada aparte.
 - **Por debajo de 48 rem:** menú desplegable.
 
+**Regla del paso.** Ningún fondo termina en una línea recta: cambia la luz de toda la ventana, sube una tarjeta redondeada o se funde en el margen.
+
 **Regla del medio propio.** Dos secciones seguidas no usan el mismo recurso visual ni el mismo fondo.
 
 ### Recorrido de la portada
@@ -202,7 +204,7 @@ Las letras del logo como un surco que una lámpara ilumina. La luz sigue al punt
 Los enlaces a otra sección no recorren la página: la vista se disuelve y aparece el destino, en unos 600 ms. Con movimiento reducido es inmediato.
 
 ### Etapas del proceso
-Cada etapa tiene su fondo: morado, blanco, amatista y lavanda. La figura cambia de lado y de tinta al cruzar el borde. La pantalla dibujada en Diseño es la que queda funcionando en Entrega.
+Cada etapa tiene su fondo: morado, blanco, amatista y lavanda. A lo ancho, la ventana entera pasa de uno a otro mientras la figura se transforma y cambia de lado; en columna, cada etapa sube como una tarjeta redondeada. La pantalla dibujada en Diseño es la que queda funcionando en Entrega.
 
 ### Muro de proyectos
 Una captura al frente y pantallas en reposo a los lados. Debajo, nombre, tipo y acciones; una fibra con un nodo por proyecto marca la posición. Responde a desplazamiento, arrastre, teclado y puntos. La captura viaja hasta la portada del artículo al abrirlo.

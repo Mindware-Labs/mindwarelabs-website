@@ -31,7 +31,7 @@ Un solo lienzo fijo dibuja una nube que cambia de forma. Cada sección reserva u
 - El orden de capas es: fondo de sección en z −1, lienzo en 0, texto en 1, cabecera en 10. Un fondo opaco por encima de −1 tapa la nube.
 - En columna, la nube se deshace en un recuadro y aparece en el siguiente para no cruzar el texto. `data-live` marca el recuadro ocupado; los demás muestran su imagen fija.
 - `shapes.ts` coloca el grano en trama y descarta lo que la cámara no ve. El azar, a este tamaño, se funde en ruido y la figura parece desenfocada.
-- `data-night` admite hasta dos franjas oscuras a la vez en pantalla. El grano cambia de tinta en su borde.
+- `data-night` admite hasta dos franjas oscuras a la vez en pantalla. El grano cambia de tinta en su borde. En la sala de Proceso manda `uRoom` y cambia a la vez en toda la ventana.
 - `uDark` pone toda la nube en modo luz con el tema oscuro. Las imágenes fijas de tinta usan `--ink-filter`.
 - La cinta (`wave`) se ondula en el shader y no tiene imagen fija: es puro acompañamiento.
 - Las imágenes de `public/media/matter` llevan transparencia y un 8 % de margen (`scale` en `.still`): con un fondo pintado se ve un recuadro en el otro tema.

@@ -22,6 +22,11 @@ paths:
 - SplitText envuelve cada renglón en un `div`: los selectores de hijo directo dejan de casar dentro de un titular.
 - `--header-space` se escribe en `[data-rail-space]`, no en `html`: allí recalculaba los estilos de toda la página y costaba un tirón de 50 ms.
 
+- Proceso es una sala (`data-room`): a lo ancho, una capa fija pasa de un fondo a otro con toda la ventana. `TURN` y `LAST_TURN`, en `scenes.ts`, fijan el tramo; los usan GSAP, la cabecera y el grano (`uRoom`). `data-roomed` indica que está activa; sin ella vuelven los fondos de cada etapa.
+- Dos animaciones de GSAP sobre la misma opacidad pueden terminar en el orden equivocado tras un salto largo. La barra de etapas la calcula una sola función.
+- El primer panel de Servicios entra como tarjeta y se abre hasta los bordes. El recorte y la escala del contenido van en la misma línea de tiempo para no partir texto.
+- `.seam` une dos fondos con un degradado en el margen (`data-seam`: la cabecera se vuelve transparente encima). `.veil` disuelve lo que sale por arriba de un panel.
+
 - El contenido parte visible y la animación se añade. Así la página se lee aunque el código no llegue.
 - Lenis es solo para escritorio con puntero fino. En táctil, el desplazamiento nativo responde mejor.
 - El muro de proyectos no usa GSAP: `position: sticky`, transiciones CSS y `use-scroll-turn.ts`. Cuando coloca la página avisa con `pagejump` para que el salto lo dé Lenis.
