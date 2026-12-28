@@ -1,0 +1,23 @@
+---
+import type { Shot } from "./shots";
+
+/* Captura ya comprimida. Se importa para que su dirección cambie con el
+   contenido. `eager` es la captura que se ve al abrir la página. */
+type Props = Shot & { sizes: string; eager?: boolean };
+
+const { avif, webp, sizes, eager = false } = Astro.props;
+---
+
+<picture>
+  <source type="image/avif" srcset={Object.entries(avif).map(([width, url]) => `${url} ${width}w`).join(", ")} {sizes} />
+  <img
+    src={webp.src}
+    width={webp.width}
+    height={webp.height}
+    alt=""
+    loading={eager ? "eager" : "lazy"}
+    decoding={eager ? "sync" : "async"}
+    fetchpriority={eager ? "high" : undefined}
+    draggable="false"
+  />
+</picture>

@@ -1,0 +1,67 @@
+---
+import type { Lang } from "@/lib/detect-lang";
+import { projectRoutes, projectsMessages } from "@/lib/projects";
+import { newsreader } from "@/styles/fonts/newsreader";
+import Icon from "../../ui/Icon.astro";
+import Capture from "../Capture.astro";
+import Visit from "../controls/Visit.astro";
+import { projectShots, webSizes } from "../shots";
+import ArticleFooter from "./ArticleFooter.astro";
+import ArticleHeader from "./ArticleHeader.astro";
+import Modules from "./Modules.astro";
+import styles from "./article.module.css";
+import { neighborsOf } from "./neighbors";
+import light from "./sheet.module.css";
+
+/* Un sitio público se cuenta por capítulos. Un sistema interno, por módulos. */
+type Props = { index: number; lang: Lang };
+
+const { index, lang } = Astro.props;
+const { items, ...labels } = projectsMessages[lang];
+const { key, slug, url } = projectRoutes[index];
+const { title, kind, alt, headline, introduction, chapters, phoneCaption } = items[key];
+const { web, phone } = projectShots[key];
+const links = { lang, slug, neighbors: neighborsOf(index, lang) };
+---
+
+<div class={`${styles.page} ${newsreader}`}>
+  <div aria-hidden="true" class={light.sheet} data-project-light></div>
+  <ArticleHeader {...links} />
+  <main>
+    <article>
+      <div class={styles.mast} data-project-mast>
+        <h1>{title}</h1>
+        <p>{kind}</p>
+      </div>
+      <div class={styles.cover} role="img" aria-label={alt} data-shot>
+        <Capture {...web} eager sizes={webSizes} />
+      </div>
+      <div class={styles.lead}>
+        <h2>{headline}</h2>
+        <p>{introduction}</p>
+        {url
+          ? <Visit {title} {url} {labels} />
+          : <p class={styles.private}><Icon name="lock" size={16} />{labels.internal}</p>}
+      </div>
+
+      {url ? (
+        <div class={styles.story}>
+          {chapters.map(([heading, text]) => (
+            <section>
+              <h3>{heading}</h3>
+              <p>{text}</p>
+            </section>
+          ))}
+        </div>
+      ) : <Modules {chapters} {labels} />}
+
+      {phone && phoneCaption && (
+        <figure class={styles.mobile}>
+          <div><Capture {...phone} sizes="(width < 34rem) 57vw, 260px" /></div>
+          <figcaption><em>{labels.mobile}</em>{phoneCaption}</figcaption>
+        </figure>
+      )}
+    </article>
+  </main>
+  <ArticleFooter {...links} />
+</div>

@@ -1,0 +1,38 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import type { Lang } from "@/lib/detect-lang";
+import { siteMetadata } from "@/lib/metadata";
+import { messages } from "@/lib/translations";
+import rehearsal from "@/scripts/rehearsal/rehearsal.module.css";
+import ContactSection from "./contact/ContactSection.astro";
+import FaqSection from "./faq/FaqSection.astro";
+import SiteFooter from "./footer/SiteFooter.astro";
+import SiteHeader from "./header/SiteHeader.astro";
+import Hero from "./hero/Hero.astro";
+import Opening from "./hero/Opening.astro";
+import ProjectsSection from "./projects/wall/ProjectsSection.astro";
+
+/* La portada. `project` es el que espera delante en el muro. */
+type Props = { lang: Lang; project?: string };
+
+const { lang, project } = Astro.props;
+const { nav, hero, footer } = messages[lang];
+---
+
+<Layout {lang} metadata={siteMetadata(lang)}>
+  <SiteHeader {nav} {footer} />
+  <main>
+    <Hero {hero} />
+    <ProjectsSection {lang} selected={project} />
+    <FaqSection {lang} />
+    <ContactSection {lang} />
+  </main>
+  <SiteFooter {lang} here />
+  <Opening />
+  {/* El escenario del ensayo. Ver `scripts/rehearsal/rehearse.ts`. */}
+  <template data-rehearsal><div class={rehearsal.stage}></div></template>
+</Layout>
+
+<script>
+  import "@/scripts/home";
+</script>

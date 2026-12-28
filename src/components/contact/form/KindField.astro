@@ -1,0 +1,27 @@
+---
+import { contactKinds, type ContactMessages } from "@/lib/contact";
+import impulse from "@/styles/impulse.module.css";
+import Icon from "../../ui/Icon.astro";
+import styles from "./field.module.css";
+import kind from "./kind.module.css";
+
+/* Quién escribe: tres opciones que se reparten la línea de un campo. */
+type Props = { label: string; options: ContactMessages["kinds"]; error: string };
+
+const { label, options, error } = Astro.props;
+const icons = { company: "building", venture: "rocket", independent: "briefcase" } as const;
+---
+
+<div role="radiogroup" aria-labelledby="contact-kind" aria-required="true" class={`${styles.field} ${kind.kind}`} data-field="kind">
+  <span id="contact-kind" class={styles.label}>{label}</span>
+  <span class={kind.options}>
+    {contactKinds.map((value) => (
+      <label class={`${kind.option} ${impulse.choice}`}>
+        <input type="radio" name="kind" {value} />{options[value]}
+        <span aria-hidden="true" class={kind.icon}><Icon name={icons[value]} /><Icon name="check" /></span>
+        <span aria-hidden="true" class={`${styles.line} ${impulse.line} ${kind.line}`}></span>
+      </label>
+    ))}
+  </span>
+  <p id="contact-kind-error" aria-live="polite" class={`${styles.error} ${kind.hint}`} data-error={error}></p>
+</div>

@@ -1,0 +1,46 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import type { Lang } from "@/lib/detect-lang";
+import { siteMetadata } from "@/lib/metadata";
+
+type Props = { lang: Lang };
+
+const { lang } = Astro.props;
+const text = { en: "This page could not be found.", es: "No se encontró esta página." }[lang];
+const metadata = { ...siteMetadata(lang), title: `404: ${text}` };
+---
+
+<Layout {lang} {metadata} hidden>
+  <main>
+    <h1>404</h1>
+    <p>{text}</p>
+  </main>
+</Layout>
+
+<style>
+  main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 49px;
+    color: #000;
+    background: #fff;
+  }
+
+  h1 {
+    margin-right: 20px;
+    padding-right: 23px;
+    border-right: 1px solid rgb(0 0 0 / 30%);
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  p { font-size: 14px; }
+
+  @media (prefers-color-scheme: dark) {
+    main { color: #fff; background: #000; }
+    h1 { border-color: rgb(255 255 255 / 30%); }
+  }
+</style>

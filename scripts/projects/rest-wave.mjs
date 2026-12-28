@@ -75,9 +75,9 @@ const width = 1600;
 const height = Math.round((width * HEIGHT) / (WIDTH + LEAD));
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${WIDTH + LEAD} ${HEIGHT}">${grains.join("")}</svg>`;
 const alpha = await sharp(Buffer.from(svg)).ensureAlpha().extractChannel(3).raw().toBuffer();
-const color = readFileSync(file("app/globals.css"), "utf8").match(/--color-plum-450: (#\w{6});/)[1];
+const color = readFileSync(file("src/styles/globals.css"), "utf8").match(/--color-plum-450: (#\w{6});/)[1];
 const { size } = await sharp({ create: { width, height, channels: 3, background: color } })
   .joinChannel(alpha, { raw: { width, height, channels: 1 } })
   .avif({ quality: 50, effort: 7 })
-  .toFile(file("public/media/projects/rest-wave.avif"));
+  .toFile(file("src/assets/projects/rest-wave.avif"));
 console.log(`rest-wave.avif  ${width} × ${height}  ${grains.length} granos  ${size} bytes`);

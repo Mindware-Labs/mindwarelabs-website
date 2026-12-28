@@ -1,0 +1,23 @@
+---
+import type { Messages } from "@/lib/translations";
+import Sinapsis from "../ui/sinapsis/Sinapsis.astro";
+import styles from "./hero.module.css";
+import phone from "./phone.module.css";
+
+type Props = { hero: Messages["hero"] };
+
+const { hero } = Astro.props;
+---
+
+<div class={`${styles.content} ${phone.content}`}>
+  <h1 id="hero-title" class={`${styles.title} ${phone.title}`}>
+    <span class={styles.titleLead}>{hero.headline.map((line, i) => <>{i > 0 && " "}<span class={styles.titleLine}>{line}</span></>)}</span>{" "}
+    <span class={`${styles.titleRest} ${phone.rest}`}>{hero.headlineRest}</span>
+  </h1>
+
+  <p class={`${styles.lead} ${phone.lead}`}>{hero.lead}</p>
+
+  <div class={`${styles.actions} ${phone.actions}`}>
+    <Sinapsis label={hero.cta} href="#contact" />
+  </div>
+</div>

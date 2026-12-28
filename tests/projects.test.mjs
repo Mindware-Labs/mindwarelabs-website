@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import "./resolve.mjs";
 import { readFileSync } from "node:fs";
-import { nearestPosition, projectIndex } from "../components/home/projects/rotation.ts";
+import { nearestPosition, projectIndex } from "../src/components/projects/rotation.ts";
 
 test("el muro cruza los extremos en un solo paso, incluso tras varias vueltas", () => {
   for (let position = -15; position <= 15; position++) {
@@ -21,8 +21,8 @@ test("los puntos eligen el camino corto desde cualquier vuelta", () => {
 });
 
 test("el último proyecto termina su giro y descansa antes de que el muro se suelte", async (context) => {
-  const { readTravel } = await import("../components/home/projects/wall/use-scroll-turn.ts");
-  const css = readFileSync(new URL("../components/home/projects/wall/wall.module.css", import.meta.url), "utf8");
+  const { readTravel } = await import("../src/components/projects/wall/scroll-turn.ts");
+  const css = readFileSync(new URL("../src/components/projects/wall/wall.module.css", import.meta.url), "utf8");
   const [, travel, rest] = css.match(/--travel: (\d+)svh; --pause: ([\d.]+)/).map(Number);
   const before = globalThis.getComputedStyle;
   context.after(() => { globalThis.getComputedStyle = before; });
@@ -45,7 +45,7 @@ test("el último proyecto termina su giro y descansa antes de que el muro se sue
 });
 
 test("el muro no vuelve a medir el DOM al desplazarse, incluso con la página ya bajada", async (context) => {
-  const { measureTravel } = await import("../components/home/projects/wall/use-scroll-turn.ts");
+  const { measureTravel } = await import("../src/components/projects/wall/scroll-turn.ts");
   const { getComputedStyle, scrollY } = globalThis;
   context.after(() => Object.assign(globalThis, { getComputedStyle, scrollY }));
   let reads = 0;
@@ -69,7 +69,7 @@ test("el muro no vuelve a medir el DOM al desplazarse, incluso con la página ya
 });
 
 test("al soltarse, el muro parte de la quietud: el retraso crece al ritmo de la página", () => {
-  const css = readFileSync(new URL("../components/home/projects/wall/leave.module.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/components/projects/wall/leave.module.css", import.meta.url), "utf8");
   const [, range] = css.match(/exit 0% exit (\d+)%, exit 0%/).map(Number);
   const [, x, y] = css.match(/release 1s cubic-bezier\(([\d.]+), ([\d.]+)/).map(Number);
   for (const [, lag] of css.matchAll(/translate: 0 (\d+)svh/g)) assert.ok(Math.abs(lag * (y / x) / range - 1) < 0.01);

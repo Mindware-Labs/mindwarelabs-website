@@ -40,3 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# astro
+/dist/
+/.astro/
+
+# mediciones y capturas, se regeneran con scripts/perf
+/audit/

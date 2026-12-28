@@ -1,0 +1,38 @@
+---
+import posterFallback from "@/assets/hero/brain-poster.webp";
+import posterDesktop from "@/assets/hero/brain-poster-1280.avif?url";
+import posterMobile from "@/assets/hero/brain-poster-960.avif?url";
+import styles from "./brain.module.css";
+
+/* Con puntero fino dibuja la escena, y el póster solo es la reserva. Si a este
+   plazo no hay lienzo, se descarga para llegar a su fundido de los 2,4 s. */
+const LIVE = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled)";
+const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const requestLatePoster = `
+  setTimeout(() => {
+    const standby = document.querySelector("source[data-standby]");
+    if (standby && !document.querySelector("[data-canvas][data-ready]")) standby.media = "not all";
+  }, 1500);
+`;
+---
+
+<div class={styles.visual} aria-hidden="true" data-brain>
+  {/* Cuatro cortes por profundidad del modelo, de atrás hacia delante. Su
+      entrada es independiente de la descarga de la escena interactiva. */}
+  <div class={styles.formation}><span></span><span></span><span></span><span></span></div>
+  <div class={styles.stage} data-brain-stage>
+    {/* En móvil basta la versión de 960 px. El WebP original queda como reserva
+        sin AVIF y no se recomprime: diluiría las partículas más pequeñas. */}
+    <div class={`${styles.layer} ${styles.posterLayer}`} data-poster>
+      <picture>
+        <source data-standby media={LIVE} srcset={EMPTY} />
+        <source type="image/avif" media="(width < 35rem), (height <= 34rem) and (pointer: coarse)" srcset={posterMobile} />
+        <source type="image/avif" srcset={posterDesktop} />
+        <img src={posterFallback.src} alt="" fetchpriority="high" decoding="async" class={styles.poster} />
+      </picture>
+      <script is:inline set:html={requestLatePoster} />
+    </div>
+    {/* El sitio del lienzo, oculto hasta que la escena tiene su primer fotograma. */}
+    <div class={`${styles.layer} ${styles.canvas}`} data-canvas></div>
+  </div>
+</div>

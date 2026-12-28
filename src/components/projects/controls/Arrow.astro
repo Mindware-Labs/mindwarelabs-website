@@ -1,0 +1,23 @@
+---
+import styles from "./arrow.module.css";
+
+/* Nodo, fibra y punta, como el icono del botón del hero. La fibra va con la
+   punta y el nodo arrastra un hilo que solo se ve cuando la flecha se estira. */
+type Props = { viewBox?: string };
+
+const { viewBox = "3 4 18 16" } = Astro.props;
+/* El trazo se repite 40 unidades atrás: cuando una flecha sale del disco, la
+   siguiente ya está entrando. */
+const twice = (x: number, draw: string) => `M${x} ${draw}M${x - 40} ${draw}`;
+---
+
+<svg {viewBox} class={styles.arrow} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class={styles.tail}>
+    <path d={twice(6.2, "12h10.8")} stroke-width="0.7" />
+    <path d={twice(6.2, "12h.01")} stroke-width="3.6" />
+  </g>
+  <g class={styles.tip}>
+    <path d={twice(5.25, "12h12.75")} stroke-width="1.3" />
+    <path d={twice(13.3, "7.3l4.7 4.7-4.7 4.7")} stroke-width="1.7" />
+  </g>
+</svg>

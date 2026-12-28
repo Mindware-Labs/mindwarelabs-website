@@ -1,0 +1,29 @@
+---
+import type { Project, ProjectsMessages } from "@/lib/projects";
+import OpenDetails from "../controls/OpenDetails.astro";
+import Visit from "../controls/Visit.astro";
+import styles from "./note.module.css";
+
+/* Bajo el panel solo va lo necesario para reconocer el proyecto. */
+type Props = {
+  index: number;
+  active: boolean;
+  slug: string;
+  href: string;
+  project: Project;
+  /* Sin dirección, el proyecto es un sistema interno. */
+  url?: string;
+  labels: Pick<ProjectsMessages, "details" | "visit" | "newTab">;
+};
+
+const { index, active, slug, href, project: { title, kind }, url, labels } = Astro.props;
+---
+
+<li class={styles.note} data-note={index} data-active={active ? "" : undefined} style={`--i:${index}`}>
+  <h3>{title}</h3>
+  <p class={styles.kind}>{kind}</p>
+  <div class={styles.actions}>
+    <OpenDetails {index} {slug} {href} {title} label={labels.details} />
+    {url && <Visit {title} {url} {labels} />}
+  </div>
+</li>

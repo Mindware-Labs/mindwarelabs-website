@@ -1,0 +1,35 @@
+---
+import { contactMessages } from "@/lib/contact";
+import type { Lang } from "@/lib/detect-lang";
+import { CONTACT_EMAIL } from "@/lib/site";
+import { newsreader } from "@/styles/fonts/newsreader";
+import heading from "@/styles/section-title.module.css";
+import styles from "./contact.module.css";
+import Email from "./email/Email.astro";
+import ContactForm from "./form/ContactForm.astro";
+import intro from "./intro.module.css";
+import light from "./light.module.css";
+import FlatFibers from "./sculpture/flat/FlatFibers.astro";
+import sculpture from "./sculpture/sculpture.module.css";
+
+/* El cierre de la portada: a un lado, la invitación y un sobre de partículas. Al
+   otro, el formulario que los conecta. */
+type Props = { lang: Lang };
+
+const { title, titleRest, lead, direct, copy, copied, ...labels } = contactMessages[Astro.props.lang];
+---
+
+<section id="contact" aria-labelledby="contact-title" class={`${styles.section} ${newsreader}`}>
+  <div class={`${styles.contact} ${light.studio}`} data-contact>
+    <div class={styles.story}>
+      <div class={intro.intro} data-intro>
+        <h2 id="contact-title" tabindex="-1" class={`${heading.title} ${intro.title}`}>{title} <em>{titleRest}</em></h2>
+        <p class={intro.lead}>{lead}</p>
+      </div>
+      {/* El hueco de la escultura, con su alternativa sin WebGL 2. */}
+      <div aria-hidden="true" data-sculpture class={sculpture.slot}><FlatFibers /></div>
+    </div>
+    <Email address={CONTACT_EMAIL} {direct} {copy} {copied} />
+    <ContactForm {labels} />
+  </div>
+</section>

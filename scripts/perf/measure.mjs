@@ -1,6 +1,6 @@
 /* Mide el rendimiento de la página servida en una dirección local.
 
-     node scripts/perf/measure.mjs http://localhost:3000 load,rest,travel salida.json
+     node scripts/perf/measure.mjs http://localhost:4321 load,rest,travel salida.json
 
    Pruebas: first (primera visita, siempre con un Chrome nuevo), load, warm (con
    la caché llena), rest, travel, rush, faq, contact, passages, memory (una sesión
@@ -31,19 +31,19 @@ import { cpus } from "node:os";
 import { launch } from "./chrome.mjs";
 import { load } from "./load.mjs";
 import { memory } from "./memory.mjs";
-import { contact, faq, passages, rest, rush, travel } from "./scenarios.mjs";
+import { contact, descent, faq, moments, passages, rest, rush, slow, travel } from "./scenarios.mjs";
 import { pace } from "./page.mjs";
 import { middle } from "./stats.mjs";
 import { gpuMeter } from "./system.mjs";
 import { tour } from "./tour.mjs";
 
 const scenarios = {
-  load, rest, travel, rush, faq, contact, passages, memory, tour,
+  load, rest, travel, rush, faq, contact, passages, memory, tour, descent, slow, moments,
   first: load,
   warm: (setup) => load({ ...setup, warm: true }),
 };
 
-const { values, positionals: [origin = "http://localhost:3000", list = "load", file] } = parseArgs({
+const { values, positionals: [origin = "http://localhost:4321", list = "load", file] } = parseArgs({
   allowPositionals: true,
   options: {
     device: { type: "string", default: "desktop" },

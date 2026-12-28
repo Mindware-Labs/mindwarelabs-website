@@ -1,0 +1,13 @@
+---
+import styles from "./sinapsis.module.css";
+
+/* Lo que se ve del botón principal: superficie, reflejo, ondas, etiqueta y el
+   círculo blanco con su icono. `sinapsis.ts` encuentra cada capa por su atributo. */
+---
+
+<span class={styles.surface}>
+  <span data-sheen aria-hidden="true" class={styles.sheen}></span>
+  <span data-waves={styles.wave} aria-hidden="true" class={styles.waves}></span>
+  <slot />
+  <span data-chip aria-hidden="true" class={styles.chip}><slot name="icon" /></span>
+</span>

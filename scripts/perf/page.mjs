@@ -21,6 +21,9 @@ export const devices = {
   small: { width: 360, height: 740, density: 3, touch: true },
   large: { width: 430, height: 932, density: 3, touch: true },
   landscape: { width: 844, height: 390, density: 3, touch: true },
+  xga: { width: 1024, height: 768, density: 1 },
+  iphone: { width: 375, height: 812, density: 3, touch: true },
+  android: { width: 360, height: 800, density: 3, touch: true },
   tabletWide: { width: 1180, height: 820, density: 2, touch: true },
 };
 

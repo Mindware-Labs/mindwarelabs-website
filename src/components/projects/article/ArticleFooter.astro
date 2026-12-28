@@ -1,0 +1,33 @@
+---
+import { contactHref } from "@/lib/contact";
+import type { Lang } from "@/lib/detect-lang";
+import { projectsMessages } from "@/lib/projects";
+import { messages } from "@/lib/translations";
+import Arrow from "../controls/Arrow.astro";
+import Disc from "../controls/Disc.astro";
+import surface from "../controls/control.module.css";
+import BackLink from "./BackLink.astro";
+import back from "./back.module.css";
+import styles from "./footer.module.css";
+import type { Neighbor } from "./neighbors";
+
+type Props = { lang: Lang; slug: string; neighbors: Neighbor[] };
+
+const { lang, slug, neighbors } = Astro.props;
+---
+
+<footer class={styles.footer}>
+  <div class={styles.ways}>
+    <BackLink {lang} {slug} />
+    {/* La misma invitación del hero, al terminar de leer un proyecto. */}
+    <a href={contactHref(lang)} class={`${surface.control} ${back.back}`}>{messages[lang].hero.cta}<Arrow /></a>
+  </div>
+  <nav aria-label={projectsMessages[lang].browse}>
+    {neighbors.map(({ href, rel, title, label }) => (
+      <a {href} {rel} class={surface.control}>
+        <Disc />
+        <span><small>{label}</small>{title}</span>
+      </a>
+    ))}
+  </nav>
+</footer>

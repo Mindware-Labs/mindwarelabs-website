@@ -1,0 +1,25 @@
+---
+import type { ContactMessages } from "@/lib/contact";
+import heading from "@/styles/section-title.module.css";
+import Arrow from "../../projects/controls/Arrow.astro";
+import surface from "../../projects/controls/control.module.css";
+import FlatMark from "../sculpture/flat/FlatMark.astro";
+import styles from "./done.module.css";
+
+/* La confirmación releva a la sección entera, en una capa que no cambia su
+   altura: la marca, en `data-perch`, y el mensaje. */
+type Props = Pick<ContactMessages, "thanks" | "again"> & { done: string; detail: string };
+
+const { thanks, done, detail, again } = Astro.props;
+---
+
+<div class={styles.done} data-done>
+  <div class={styles.pair}>
+    <div data-perch aria-hidden="true" class={styles.perch}><FlatMark /></div>
+    <div class={styles.message}>
+      <h2 tabindex="-1" class={`${heading.title} ${styles.title}`}><span data-thanks={thanks}></span> <em>{done}</em></h2>
+      <p>{detail}</p>
+      <button type="button" class={`button ${surface.control} ${styles.again}`}>{again}<span class={styles.arrow}><Arrow /></span></button>
+    </div>
+  </div>
+</div>

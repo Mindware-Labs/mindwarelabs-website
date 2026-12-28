@@ -1,0 +1,27 @@
+---
+import { type SocialProfile, shownProfiles } from "@/lib/social";
+import type { SocialMessages } from "@/lib/translations";
+import Glyph from "./Glyph.astro";
+import styles from "./social.module.css";
+
+/* Las redes, en el orden de `SOCIAL_PROFILES`. Una red sin dirección solo se ve en
+   desarrollo, para revisar el diseño, y no se puede pulsar ni enfocar. */
+type Props = { profiles: readonly SocialProfile[]; text: SocialMessages; class: string; pending?: boolean };
+
+const { profiles, text, class: className, pending = import.meta.env.DEV } = Astro.props;
+const shown = shownProfiles(profiles, pending);
+---
+
+{shown.length > 0 && (
+  <ul aria-label={text.label} class={`${styles.social} ${className}`}>
+    {shown.map(({ network, name, url }) => (
+      <li>
+        {url ? (
+          <a href={url} target="_blank" rel="noopener noreferrer" title={name} aria-label={`${text.on} ${name} (${text.newTab})`} class={styles.mark}><Glyph {network} /></a>
+        ) : (
+          <span role="img" aria-label={name} data-pending class={styles.mark}><Glyph {network} /></span>
+        )}
+      </li>
+    ))}
+  </ul>
+)}

@@ -1,27 +1,26 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import "./resolve.mjs";
-import "./render.mjs";
-import { en } from "../lib/contact/en.ts";
-import { es } from "../lib/contact/es.ts";
-import { projectHref, projectRoutes } from "../lib/projects/routes.ts";
-import { CONTACT_EMAIL } from "../lib/site.ts";
+import { en } from "../src/lib/contact/en.ts";
+import { es } from "../src/lib/contact/es.ts";
+import { projectHref, projectRoutes } from "../src/lib/projects/routes.ts";
+import { CONTACT_EMAIL } from "../src/lib/site.ts";
 
-const { contactFields, contactHref, contactKinds } = await import("../lib/contact/index.ts");
-const { contactMode, submitContactForm } = await import("../lib/contact/submit.ts");
-const { nextOf } = await import("../components/home/contact/form/controls.ts");
-const { invalidFields, isValid } = await import("../lib/contact/validate.ts");
-const { Impulses } = await import("../components/home/contact/sculpture/impulses.ts");
-const { sample } = await import("../components/home/faq/relief/canvas.ts");
-const { Mood } = await import("../components/home/contact/sculpture/mood.ts");
-const { EYE } = await import("../components/home/faq/relief/figures/stipple.ts");
-const { FIBERS, tipOf } = await import("../components/home/contact/sculpture/fabric/arm.ts");
-const { PLACES, SKINS } = await import("../components/home/contact/sculpture/fabric/loom.ts");
-const { foldsOf } = await import("../components/home/contact/sculpture/fabric/letter.ts");
-const { posesOf } = await import("../components/home/contact/sculpture/paper.ts");
-const { weave } = await import("../components/home/contact/sculpture/fabric/weave.ts");
+const { contactFields, contactHref, contactKinds } = await import("../src/lib/contact/index.ts");
+const { contactMode, submitContactForm } = await import("../src/lib/contact/submit.ts");
+const { nextOf } = await import("../src/components/contact/form/controls.ts");
+const { invalidFields, isValid } = await import("../src/lib/contact/validate.ts");
+const { Impulses } = await import("../src/components/contact/sculpture/impulses.ts");
+const { sample } = await import("../src/components/faq/relief/canvas.ts");
+const { Mood } = await import("../src/components/contact/sculpture/mood.ts");
+const { EYE } = await import("../src/components/faq/relief/figures/stipple.ts");
+const { FIBERS, tipOf } = await import("../src/components/contact/sculpture/fabric/arm.ts");
+const { PLACES, SKINS } = await import("../src/components/contact/sculpture/fabric/loom.ts");
+const { foldsOf } = await import("../src/components/contact/sculpture/fabric/letter.ts");
+const { posesOf } = await import("../src/components/contact/sculpture/paper.ts");
+const { weave } = await import("../src/components/contact/sculpture/fabric/weave.ts");
 
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
 const plain = (html) => html.replace(/<!-- -->|<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
 const get = async (path) => (await fetch(new URL(path, base))).text();
 
@@ -47,7 +46,7 @@ for (const [lang, messages] of Object.entries({ es, en })) {
     assert.ok(group.includes('aria-labelledby="contact-kind"'));
     assert.ok(plain(group).startsWith(messages.kind + contactKinds.map((kind) => messages.kinds[kind]).join("")));
     // El nombre de la empresa espera, sin foco ni lectura, a que se elija.
-    assert.match(section, /<div inert="" [^>]*><div [^>]*><div [^>]*><label for="contact-company"/s);
+    assert.match(section, /<div inert [^>]*><div [^>]*><div [^>]*><label for="contact-company"/s);
 
     // Los que se escriben, en orden y con su etiqueta.
     const written = contactFields.filter((field) => field !== "kind");
@@ -55,7 +54,7 @@ for (const [lang, messages] of Object.entries({ es, en })) {
     for (const [index, field] of written.entries()) {
       const label = plain(section.match(new RegExp(`<label for="contact-${field}".*?</label>`, "s"))?.[0] ?? "");
       assert.equal(label, messages.fields[field].label);
-      assert.match(controls[index], / required=""/, field);
+      assert.match(controls[index], / required[ >]/, field);
     }
     for (const [index, value] of ["name", "organization", "email"].entries()) {
       assert.match(controls[index], new RegExp(`autocomplete="${value}"`, "i"));
@@ -65,9 +64,9 @@ for (const [lang, messages] of Object.entries({ es, en })) {
     // Vacío, el mensaje mide un renglón, como los demás campos.
     assert.match(controls[3], /^<textarea [^>]*rows="1"/);
     // Las tres etiquetas reservan el ancho del botón. Solo se lee la que toca.
-    const button = section.match(/<button [^>]*data-send="".*?<\/button>/s)?.[0] ?? "";
-    for (const label of [messages.sending, messages.retry]) assert.ok(button.includes(`<span aria-hidden="true">${label}</span>`), label);
-    assert.ok(button.includes(`<span>${messages.send}</span>`));
+    const button = section.match(/<button [^>]*data-send\b.*?<\/button>/s)?.[0] ?? "";
+    for (const label of [messages.sending, messages.retry]) assert.ok(new RegExp(`<span [^>]*aria-hidden="true">${label}</span>`).test(button), label);
+    assert.ok(button.includes(`<span data-label="open">${messages.send}</span>`));
     if (contactMode === "demo") assert.ok(plain(section).includes(messages.demo.notice));
   });
 

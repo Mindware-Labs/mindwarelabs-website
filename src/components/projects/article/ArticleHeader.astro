@@ -1,0 +1,24 @@
+---
+import type { Lang } from "@/lib/detect-lang";
+import { projectsMessages } from "@/lib/projects";
+import { SITE_NAME } from "@/lib/site";
+import Logo from "../../ui/Logo.astro";
+import TurnArrow from "../controls/TurnArrow.astro";
+import BackLink from "./BackLink.astro";
+import styles from "./header.module.css";
+import type { Neighbor } from "./neighbors";
+
+/* Todos los enlaces son de documento: la portada y los artículos se abren
+   siempre con su propio HTML y con la transición del navegador. */
+type Props = { lang: Lang; slug: string; neighbors: Neighbor[] };
+
+const { lang, slug, neighbors } = Astro.props;
+---
+
+<header class={styles.header} data-project-header>
+  <BackLink {lang} {slug} />
+  <a href={`/?lang=${lang}`}><Logo sizes="(max-width: 35rem) 110px, 150px" alt={SITE_NAME} class={styles.logo} /></a>
+  <nav aria-label={projectsMessages[lang].browse}>
+    {neighbors.map(({ href, rel, title, label }) => <TurnArrow {href} {rel} label={`${label} · ${title}`} class={styles.arrow} />)}
+  </nav>
+</header>

@@ -1,0 +1,31 @@
+---
+import type { SectionLink } from "@/lib/sections";
+import impulse from "@/styles/impulse.module.css";
+import Icon from "../../ui/Icon.astro";
+import styles from "./navigation.module.css";
+import panel from "./panel.module.css";
+import toggle from "./toggle.module.css";
+
+/* Una sola lista para el escritorio y el teléfono. La cabecera se queda arriba,
+   así que mientras se ve la sección actual es siempre Inicio. */
+type Props = { label: string; menu: string; links: SectionLink[] };
+
+const { label, menu, links } = Astro.props;
+---
+
+<nav class={styles.nav} aria-label={label} data-navigation>
+  <button type="button" class={`button ${toggle.toggle}`} aria-label={menu} aria-expanded="false" aria-controls="site-menu">
+    <Icon name="menu" stroke={1.8} />
+  </button>
+  <div id="site-menu" class={panel.panel}>
+    <ul class={styles.list}>
+      {links.map(({ href, name }, index) => (
+        <li style={`--i:${index}`}>
+          <a {href} class={`${styles.option} ${impulse.choice}`} aria-current={index === 0 ? "location" : undefined}>
+            <span class={styles.word}>{name}<span aria-hidden="true" class={`${styles.line} ${impulse.line}`}></span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>

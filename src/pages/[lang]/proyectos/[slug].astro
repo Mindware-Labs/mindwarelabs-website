@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from "astro";
+import Article from "@/components/projects/article/Article.astro";
+import { projectShots } from "@/components/projects/shots";
+import Layout from "@/layouts/Layout.astro";
+import { LANGS } from "@/lib/detect-lang";
+import { projectMetadata } from "@/lib/metadata";
+import { projectRoutes, projectsMessages } from "@/lib/projects";
+
+/* La dirección pública es `/proyectos/<slug>`, con `?lang` opcional. */
+export const getStaticPaths = (() => LANGS.flatMap((lang) =>
+  projectRoutes.map(({ slug }, index) => ({ params: { lang, slug }, props: { lang, index } })),
+)) satisfies GetStaticPaths;
+
+const { lang, index } = Astro.props;
+const { key, slug } = projectRoutes[index];
+const { title, summary, alt } = projectsMessages[lang].items[key];
+const metadata = projectMetadata({ slug, title, description: summary, alt, image: projectShots[key].web.webp });
+---
+
+<Layout {lang} {metadata}>
+  <Article {index} {lang} />
+</Layout>

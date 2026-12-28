@@ -1,0 +1,220 @@
+.visual {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 35rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+/* Halo de estudio: una luz lavanda muy abierta detrás de la pieza. */
+.visual::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 46% at 52% 47%,
+    rgb(var(--tint-200) / 0.4),
+    rgb(var(--tint-100) / 0.3) 46%,
+    rgb(var(--tint-100) / 0.15) 73%,
+    rgb(var(--tint-100) / 0.075) 86.5%,
+    transparent
+  );
+}
+
+/* El lienzo sangra un poco fuera de la celda: la pieza gana presencia sin
+   mover la composición. Imagen y escena comparten esta misma caja. */
+.stage,
+.formation {
+  position: absolute;
+  inset: -7%;
+}
+
+.formation {
+  display: none;
+  pointer-events: none;
+}
+
+/* Entrada sin escena, en pantallas táctiles: cuatro planos de puntos se reúnen
+   y se funden con el póster. El origen bajo mantiene la sombra en el suelo. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    /* La silueta de puntos se ve sola hasta que entra el párrafo. */
+    --develop-at: calc(4 * var(--opening-step));
+    transform-origin: 52% 88%;
+    animation:
+      settle calc(var(--opening-end) - var(--develop-at)) var(--opening-ease) var(--develop-at) backwards,
+      develop calc(8 * var(--opening-step)) cubic-bezier(0.32, 0.05, 0.23, 1) var(--develop-at) backwards;
+  }
+
+  .formation {
+    display: block;
+  }
+
+  /* Los cuatro planos parten de una nube más amplia. Los desplazamientos
+     se compensan para que el centro se mantenga fijo al reunirse. */
+  .formation > span {
+    position: absolute;
+    inset: 0;
+    /* El mismo morado que los surcos del póster y de la escena. */
+    background: var(--secondary);
+    mask: url("../../assets/hero/brain-depth.webp") var(--slice) / 200% 200% no-repeat;
+    opacity: 0;
+    --delay: calc(var(--plane) * var(--opening-step) / 2);
+    animation:
+      gather calc(var(--opening-end) - var(--delay)) cubic-bezier(0.4, 0.22, 0.18, 1) var(--delay) backwards,
+      density calc(10 * var(--opening-step)) ease-in-out var(--delay) backwards;
+  }
+
+  .formation > span:nth-child(1) {
+    --slice: 0 0;
+    --plane: 1;
+    --orbit: translate(-10%, -6%) rotate(-14deg) scale(1.22);
+  }
+
+  .formation > span:nth-child(2) {
+    --slice: 100% 0;
+    --plane: 2;
+    --orbit: translate(-7%, 8%) rotate(-9deg) scale(1.14);
+  }
+
+  .formation > span:nth-child(3) {
+    --slice: 0 100%;
+    --plane: 3;
+    --orbit: translate(5%, -7%) rotate(11deg) scale(1.17);
+  }
+
+  .formation > span:nth-child(4) {
+    --slice: 100% 100%;
+    --plane: 4;
+    --orbit: translate(10%, 5%) rotate(14deg) scale(1.19);
+    /* El núcleo anticipa la luz del impulso de apertura del shader. */
+    background:
+      radial-gradient(
+        ellipse 26% 22% at 36% 44%,
+        #9929db,
+        rgb(153 41 219 / 0.75) 25%,
+        rgb(153 41 219 / 0.5) 50%,
+        rgb(153 41 219 / 0.25) 75%,
+        transparent
+      ),
+      var(--secondary);
+  }
+
+  /* En la composición apilada, la escena ya ocupa casi todo el ancho
+     al empezar el sangrado del 7 %. Reservar aire a ambos lados. */
+  @media (35rem <= width < 44rem) and (orientation: portrait) {
+    .formation > span:nth-child(2) {
+      --orbit: translate(-4%, 8%) rotate(-9deg) scale(1.1);
+    }
+
+    .formation > span:nth-child(3) {
+      --orbit: translate(0, -8%) rotate(11deg) scale(1.08);
+    }
+
+    .formation > span:nth-child(4) {
+      --orbit: translate(6%, 5%) rotate(14deg) scale(1.1);
+    }
+  }
+
+  .visual::before {
+    animation: illuminate var(--opening-end) var(--opening-ease) backwards;
+  }
+}
+
+/* Con puntero fino la pieza se forma con el grano de la escena. El póster
+   queda de reserva: si a este plazo no ha llegado, aparece él. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .stage {
+    animation: none;
+  }
+
+  .formation {
+    display: none;
+  }
+
+  .posterLayer {
+    animation: develop 700ms ease-out 2400ms backwards;
+  }
+}
+
+@keyframes gather {
+  from {
+    transform: var(--orbit);
+  }
+}
+
+@keyframes density {
+  0%, 100% {
+    opacity: 0;
+  }
+  24%, 38% {
+    opacity: 0.68;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(1%) scale(0.96);
+  }
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes illuminate {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.posterLayer picture,
+.poster {
+  position: absolute;
+  inset: 0;
+}
+
+.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.canvas {
+  inset: auto;
+  visibility: hidden;
+}
+
+/* El lienzo tiene más píxeles que su sitio: el tamaño lo pone la capa. */
+.canvas > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas[data-ready] {
+  visibility: visible;
+}
+
+.visual:has(.canvas[data-ready]) .posterLayer {
+  visibility: hidden;
+}
+
+@media (width < 35rem) {
+  .stage,
+  .formation {
+    inset: 0;
+  }
+}

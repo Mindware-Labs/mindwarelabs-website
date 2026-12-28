@@ -4,7 +4,7 @@ import { beforeEach, test } from "node:test";
 import "./resolve.mjs";
 
 // El paso entre secciones desde el pie, con una página de mentira. Ver DESIGN.md.
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const tick = () => new Promise(setImmediate);
 
@@ -44,8 +44,13 @@ beforeEach(async () => {
   globalThis.KeyframeEffect = class {};
   globalThis.ViewTransition = class { get types() { return new Set(); } };
   // Cada prueba empieza sin secciones conocidas.
-  passage ??= (await import("../components/home/passage/passage.ts")).passage;
-  stops ??= await import("../components/home/passage/stops.ts");
+  if (!passage) {
+    // Lo que el enlace recibe del navegador, por su nombre.
+    const heard = {};
+    (await import("../src/scripts/passage/passage.ts")).bindPassage({ addEventListener: (type, listener) => { heard[type] = listener; } });
+    passage = { onClick: heard.click, onPointerEnter: heard.pointerenter, onFocus: heard.focus };
+  }
+  stops ??= await import("../src/scripts/passage/stops.ts");
 });
 
 // La API del navegador: el cambio se aplica un instante después.
@@ -263,7 +268,7 @@ test("cada sección se prepara y se asienta por su cuenta", () => {
 });
 
 test("los tiempos están entre los acordados y solo se animan opacidad y escala", () => {
-  const css = read("components/home/passage/passage.css");
+  const css = read("src/scripts/passage/passage.css");
   const times = (name) => css.match(new RegExp(`animation: ${name} (\\d+)ms [^;]*?\\)(?: (\\d+)ms)? both`)).slice(1).map((time) => Number(time ?? 0));
   const [out] = times("passage-out");
   const [enter, wait] = times("passage-in");
@@ -276,9 +281,10 @@ test("los tiempos están entre los acordados y solo se animan opacidad y escala"
 });
 
 test("lo usan el menú, el pie, su flecha y «Hablemos de tu proyecto»", () => {
-  for (const path of ["footer/FooterLink.tsx", "footer/TopLink.tsx", "navigation/Navigation.tsx"]) assert.match(read(`components/home/${path}`), /\{\.\.\.passage\}/);
-  for (const path of ["footer/TopLink.tsx", "sinapsis/Sinapsis.tsx", "navigation/Navigation.tsx"]) assert.match(read(`components/home/${path}`), /passage\.onClick/);
-  assert.match(read("components/home/projects/transitions/PageTransitions.tsx"), /"#contact"[^}]*types\.add\("passage"\)/);
+  for (const path of ["footer/SiteFooter.astro", "ui/sinapsis/Sinapsis.astro"]) assert.match(read(`src/components/${path}`), /<a [^>]*data-passage/);
+  for (const path of ["footer/footer.ts", "header/navigation/navigation.ts"]) assert.match(read(`src/components/${path}`), /bindPassage\(/);
+  assert.match(read("src/scripts/home.ts"), /a\[data-passage\][\s\S]*bindPassage\(link\)/);
+  assert.match(read("src/components/projects/transitions/PageTransitions.astro"), /"#contact"[^}]*types\.add\("passage"\)/);
 });
 
 test("sin JavaScript los enlaces del pie siguen siendo anclas", async () => {

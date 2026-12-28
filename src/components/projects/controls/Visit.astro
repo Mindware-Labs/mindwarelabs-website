@@ -1,0 +1,12 @@
+---
+import type { ProjectsMessages } from "@/lib/projects";
+import Arrow from "./Arrow.astro";
+import Pill from "./Pill.astro";
+import styles from "./pill.module.css";
+
+type Props = { title: string; url: string; labels: Pick<ProjectsMessages, "visit" | "newTab"> };
+
+const { title, url, labels } = Astro.props;
+---
+
+<Pill href={url} target="_blank" rel="noopener" hint={`${title} (${labels.newTab})`}>{labels.visit}<span class={styles.external}><Arrow /></span></Pill>

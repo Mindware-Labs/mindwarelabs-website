@@ -1,0 +1,8 @@
+---
+import styles from "./flat.module.css";
+
+/* La marca de la confirmación, en tres cabos. */
+const strands = [-8, 0, 8].map((away) => `M-118 ${14 + away}L-40 ${94 + away} 118 ${away - 94}`);
+---
+
+<svg viewBox="-196 -130 392 260" class={`${styles.flat} ${styles.mark}`}>{strands.map((path) => <path d={path} />)}</svg>

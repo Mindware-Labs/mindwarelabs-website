@@ -1,0 +1,56 @@
+---
+import type { Lang } from "@/lib/detect-lang";
+import { projectHref, projectRoutes, projectsMessages } from "@/lib/projects";
+import { newsreader } from "@/styles/fonts/newsreader";
+import heading from "@/styles/section-title.module.css";
+import TurnArrow from "../controls/TurnArrow.astro";
+import { projectShots } from "../shots";
+import Note from "./Note.astro";
+import Panel from "./Panel.astro";
+import Rail from "./Rail.astro";
+import leave from "./leave.module.css";
+import notes from "./note.module.css";
+import arrows from "./turn-arrows.module.css";
+import styles from "./wall.module.css";
+
+/* Un muro curvo de pantallas, un proyecto a la vez. Queda fijo mientras el
+   desplazamiento recorre los proyectos. Todo el contenido llega en el HTML y
+   `wall.ts` lo mueve. */
+type Props = { lang: Lang; selected?: string };
+
+/* Las flechas del muro están ocultas: los proyectos pasan con el
+   desplazamiento. Con `true` vuelven a mostrarse y a funcionar. */
+const showArrows: boolean = false;
+
+const { lang, selected } = Astro.props;
+const { title, titleRest, browse, items, ...labels } = projectsMessages[lang];
+const wall = projectRoutes.map(({ key, slug, url }) => ({
+  project: items[key], web: projectShots[key].web, slug, url, href: projectHref(slug, lang),
+}));
+const match = projectRoutes.findIndex(({ slug }) => slug === selected);
+const initial = Math.max(0, match);
+/* Al volver de un artículo, el muro llega ya visto y con sus capturas pedidas. */
+const returning = match >= 0 ? "" : undefined;
+---
+
+<section id="projects" aria-labelledby="projects-title" class={`${styles.section} ${newsreader}`} style={`--count:${wall.length}`}>
+  <div class={`${styles.track} ${leave.track}`} style={`--at:${initial}`} data-track data-seen={returning} data-near={returning}>
+    <div class={styles.stage}>
+      <h2 id="projects-title" tabindex="-1" class={`${heading.title} ${styles.heading} ${leave.piece} ${leave.title}`}>{title} <em>{titleRest}</em></h2>
+      <div class={`${styles.wall} ${leave.piece} ${leave.wall}`} data-wall>
+        <div class={styles.ring}>
+          {wall.map(({ project, web }, index) => <Panel {index} {initial} eager={match === index} count={wall.length} alt={project.alt} {web} />)}
+        </div>
+      </div>
+      <ul role="list" class={`${notes.notes} ${leave.piece}`}>
+        {wall.map(({ project, slug, url, href }, index) => <Note {index} active={index === initial} {slug} {href} {project} {url} {labels} />)}
+      </ul>
+      <div role="group" aria-label={browse} class={styles.controls}>
+        {showArrows && <TurnArrow class={arrows.arrow} turn={-1} label={labels.previous} />}
+        <Rail names={wall.map(({ project }) => project.title)} {initial} />
+        {showArrows && <TurnArrow class={arrows.arrow} turn={1} label={labels.next} />}
+      </div>
+      <p aria-live="polite" class="sr-only" data-status></p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,17 @@
+---
+import type { Network } from "@/lib/social";
+import styles from "./glyph.module.css";
+import { drawings } from "./glyphs";
+
+/* El dibujo y, encima, la tinta que lo recorre. */
+type Props = { network: Network };
+
+const strokes = drawings[Astro.props.network];
+---
+
+<svg viewBox="0 0 24 24" class={styles.glyph} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {strokes.map(({ d, dot }) => <path {d} class={dot && styles.dot} />)}
+  <g class={styles.ink}>
+    {strokes.map(({ d, from, take, dot }) => <path {d} pathLength="1" class={dot && styles.dot} style={`--from:${from};--take:${take}`} />)}
+  </g>
+</svg>

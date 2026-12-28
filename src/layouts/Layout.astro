@@ -1,0 +1,25 @@
+---
+import "@/styles/globals.css";
+import type { Lang } from "@/lib/detect-lang";
+import type { PageMetadata } from "@/lib/metadata";
+import { structuredData } from "@/lib/structured-data";
+import { messages } from "@/lib/translations";
+import geist from "@/styles/fonts/geist.module.css";
+import Head from "./Head.astro";
+
+/* `hidden`: la página no debe aparecer en los buscadores. */
+type Props = { lang: Lang; metadata: PageMetadata; hidden?: boolean };
+
+const { lang, metadata, hidden } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} class={geist.variable}>
+  <head>
+    <Head {lang} {metadata} {hidden} />
+  </head>
+  <body>
+    <script is:inline type="application/ld+json" set:html={structuredData(messages[lang].meta.description)} />
+    <slot />
+  </body>
+</html>

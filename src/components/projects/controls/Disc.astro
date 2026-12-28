@@ -1,0 +1,15 @@
+---
+import Arrow from "./Arrow.astro";
+import styles from "./arrow.module.css";
+import surface from "./control.module.css";
+
+/* La tinta lleva su propia flecha, en blanco. Al crecer, el color del trazo
+   cambia justo en su borde. */
+const viewBox = "-9 -9 42 42";
+---
+
+<span class={`${surface.plate} ${styles.disc}`} aria-hidden="true">
+  <span class={styles.pulse}></span>
+  <Arrow {viewBox} />
+  <span class={surface.ink}><Arrow {viewBox} /></span>
+</span>

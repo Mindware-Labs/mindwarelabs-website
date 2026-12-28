@@ -2,7 +2,7 @@
 
      node scripts/brain/assets.mjs captura.png
 
-   `captura.png` es el primer fotograma de BrainCanvas con `running={false}`,
+   `captura.png` es el primer fotograma de la escena detenida,
    a 640 px y dos muestras por eje, con fondo transparente. De ahí salen el
    WebP de reserva, los dos AVIF y la tarjeta social. La máscara de formación
    se calcula desde brain-surface.bin: cuatro planos de profundidad, de atrás hacia delante. */
@@ -11,10 +11,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { Euler, Matrix4 } from "three";
-import { CAMERA, POSE } from "../../components/home/brain/scene/config.ts";
-import { decodeSurface } from "../../components/home/brain/scene/surface.ts";
+import { CAMERA, POSE } from "../../src/components/brain/scene/config.ts";
+import { decodeSurface } from "../../src/components/brain/scene/surface.ts";
 
-const media = (name) => fileURLToPath(new URL(`../../public/media/hero/${name}`, import.meta.url));
+const media = (name) => fileURLToPath(new URL(`../../src/assets/hero/${name}`, import.meta.url));
+/* La tarjeta social se enlaza desde fuera: conserva su dirección. */
+const card = fileURLToPath(new URL("../../public/media/hero/mindware-labs-social.jpg", import.meta.url));
 const capture = process.argv[2];
 
 /* ── Máscara ──────────────────────────────────────────────────────────── */
@@ -60,7 +62,7 @@ if (capture) {
       .then((brain) => sharp(fileURLToPath(new URL("./social-background.webp", import.meta.url)))
         .composite([{ input: brain, left: 342, top: 0 }])
         .jpeg({ quality: 90, chromaSubsampling: "4:4:4", mozjpeg: true })
-        .toFile(media("mindware-labs-social.jpg"))),
+        .toFile(card)),
   );
 }
 for (const { format, width, size } of await Promise.all(jobs)) console.log(format, width, size);

@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { PULSE_LIFE } from "../components/home/brain/scene/config.ts";
-import { FramePacer } from "../components/home/brain/scene/frame-pacer.ts";
-import { nextImpulse, OPENING } from "../components/home/brain/scene/impulses.ts";
-import { StageMotion } from "../components/home/brain/scene/motion.ts";
-import { connect, nearest, propagate } from "../components/home/brain/scene/pulse-graph.ts";
-import { decodeSurface } from "../components/home/brain/scene/surface.ts";
+import { PULSE_LIFE } from "../src/components/brain/scene/config.ts";
+import { FramePacer } from "../src/components/brain/scene/frame-pacer.ts";
+import { nextImpulse, OPENING } from "../src/components/brain/scene/impulses.ts";
+import { StageMotion } from "../src/components/brain/scene/motion.ts";
+import { connect, nearest, propagate } from "../src/components/brain/scene/pulse-graph.ts";
+import { decodeSurface } from "../src/components/brain/scene/surface.ts";
 
 // Lógica de la escena, sin navegador ni servidor.
-const file = readFileSync(new URL("../public/media/hero/brain-surface.bin", import.meta.url));
+const file = readFileSync(new URL("../src/assets/hero/brain-surface.bin", import.meta.url));
 const surface = decodeSurface(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
 
 test("la calidad baja solo con dos tramos lentos seguidos", () => {

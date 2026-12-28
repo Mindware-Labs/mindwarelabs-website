@@ -1,0 +1,27 @@
+---
+import type { Lang } from "@/lib/detect-lang";
+import { faqKeys, faqMessages } from "@/lib/faq";
+import { newsreader } from "@/styles/fonts/newsreader";
+import heading from "@/styles/section-title.module.css";
+import Item from "./Item.astro";
+import bridge from "./bridge/bridge.module.css";
+import styles from "./faq.module.css";
+import fiber from "./fiber.module.css";
+
+/* Las preguntas y, sobre un relieve de partículas, la respuesta elegida. Todo
+   el texto llega en el HTML y `answers.ts` le da vida. */
+type Props = { lang: Lang };
+
+const { lang } = Astro.props;
+const messages = faqMessages[lang];
+---
+
+<section id="faq" aria-labelledby="faq-title" class={`${styles.section} ${newsreader}`} style={`--count:${faqKeys.length}`}>
+  <div class={styles.faq} data-faq>
+    <h2 id="faq-title" tabindex="-1" class={`${heading.title} ${styles.title}`}>{messages.title} <em>{messages.titleRest}</em></h2>
+    {faqKeys.map((name, index) => <Item {name} {index} {messages} />)}
+    <span class={fiber.fiber} data-fiber aria-hidden="true"></span>
+    <canvas class={bridge.bridge} data-bridge aria-hidden="true"></canvas>
+    <div class={styles.stage} data-stage aria-hidden="true"></div>
+  </div>
+</section>

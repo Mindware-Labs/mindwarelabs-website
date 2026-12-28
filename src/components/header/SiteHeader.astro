@@ -1,0 +1,23 @@
+---
+import type { Messages } from "@/lib/translations";
+import { sectionLinks } from "@/lib/sections";
+import styles from "../hero/hero.module.css";
+import Logo from "../ui/Logo.astro";
+import Navigation from "./navigation/Navigation.astro";
+
+/* La cabecera comparte el fondo del hero y reserva la acción de contacto
+   para el contenido principal. El idioma lo decide el navegador, así que no
+   hay selector: a la derecha va la navegación. */
+type Props = Pick<Messages, "nav" | "footer">;
+
+const { nav, footer } = Astro.props;
+---
+
+<header class={`home-hero ${styles.header} ${styles.opening}`}>
+  <div class={styles.headerInner}>
+    <a href="/" aria-label={nav.home} class={styles.logoLink} data-home>
+      <Logo sizes="(width >= 100rem) 11rem, 8.375rem" alt="" class={styles.logo} />
+    </a>
+    <Navigation label={nav.label} menu={nav.menu} links={sectionLinks(footer)} />
+  </div>
+</header>

@@ -1,0 +1,21 @@
+---
+import { labs, mindware, pathOf, PEN, TALL } from "./letters";
+import styles from "./name.module.css";
+
+/* El nombre del estudio con las letras del logo. Llega dibujado como marca de
+   agua y se talla al acercarse. Sin WebGL 2, o con colores forzados, `data-flat`
+   deja el dibujo plano. */
+const words = [["name-mindware", mindware], ["name-labs", labs]] as const;
+/* En el dibujo plano, la cara con luz es medio trazo corrido hacia abajo a la
+   derecha: el surco se entiende sin calcularlo. */
+const LIT = PEN * 0.36;
+---
+
+<div aria-hidden="true" class={styles.name} data-name>
+  {words.map(([id, word]) => (
+    <svg viewBox={`0 0 ${word.width} ${TALL}`} fill="none" stroke="currentColor" stroke-width={2 * PEN} stroke-linecap="round" stroke-linejoin="round">
+      <path {id} d={pathOf(word)} />
+      <use href={`#${id}`} x={LIT} y={LIT} stroke-width={PEN} class={styles.lit} />
+    </svg>
+  ))}
+</div>

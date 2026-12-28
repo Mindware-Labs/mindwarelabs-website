@@ -3,14 +3,14 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import sharp from "sharp";
 import "./resolve.mjs";
-import { projectHref, projectRoutes } from "../lib/projects/routes.ts";
+import { projectHref, projectRoutes } from "../src/lib/projects/routes.ts";
 
-const { messages } = await import("../lib/translations.ts");
-const { FAR, grooveOf } = await import("../components/home/footer/name/groove.ts");
-const { Lamp } = await import("../components/home/footer/name/lamp.ts");
-const { labs, mindware, pathOf, PEN } = await import("../components/home/footer/name/letters.ts");
+const { messages } = await import("../src/lib/translations.ts");
+const { FAR, grooveOf } = await import("../src/components/footer/name/groove.ts");
+const { Lamp } = await import("../src/components/footer/name/lamp.ts");
+const { labs, mindware, pathOf, PEN } = await import("../src/components/footer/name/letters.ts");
 
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
 const plain = (html) => html.replace(/<!-- -->|<[^>]+>/g, "");
 const get = async (path) => (await fetch(new URL(path, base))).text();
 
@@ -49,7 +49,7 @@ test("los artículos conservan su propio pie", async () => {
 
 test("las letras coinciden con las del logo", async () => {
   const [width, height] = [2113, 771];
-  const file = fileURLToPath(new URL("../public/images/logos/logo_transparent_background.png", import.meta.url));
+  const file = fileURLToPath(new URL("../src/assets/logos/logo_transparent_background.png", import.meta.url));
   const logo = await sharp(file).extract({ left: 1087, top: 200, width, height })
     .extractChannel("alpha").raw().toBuffer();
   const groove = grooveOf(width, height, [

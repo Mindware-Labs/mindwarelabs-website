@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { ContactField } from "@/lib/contact";
+import impulse from "@/styles/impulse.module.css";
+import Icon from "../../ui/Icon.astro";
+import styles from "./field.module.css";
+import status from "./status.module.css";
+
+/* Etiqueta, control, línea y aviso. El aviso tiene su sitio reservado: al
+   aparecer no mueve nada. El mensaje empieza como los demás, con un renglón, y
+   crece con lo escrito. */
+type Props = Omit<HTMLAttributes<"input">, "class"> & {
+  field: Exclude<ContactField, "kind">;
+  label: string;
+  /* Lo que dice el aviso cuando hace falta. */
+  error: string;
+};
+
+const { field, label, error, ...input } = Astro.props;
+const icon = ({ name: "person", email: "mail", company: "building", message: "message" } as const)[field];
+const id = `contact-${field}`;
+const control = { ...input, id, name: field, required: true, class: styles.control };
+---
+
+<div class={styles.field} data-field={field}>
+  <label for={id} class={styles.label}>{label}</label>
+  <span class={`${styles.box} ${impulse.box}`}>
+    {field === "message" ? <textarea rows="1" {...control as HTMLAttributes<"textarea">}></textarea> : <input {...control} />}
+    <span aria-hidden="true" class={status.icon}><Icon name={icon} /><Icon name="check" /></span>
+    <span aria-hidden="true" class={`${styles.line} ${impulse.line}`}></span>
+  </span>
+  <p id={`${id}-error`} aria-live="polite" class={styles.error} data-error={error}></p>
+</div>

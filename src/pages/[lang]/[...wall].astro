@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from "astro";
+import Home from "@/components/Home.astro";
+import { LANGS } from "@/lib/detect-lang";
+import { projectRoutes } from "@/lib/projects";
+
+/* La portada en cada idioma y, para volver de un artículo, con cada proyecto ya
+   delante. La dirección pública es siempre `/`: ver `server/negotiate.ts`. */
+export const getStaticPaths = (() => LANGS.flatMap((lang) => [
+  { params: { lang, wall: undefined }, props: { lang, project: undefined } },
+  ...projectRoutes.map(({ slug }) => ({ params: { lang, wall: `muro/${slug}` }, props: { lang, project: slug } })),
+])) satisfies GetStaticPaths;
+
+const { lang, project } = Astro.props;
+---
+
+<Home {lang} {project} />

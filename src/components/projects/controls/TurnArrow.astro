@@ -1,0 +1,15 @@
+---
+import Disc from "./Disc.astro";
+import styles from "./arrow.module.css";
+import surface from "./control.module.css";
+
+/* El muro gira con botones y la cabecera navega con enlaces nativos. */
+type Props = { label: string; class: string } & ({ turn: -1 | 1 } | { href: string; rel: "prev" | "next" });
+
+const { props } = Astro;
+const control = { "aria-label": props.label, class: `${surface.control} ${styles.round} ${props.class}` };
+---
+
+{"turn" in props
+  ? <button type="button" {...control} class={`button ${control.class}`} data-turn={props.turn}><Disc /></button>
+  : <a {...control} href={props.href} rel={props.rel}><Disc /></a>}

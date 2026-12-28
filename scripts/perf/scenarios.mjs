@@ -65,7 +65,7 @@ const eventsOf = (page, from = 0) => page.run((start) => {
   return { slowest: Math.max(0, ...list.map(({ ms }) => ms)), work: Math.max(0, ...list.map(({ work }) => work)) };
 }, from);
 
-/* Las siete preguntas: primera visita, segunda vuelta y cambios seguidos. */
+/* Las seis preguntas: primera visita, segunda vuelta y cambios seguidos. */
 export async function faq(setup) {
   const page = await open(setup, 3);
   const { browser } = setup.chrome;
@@ -81,7 +81,7 @@ export async function faq(setup) {
     out[lap] = await rhythm(page, browser, async () => { for (const name of names) { await ask(name); await wait(1500); } });
     out[lap].events = await eventsOf(page);
   }
-  out.quick = await rhythm(page, browser, async () => { for (let i = 0; i < 14; i++) { await ask(names[(i * 3 + 1) % 7]); await wait(160); } await wait(2500); });
+  out.quick = await rhythm(page, browser, async () => { for (let i = 0; i < 14; i++) { await ask(names[(i * 5 + 1) % names.length]); await wait(160); } await wait(2500); });
   out.quick.events = await eventsOf(page);
   await page.close();
   return out;
@@ -123,6 +123,61 @@ export async function passages(setup) {
       out[`${name}-${lap}`] = { ...beat, events: await eventsOf(page, from) };
     }
   }
+  await page.close();
+  return out;
+}
+
+/* Un solo descenso, a ritmo de lectura, desde el momento que marque --settle. */
+export async function descent(setup, speed = 1600) {
+  const page = await open(setup, 1);
+  const long = await page.run(() => document.documentElement.scrollHeight - innerHeight);
+  const out = { down: await rhythm(page, setup.chrome.browser, () => scroll(page, long, speed)) };
+  out.cls = await page.run(() => window.__perf.cls);
+  await page.close();
+  return out;
+}
+export const slow = (setup) => descent(setup, 700);
+
+const key = async (page, name, code) => {
+  for (const type of ["keyDown", "keyUp"]) await page.send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode: code });
+};
+
+/* Lo que se hace con la página ya abierta y no es desplazarse: girar el muro con el
+   teclado, mover el cerebro, cambiar la ventana, girar el teléfono, irse a otra
+   pestaña y recorrer la página con Tab. */
+export async function moments(setup) {
+  const page = await open(setup, 4);
+  const { browser } = setup.chrome;
+  const { width, height, density, touch } = page.size;
+  const size = (across, down) => page.send("Emulation.setDeviceMetricsOverride", { width: across, height: down, deviceScaleFactor: density, mobile: Boolean(touch) });
+  const out = {};
+  if (!touch) {
+    out.brain = await rhythm(page, browser, async () => {
+      for (let i = 0; i < 60; i++) { await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: width * (0.72 + 0.1 * Math.sin(i / 6)), y: height * (0.5 + 0.15 * Math.cos(i / 7)) }); await wait(16); }
+      for (let i = 0; i < 4; i++) {
+        for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, x: width * 0.72, y: height * 0.5, button: "left", clickCount: 1 });
+        await wait(300);
+      }
+    });
+    out.brain.events = await eventsOf(page);
+  }
+  out.resize = await rhythm(page, browser, async () => { for (const part of [0.92, 0.84, 0.92, 1]) { await size(Math.round(width * part), height); await wait(450); } });
+  await jump(page, "#projects");
+  await wait(2000);
+  if (!touch) {
+    out.turns = await rhythm(page, browser, async () => { for (let i = 0; i < 12; i++) { await key(page, i < 8 ? "ArrowRight" : "ArrowLeft", i < 8 ? 39 : 37); await wait(420); } await wait(900); });
+    out.turns.events = await eventsOf(page);
+    out.tab = await rhythm(page, browser, async () => { for (let i = 0; i < 20; i++) { await key(page, "Tab", 9); await wait(120); } });
+    out.tab.events = await eventsOf(page);
+  } else {
+    await jump(page, "#faq");
+    await wait(2500);
+    out.rotate = await rhythm(page, browser, async () => { await size(height, width); await wait(1200); await size(width, height); await wait(1200); });
+  }
+  await jump(page, "body");
+  await wait(600);
+  await page.away(1500);
+  out.back = await rhythm(page, browser, () => wait(1500));
   await page.close();
   return out;
 }

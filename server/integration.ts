@@ -1,0 +1,36 @@
+import { fileURLToPath } from "node:url";
+import type { AstroIntegration } from "astro";
+import { compress } from "./compress.ts";
+import { shrinkInline } from "./inline.ts";
+import { negotiate } from "./negotiate.ts";
+
+/* Las mismas direcciones públicas en desarrollo, y los archivos ya comprimidos al
+   compilar. */
+export function negotiation(): AstroIntegration {
+  return {
+    name: "mindware:negotiation",
+    hooks: {
+      "astro:server:setup": ({ server }) => {
+        server.middlewares.use((request, response, next) => {
+          const url = new URL(request.url ?? "/", "http://localhost");
+          /* Los módulos y recursos de Vite llevan extensión o `@`. */
+          if (/[.@]/.test(url.pathname) || url.pathname.startsWith("/_")) return next();
+          const answer = negotiate(url, request.headers["accept-language"]);
+          if (answer.kind === "redirect") {
+            response.writeHead(308, { Location: answer.location }).end();
+            return;
+          }
+          if (answer.kind === "page") request.url = answer.path;
+          else request.url = "/404";
+          next();
+        });
+      },
+      "astro:build:done": async ({ dir, logger }) => {
+        const root = fileURLToPath(dir);
+        await shrinkInline(root);
+        const { files, before, after } = await compress(root);
+        logger.info(`${files} archivos comprimidos: ${before} → ${after} KB con Brotli`);
+      },
+    },
+  };
+}

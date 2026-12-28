@@ -2,24 +2,23 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import "./resolve.mjs";
-import "./render.mjs";
 import { beats, blocking, median, middle, quantile, rateOf } from "../scripts/perf/stats.mjs";
 import { fakeFrames, fakeGl } from "./fake-gl.mjs";
 
-const { BrainScene } = await import("../components/home/brain/scene/brain-scene.ts");
-const { REST_TIME } = await import("../components/home/brain/scene/config.ts");
-const { Rhythm } = await import("../components/home/brain/scene/rhythm.ts");
-const { decodeSurface } = await import("../components/home/brain/scene/surface.ts");
-const { calm } = await import("../components/home/calm.ts");
-const { Landscape } = await import("../components/home/faq/landscape.ts");
-const { scenes } = await import("../components/home/faq/relief/figures/scenes.ts");
-const { Workshop } = await import("../components/home/faq/relief/figures/solids.ts");
-const { Studio } = await import("../components/home/faq/relief/studio.ts");
-const { supplyAround } = await import("../components/home/projects/wall/turn.ts");
-const { rehearse } = await import("../components/home/rehearsal/rehearse.ts");
+const { BrainScene } = await import("../src/components/brain/scene/brain-scene.ts");
+const { REST_TIME } = await import("../src/components/brain/scene/config.ts");
+const { Rhythm } = await import("../src/components/brain/scene/rhythm.ts");
+const { decodeSurface } = await import("../src/components/brain/scene/surface.ts");
+const { calm } = await import("../src/scripts/calm.ts");
+const { Landscape } = await import("../src/components/faq/landscape.ts");
+const { scenes } = await import("../src/components/faq/relief/figures/scenes.ts");
+const { Workshop } = await import("../src/components/faq/relief/figures/solids.ts");
+const { Studio } = await import("../src/components/faq/relief/studio.ts");
+const { supplyAround } = await import("../src/components/projects/wall/turn.ts");
+const { rehearse } = await import("../src/scripts/rehearsal/rehearse.ts");
 
-// Cuánto trabaja la página y cuándo, sin navegador. Ver PERFORMANCE-PHASE-2.md.
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+// Cuánto trabaja la página y cuándo, sin navegador.
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
 const file = (path) => new URL(`../${path}`, import.meta.url);
 const read = (path) => readFileSync(file(path), "utf8");
 
@@ -75,7 +74,7 @@ test("a 144 Hz el cerebro dibuja la mitad y su reloj no se retrasa", (context) =
   context.after(() => { globalThis.Worker = before; });
   const frames = fakeFrames();
   const { canvas, calls, count } = fakeGl();
-  const bytes = readFileSync(file("public/media/hero/brain-surface.bin"));
+  const bytes = readFileSync(file("src/assets/hero/brain-surface.bin"));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length);
   const surface = decodeSurface(buffer);
   const pointer = { x: 0, y: 0, inside: false, taps: 0, tapX: 0, tapY: 0 };
@@ -236,7 +235,7 @@ test("se piden la captura elegida y sus vecinas, y ninguna más", () => {
   assert.deepEqual(near(), [0, 1, 4]);
   supplyAround({ querySelectorAll: () => panels }, 1);
   assert.deepEqual(near(), [0, 1, 2, 4]);
-  const supply = read("components/home/projects/wall/use-supply.ts");
+  const supply = read("src/components/projects/wall/supply.ts");
   assert.doesNotMatch(supply, /pointermove|pointerdown|mousemove/, "mover el puntero no es una intención");
   assert.match(supply, /saveData/);
 });
@@ -269,9 +268,11 @@ test("el ensayo pinta una pieza cada vez, no deja nada y termina con el primer g
   const track = new FakeNode("DIV", { track: "" });
   const piece = new FakeNode();
   track.append(piece);
+  // El escenario del ensayo llega en una plantilla.
+  const template = { content: { firstElementChild: new FakeNode() } };
   Object.assign(globalThis, {
     scrollY: 0, addEventListener: page.addEventListener.bind(page),
-    document: { body, hidden: false, querySelector: () => piece, createElement: () => new FakeNode() },
+    document: { body, hidden: false, querySelector: (target) => target.startsWith("template") ? template : piece, createElement: () => new FakeNode() },
   });
   let most = 0;
   let seen = 0;
@@ -366,22 +367,22 @@ function gradientsOf(file) {
 }
 
 test("los degradados de la luz y de los reflejos son de la misma clase para la gráfica", () => {
-  const light = gradientsOf("components/home/light.module.css");
+  const light = gradientsOf("src/components/hero/light.module.css");
   assert.ok(light.length > 10);
-  const rest = gradientsOf("components/home/projects/wall/rest.module.css");
+  const rest = gradientsOf("src/components/projects/wall/rest.module.css");
   assert.equal(rest.filter((text) => text.startsWith("58deg")).length, 2, "el reflejo va partido en dos");
   for (const text of [...light, ...rest]) assert.ok(stopsOf(text) <= 8, `${stopsOf(text)} pasos: ${text.slice(0, 80)}`);
 });
 
 test("las fuentes de entrada llevan todas las letras que se escriben y las originales se conservan", async () => {
-  const fonts = "app/fonts/";
+  const fonts = "src/styles/fonts/";
   for (const name of ["geist-latin", "newsreader-latin-italic"]) {
     const [whole, text, more] = ["", "-text", "-more"].map((end) => statSync(file(`${fonts}${name}${end}.woff2`)).size);
     assert.ok(text < whole * 0.8 && more < whole);
   }
   const [, list] = read("scripts/fonts/split.py").match(/map\(ord, "([^"]+)"/);
   const written = new Set([...JSON.parse(`"${list}"`), ...Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i))]);
-  const copies = readdirSync(file("lib"), { recursive: true }).map((name) => `lib/${name.replaceAll("\\", "/")}`).filter((name) => name.endsWith(".ts") && existsSync(file(name)));
+  const copies = readdirSync(file("src/lib"), { recursive: true }).map((name) => `src/lib/${name.replaceAll("\\", "/")}`).filter((name) => name.endsWith(".ts") && existsSync(file(name)));
   for (const name of copies) {
     const code = read(name).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
     for (const letter of code.replace(/\s/g, " ")) assert.ok(written.has(letter), `${name}: «${letter}» no está en la fuente de entrada`);
@@ -389,26 +390,26 @@ test("las fuentes de entrada llevan todas las letras que se escriben y las origi
 });
 
 /* Dentro del sitio, una fuente adelantada hace que Chrome descarte la rueda a los
-   1,5 s de abrir la página. Ver `components/EarlyFont.tsx`. */
+   1,5 s de abrir la página. Ver `server/site.ts`. */
 test("las fuentes se adelantan a quien llega de fuera y nunca al pasar de una página a otra", async () => {
   const early = async (path, sent = {}) => {
     const page = await fetch(new URL(path, base), { headers: sent });
     const [head] = (await page.text()).split("</head>");
-    const linked = (page.headers.get("link") ?? "").split(/,\s*(?=<)/).filter((link) => link.includes('as="font"'));
-    return { head, linked, fonts: [...head.matchAll(/<link rel="preload" as="font"[^>]*href="([^"]+)"/g)].map(([, href]) => href) };
+    const fonts = [...(page.headers.get("link") ?? "").matchAll(/<([^>]+)>; rel=preload; as=font/g)].map(([, href]) => href);
+    assert.doesNotMatch(head, /rel="preload"/, "en el HTML, que es el mismo para todos, adelantaría siempre");
+    return { head, fonts };
   };
   for (const path of ["/?lang=es", "/proyectos/fdi?lang=en"]) {
-    const { head, linked, fonts } = await early(path, { "Sec-Fetch-Site": "none" });
+    const { head, fonts } = await early(path, { "Sec-Fetch-Site": "none" });
     assert.equal(fonts.length, 2, "solo se adelantan los dos archivos de texto");
-    assert.equal(linked.length, 2);
-    const sheets = await Promise.all([...head.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(async ([, href]) => (await fetch(new URL(href, base))).text()));
     for (const href of fonts) {
       assert.match(href, /-text\./);
-      assert.ok(sheets.some((css) => css.includes(href.split("/").at(-1))), `${href} no es la que piden los estilos`);
+      assert.ok(head.includes(href), `${href} no es la que piden los estilos`);
+      assert.equal((await fetch(new URL(href, base), { method: "HEAD" })).headers.get("content-type"), "font/woff2");
     }
     for (const sent of [{ "Sec-Fetch-Site": "same-origin" }, { "Sec-Fetch-Site": "none", "Sec-Purpose": "prefetch" }]) {
       const inside = await early(path, sent);
-      assert.deepEqual([...inside.fonts, ...inside.linked], [], `${path} ${JSON.stringify(sent)}`);
+      assert.deepEqual(inside.fonts, [], `${path} ${JSON.stringify(sent)}`);
     }
   }
 });

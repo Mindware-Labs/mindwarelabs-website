@@ -12,7 +12,7 @@ import { join, parse } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const output = fileURLToPath(new URL("../../public/media/projects/", import.meta.url));
+const output = fileURLToPath(new URL("../../src/assets/projects/", import.meta.url));
 const source = process.argv[2];
 if (!source) throw new Error("Falta la carpeta de capturas.");
 

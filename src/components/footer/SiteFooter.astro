@@ -1,0 +1,39 @@
+---
+import type { Lang } from "@/lib/detect-lang";
+import { sectionLinks } from "@/lib/sections";
+import { SITE_NAME, SOCIAL_PROFILES } from "@/lib/site";
+import { messages } from "@/lib/translations";
+import Disc from "../projects/controls/Disc.astro";
+import arrow from "../projects/controls/arrow.module.css";
+import surface from "../projects/controls/control.module.css";
+import styles from "./footer.module.css";
+import light from "./light.module.css";
+import link from "./link.module.css";
+import Name from "./name/Name.astro";
+import SocialLinks from "./social/SocialLinks.astro";
+import up from "./top.module.css";
+
+/* El cierre de la página. En la portada los enlaces son anclas y conservan la
+   dirección. Desde otra página llevan a la portada en el mismo idioma. */
+type Props = { lang: Lang; here?: boolean };
+
+const { lang, here = false } = Astro.props;
+const { footer } = messages[lang];
+const links = sectionLinks(footer, here ? "" : `/?lang=${lang}`);
+---
+
+<footer data-footer class={`${styles.footer} ${light.studio}`}>
+  <div class={styles.inner}>
+    <Name />
+    <p class={styles.rights}>© {new Date().getFullYear()} {SITE_NAME}</p>
+    <SocialLinks profiles={SOCIAL_PROFILES} text={footer.social} class={styles.social} />
+    <nav aria-label={footer.label} class={styles.nav}>
+      <ul>
+        {/* La etiqueta y, al señalarla, una fibra que sale de su primera letra. */}
+        {links.map(({ href, name }) => <li><a {href} class={link.link} data-passage={here}><span>{name}</span></a></li>)}
+      </ul>
+    </nav>
+    {/* La flecha del muro, hacia arriba. Funde el pie con la portada. */}
+    <a href="#top" aria-label={footer.top} data-top class={`${surface.control} ${arrow.round} ${up.up} ${styles.top}`}><Disc /></a>
+  </div>
+</footer>

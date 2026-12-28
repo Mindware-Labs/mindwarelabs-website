@@ -1,0 +1,25 @@
+---
+import Capture from "../Capture.astro";
+import { nearestPosition } from "../rotation";
+import { type Shot, webSizes } from "../shots";
+import styles from "./panel.module.css";
+import resting from "./rest.module.css";
+
+/* La captura es el panel: sin marco, sin fondo y sin barra de navegador.
+   Debajo queda la pantalla en reposo, que es lo que se ve a los lados. */
+type Props = { index: number; initial: number; eager: boolean; count: number; alt: string; web: Shot };
+
+const { index, initial, eager, count, alt, web } = Astro.props;
+const slot = nearestPosition(index, initial, count);
+---
+
+<div
+  class={styles.panel}
+  data-panel={index}
+  data-side={slot < initial ? "left" : slot > initial ? "right" : undefined}
+  data-active={index === initial ? "" : undefined}
+  style={`--i:${index};--slot:${slot}`}
+>
+  <span class={resting.rest} aria-hidden="true"></span>
+  <div role="img" aria-label={alt} class={styles.screen}><Capture {...web} {eager} sizes={webSizes} /></div>
+</div>

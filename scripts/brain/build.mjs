@@ -17,8 +17,8 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { CAMERA, POSE } from "../../components/home/brain/scene/config.ts";
-import { RANGE } from "../../components/home/brain/scene/surface.ts";
+import { CAMERA, POSE } from "../../src/components/brain/scene/config.ts";
+import { RANGE } from "../../src/components/brain/scene/surface.ts";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const SPACING = 0.0119;
@@ -396,5 +396,5 @@ samples.forEach(({ p, n, h }, i) => {
 });
 /* Un modelo casi vacío indica un error de cálculo: se conserva el anterior. */
 if (total < 10_000) throw new Error(`Solo ${total} muestras visibles`);
-writeFileSync(at("../../public/media/hero/brain-surface.bin"), out);
+writeFileSync(at("../../src/assets/hero/brain-surface.bin"), out);
 console.log(`${total} muestras, ${out.length} bytes`);

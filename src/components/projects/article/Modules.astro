@@ -1,0 +1,26 @@
+---
+import type { Project, ProjectsMessages } from "@/lib/projects";
+import Icon from "../../ui/Icon.astro";
+import accordion from "./accordion.module.css";
+import styles from "./article.module.css";
+
+/* Los módulos de un sistema: qué permite cada uno y hasta dónde llega. */
+type Props = { chapters: Project["chapters"]; labels: Pick<ProjectsMessages, "modules" | "role" | "limit"> };
+
+const { chapters, labels } = Astro.props;
+---
+
+<section class={`${styles.modules} ${accordion.accordion}`}>
+  <h2>{labels.modules}</h2>
+  {chapters.map(([name, text, limit], index) => (
+    <details open={index === 0}>
+      <summary>{name}<Icon name="plus" /></summary>
+      <div class={accordion.body}>
+        <dl>
+          <div><dt>{labels.role}</dt><dd>{text}</dd></div>
+          <div><dt>{labels.limit}</dt><dd>{limit}</dd></div>
+        </dl>
+      </div>
+    </details>
+  ))}
+</section>

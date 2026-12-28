@@ -1,0 +1,17 @@
+---
+import impulse from "./impulse.module.css";
+import leave from "./leave.module.css";
+import styles from "./rail.module.css";
+
+/* Una fibra con una parada por proyecto y el impulso que marca la actual. */
+type Props = { names: string[]; initial: number };
+
+const { names, initial } = Astro.props;
+---
+
+<div class={`${styles.rail} ${leave.piece}`} data-project-rail style={`--stops:${names.length}`}>
+  {names.map((name, index) => (
+    <button type="button" class="button" aria-label={name} aria-pressed={String(index === initial) as "true" | "false"} data-stop={index} data-active={index === initial ? "" : undefined}></button>
+  ))}
+  <span class={impulse.marker} aria-hidden="true"></span>
+</div>

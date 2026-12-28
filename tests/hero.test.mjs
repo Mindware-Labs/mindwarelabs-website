@@ -3,7 +3,13 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 // Ejecutar contra la instancia local en marcha, sin depender de un navegador.
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+/* El modelo no aparece en el HTML: lo pide el guion de la portada. */
+const surfaceOf = async (html) => {
+  const scripts = [...html.matchAll(/<script [^>]*src="([^"]+)"/g)].map(([, src]) => src);
+  const codes = await Promise.all(scripts.map(async (src) => (await fetch(new URL(src, base))).text()));
+  return codes.join().match(/\/_astro\/brain-surface\.[\w-]+\.bin/)[0];
+};
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
 
 for (const [path, language, expected, heading] of [
   ["/", "es-DO,en;q=0.9", "es", "Ingeniería"],
@@ -73,17 +79,17 @@ test("el menú lleva a las cuatro secciones, como el pie, y marca Inicio", async
     assert.deepEqual(hrefs(nav), ["#top", "#projects", "#faq", "#contact"]);
     assert.deepEqual(hrefs(html.match(/<footer[\s\S]*?<\/footer>/)[0].match(/<nav[\s\S]*?<\/nav>/)[0]), hrefs(nav));
     assert.deepEqual(options.map((option) => option.includes('aria-current="location"')), [true, false, false, false]);
-    for (const option of options) assert.match(option, /<span aria-hidden="true" class="[^"]*_line [^"]*_line"/);
+    for (const option of options) assert.match(option, /<span aria-hidden="true" class="\w+ \w+"/);
   }
 });
 
 test("en un teléfono el botón va al final de la pantalla sin cambiar el orden de lectura", async () => {
-  const css = readFileSync(new URL("../components/home/phone.module.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/components/hero/phone.module.css", import.meta.url), "utf8");
   const row = (name) => Number(css.match(new RegExp(`\\.hero \\.${name} \\{[^}]*grid-row: (\\d)`))[1]);
   assert.deepEqual(["title", "visual", "lead", "actions"].map(row), [1, 2, 3, 4]);
   // La luz y la composición se aplican en las mismas pantallas.
   const media = css.match(/@media [^{]+/)[0];
-  assert.ok(readFileSync(new URL("../components/home/light.module.css", import.meta.url), "utf8").includes(media));
+  assert.ok(readFileSync(new URL("../src/components/hero/light.module.css", import.meta.url), "utf8").includes(media));
   const html = await (await fetch(new URL("/?lang=es", base))).text();
   const order = ["<h1", "Diseñamos y construimos", "Hablemos de tu proyecto", "brain-poster"].map((part) => html.indexOf(part, html.indexOf("<main")));
   assert.deepEqual(order, order.toSorted((a, b) => a - b));
@@ -131,19 +137,19 @@ test("pósteres, máscara de entrada y geometría del cerebro", async () => {
   // Sin huella en el nombre, la caché mostraría un póster de otro color que la escena.
   assert.ok(!html.includes("/media/hero/brain-"), "póster sin huella");
   for (const name of ["brain-poster-960", "brain-poster-1280"]) {
-    const path = html.match(new RegExp(`/_next/static/media/${name}\\.[^"]+\\.avif`))?.[0];
+    const path = html.match(new RegExp(`/_astro/${name}\\.[^" ]+\\.avif`))?.[0];
     assert.ok(path, name);
     const poster = await fetch(new URL(path, base), { method: "HEAD" });
     assert.equal(poster.status, 200, path);
     assert.equal(poster.headers.get("content-type"), "image/avif");
   }
   // Con puntero fino, el póster espera: la primera opción es una imagen vacía.
-  assert.match(html, /<picture><source data-standby="" media="\(hover: hover\)[^"]*" srcSet="data:image\/gif/i);
-  const mask = await fetch(new URL("/media/hero/brain-depth.webp", base));
+  assert.match(html, /<picture><source data-standby media="\(hover: hover\)[^"]*" srcset="data:image\/gif/i);
+  const mask = await fetch(new URL(html.match(/\/_astro\/brain-depth\.[\w-]+\.webp/)[0], base));
   assert.equal(mask.status, 200);
   assert.equal(mask.headers.get("content-type"), "image/webp");
   await mask.body?.cancel();
-  const model = await fetch(new URL("/media/hero/brain-surface.bin", base));
+  const model = await fetch(new URL(await surfaceOf(html), base));
   assert.equal(model.status, 200);
   // Diez bytes por muestra: posición, normal, altura y semilla.
   const surface = await model.arrayBuffer();

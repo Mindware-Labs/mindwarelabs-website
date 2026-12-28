@@ -5,21 +5,21 @@ import { Euler, Matrix4, PerspectiveCamera, Quaternion, Vector3 } from "three";
 import "./resolve.mjs";
 import { fakeFrames, fakeGl } from "./fake-gl.mjs";
 
-const { BrainScene } = await import("../components/home/brain/scene/brain-scene.ts");
-const { CAMERA, POSE, TILT } = await import("../components/home/brain/scene/config.ts");
-const { clipOf, poseOf, PROJECTION } = await import("../components/home/brain/scene/pose.ts");
-const { decodeSurface } = await import("../components/home/brain/scene/surface.ts");
-const { calm } = await import("../components/home/calm.ts");
-const { Errand } = await import("../components/home/errand.ts");
-const { Workshop } = await import("../components/home/faq/relief/figures/solids.ts");
-const { Painter } = await import("../components/home/faq/relief/painter.ts");
-const { compiled, programOf } = await import("../components/home/faq/relief/program.ts");
-const { figureOf } = await import("../components/home/faq/relief/shapes.ts");
-const { Studio } = await import("../components/home/faq/relief/studio.ts");
-const { Surface } = await import("../components/home/faq/relief/surface.ts");
+const { BrainScene } = await import("../src/components/brain/scene/brain-scene.ts");
+const { CAMERA, POSE, TILT } = await import("../src/components/brain/scene/config.ts");
+const { clipOf, poseOf, PROJECTION } = await import("../src/components/brain/scene/pose.ts");
+const { decodeSurface } = await import("../src/components/brain/scene/surface.ts");
+const { calm } = await import("../src/scripts/calm.ts");
+const { Errand } = await import("../src/scripts/errand.ts");
+const { Workshop } = await import("../src/components/faq/relief/figures/solids.ts");
+const { Painter } = await import("../src/components/faq/relief/painter.ts");
+const { compiled, programOf } = await import("../src/components/faq/relief/program.ts");
+const { figureOf } = await import("../src/components/faq/relief/shapes.ts");
+const { Studio } = await import("../src/components/faq/relief/studio.ts");
+const { Surface } = await import("../src/components/faq/relief/surface.ts");
 
 // Lo que mantiene ligera la página, sin navegador. Ver PERFORMANCE.md.
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const close = (a, b) => a.length === b.length && a.every((value, i) => Math.abs(value - b[i]) < 1e-6);
 
@@ -47,18 +47,18 @@ test("las matrices del cerebro son las de una cámara en perspectiva y un giro X
 });
 
 test("el cerebro no carga ninguna biblioteca 3D", () => {
-  const files = readdirSync(new URL("../components/home/brain", import.meta.url), { recursive: true }).filter((name) => /\.tsx?$/.test(name));
-  for (const name of files) assert.doesNotMatch(read(`components/home/brain/${name.replaceAll("\\", "/")}`), /from "three/, name);
+  const files = readdirSync(new URL("../src/components/brain", import.meta.url), { recursive: true }).filter((name) => /\.tsx?$/.test(name));
+  for (const name of files) assert.doesNotMatch(read(`src/components/brain/${name.replaceAll("\\", "/")}`), /from "three/, name);
 });
 
 test("el lienzo del cerebro ocupa su capa, tenga los píxeles que tenga", () => {
-  const [, rule] = read("components/home/brain/brain.module.css").match(/\.canvas > canvas \{([^}]*)\}/);
+  const [, rule] = read("src/components/brain/brain.module.css").match(/\.canvas > canvas \{([^}]*)\}/);
   assert.match(rule, /width: 100%;/);
   assert.match(rule, /height: 100%;/);
 });
 
 // La escena del cerebro con un WebGL y un worker de mentira.
-const file = readFileSync(new URL("../public/media/hero/brain-surface.bin", import.meta.url));
+const file = readFileSync(new URL("../src/assets/hero/brain-surface.bin", import.meta.url));
 function openBrain(options) {
   const frames = fakeFrames();
   const fake = fakeGl(options);
@@ -226,7 +226,7 @@ test("las escenas esperan a la primera pintura y a que los fotogramas lleguen a 
 });
 
 test("la luz de la portada se recompone a la vez, ocho veces por segundo", () => {
-  const css = read("components/home/light.module.css");
+  const css = read("src/components/hero/light.module.css");
   const beats = [...css.matchAll(/animation: luz(?:Sway|Breathe) (\d+)s steps\((\d+)\)(?: -(\d+)s)? infinite alternate/g)];
   assert.equal(beats.length, 3);
   for (const [, seconds, steps, delay = 0] of beats) {
@@ -237,19 +237,19 @@ test("la luz de la portada se recompone a la vez, ocho veces por segundo", () =>
 });
 
 test("la onda del botón no pide a la gráfica nada nuevo al pulsar", () => {
-  const [, rule] = read("components/home/sinapsis/sinapsis.module.css").match(/\.wave \{([^}]*)\}/);
+  const [, rule] = read("src/components/ui/sinapsis/sinapsis.module.css").match(/\.wave \{([^}]*)\}/);
   assert.match(rule, /closest-side/);
   assert.match(rule, /transparent\s*\);/);
   assert.doesNotMatch(rule, /border-radius/);
 });
 
 test("al abrir solo se pide la captura que está delante", async () => {
-  const track = (html) => html.match(/<[^>]*data-track=""[^>]*>/)[0];
+  const track = (html) => html.match(/<[^>]*data-track[^>]*>/)[0];
   const [top, back] = await Promise.all(["/?lang=es", "/?lang=es&project=fdi"].map(async (path) => (await fetch(new URL(path, base))).text()));
   assert.doesNotMatch(track(top), /data-near/);
-  assert.match(track(back), /data-near=""/);
+  assert.match(track(back), /data-near/);
   const section = top.match(/<section id="projects".*?<\/section>/s)[0];
   for (const [image] of section.matchAll(/<img [^>]*>/g)) assert.match(image, /loading="lazy"/);
-  const sheets = await Promise.all([...top.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(async ([, href]) => (await fetch(new URL(href, base))).text()));
+  const sheets = [...top.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(([, css]) => css);
   assert.ok(sheets.some((css) => /\[data-track\]:not\(\[data-near\]\)[^{]*picture\{display:none\}/.test(css.replace(/\s*([{}:;])\s*/g, "$1").replace(/;\}/g, "}"))));
 });

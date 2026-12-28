@@ -1,0 +1,26 @@
+---
+import { getImage } from "astro:assets";
+import logo from "@/assets/logos/logo_transparent_background.png";
+
+/* El logo original, a la medida de cada pantalla. Los 416 px son los de un teléfono
+   de densidad 3: sin ellos descargaría el de 640. */
+type Props = { sizes: string; alt: string; class: string };
+
+const { sizes, alt, class: className } = Astro.props;
+const versions = await Promise.all([128, 256, 384, 416, 640].map(async (width) => {
+  const { src } = await getImage({ src: logo, width, format: "webp", quality: 75 });
+  return { src, width };
+}));
+---
+
+<img
+  src={versions[versions.length - 1].src}
+  srcset={versions.map(({ src, width }) => `${src} ${width}w`).join(", ")}
+  {sizes}
+  width={logo.width}
+  height={logo.height}
+  {alt}
+  decoding="async"
+  style="color:transparent"
+  class={className}
+/>

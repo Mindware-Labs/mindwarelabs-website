@@ -1,0 +1,10 @@
+---
+import NotFound from "@/components/NotFound.astro";
+import { LANGS } from "@/lib/detect-lang";
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+
+const { lang } = Astro.props;
+---
+
+<NotFound {lang} />

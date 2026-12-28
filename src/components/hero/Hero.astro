@@ -1,0 +1,29 @@
+---
+import type { Messages } from "@/lib/translations";
+import { newsreader } from "@/styles/fonts/newsreader";
+import BrainVisual from "../brain/BrainVisual.astro";
+import HeroContent from "./HeroContent.astro";
+import styles from "./hero.module.css";
+import light from "./light.module.css";
+import phone from "./phone.module.css";
+
+/* La cabecera va fuera de <main> y comparte la paleta de la portada. */
+type Props = { hero: Messages["hero"] };
+
+const { hero } = Astro.props;
+---
+
+<section aria-labelledby="hero-title" class={`home-hero ${styles.stage} ${phone.stage} ${styles.opening} ${newsreader}`}>
+  <div aria-hidden="true" class={light.luzScene}>
+    <div class={light.luzField}>
+      <div class={light.luzAccent}></div>
+      <div class={light.luzBeam}></div>
+    </div>
+  </div>
+  <div class={`${styles.hero} ${phone.hero}`}>
+    <HeroContent {hero} />
+    <div class={`${styles.visualCell} ${phone.visual}`}>
+      <BrainVisual />
+    </div>
+  </div>
+</section>

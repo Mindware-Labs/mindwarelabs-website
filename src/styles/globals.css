@@ -1,0 +1,178 @@
+@layer base, utilities;
+@import "./reset.css";
+@import "../components/projects/transitions/base.css";
+@import "../components/projects/transitions/journey.css";
+@import "../components/projects/transitions/between.css";
+@import "../scripts/passage/passage.css";
+
+/* Variables de marca y roles compartidos. Ver DESIGN.md. */
+
+:root {
+  --color-white: #ffffff;
+
+  /* Tinta: neutros con el tono de la tinta de marca (oklch, matiz 305).
+     ink-600 es el SLATE de marca e ink-900 el INK de marca. */
+  --color-ink-300: #c4c0ca;
+  --color-ink-600: #5b5563;
+  --color-ink-700: #443e4b;
+  --color-ink-800: #302c35;
+  --color-ink-900: #1e1b22;
+
+  /* Ciruela: el morado de marca. 50 MIST, 100 LAVENDER, 400 ORCHID,
+     500 AMETHYST, 700 PURPLE; 200, 300 y 450 son tintes. */
+  --color-plum-50: #f8edfb;
+  --color-plum-100: #eadff0;
+  --color-plum-200: #d9b8e6;
+  --color-plum-300: #c190d5;
+  --color-plum-400: #ad74c3;
+  --color-plum-450: #9451aa;
+  --color-plum-500: #7a3a8e;
+  --color-plum-700: #522566;
+
+  /* Geist es la familia general. Newsreader se reserva a la segunda frase de
+     los títulos y a las frases que abren un texto. Space Mono, a datos y código. */
+  /* La que solo cubre letras sueltas va delante: detrás, la reserva del sistema
+     se le adelantaría. */
+  --font-sans: var(--font-geist-more), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: -0.005em;
+
+  /* Margen lateral fluido de la cabecera, el hero y la luz. */
+  --spacing-gutter: clamp(1.25rem, 0.55rem + 3vw, 3rem);
+
+  /* Salida decidida, común a los controles. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Roles. Contraste comprobado (WCAG AA) en DESIGN.md. */
+:root {
+  --background: var(--color-white);
+  --foreground: var(--color-ink-900);
+  --muted-foreground: var(--color-ink-600);
+
+  /* El morado de marca: sólido para la acción y suave para la selección. */
+  --secondary: var(--color-plum-500);
+  --secondary-hover: var(--color-plum-700);
+  --secondary-foreground: var(--color-white);
+  --secondary-soft: var(--color-plum-50);
+  --secondary-soft-foreground: var(--color-plum-700);
+  --secondary-border: var(--color-plum-100);
+  --secondary-border-hover: var(--color-plum-200);
+
+  --ring: var(--color-plum-500);
+  --selection: var(--color-plum-200);
+  --selection-foreground: var(--color-ink-900);
+
+  /* Unidad de composición de la portada: 1 px a 1440 px de ancho. */
+  --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
+
+  /* Ritmo vertical de Contacto a dos columnas: de un campo al siguiente y del
+     borde de la ventana al título. El pie lo continúa. El nombre queda tan lejos
+     del formulario como el título del borde, entre 1,25 y 2 pasos, y para eso
+     sube `--footer-lap` sobre el hueco que deja la sección. */
+  --contact-pitch: clamp(6.25rem, min(116 * var(--hu-w), 13svh), 9.5rem);
+  --contact-air: clamp(2rem, 6svh, 7rem);
+  --contact-start: max(var(--contact-air), (100svh - 4 * var(--contact-pitch) - clamp(3.75rem, 58 * var(--hu-w), 4.25rem)) / 2);
+  --footer-air: clamp(3rem, 7.5svh, 6.5rem);
+  --footer-lap: max(0px, var(--footer-air) + var(--contact-start) - clamp(1.25 * var(--contact-pitch), var(--contact-start), 2 * var(--contact-pitch)));
+
+  /* Título de sección: en una columna y cuando la sección ocupa una pantalla. */
+  --section-title: clamp(2.125rem, 0.9rem + 5.2vw, 3.5rem);
+  --section-title-wide: clamp(2rem, min(3.4vw, 5.6svh), 4rem);
+
+  /* Luz de estudio del hero y de los artículos: la lavanda de marca y, en la
+     parte alta, la misma virada 16° hacia el violeta frío. Van en canales porque
+     la luz los usa con transparencia, `rgb(var(--tint-200) / 0.4)`. Con
+     `color-mix()` el degradado se ve igual, pero la gráfica prepara otro programa
+     para él la primera vez. Por lo mismo, cada degradado de la luz lleva de
+     cinco a ocho colores: los que sobran caen en la recta y no cambian nada.
+     Ver «Rendimiento» en DESIGN.md. */
+  --tint-100: 234 223 240;
+  --tint-200: 217 184 230;
+  --tint-300: 193 144 213;
+  --tint-cool: 205 188 239;
+  --light-warm: rgb(var(--tint-200));
+  --light-cool: rgb(var(--tint-cool));
+
+  /* Grano: una baldosa de ruido fractal teñida de tinta. El canal alfa sale
+     del ruido; la opacidad de cada capa decide cuánto se nota. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.11 0 0 0 0 0.14 1 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Portada: grafito para la lectura sobre blanco. La acción, el foco
+   y la selección usan los roles comunes. */
+.home-hero {
+  --foreground: var(--color-ink-800);
+  --hero-title-rest: var(--color-ink-700);
+}
+
+@layer base {
+  html {
+    height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-ink-300) transparent;
+    /* Sin el destello gris del navegador al tocar: los controles ya tienen
+       su propio estado pulsado. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Sin la espera del doble toque: el clic llega en cuanto se levanta el dedo. */
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
+  }
+
+  ::selection {
+    background-color: var(--selection);
+    color: var(--selection-foreground);
+  }
+
+  /* Foco común. El botón principal y la navegación ajustan su separación. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Dos ayudas compartidas. Van en una capa: la hoja de cada pieza siempre gana. */
+@layer utilities {
+  /* Texto solo para lectores de pantalla. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border-width: 0;
+    white-space: nowrap;
+  }
+
+  /* Base de cualquier botón. */
+  .button {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+}

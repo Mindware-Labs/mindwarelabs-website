@@ -1,22 +1,10 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import astro from "eslint-plugin-astro";
+import ts from "typescript-eslint";
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-    // Skills de terceros instaladas en el proyecto: no es código nuestro y su
-    // ruido tapaba los avisos reales.
-    ".claude/skills/**",
-    ".playwright-mcp/**",
-  ]),
+export default defineConfig([
+  globalIgnores([".claude/**", ".next/**", "dist/**", ".astro/**", "audit/**"]),
+  ...ts.configs.recommended,
+  ...astro.configs.recommended,
+  ...astro.configs["jsx-a11y-recommended"] ?? [],
 ]);
-
-export default eslintConfig;

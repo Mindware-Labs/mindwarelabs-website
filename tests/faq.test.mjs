@@ -1,31 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import "./resolve.mjs";
-import { en } from "../lib/faq/en.ts";
-import { es } from "../lib/faq/es.ts";
-import { faqKeys } from "../lib/faq/types.ts";
+import { en } from "../src/lib/faq/en.ts";
+import { es } from "../src/lib/faq/es.ts";
+import { faqKeys } from "../src/lib/faq/types.ts";
 
-const { figureOf } = await import("../components/home/faq/relief/shapes.ts");
-const { Illustration } = await import("../components/home/faq/relief/illustration.ts");
-const { Surface } = await import("../components/home/faq/relief/surface.ts");
-const { Rim } = await import("../components/home/faq/relief/figures/face.ts");
-const { cut, gear, moved, plate, scaled } = await import("../components/home/faq/relief/figures/outline.ts");
-const { support } = await import("../components/home/faq/relief/figures/care.ts");
-const { STRIDE } = await import("../components/home/faq/relief/figures/cloud.ts");
-const { HALF } = await import("../components/home/faq/relief/figures/sheet.ts");
-const { VERTEX } = await import("../components/home/faq/relief/figures/shell.ts");
-const { Workshop } = await import("../components/home/faq/relief/figures/solids.ts");
-const { EYE, Stipple } = await import("../components/home/faq/relief/figures/stipple.ts");
-const { walk } = await import("../components/home/faq/relief/figures/walk.ts");
-const { Studio } = await import("../components/home/faq/relief/studio.ts");
-const { lookOf } = await import("../components/home/faq/bridge/fiber.ts");
-const { bendOf, frameOf } = await import("../components/home/faq/bridge/frame.ts");
-const { gridOf } = await import("../components/home/faq/bridge/grid.ts");
-const { hornOf, ringAt } = await import("../components/home/faq/bridge/horn.ts");
-const { Pull } = await import("../components/home/faq/bridge/pull.ts");
-const { drawDot, drawThread } = await import("../components/home/faq/bridge/thread.ts");
+const { figureOf } = await import("../src/components/faq/relief/shapes.ts");
+const { Illustration } = await import("../src/components/faq/relief/illustration.ts");
+const { Surface } = await import("../src/components/faq/relief/surface.ts");
+const { Rim } = await import("../src/components/faq/relief/figures/face.ts");
+const { cut, gear, moved, plate, scaled } = await import("../src/components/faq/relief/figures/outline.ts");
+const { support } = await import("../src/components/faq/relief/figures/care.ts");
+const { STRIDE } = await import("../src/components/faq/relief/figures/cloud.ts");
+const { HALF } = await import("../src/components/faq/relief/figures/sheet.ts");
+const { VERTEX } = await import("../src/components/faq/relief/figures/shell.ts");
+const { Workshop } = await import("../src/components/faq/relief/figures/solids.ts");
+const { EYE, Stipple } = await import("../src/components/faq/relief/figures/stipple.ts");
+const { walk } = await import("../src/components/faq/relief/figures/walk.ts");
+const { Studio } = await import("../src/components/faq/relief/studio.ts");
+const { lookOf } = await import("../src/components/faq/bridge/fiber.ts");
+const { bendOf, frameOf } = await import("../src/components/faq/bridge/frame.ts");
+const { gridOf } = await import("../src/components/faq/bridge/grid.ts");
+const { hornOf, ringAt } = await import("../src/components/faq/bridge/horn.ts");
+const { Pull } = await import("../src/components/faq/bridge/pull.ts");
+const { drawDot, drawThread } = await import("../src/components/faq/bridge/thread.ts");
 
-const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:3000");
+const base = new URL(process.env.HERO_URL ?? "http://127.0.0.1:4321");
 const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
 
 for (const [lang, messages] of Object.entries({ es, en })) {
@@ -45,7 +45,7 @@ for (const [lang, messages] of Object.entries({ es, en })) {
       const id = "faq-" + faqKeys[index] + "-answer";
       assert.ok(item.includes(`aria-controls="${id}"`) && item.includes(`id="${id}"`));
       // Solo la primera llega abierta. Sin JavaScript no se oculta ninguna.
-      assert.equal(/<div [^>]*data-open=""/.test(item), index === 0);
+      assert.equal(/<div [^>]*data-open[ >]/.test(item), index === 0);
       assert.doesNotMatch(item, /\shidden[=\s>]/);
     }
 

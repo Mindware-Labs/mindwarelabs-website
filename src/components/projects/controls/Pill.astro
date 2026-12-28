@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import surface from "./control.module.css";
+import styles from "./pill.module.css";
+
+/* La etiqueta se repite en blanco dentro de la tinta. Al avanzar, el color
+   cambia justo en su borde. */
+type Props = HTMLAttributes<"a"> & {
+  /* Completa la etiqueta para lectores de pantalla. */
+  hint: string;
+  /* `chip` es la pieza que va sobre la tinta. */
+};
+
+const { class: className, hint, ...link } = Astro.props;
+---
+
+<a {...link} class:list={[surface.control, styles.pill, className]}>
+  <span class={`${surface.plate} ${styles.face}`}>
+    <slot />
+    <span class="sr-only">{" "}{hint}</span>
+    <span class={`${surface.ink} ${styles.ink}`} aria-hidden="true"><slot /></span>
+    <slot name="chip" />
+  </span>
+</a>

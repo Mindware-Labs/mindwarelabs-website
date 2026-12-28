@@ -1,0 +1,36 @@
+---
+import { faqId, type FaqKey, type FaqMessages } from "@/lib/faq";
+import Mark from "./Mark.astro";
+import answers from "./answer.module.css";
+import styles from "./faq.module.css";
+import ports from "./port.module.css";
+import questions from "./question.module.css";
+
+/* Una pregunta y su respuesta. La primera llega abierta. */
+type Props = { name: FaqKey; index: number; messages: FaqMessages };
+
+const { name, index, messages: { items } } = Astro.props;
+const { before, question, lead, rest } = items[name];
+const id = faqId(name);
+---
+
+<div class={styles.item} data-item={name} data-open={index ? undefined : ""} style={`--index:${index}`}>
+  <h3 {id} class={questions.heading}>
+    <button type="button" class={`button ${questions.question}`} aria-controls={`${id}-answer`} data-question>
+      <span class={questions.text}>
+        <span class={ports.port} data-port></span>
+        {before && <><span class={questions.before}>{before}</span>{" "}</>}
+        <span class={questions.asked}>{question.slice(0, -1)}<Mark {id} /></span>
+      </span>
+    </button>
+  </h3>
+  <div id={`${id}-answer`} class={answers.answer} data-answer>
+    <div class={answers.body}>
+      <div data-copy>
+        <p class={answers.lead}>{lead}</p>
+        <p class={answers.rest}>{rest}</p>
+      </div>
+      <div class={answers.slot} data-slot aria-hidden="true"></div>
+    </div>
+  </div>
+</div>

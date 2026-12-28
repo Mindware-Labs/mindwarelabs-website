@@ -1,0 +1,25 @@
+---
+import styles from "./sinapsis.module.css";
+import Surface from "./Surface.astro";
+
+/* Lleva a su sección sin recorrido, como los enlaces del pie. */
+type Props = { label: string; href: `#${string}` };
+
+const { label, href } = Astro.props;
+---
+
+<a {href} class={styles.cta} data-sinapsis data-passage>
+  <Surface>
+    <span>{label}</span>
+    <svg slot="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" class={styles.icon}>
+      <path class={styles.bubble} d="M5.25 13.45A8.1 6.5 0 1 1 8.6 16.14" />
+      <circle cx="4.75" cy="18.25" r="1.55" fill="currentColor" />
+      <path class={styles.fiber} d="M9.2 10.4H15.6" />
+      <g class={styles.dots}>
+        <circle cx="9.2" cy="10.4" r="1.6" />
+        <circle cx="12.4" cy="10.4" r="1.6" />
+        <circle cx="15.6" cy="10.4" r="1.6" />
+      </g>
+    </svg>
+  </Surface>
+</a>
