@@ -143,7 +143,8 @@ test("las seis escenas terminan como en movimiento reducido y caben bajo cada re
         for (const [x, y] of drawn(scene)) assert.ok(x >= 0 && x <= canvas.width && y >= 0 && y < room, key);
       }
       assert.equal(scene.phase, 1);
-      assert.ok(drawn(scene).length > 3000, key);
+      // Con menos figura caben menos granos.
+      assert.ok(drawn(scene).length > (canvas === phone ? 2000 : 3000), key);
       const final = strokes(scene);
       scene.show(key, true, room);
       assert.equal(scene.step(0, room), false);

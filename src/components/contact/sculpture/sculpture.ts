@@ -30,12 +30,15 @@ export function mountSculpture(root: HTMLElement, channel: Channel) {
   };
   const near = new IntersectionObserver((entries) => {
     if (entries.some(({ isIntersecting }) => isIntersecting)) ask();
-  }, { rootMargin: "60% 0px" });
+  }, { rootMargin: "100% 0px" });
   near.observe(root);
   register("#contact", { approach: ask });
 
   /* La confirmación entra o sale: la escultura cambia de sitio. */
   new MutationObserver(() => scene?.fit()).observe(root.querySelector("[data-stage]")!, { attributeFilter: ["data-stage"] });
   channel.listen((next, before) => scene?.follow(next, before));
-  root.addEventListener("pointermove", ({ clientX, clientY }) => scene?.touch(clientX, clientY), { passive: true });
+  /* Con el dedo no: cada desplazamiento la pondría a dibujar. */
+  root.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
+    if (pointerType === "mouse") scene?.touch(clientX, clientY);
+  }, { passive: true });
 }

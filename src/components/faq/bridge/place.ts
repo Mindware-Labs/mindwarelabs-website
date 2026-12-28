@@ -24,7 +24,7 @@ export function placeAlong(canvas: HTMLCanvasElement, fiber: DOMRect, frame: DOM
   const above = snap(fiber.top - MARGIN, scrollY);
   const top = snap(fiber.top, scrollY);
 
-  sample(canvas, { width, height, density }, false);
+  sample(canvas, { width, height, density }, 0);
   Object.assign(canvas.style, {
     left: `${left - frame.left}px`,
     top: `${above - frame.top}px`,

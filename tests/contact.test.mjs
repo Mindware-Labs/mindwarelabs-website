@@ -116,7 +116,7 @@ test("el lienzo sigue el alto del mensaje aunque el ancho no cambie", () => {
   try {
     globalThis.window = { devicePixelRatio: 1 };
     for (const height of [300, 460, 300]) {
-      sample(canvas, { width: 800, height, density: 1 }, false);
+      sample(canvas, { width: 800, height, density: 1 }, 0);
       assert.deepEqual(canvas, { width: 1600, height: 2 * height });
     }
   } finally {

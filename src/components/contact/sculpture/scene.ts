@@ -1,4 +1,4 @@
-import { sample, within } from "../../faq/relief/canvas";
+import { mapOf, sample, within } from "../../faq/relief/canvas";
 import { Clock } from "../../faq/relief/clock";
 import { Lens } from "../../faq/relief/lens";
 import { Sight } from "../../faq/relief/sight";
@@ -32,12 +32,14 @@ export class Scene {
     /* No empieza hasta que se puede dibujar sin detener la página. */
     if (!this.sight.visible || !this.sculptor.ready) return this.sight.visible;
     const moving = this.step(delta);
-    this.paint(this.thrift.measure(delta, moving));
-    return moving && this.sight.visible;
+    const ease = this.thrift.measure(delta, moving);
+    if (moving || !ease || !this.drawn) this.paint(ease);
+    return moving || ease > 0;
   });
   private place: Place | null = null;
   private done = false;
   private waited = 0;
+  private drawn = false;
 
   /* Lanza un error sin WebGL 2. Avisa en `onLost` si se pierde o si no teje. */
   constructor(root: HTMLElement, channel: Channel, onLost: () => void) {
@@ -124,14 +126,16 @@ export class Scene {
     return this.lens.step(delta) || moving || beating || this.channel.signal.stage === "sending";
   }
 
-  private paint(thrifty = false) {
+  private paint(ease = 0) {
     const { place, canvas, mood: { now, entry, mark }, lens, weaver: { woven } } = this;
     if (!place || !woven || !this.sculptor.ready) return;
-    sample(canvas, place, thrifty);
+    sample(canvas, place, ease);
+    this.drawn = true;
     const { width, height, density, center: [x, y], scale } = place;
+    const samples = canvas.width / width;
     const [lean, nod] = lens.lean(x, y, width / 2);
     this.sculptor.draw({
-      view: [width, height, canvas.width / width, density],
+      view: [width, height, samples, mapOf(samples, density)],
       camera: [x, y, scale, woven.gap],
       /* La marca se gira un poco: se ve su grosor. */
       turn: turnOf(lean - 0.24 * mark, nod + 0.1 * mark),

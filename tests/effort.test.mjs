@@ -13,6 +13,8 @@ const { calm } = await import("../src/scripts/calm.ts");
 const { Landscape } = await import("../src/components/faq/landscape.ts");
 const { scenes } = await import("../src/components/faq/relief/figures/scenes.ts");
 const { Workshop } = await import("../src/components/faq/relief/figures/solids.ts");
+const { mapOf, sample } = await import("../src/components/faq/relief/canvas.ts");
+const { Thrift } = await import("../src/components/faq/relief/thrift.ts");
 const { Studio } = await import("../src/components/faq/relief/studio.ts");
 const { supplyAround } = await import("../src/components/projects/wall/turn.ts");
 const { rehearse } = await import("../src/scripts/rehearsal/rehearse.ts");
@@ -226,6 +228,76 @@ test("al abrir varias respuestas, el lienzo copia una en cada fotograma", (conte
   landscape.dispose();
   frames.next();
   assert.equal(shown.length, 5, "al salir no queda nada pendiente");
+});
+
+test("en una columna, la figura se forma una sola vez y no asoma antes", (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  fakeFrames();
+  const before = [globalThis.window, globalThis.IntersectionObserver];
+  globalThis.window = { matchMedia: () => ({ matches: false }), setTimeout: (...args) => setTimeout(...args) };
+  globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
+  context.after(() => { [globalThis.window, globalThis.IntersectionObserver] = before; });
+  const [first, second] = ["projects", "existing"].map((key) => ({ dataset: { item: key }, querySelector: () => ({}) }));
+  const landscape = new Landscape({ dataset: {}, querySelectorAll: () => [first, second], querySelector: () => ({}) });
+  const shown = [];
+  const held = new Set();
+  landscape.relief = { show: ({ key }, enters) => { shown.push([key, enters]); held.add(key); }, holds: ({ key }) => held.has(key), bow() {}, fit() {}, dispose() {} };
+  const open = (item) => { item.dataset.open = ""; landscape.call(item, 480); };
+  open(first);
+  context.mock.timers.tick(480);
+  open(second);
+  // A los 400 ms termina el cierre más lento y se miden los huecos.
+  context.mock.timers.tick(400);
+  landscape.fit();
+  assert.deepEqual(shown, [["projects", true]], "la que espera su señal aún no se dibuja");
+  context.mock.timers.tick(80);
+  assert.deepEqual(shown, [["projects", true], ["existing", true]]);
+  // Cerrar y volver a abrir conserva lo dibujado.
+  delete first.dataset.open;
+  open(first);
+  context.mock.timers.tick(1000);
+  assert.equal(shown.length, 2);
+  // Una respuesta que se cierra antes de su señal no mueve el lienzo.
+  held.delete("projects");
+  open(first);
+  delete first.dataset.open;
+  context.mock.timers.tick(1000);
+  assert.equal(shown.length, 2);
+  // Al girar el teléfono, las figuras se rehacen sin repetir su entrada.
+  held.clear();
+  first.dataset.open = "";
+  landscape.item = first;
+  held.add("existing");
+  landscape.show(first, false);
+  assert.deepEqual(shown.at(-1), ["projects", false]);
+  landscape.dispose();
+});
+
+test("un teléfono se mueve con menos muestras y en reposo las tiene todas", (context) => {
+  const before = globalThis.window;
+  context.after(() => { globalThis.window = before; });
+  const device = (coarse, density) => { globalThis.window = { devicePixelRatio: density, scrollY: 0, matchMedia: () => ({ matches: coarse }) }; };
+  const samplesOf = (density, ease) => {
+    const canvas = { width: 0, height: 0 };
+    sample(canvas, { width: 400, height: 260, density }, ease);
+    return canvas.width / 400;
+  };
+  device(true, 3);
+  const phone = new Thrift();
+  assert.equal(phone.measure(1 / 60, true), 1, "desde el primer fotograma");
+  assert.deepEqual([0, 1, 2].map((ease) => samplesOf(3, ease)), [3, 1.5, 1]);
+  assert.deepEqual([mapOf(3, 3), mapOf(1.5, 3), mapOf(2.624, 2.625)], [3, 2, 2.625]);
+  for (let i = 0; i < 3; i++) {
+    globalThis.window.scrollY += 20;
+    assert.equal(phone.measure(1 / 60, false), 1, "mientras se desplaza no se dibuja entera");
+  }
+  for (let i = 0; i < 6; i++) phone.measure(1 / 60, false);
+  assert.equal(phone.measure(1 / 60, false), 0);
+  for (let i = 0; i < 90; i++) phone.measure(1 / 30, true);
+  assert.equal(phone.measure(1 / 30, true), 2, "si aun así va lento, baja otro escalón");
+  device(false, 1);
+  const desk = new Thrift();
+  assert.deepEqual([desk.measure(1 / 60, true), desk.measure(1 / 60, false), samplesOf(1, 0), samplesOf(1, 1)], [0, 0, 2, 1.2]);
 });
 
 test("se piden la captura elegida y sus vecinas, y ninguna más", () => {

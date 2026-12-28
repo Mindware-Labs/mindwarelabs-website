@@ -40,7 +40,7 @@ vec4 print(float tone, float satin, float pulse, float spark) {
   float area = 3.14159 * radius * radius;
   float grain = min(area, smoothstep(-0.5, 0.5, radius - toDot(pitch)));
   /* Con menos muestras que píxeles, la trama se vería a saltos. */
-  if (view.z < view.w) grain = rest;
+  if (view.z < view.w * 0.9) grain = rest;
   float alpha = (wash + (1.0 - wash) * grain) * (1.0 - spark);
   return vec4(mix(inkOf(tone), PULSE_FRONT, pulse * 0.85), 1.0) * min(1.0, alpha + 0.5 * pulse);
 }

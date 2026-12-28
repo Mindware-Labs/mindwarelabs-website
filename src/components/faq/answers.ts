@@ -24,13 +24,15 @@ export class Answers {
   /* La última que se abrió. */
   private current: HTMLElement;
   private closing = 0;
+  private wide = 0;
+  private screen = "";
 
   constructor(root: HTMLElement) {
     this.root = root;
     this.current = itemsOf(root).find(isOpen) ?? itemsOf(root)[0];
     this.landscape = new Landscape(root);
     this.bridge = new Bridge(root);
-    this.size = new ResizeObserver(() => this.bridge.fit(measure(root)));
+    this.size = new ResizeObserver(([{ contentRect: { width } }]) => this.stretch(width));
     this.size.observe(root);
     this.arrival = new IntersectionObserver((entries) => this.arrive(entries[entries.length - 1]), { rootMargin: "0px 0px -25%" });
     this.arrival.observe(questionOf(this.current));
@@ -44,7 +46,7 @@ export class Answers {
       if (matches && isOpen(this.current)) this.landscape.call(this.current, 0);
     }, { signal });
     window.addEventListener("hashchange", () => this.follow(), { signal });
-    window.addEventListener("resize", () => this.refresh(), { signal });
+    window.addEventListener("resize", () => this.resize(), { signal });
     /* Abierta en una pestaña de fondo, la página aún no conoce el alto de las
        cerradas: se mide la primera vez que se ve. */
     document.addEventListener("visibilitychange", () => this.refresh(), { once: true, signal });
@@ -91,6 +93,22 @@ export class Answers {
   private signal(item: HTMLElement) {
     shoot(questionOf(item));
     this.bridge.wake();
+  }
+
+  /* En una columna, el alto cambia en cada fotograma mientras una respuesta se abre y
+     nada de lo que se mide depende de él. */
+  private stretch(width: number) {
+    if (!twoColumns() && width === this.wide) return;
+    this.wide = width;
+    this.bridge.fit(measure(this.root));
+  }
+
+  /* En un teléfono, la barra del navegador y el teclado cambian solo el alto. */
+  private resize() {
+    const screen = `${window.innerWidth}@${window.devicePixelRatio}`;
+    if (!twoColumns() && screen === this.screen) return;
+    this.screen = screen;
+    this.refresh();
   }
 
   /* Con otra ventana u otra letra, lo sellado vuelve a medirse. En una columna

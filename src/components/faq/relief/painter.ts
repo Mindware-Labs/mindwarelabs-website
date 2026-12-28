@@ -1,3 +1,4 @@
+import { mapOf } from "./canvas";
 import { Sculptor } from "./figures/sculptor";
 import { fragment, vertex } from "./grain";
 import { compiled, programOf } from "./program";
@@ -56,7 +57,8 @@ export class Painter {
 
   draw({ view: { width, height, density }, heights, looks, roof, bent, illustration }: Surface, wide: boolean) {
     const { gl, sculptor, program: { start, at } } = this;
-    const view = [width, height, gl.drawingBufferWidth / width, density];
+    const samples = gl.drawingBufferWidth / width;
+    const view = [width, height, samples, mapOf(samples, density)];
     const drawn = illustration.pen.strokes.length > 0;
     if (this.batch !== illustration.studio.batch) sculptor.clear();
     this.batch = illustration.studio.batch;
@@ -80,6 +82,11 @@ export class Painter {
     gl.bindTexture(gl.TEXTURE_2D, sculptor.map);
     gl.drawArrays(gl.POINTS, 0, this.count);
     if (drawn) sculptor.paint(illustration, view);
+  }
+
+  /* El lienzo en blanco. No necesita ningún programa. */
+  clear() {
+    this.gl.clear(this.gl.COLOR_BUFFER_BIT);
   }
 
   /* Lo dibujado sigue en el lienzo. Se libera lo que solo sirve para dibujar. */

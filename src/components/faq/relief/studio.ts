@@ -1,6 +1,6 @@
 import type { FaqKey } from "@/lib/faq";
 import type { View } from "./camera";
-import { spacingOf } from "./canvas";
+import { gapOf } from "./canvas";
 import type { Draw } from "./figures/scene";
 import { scenes } from "./figures/scenes";
 import type { Order } from "./figures/cast.worker";
@@ -52,7 +52,7 @@ export class Studio {
     for (const [key, { make }] of this.built) this.known.set(key, { ...make.done, gap: this.known.get(key)?.gap ?? this.gap });
     this.density = density;
     this.scale = scale;
-    this.gap = Math.max(LEAST_GAP, spacingOf(density) / density / scale);
+    this.gap = Math.max(LEAST_GAP, gapOf(density) / scale);
     this.built.clear();
     this.next = undefined;
     this.batch++;

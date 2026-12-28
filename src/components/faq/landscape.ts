@@ -17,6 +17,8 @@ export class Landscape {
   private readonly leave: () => void;
   private relief: Relief | null = null;
   private item: HTMLElement | null = null;
+  /* La respuesta que espera su señal. */
+  private awaited: HTMLElement | null = null;
   private asked = false;
   private readonly life = new AbortController();
   private signal = 0;
@@ -35,35 +37,44 @@ export class Landscape {
 
   /* La señal tarda en llegar al relieve. Mientras, el paisaje hace sitio. */
   call(item: HTMLElement, wait: number) {
+    /* Al reabrir una respuesta, su figura sigue ahí: no se deshace para repetirla. */
+    if (!still() && !twoColumns() && this.relief?.holds(this.sceneOf(item))) return;
     clearTimeout(this.signal);
+    this.awaited = null;
     if (still()) return this.show(item);
     this.relief?.bow(this.sceneOf(item));
-    this.signal = window.setTimeout(() => this.show(item), wait);
+    this.awaited = item;
+    this.signal = window.setTimeout(() => {
+      this.awaited = null;
+      if (isOpen(item)) this.show(item);
+    }, wait);
   }
 
   /* Si a otras les falta su copia, el lienzo pasa antes por ellas: una en cada
-     fotograma, para que la página no se detenga. */
-  private show(item: HTMLElement) {
+     fotograma, para que la página no se detenga. Al cambiar de medida la figura no
+     repite su entrada. */
+  private show(item: HTMLElement, enters = true) {
     this.item = item;
     cancelAnimationFrame(this.turn);
     const [other] = this.bare(item);
-    this.relief?.show(this.sceneOf(other ?? item));
-    if (other) this.turn = requestAnimationFrame(() => this.show(item));
+    this.relief?.show(this.sceneOf(other ?? item), Boolean(other) || enters);
+    if (other) this.turn = requestAnimationFrame(() => this.show(item, enters));
   }
 
   /* En una columna pueden quedar varias abiertas y solo hay un lienzo. Las demás
      conservan una copia de su figura. Aquí están las que no la tienen, porque se
-     abrieron deprisa, o la tienen de otra medida, porque giró el teléfono. */
+     abrieron deprisa, o la tienen de otra medida, porque giró el teléfono. La que
+     espera su señal no cuenta: se vería completa antes de formarse. */
   private bare(item: HTMLElement) {
     const { relief } = this;
     if (!relief || twoColumns()) return [];
-    return itemsOf(this.root).filter((other) => other !== item && isOpen(other) && !relief.holds(this.sceneOf(other)));
+    return itemsOf(this.root).filter((other) => other !== item && other !== this.awaited && isOpen(other) && !relief.holds(this.sceneOf(other)));
   }
 
   /* La ventana cambió, o pasó a una pantalla más densa sin cambiar de medida. */
   fit() {
     if (!this.item) return;
-    if (this.bare(this.item).length) this.show(this.item);
+    if (this.bare(this.item).length) this.show(this.item, false);
     else this.relief?.fit();
   }
 

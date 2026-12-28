@@ -1,4 +1,4 @@
-import { spacingOf } from "../../faq/relief/canvas";
+import { gapOf } from "../../faq/relief/canvas";
 
 /* Medidas del sobre con su margen de giro y de la marca final. */
 const WIDE = 422;
@@ -56,7 +56,7 @@ export function measure(root: HTMLElement, done: boolean): Place | null {
     density,
     center: [(host.left + host.right) / 2 - all.left, top + height - middleY],
     scale,
-    gap: spacingOf(density) / density / scale,
+    gap: gapOf(density) / scale,
     reach: ((wide ? send.left : all.right) - middle) / scale,
     drop: gapY / scale,
     edge: hole.width / 2 / scale,

@@ -77,9 +77,12 @@ export function placeIn(host: HTMLElement, canvas: HTMLCanvasElement) {
   return Boolean(copy);
 }
 
+/* Si su respuesta sigue abierta. En dos columnas el hueco es de todas. */
+export const isShown = ({ place: { host } }: Scene) => host.closest<HTMLElement>("[data-item]")?.dataset.open !== undefined;
+
 /* El lienzo pasa a otra respuesta. La anterior puede seguir abierta: se queda
-   con una copia quieta. */
-export function leaveCopy(canvas: HTMLCanvasElement) {
+   con una copia quieta. Hay que pedirla en el mismo fotograma en que se dibuja. */
+export function copyOf(canvas: HTMLCanvasElement) {
   const copy = document.createElement("canvas");
   copy.width = canvas.width;
   copy.height = canvas.height;
@@ -87,5 +90,5 @@ export function leaveCopy(canvas: HTMLCanvasElement) {
   /* En el mismo sitio y a la misma medida: tampoco la copia se estira. */
   copy.style.cssText = canvas.style.cssText;
   copy.dataset.grid = canvas.dataset.grid;
-  canvas.replaceWith(copy);
+  return copy;
 }

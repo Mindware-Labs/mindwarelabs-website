@@ -44,7 +44,14 @@ export function listen(root: HTMLElement, answers: Answers, signal: AbortSignal)
     on(type, ({ target }) => { if (closest(target, "question")) bridge.wake(); });
   }
 
-  on("pointerdown", ({ clientX, clientY }) => landscape.touch(clientX, clientY, true));
+  /* Con el dedo se espera a que lo levante: si está desplazando la página, el
+     navegador cancela el toque y el relieve no se mueve. */
+  on("pointerdown", ({ clientX, clientY, pointerType }) => {
+    if (pointerType === "mouse") landscape.touch(clientX, clientY, true);
+  });
+  on("pointerup", ({ clientX, clientY, pointerType }) => {
+    if (pointerType !== "mouse") landscape.touch(clientX, clientY, true);
+  });
   on("pointermove", ({ clientX, clientY, pointerType }) => {
     if (pointerType === "mouse") landscape.touch(clientX, clientY, false);
   });
