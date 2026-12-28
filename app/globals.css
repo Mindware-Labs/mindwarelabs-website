@@ -112,6 +112,8 @@
   /* Unidad de composición: 1 px a 1440 px de ancho. */
   --hu-w: clamp(0.62px, 0.0694vw, 1.36px);
   /* Título de Proyectos: en una columna y cuando ocupa una pantalla. */
+  --title-weight: 540;
+  --title-tracking: -0.045em;
   --section-title: clamp(2.125rem, 0.9rem + 5.2vw, 3.5rem);
   --section-title-wide: clamp(2rem, min(3.4vw, 5.6svh), 4rem);
 
@@ -252,7 +254,7 @@
   --background: var(--ground-night);
   --foreground: var(--color-white);
   --muted-foreground: #dfc8e9;
-  --editorial-rest: var(--color-plum-100);
+  --title-rest: var(--color-plum-100);
   --night-line: color-mix(in oklab, var(--color-white) 26%, var(--ground-night));
   --ring: var(--color-white);
   --selection: var(--color-white);
@@ -268,21 +270,41 @@
   }
 
   .display {
-    font-size: clamp(2.5rem, 1.5rem + 4.4vw, 6rem);
-    font-weight: 540;
+    font-size: clamp(2.5rem, 1rem + 4.4vw, 6rem);
+    font-weight: var(--title-weight);
+    line-height: 1.04;
+    letter-spacing: var(--title-tracking);
+    text-wrap: balance;
+  }
+
+  /* La segunda frase de un titular baja la voz y gana cuerpo: más ligera, casi
+     a la altura de Geist y con un amatista que tira a tinta. Igual en todos. */
+  h2 em {
+    font-family: var(--font-newsreader), Georgia, serif;
+    font-size: 0.97em;
+    font-style: italic;
+    font-weight: 340;
     line-height: 1;
+    letter-spacing: -0.036em;
+    color: var(--title-rest);
+  }
+
+  /* Nombre de un servicio o de una etapa, y la frase que lo explica. */
+  .headline {
+    font-size: clamp(2.125rem, 1.4rem + 2.8vw, 4rem);
+    font-weight: var(--title-weight);
+    line-height: 1.02;
     letter-spacing: -0.04em;
     text-wrap: balance;
   }
 
-  /* La segunda frase de un titular, en toda la portada. */
-  h2 em {
-    font-family: var(--font-newsreader), Georgia, serif;
-    font-size: 0.94em;
-    font-style: italic;
-    font-weight: 430;
-    letter-spacing: -0.03em;
-    color: var(--editorial-rest);
+  .pitch {
+    max-width: 34ch;
+    margin-top: 1.25rem;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.4375rem);
+    line-height: 1.46;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
   }
 
   .lead {
@@ -290,7 +312,7 @@
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
     line-height: 1.54;
     letter-spacing: -0.009em;
-    text-wrap: pretty;
+    text-wrap: balance;
     color: var(--muted-foreground);
   }
 
@@ -303,6 +325,11 @@
     vertical-align: baseline !important;
     padding: 0.14em 0.1em 0.24em;
     margin: -0.14em -0.1em -0.24em;
+  }
+
+  /* Newsreader baja más que Geist: sin esto, su renglón se separa del resto. */
+  h2 em .rise-mask {
+    margin-block: -0.4em -0.5em;
   }
 }
 

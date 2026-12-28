@@ -7,15 +7,7 @@
 .intro .title { margin: -0.145em 0 0 -0.054em; line-height: 1; }
 .title:focus { outline: none; }
 
-/* Como en las preguntas: más ligera y con un amatista que tira a tinta. */
-.intro .title em {
-  display: block;
-  color: var(--title-rest);
-  font-size: 0.98em;
-  margin-top: 0.025em;
-  font-weight: 340;
-  letter-spacing: -0.038em;
-}
+.intro .title em { display: block; margin-top: 0.025em; }
 
 .lead {
   max-width: 24em;

@@ -33,9 +33,9 @@ export function Services({ services, demos, lang }: { services: LandingMessages[
           <li key={id} data-ground={GROUNDS[id]} data-night={id === "data" ? "" : undefined} className={`${styles.service} ${styles[id]} ${id === "data" ? "night" : ""}`}>
             <div data-panel-content className={`page-frame ${styles.layout}`}>
               <div className={styles.text}>
-                <h3 data-rise>{title}</h3>
+                <h3 className="headline" data-rise>{title}</h3>
                 <div>
-                  <p className={styles.summary}>{text}</p>
+                  <p className={`pitch ${styles.summary}`}>{text}</p>
                   <p className={styles.symptom}><b>{services.symptom}</b> {symptom}</p>
                 </div>
               </div>

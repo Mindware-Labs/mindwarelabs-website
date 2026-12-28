@@ -22,8 +22,6 @@
   .faq { --hair: 0.5px; }
 }
 
-/* La segunda frase baja la voz y gana cuerpo: más ligera, casi a la altura de
-   Geist y con un amatista que tira a tinta. */
 .title {
   margin-bottom: clamp(1.75rem, 4.5vw, 3rem);
   text-align: center;
@@ -31,13 +29,7 @@
 
 .title:focus { outline: none; }
 
-.title em {
-  display: block;
-  color: var(--title-rest);
-  font-size: 0.97em;
-  font-weight: 340;
-  letter-spacing: -0.036em;
-}
+.title em { display: block; }
 
 .item { padding-bottom: 1.25rem; }
 .item + .item { border-top: var(--hair) solid var(--secondary-border); }

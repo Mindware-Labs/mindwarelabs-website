@@ -19,7 +19,8 @@
   inset: 0;
   border-radius: var(--radius);
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--shadow) 12%, transparent),
+    /* En oscuro la sombra no se ve: un filo claro separa la captura del fondo. */
+    0 0 0 1px light-dark(color-mix(in srgb, var(--shadow) 12%, transparent), rgb(217 184 230 / 0.2)),
     0 0.6cqi 1.4cqi -0.8cqi color-mix(in srgb, var(--shadow-deep) 24%, transparent),
     0 2.6cqi 5cqi -2.6cqi color-mix(in srgb, var(--shadow-deep) 35%, transparent);
 }

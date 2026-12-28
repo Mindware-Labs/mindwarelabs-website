@@ -12,9 +12,9 @@
 
 .intro h2 {
   font-size: clamp(3rem, 1rem + 9.6vw, 11.5rem);
-  font-weight: 540;
+  font-weight: var(--title-weight);
   line-height: 0.96;
-  letter-spacing: -0.055em;
+  letter-spacing: var(--title-tracking);
 }
 
 .intro p {
@@ -99,23 +99,6 @@
 .layout {
   display: grid;
   gap: 2.5rem;
-}
-
-.text h3 {
-  font-size: clamp(2.125rem, 1.4rem + 3vw, 4.25rem);
-  font-weight: 540;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
-.summary {
-  max-width: 34ch;
-  margin-top: 1.25rem;
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
-  line-height: 1.45;
-  letter-spacing: -0.012em;
-  text-wrap: pretty;
 }
 
 .symptom {

@@ -137,8 +137,8 @@ Claro y oscuro son dos versiones de la misma marca. Cada rol de `app/globals.css
 
 ### Hierarchy
 - **Hero:** el único `h1`, en dos renglones, con la segunda frase al 55 % de su cuerpo.
-- **Display:** titulares de sección, con la clase `.display`.
-- **Headline:** nombre de cada servicio, etapa o proyecto.
+- **Display:** titulares de sección. Todos con peso `--title-weight` y espaciado `--title-tracking`; el tamaño tiene tres pasos: apertura (Servicios), sección (`.display`) y compacto (`--section-title`, donde el contenido llena la ventana).
+- **Headline:** nombre de cada servicio y etapa, con `.headline`, seguido de su frase con `.pitch`.
 - **Lead:** presentación de una sección, hasta 42 caracteres por línea.
 - **Body:** texto general. Los números de los ejemplos usan cifras tabulares.
 

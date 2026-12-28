@@ -44,8 +44,8 @@ export function Process({ process }: { process: LandingMessages["process"] }) {
               <div className={`page-frame ${styles.step}`}>
                 <div aria-hidden="true" data-matter={shape} className={styles.object}><Still shape={shape} /></div>
                 <div data-step-text className={styles.text}>
-                  <h3>{title}</h3>
-                  <p className={styles.summary}>{text}</p>
+                  <h3 className="headline">{title}</h3>
+                  <p className="pitch">{text}</p>
                   <p className={styles.result}><span>{process.result}</span>{result}</p>
                 </div>
               </div>

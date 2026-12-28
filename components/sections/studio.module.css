@@ -5,9 +5,9 @@
 .statement {
   max-width: 24ch;
   font-size: clamp(2.125rem, 1rem + 4.4vw, 6rem);
-  font-weight: 500;
+  font-weight: var(--title-weight);
   line-height: 1.04;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--title-tracking);
   text-wrap: pretty;
 }
 

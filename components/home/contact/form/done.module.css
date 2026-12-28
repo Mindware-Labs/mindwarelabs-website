@@ -26,13 +26,6 @@
 .title:focus { outline: none; }
 .title > * { display: block; }
 
-.message .title em {
-  color: var(--title-rest);
-  font-size: 0.98em;
-  font-weight: 340;
-  letter-spacing: -0.036em;
-}
-
 .message > p {
   max-width: 25em;
   margin: 1.25rem auto 0;

@@ -2,6 +2,13 @@
   padding-top: clamp(6rem, 11vw, 10rem);
 }
 
+/* La imagen fija sobresale de su recuadro; en móviles estrechos, también de la
+   ventana. `clip` no crea contenedor de desplazamiento y respeta lo fijo. */
+.opening,
+.stage {
+  overflow-x: clip;
+}
+
 /* Fondos en z −1, como `.night`: las partículas pasan por delante. */
 .stage {
   --night-line: var(--secondary-border-hover);
@@ -39,7 +46,7 @@
 }
 
 .intro h2 {
-  max-width: 11ch;
+  max-width: 12.5ch;
   margin-bottom: 1.5rem;
 }
 
@@ -63,21 +70,6 @@
   margin-inline: auto;
 }
 
-.text h3 {
-  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.75rem);
-  font-weight: 540;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-}
-
-.summary {
-  max-width: 34ch;
-  margin-top: 1.125rem;
-  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
-  line-height: 1.48;
-  text-wrap: pretty;
-}
-
 .result {
   max-width: 30ch;
   margin-top: 1.75rem;
@@ -96,7 +88,7 @@
 @media (width >= 56rem) and (orientation: landscape) {
   .intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: center;
     min-height: 82svh;
   }
@@ -152,9 +144,9 @@
   }
 
   .step {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr);
     align-items: center;
-    column-gap: clamp(2rem, 6vw, 6rem);
+    column-gap: clamp(1.5rem, 5vw, 6rem);
     min-height: 126svh;
     /* Centra la figura en lo que deja libre la barra. */
     padding-block: 3rem 0;
@@ -163,7 +155,7 @@
   /* La figura cambia de lado en cada etapa. La primera sigue donde la dejó la
      presentación, así que no cruza el texto. */
   .stage:nth-child(odd) .step {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr);
   }
 
   .stage:nth-child(odd) .object {
