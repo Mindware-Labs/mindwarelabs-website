@@ -58,6 +58,39 @@ test("el póster no lleva un script dentro: haría descargar también la reserva
   assert.doesNotMatch(html.match(/<picture>.*?<\/picture>/s)[0], /<script/);
 });
 
+test("una dirección que no existe responde 404 en su idioma y no se ofrece a buscadores", async () => {
+  for (const [lang, title] of [["es", "Esta página no existe."], ["en", "This page doesn’t exist."]]) {
+    const { status, html } = await load(`/nada?lang=${lang}`);
+    assert.equal(status, 404);
+    assert.ok(html.includes(`<html lang="${lang}"`) && html.includes(`${title}</h1>`));
+    assert.ok(html.includes(`href="/?lang=${lang}"`));
+    // El de un proyecto lo dibuja el navegador: Next.js solo manda la cabecera.
+    const project = await load(`/proyectos/nada?lang=${lang}`);
+    assert.equal(project.status, 404);
+    for (const page of [html, project.html]) {
+      assert.match(page, /name="robots" content="noindex/);
+      assert.doesNotMatch(page, /rel="canonical"/);
+    }
+  }
+});
+
+test("la primera parada del teclado salta al contenido en todas las páginas", async () => {
+  for (const path of ["/?lang=es", "/privacy?lang=es", "/proyectos/fdi?lang=es", "/nada?lang=es"]) {
+    const { html } = await load(path);
+    assert.match(html.match(/<body.*?(<a\b.*?<\/a>)/s)[1], /href="#content".*Saltar al contenido/, path);
+    assert.match(html, /<main id="content" tabindex="-1"/i, path);
+  }
+});
+
+test("las respuestas llevan las cabeceras de seguridad", async () => {
+  for (const path of ["/", "/nada"]) {
+    const { headers } = await fetch(new URL(path, base));
+    assert.match(headers.get("content-security-policy"), /default-src 'self'.*frame-ancestors 'none'/);
+    assert.equal(headers.get("x-content-type-options"), "nosniff");
+    assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+  }
+});
+
 test("las formas de respaldo existen", async () => {
   for (const shape of ["loose", "discovery", "design", "development", "delivery"]) {
     const image = await fetch(new URL(`/media/matter/${shape}.webp`, base), { method: "HEAD" });
