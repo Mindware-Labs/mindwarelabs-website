@@ -17,6 +17,7 @@ export function useContactForm() {
   const [ready, setReady] = useState<Fields>([]);
   const [asksCompany, setAsksCompany] = useState(false);
   const [name, setName] = useState("");
+  const [limited, setLimited] = useState(false);
 
   const move = (next: Stage) => {
     setStage(next);
@@ -47,7 +48,8 @@ export function useContactForm() {
       await submitContactForm(data, String(new FormData(form.current!).get("website") ?? ""));
       setName(data.name.trim().replace(/\s+/g, " "));
       move("done");
-    } catch {
+    } catch (error) {
+      setLimited(error instanceof Error && error.message === "limited");
       move("failed");
     }
   };
@@ -97,5 +99,5 @@ export function useContactForm() {
     first.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" });
   };
 
-  return { form, stage, errors, ready, asksCompany, name, listeners, restart };
+  return { form, stage, errors, ready, asksCompany, name, limited, listeners, restart };
 }

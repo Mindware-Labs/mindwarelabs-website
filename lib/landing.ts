@@ -69,7 +69,7 @@ export const landing: Record<Lang, LandingMessages> = {
     privacy: {
       title: "Privacidad", description: "Qué datos recibe Mindware Labs a través de esta web y para qué se usan.", back: "Volver al inicio", updated: "Última actualización: 28 de diciembre de 2026",
       blocks: [
-        { title: "Qué datos recibimos", text: "Los que escribes en el formulario de contacto: si escribes como empresa, emprendimiento o independiente, tu nombre, tu correo, la empresa si la indicas y tu mensaje." },
+        { title: "Qué datos recibimos", text: "Los que escribes en el formulario de contacto: si escribes como empresa, emprendimiento o independiente, tu nombre, tu correo, la empresa si la indicas y tu mensaje. Para evitar abusos, el servidor guarda además tu dirección IP en memoria durante unos minutos al enviarlo." },
         { title: "Para qué los usamos", text: "Para responderte y conversar sobre tu proyecto. No los vendemos." },
         { title: "Quién los procesa", text: "El mensaje se envía a nuestro correo mediante Resend, un servicio de envío de correo electrónico." },
         { title: "Cookies y analítica", text: "Esta web no usa cookies de publicidad ni herramientas de analítica." },
@@ -120,7 +120,7 @@ export const landing: Record<Lang, LandingMessages> = {
     privacy: {
       title: "Privacy", description: "What information Mindware Labs receives through this website and how it is used.", back: "Back to home", updated: "Last updated: December 28, 2026",
       blocks: [
-        { title: "What we receive", text: "What you enter in the contact form: whether you write as a company, a startup or an independent, your name, your email, your company if you include it, and your message." },
+        { title: "What we receive", text: "What you enter in the contact form: whether you write as a company, a startup or an independent, your name, your email, your company if you include it, and your message. To prevent abuse, the server also keeps your IP address in memory for a few minutes when you send it." },
         { title: "How we use it", text: "To reply to you and discuss your project. We do not sell it." },
         { title: "Who processes it", text: "The message is sent to our inbox through Resend, an email delivery service." },
         { title: "Cookies and analytics", text: "This website does not use advertising cookies or analytics tools." },

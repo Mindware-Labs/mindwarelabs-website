@@ -7,6 +7,9 @@ export type ContactField = typeof contactFields[number];
 export type ContactKind = typeof contactKinds[number];
 export type ContactData = Record<ContactField, string>;
 
+/* Lo que responde el servidor. `limited`: demasiados envíos seguidos. */
+export type Delivery = "sent" | "failed" | "limited";
+
 type Label = { label: string; placeholder: string };
 
 export type ContactMessages = {
@@ -24,6 +27,7 @@ export type ContactMessages = {
   sending: string;
   retry: string;
   failed: string;
+  limited: string;
   /* `{name}` va dentro de la frase: cada idioma decide dónde. */
   thanks: `${string}{name}${string}`;
   done: string;

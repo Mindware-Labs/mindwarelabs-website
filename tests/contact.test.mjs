@@ -9,6 +9,7 @@ import { CONTACT_EMAIL } from "../lib/site.ts";
 
 const { contactFields, contactHref, contactKinds } = await import("../lib/contact/index.ts");
 const { submitContactForm } = await import("../lib/contact/submit.ts");
+const { allowed } = await import("../lib/contact/limit.ts");
 const { nextOf } = await import("../components/home/contact/form/controls.ts");
 const { invalidFields, isValid } = await import("../lib/contact/validate.ts");
 const { Impulses } = await import("../components/home/contact/sculpture/impulses.ts");
@@ -130,6 +131,35 @@ test("el envío sale por Resend, y sin clave, con un fallo o con la trampa llena
     ok = false;
     await assert.rejects(submitContactForm(filled));
   } finally {
+    if (before === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = before;
+  }
+});
+
+test("cada persona tiene un máximo de envíos seguidos, y entre todas hay otro", () => {
+  /* Lejos de los envíos de las demás pruebas. */
+  const start = Date.now() + 1e9;
+  for (let i = 0; i < 5; i++) assert.ok(allowed("a", start + i));
+  assert.ok(!allowed("a", start + 10));
+  assert.ok(allowed("b", start + 10), "otra persona sí puede");
+  assert.ok(allowed("a", start + 11 * 60_000), "pasado el plazo, también");
+  const later = start + 60 * 60_000;
+  assert.equal(Array.from({ length: 60 }, (_, i) => allowed(`c${i}`, later)).filter(Boolean).length, 40);
+});
+
+test("pasado el máximo, el formulario lo dice y no envía", async (context) => {
+  const before = process.env.RESEND_API_KEY;
+  let requests = 0;
+  context.mock.timers.enable({ apis: ["Date"], now: Date.now() + 2e9 });
+  context.mock.method(globalThis, "fetch", async () => { requests++; return { ok: true, status: 200 }; });
+  globalThis.incoming = { "x-forwarded-for": "203.0.113.7, 10.0.0.1" };
+  try {
+    process.env.RESEND_API_KEY = "prueba";
+    for (let i = 0; i < 5; i++) await submitContactForm(filled);
+    await assert.rejects(submitContactForm(filled), { message: "limited" });
+    assert.equal(requests, 5);
+  } finally {
+    delete globalThis.incoming;
     if (before === undefined) delete process.env.RESEND_API_KEY;
     else process.env.RESEND_API_KEY = before;
   }

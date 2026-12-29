@@ -26,6 +26,7 @@ export const es: ContactMessages = {
   sending: "Enviando…",
   retry: "Reintentar envío",
   failed: "No pudimos enviar\u00a0tu\u00a0mensaje. Inténtalo de nuevo.",
+  limited: "Recibimos varios envíos seguidos. Espera unos minutos o\u00a0escríbenos por correo.",
   thanks: "Gracias, {name}.",
   done: "Ya estamos conectados.",
   detail: "Recibimos tu mensaje. Nos pondremos en contacto contigo a través de tu correo electrónico.",

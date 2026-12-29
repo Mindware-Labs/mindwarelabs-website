@@ -15,9 +15,10 @@ type Props = { labels: Omit<ContactMessages, "title" | "titleRest" | "lead" | "d
 /* El formulario y la confirmación, que ocupa toda la sección. Se queda en la
    página después de irse: así puede despedirse. */
 export function ContactForm({ labels, privacyHref }: Props) {
-  const { form, stage, errors, ready, asksCompany, name, listeners, restart } = useContactForm();
-  const { fields, kind, kinds, send, sending, retry, failed, thanks, again, done, detail, privacy, privacyLink } = labels;
+  const { form, stage, errors, ready, asksCompany, name, limited, listeners, restart } = useContactForm();
+  const { fields, kind, kinds, send, sending, retry, thanks, again, done, detail, privacy, privacyLink } = labels;
   const busy = stage === "sending";
+  const failed = limited ? labels.limited : labels.failed;
   const status = (key: ContactField) => ({
     error: errors.includes(key) ? labels.errors[key] : undefined,
     ready: ready.includes(key),
