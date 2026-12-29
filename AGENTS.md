@@ -17,6 +17,7 @@ Next.js 16 (App Router), React 19, TypeScript estricto, Tailwind CSS 4 con CSS M
 | `components/home/` | Cabecera, hero y cerebro (`brain/`), preguntas (`faq/`), contacto (`contact/`), pie (`footer/`) y paso entre secciones (`passage/`) |
 | `components/sections/` | Servicios y sus ejemplos (`demos/`), proceso y estudio |
 | `components/home/projects/` | Muro de proyectos de la portada (`wall/`), artículo de cada uno (`article/`) y transiciones entre páginas |
+| `components/failure/` | Página no encontrada y página de error; sus textos, en `lib/failure.ts` |
 | `components/matter/` | Nube de partículas que releva al cerebro y recorre la página |
 | `components/motion/Motion.tsx` | Todo el movimiento ligado al desplazamiento |
 | `lib/` | Textos en ambos idiomas, idioma de la petición y datos del sitio |
@@ -38,6 +39,8 @@ El formulario usa las variables de `.env.example`. Sin ellas la web funciona y e
 - **Los clientes son anónimos.** Ni su nombre ni sus datos reales entran en el repositorio: tampoco en comentarios, nombres de archivo, commits o capturas. Lo acordó el estudio hasta tener su aprobación.
 - **El idioma se decide en el servidor.** `?lang=es` o `?lang=en` mandan en esa petición; después, `Accept-Language`. El enlace de idioma de la cabecera y del pie usa ese parámetro, y `languageUrls` declara las dos direcciones a los buscadores. Los enlaces internos conservan el parámetro. Todo texto nuevo va en los dos idiomas.
 - **El tema se decide antes de pintar.** Un script en `layout.tsx` lee la elección guardada o la del dispositivo y escribe `data-theme`. La lógica está en `lib/theme.ts` y los colores en `globals.css`. Todo cambio visual se revisa en claro y oscuro.
+- **Solo se carga lo propio.** La política de `next.config.ts` bloquea cualquier servicio externo. Para añadir uno hay que permitirlo allí y contarlo en la página de privacidad.
+- **El límite de envíos del formulario es por instancia.** Vive en la memoria del servidor (`lib/contact/limit.ts`). Contra un ataque repartido hace falta el cortafuegos del alojamiento.
 - **La página tiene que funcionar sin adornos.** El contenido llega en el HTML; movimiento y WebGL se suman si el equipo puede. Hay personas con móviles modestos, movimiento reducido o WebGL bloqueado.
 - **El rendimiento al desplazar es un requisito del dueño.** Una animación infinita fuera de pantalla bastó para duplicar el tiempo por fotograma en toda la página.
 
