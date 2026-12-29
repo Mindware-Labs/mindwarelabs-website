@@ -1,7 +1,7 @@
 /* Cada red necesita su dibujo en `components/home/footer/social/glyphs.tsx`. */
 export type Network = "instagram" | "linkedin";
 export type SocialProfile = { network: Network; name: string; url: string };
-export type ShownProfile = Omit<SocialProfile, "url"> & { url: string | null };
+type ShownProfile = Omit<SocialProfile, "url"> & { url: string | null };
 
 /* Sirve una dirección segura que lleve a un perfil. La página de inicio de la
    red no lo es. */

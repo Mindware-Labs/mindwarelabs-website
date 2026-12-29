@@ -1,8 +1,8 @@
 /* Segundos que tarda la señal en salir del signo, en cruzar el hilo y en bajar
    por la fibra, y lo que tarda la unión en soltarse. */
-export const LEAD = 0.09;
+const LEAD = 0.09;
 export const CROSS = 0.27;
-export const DESCEND = 0.34;
+const DESCEND = 0.34;
 const RELEASE = 0.22;
 /* Cuando la señal y el temblor del hilo han terminado. */
 const DONE = 1.05;

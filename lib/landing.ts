@@ -14,7 +14,7 @@ export type LandingMessages = {
   process: { heading: string; headingRest: string; intro: string; items: readonly (Item & { shape: ShapeName; result: string })[]; result: string };
   studio: { heading: string; statement: string; statementRest: string; principles: readonly Item[]; founders: string };
   footer: { label: string; top: string; privacy: string; social: SocialMessages };
-  privacy: { title: string; description: string; back: string; updated: string; blocks: readonly Item[] };
+  privacy: { title: string; description: string; updated: string; blocks: readonly Item[] };
 };
 
 /* Personas que se muestran en «Estudio», en este orden. Añadir solo nombres y
@@ -67,7 +67,7 @@ export const landing: Record<Lang, LandingMessages> = {
       social: { label: "Redes sociales", on: "Mindware Labs en", newTab: projectsMessages.es.newTab },
     },
     privacy: {
-      title: "Privacidad", description: "Qué datos recibe Mindware Labs a través de esta web y para qué se usan.", back: "Volver al inicio", updated: "Última actualización: 28 de diciembre de 2026",
+      title: "Privacidad", description: "Qué datos recibe Mindware Labs a través de esta web y para qué se usan.", updated: "Última actualización: 28 de diciembre de 2026",
       blocks: [
         { title: "Qué datos recibimos", text: "Los que escribes en el formulario de contacto: si escribes como empresa, emprendimiento o independiente, tu nombre, tu correo, la empresa si la indicas y tu mensaje. Para evitar abusos, el servidor guarda además tu dirección IP en memoria durante unos minutos al enviarlo." },
         { title: "Para qué los usamos", text: "Para responderte y conversar sobre tu proyecto. No los vendemos." },
@@ -118,7 +118,7 @@ export const landing: Record<Lang, LandingMessages> = {
       social: { label: "Social media", on: "Mindware Labs on", newTab: projectsMessages.en.newTab },
     },
     privacy: {
-      title: "Privacy", description: "What information Mindware Labs receives through this website and how it is used.", back: "Back to home", updated: "Last updated: December 28, 2026",
+      title: "Privacy", description: "What information Mindware Labs receives through this website and how it is used.", updated: "Last updated: December 28, 2026",
       blocks: [
         { title: "What we receive", text: "What you enter in the contact form: whether you write as a company, a startup or an independent, your name, your email, your company if you include it, and your message. To prevent abuse, the server also keeps your IP address in memory for a few minutes when you send it." },
         { title: "How we use it", text: "To reply to you and discuss your project. We do not sell it." },

@@ -10,10 +10,10 @@ const LONGEST_STEP = 0.05;
    póster cuando empieza: el impulso de apertura sale con el grano en camino. */
 const FORMATION = { duration: 2.3, lead: 1.7 } as const;
 
-export type Spring = { value: number; speed: number };
+type Spring = { value: number; speed: number };
 
 /* Resorte críticamente amortiguado. Mantiene la velocidad al cambiar el destino. */
-export function follow(axis: Spring, target: number, delta: number, rate: number) {
+function follow(axis: Spring, target: number, delta: number, rate: number) {
   const decay = Math.exp(-rate * delta);
   const offset = axis.value - target;
   const tangent = axis.speed + rate * offset;

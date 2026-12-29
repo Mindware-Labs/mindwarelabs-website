@@ -2,7 +2,7 @@
    `approach`: alguien señala o enfoca su enlace. Puede adelantar su carga.
    `arrive`: la página ya está en su sitio y todavía no se ve. Es el momento de
    quedar en su estado final, sin recorridos. */
-export type Stop = { approach?: () => void; arrive?: () => void };
+type Stop = { approach?: () => void; arrive?: () => void };
 
 const stops = new Map<Stop, string>();
 

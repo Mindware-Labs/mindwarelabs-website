@@ -73,7 +73,7 @@ type Anchor = { element: HTMLElement; shape: number; left: number; top: number; 
 
 const DESIGN = SHAPES.indexOf("design");
 
-export type StageOptions = { canvas: HTMLCanvasElement; points: string; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
+type StageOptions = { canvas: HTMLCanvasElement; points: string; calm: boolean; light: boolean; onReady: () => void; onLost: () => void };
 
 export async function createStage({ canvas, points, calm, light, onReady, onLost }: StageOptions) {
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });

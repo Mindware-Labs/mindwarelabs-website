@@ -32,7 +32,7 @@ export function resolveLang({
 /* Elige el primer idioma soportado del header Accept-Language respetando los
    factores de calidad (ej. "es-419,es;q=0.9,en;q=0.7"). Solo se compara la
    subetiqueta base, así que es-MX, es-ES y es-419 caen todos en "es". */
-export function detectLang(acceptLanguage: string | null | undefined): Lang {
+function detectLang(acceptLanguage: string | null | undefined): Lang {
   if (!acceptLanguage) return FALLBACK;
 
   const ranked = acceptLanguage

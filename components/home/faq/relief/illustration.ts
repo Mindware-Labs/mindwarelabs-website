@@ -13,7 +13,7 @@ const FORM = 1.1;
 const LEAVE = 0.4;
 
 /* Lo que comparten todos los cuerpos de un fotograma. */
-export type Frame = {
+type Frame = {
   /* Centro, altura, píxeles por unidad de dibujo y separación entre granos. */
   camera: readonly [center: number, up: number, scale: number, gap: number];
   /* El puntero y su fuerza. */

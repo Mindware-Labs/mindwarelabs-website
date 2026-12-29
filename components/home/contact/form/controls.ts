@@ -1,7 +1,7 @@
 import { type ContactData, type ContactField, contactFields, isAsked } from "@/lib/contact";
 
 export type Fields = readonly ContactField[];
-export type Control = HTMLInputElement | HTMLTextAreaElement;
+type Control = HTMLInputElement | HTMLTextAreaElement;
 
 /* Lo escrito. El nombre de la empresa solo cuenta si se pide: al cambiar de
    opción se conserva en su campo, por si la persona vuelve. */
