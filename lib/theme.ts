@@ -64,7 +64,7 @@ function apply(choice: ThemeChoice, origin?: Point) {
     window.dispatchEvent(new Event(THEME_EVENT));
   };
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (root.dataset.theme === theme || still || !document.startViewTransition || document.hidden) return write();
+  if (!root.dataset.theme || root.dataset.theme === theme || still || !document.startViewTransition || document.hidden) return write();
   /* El tema nuevo se abre en círculo desde el selector, como el portal del
      hero. Si cambia el dispositivo, desde el centro. */
   const { x, y } = origin ?? { x: innerWidth / 2, y: innerHeight / 2 };
@@ -88,6 +88,15 @@ export function chooseTheme(choice: ThemeChoice, origin?: Point) {
   apply(choice, origin);
 }
 
+function stored(): ThemeChoice {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return THEME_CHOICES.find((choice) => choice === saved) ?? "system";
+  } catch {
+    return "system";
+  }
+}
+
 /* Sigue al dispositivo mientras la elección sea «sistema» y a otras pestañas. */
 export function watchTheme() {
   const device = window.matchMedia("(prefers-color-scheme: dark)");
@@ -95,6 +104,9 @@ export function watchTheme() {
   const onStorage = ({ key, newValue }: StorageEvent) => {
     if (key === STORAGE_KEY || key === null) apply(THEME_CHOICES.find((choice) => choice === newValue) ?? "system");
   };
+  /* Una página que monta el navegador, como el 404 de un proyecto, no ejecuta
+     el script inicial. */
+  if (!document.documentElement.dataset.theme) apply(stored());
   device.addEventListener("change", onDevice);
   window.addEventListener("storage", onStorage);
   return () => {
