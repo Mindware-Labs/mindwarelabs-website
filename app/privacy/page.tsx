@@ -19,7 +19,7 @@ export default async function PrivacyPage() {
   return (
     <>
       <SiteHeader messages={messages[lang]} query={query} />
-      <main className={`page-root ${styles.main}`}>
+      <main id="content" tabIndex={-1} className={`page-root ${styles.main}`}>
         <div className="page-frame">
           <h1 className="display">{privacy.title}</h1>
           <p className={styles.updated}>{privacy.updated}</p>

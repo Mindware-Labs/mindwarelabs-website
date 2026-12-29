@@ -25,7 +25,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <>
       <Matter />
       <SiteHeader messages={messages[lang]} query={query} />
-      <main>
+      <main id="content" tabIndex={-1}>
         <HomeHero hero={hero} />
         <Services services={services} demos={demos[lang]} />
         <Invite {...invite.services} ground="amethyst" />

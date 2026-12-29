@@ -3,7 +3,7 @@ import type { ThemeChoice } from "./theme";
 import { landing, type LandingMessages } from "./landing";
 
 export type Messages = {
-  nav: { home: string; label: string; menu: string; links: readonly { id: string; label: string }[] };
+  nav: { skip: string; home: string; label: string; menu: string; links: readonly { id: string; label: string }[] };
   /* El otro idioma, con su propio nombre. */
   language: { to: Lang; name: string };
   invite: Record<"services" | "projects", { text: string; action: string }>;
@@ -16,6 +16,7 @@ export type Messages = {
 export const messages: Record<Lang, Messages> = {
   en: {
     nav: {
+      skip: "Skip to content",
       home: "Mindware Labs, home",
       label: "Main",
       menu: "Menu",
@@ -49,6 +50,7 @@ export const messages: Record<Lang, Messages> = {
   },
   es: {
     nav: {
+      skip: "Saltar al contenido",
       home: "Mindware Labs, inicio",
       label: "Principal",
       menu: "Menú",

@@ -1,7 +1,9 @@
 import { LockKeyhole } from "lucide-react";
 import type { Lang } from "@/lib/detect-lang";
 import { projectRoutes, projectsMessages } from "@/lib/projects";
+import { messages } from "@/lib/translations";
 import { newsreader } from "../../newsreader";
+import { SkipLink } from "../../SkipLink";
 import { Capture } from "../Capture";
 import { Visit } from "../controls/Visit";
 import { projectShots, webSizes } from "../shots";
@@ -22,9 +24,10 @@ export function Article({ index, lang }: { index: number; lang: Lang }) {
 
   return (
     <div className={`${styles.page} ${newsreader.variable}`}>
+      <SkipLink>{messages[lang].nav.skip}</SkipLink>
       <div aria-hidden="true" className={light.sheet} data-project-light="" />
       <ArticleHeader {...links} />
-      <main>
+      <main id="content" tabIndex={-1}>
         <article>
           <div className={styles.mast} data-project-mast="">
             <h1>{title}</h1>

@@ -226,6 +226,23 @@
   color: var(--foreground);
 }
 
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-weight: 560;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
 @media (orientation: portrait), (width < 35rem), (pointer: fine) and (height <= 34rem) {
   .page-root {
     --frame: calc(100% - 2 * var(--spacing-gutter));
@@ -404,8 +421,9 @@ html.lenis body {
     outline-offset: 2px;
   }
 
-  /* Un título recibe el foco al llegar por un enlace: no es un control. */
-  h2[tabindex="-1"]:focus-visible {
+  /* Un título o el contenido reciben el foco al llegar por un enlace: no son
+     controles. */
+  :is(h2, main)[tabindex="-1"]:focus-visible {
     outline: none;
   }
 }
